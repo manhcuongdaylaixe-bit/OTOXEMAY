@@ -1,11 +1,14 @@
 import React from 'react';
-import {Alert, Button, StatusBar, StyleSheet, Text, View} from 'react-native';
+import {Alert, Button, FlatList, StatusBar, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {COLORS} from '../../utils/constants';
+import {useObject, useQuery, useRealm} from '@realm/react';
+import { Question } from '../../realm/schema';
 
 const ExamScreen = ({navigation}) => {
   const user = null;
-
+  const questions = useQuery(Question);
+  console.log('questions', questions.length);
   const handleExam = () => {
     if (!user) {
       navigation.navigate('Auth', {
@@ -24,7 +27,7 @@ const ExamScreen = ({navigation}) => {
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.lightGray} />
       <View>
         <Text>ExamScreen</Text>
-        {/* <FlatList
+        <FlatList
           data={questions}
           scrollEnabled={false}
           renderItem={({item}) => (
@@ -34,7 +37,7 @@ const ExamScreen = ({navigation}) => {
             </TouchableOpacity>
           )}
           keyExtractor={item => item._id}
-        /> */}
+        />
         <Button onPress={handleExam} title="Làm bài thi" />
       </View>
     </SafeAreaView>
