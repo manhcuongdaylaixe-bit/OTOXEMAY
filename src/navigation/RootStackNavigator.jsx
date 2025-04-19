@@ -1,0 +1,34 @@
+import {createNativeStackNavigator} from '@react-navigation/native-stack';
+import React, {useEffect, useState} from 'react';
+import {ActivityIndicator, Platform} from 'react-native';
+// import {hasOnboarded} from '../storage';
+// import OnboardingNavigator from './OnboardingNavigator';
+import AppNavigator from './AppNavigator';
+// import AuthStackNavigator from './AuthStackNavigator';
+
+const RootStack = createNativeStackNavigator();
+
+const RootStackNavigator = () => {
+  const [ready, setReady] = useState(false);
+  const [onboarded, setOnboarded] = useState(false);
+
+  useEffect(() => {
+  }, []);
+
+  return (
+    <RootStack.Navigator
+      screenOptions={{
+        headerShown: false,
+        animation:
+          Platform.OS === 'ios' ? 'ios_from_right' : 'slide_from_right',
+      }}>
+      {/* {!onboarded && (
+        <RootStack.Screen name="Onboarding" component={OnboardingNavigator} />
+      )} */}
+      <RootStack.Screen name="Main" component={AppNavigator} />
+      {/* <RootStack.Screen name="Auth" component={AuthStackNavigator} /> */}
+    </RootStack.Navigator>
+  );
+};
+
+export default RootStackNavigator;

@@ -1,0 +1,12 @@
+// --- Bảng màu ---
+export const COLORS = {
+  primary: '#4A90E2', // Xanh dương làm màu chính
+  primaryLight: '#A8D8FF', // Xanh dương nhạt hơn cho trạng thái disabled
+  white: '#FFFFFF',
+  lightGray: '#FFFFFF', // Nền chính
+  mediumGray: '#E2E8F0', // Viền hoặc nền không chọn
+  darkGray: '#A0AEC0', // Text phụ hoặc icon không chọn
+  textPrimary: '#1A202C', // Text chính (đen xám)
+  textSecondary: '#4A5568', // Text phụ (xám đậm)
+  textOnPrimary: '#FFFFFF', // Text trên nền màu chính (trắng)
+};

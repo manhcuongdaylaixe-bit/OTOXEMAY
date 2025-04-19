@@ -1,0 +1,164 @@
+import React, {useState} from 'react';
+import {
+  SafeAreaView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import {COLORS} from '../../utils/constants';
+import {commonStyles} from './style/commonStyles';
+import { setHeOnboading } from '../../storage';
+
+const heOptions = [
+  {label: 'Hệ Dân sự', value: 'dan_su'},
+  {label: 'Hệ Công an', value: 'cong_an'},
+];
+
+export default function OnboardingScreen({navigation}) {
+  const [selectedHe, setSelectedHe] = useState(null);
+  const isButtonEnabled = selectedHe !== null;
+  
+  const handleNext = () => {
+    if (!isButtonEnabled) return;
+    setHeOnboading(selectedHe);
+    navigation.navigate('OnboardingScreen2');
+  };
+
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <StatusBar
+        barStyle="dark-content"
+        backgroundColor={styles.safeArea.backgroundColor}
+      />
+      <View style={styles.centeringWrapper}>
+        <View style={styles.container}>
+          {/* Bỏ hộp chào mừng, đưa text trực tiếp */}
+          <Text style={styles.welcomeTitle}>Chào mừng bạn</Text>
+          <Text style={styles.welcomeSubtitle}>
+            Mời bạn chọn hệ và hạng để tiếp tục
+          </Text>
+
+          {/* Phần Chọn Hệ */}
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Chọn hệ đào tạo</Text>
+            {heOptions.map(option => {
+              const isSelected = selectedHe === option.value;
+              return (
+                <TouchableOpacity
+                  key={option.value} // Thêm key prop cho mỗi phần tử trong map
+                  style={[
+                    styles.optionRow,
+                    commonStyles.cardShadow,
+                    isSelected && styles.optionRowSelected,
+                  ]}
+                  onPress={() => setSelectedHe(option.value)}
+                  activeOpacity={0.8}>
+                  <Text
+                    style={[
+                      styles.optionText,
+                      isSelected && styles.optionTextSelected,
+                    ]}>
+                    {option.label}
+                  </Text>
+                  <View
+                    style={[
+                      commonStyles.radioCircle,
+                      isSelected
+                        ? commonStyles.radioSelected
+                        : commonStyles.radioUnselected,
+                    ]}>
+                    {isSelected && (
+                      <Ionicons name="checkmark" size={18} color="#fff" />
+                    )}
+                  </View>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+          {/* Nút Bắt Đầu Học */}
+          <TouchableOpacity
+            style={[
+              commonStyles.startButton,
+              commonStyles.cardShadow,
+              !isButtonEnabled && commonStyles.startButtonDisabled,
+            ]}
+            onPress={handleNext}
+            disabled={!isButtonEnabled}
+            activeOpacity={0.8}>
+            <Text style={commonStyles.startButtonText}>Tiếp tục</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: COLORS.lightGray, // Nền chính sạch sẽ
+  },
+  centeringWrapper: {
+    flex: 1,
+    justifyContent: 'center', // Căn giữa dọc
+    paddingHorizontal: 20, // Padding ngang
+    alignItems: 'center',
+  },
+  container: {
+    width: '100%',
+  },
+  welcomeTitle: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: COLORS.textPrimary,
+    textAlign: 'center',
+    marginBottom: 8,
+  },
+  welcomeSubtitle: {
+    fontSize: 16,
+    color: COLORS.textSecondary,
+    textAlign: 'center',
+    marginBottom: 40, // Tăng khoảng cách dưới chào mừng
+  },
+  section: {
+    marginBottom: 30,
+  },
+  sectionTitle: {
+    fontSize: 17,
+    fontWeight: '600', // Semi-bold
+    color: COLORS.textPrimary,
+    marginBottom: 15,
+  },
+  optionRow: {
+    backgroundColor: COLORS.white, // Nền trắng cho các lựa chọn
+    paddingVertical: 18, // Tăng padding dọc
+    paddingHorizontal: 20, // Tăng padding ngang
+    borderRadius: 12, // Bo góc nhiều hơn
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 15,
+    borderWidth: 1,
+    borderColor: COLORS.mediumGray, // Viền mặc định
+  },
+  optionRowSelected: {
+    borderColor: COLORS.primary, // Viền màu chính khi chọn
+    backgroundColor: '#EBF8FF', // Nền xanh rất nhạt khi chọn (tùy chọn)
+  },
+  optionText: {
+    fontSize: 16,
+    color: COLORS.textPrimary,
+    fontWeight: '500', // Medium weight
+  },
+  optionTextSelected: {
+    color: COLORS.primary, // Đổi màu text khi chọn (tùy chọn)
+    fontWeight: '600',
+  },
+  // Icon color helper
+  primaryColor: {color: COLORS.primary},
+  iconColor: {color: COLORS.darkGray},
+});
