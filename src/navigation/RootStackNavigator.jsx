@@ -1,11 +1,10 @@
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import React, {useEffect, useState} from 'react';
 import {ActivityIndicator, Platform} from 'react-native';
-// import {hasOnboarded} from '../storage';
 import OnboardingNavigator from './OnboardingNavigator';
 import AppNavigator from './AppNavigator';
 import { hasOnboarded } from '../storage';
-// import AuthStackNavigator from './AuthStackNavigator';
+import AuthStackNavigator from './AuthStackNavigator';
 
 const RootStack = createNativeStackNavigator();
 
@@ -22,6 +21,7 @@ const RootStackNavigator = () => {
     init();
   }, []);
 
+  if (!ready) return <ActivityIndicator size="large" style={{flex: 1}} />;
   return (
     <RootStack.Navigator
       screenOptions={{
@@ -33,7 +33,7 @@ const RootStackNavigator = () => {
         <RootStack.Screen name="Onboarding" component={OnboardingNavigator} />
       )}
       <RootStack.Screen name="Main" component={AppNavigator} />
-      {/* <RootStack.Screen name="Auth" component={AuthStackNavigator} /> */}
+      <RootStack.Screen name="Auth" component={AuthStackNavigator} />
     </RootStack.Navigator>
   );
 };

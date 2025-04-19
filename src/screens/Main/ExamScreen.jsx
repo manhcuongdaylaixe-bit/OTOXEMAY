@@ -1,5 +1,5 @@
 import React from 'react';
-import {Alert, StatusBar, StyleSheet, Text, View} from 'react-native';
+import {Alert, Button, StatusBar, StyleSheet, Text, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {COLORS} from '../../utils/constants';
 
@@ -35,7 +35,7 @@ const ExamScreen = ({navigation}) => {
           )}
           keyExtractor={item => item._id}
         /> */}
-        {/* <Button onPress={handleExam} title="Làm bài thi" /> */}
+        <Button onPress={handleExam} title="Làm bài thi" />
       </View>
     </SafeAreaView>
   );

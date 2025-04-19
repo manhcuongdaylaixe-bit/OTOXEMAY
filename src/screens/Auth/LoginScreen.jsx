@@ -22,8 +22,7 @@ import {
 } from '../../services/authService';
 import {COLORS} from '../../utils/constants';
 
-// --------------------------
-// import Icon from 'react-native-vector-icons/MaterialCommunityIcons'; // Bỏ comment nếu dùng icon
+import Ionicons from 'react-native-vector-icons/Ionicons';
 const placeholderTextColor = 'rgba(8, 41, 98, 0.50)';
 
 // --- Định nghĩa Schema Validation bằng Zod ---
@@ -193,11 +192,11 @@ const LoginScreen = ({navigation, route}) => {
                 style={styles.eyeIcon}
                 hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
                 onPress={() => setIsPasswordVisible(!isPasswordVisible)}>
-                {/* {isPasswordVisible ? (
-                  <EyeOpenIcon width={20} height={20} />
+                {isPasswordVisible ? (
+                  <Ionicons name="eye-outline" size={20} />
                 ) : (
-                  <EyeCloseIcon width={20} height={20} />
-                )} */}
+                  <Ionicons name="eye-off-outline" size={20} />
+                )}
               </TouchableOpacity>
             </View>
             {/* Hiển thị lỗi Password từ RHF */}
@@ -343,18 +342,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     alignSelf: 'center',
-  },
-  checkbox: {
-    borderRadius: 30,
-    border: '0.2px solid #2B98BA',
-    backgroundColor: 'red',
-  },
-  checkboxContainer: {flexDirection: 'row', alignItems: 'center'},
-  checkboxLabel: {marginLeft: 8, fontSize: 14, color: '#082962'},
-  forgotPasswordText: {
-    fontSize: 14,
-    color: COLORS.primary,
-    fontWeight: '400',
   },
   loginButton: {
     borderRadius: 30,

@@ -12,16 +12,13 @@ import {
   Platform, // Thêm Platform
   Image, // Thêm Image (mặc dù không dùng ở đây nhưng để giống import)
 } from 'react-native';
-import CheckBox from '@react-native-community/checkbox';
 import {useForm, Controller} from 'react-hook-form';
 import {z} from 'zod';
 import {zodResolver} from '@hookform/resolvers/zod';
-// --- Sử dụng lại Icon từ LoginScreen ---
+
 import {COLORS} from '../../utils/constants';
 import {signUpWithEmailPassword} from '../../services/authService';
-// ------------------------------------
-
-// --- Lấy placeholderTextColor từ LoginScreen ---
+import Ionicons from 'react-native-vector-icons/Ionicons';
 const placeholderTextColor = 'rgba(8, 41, 98, 0.50)';
 // -------------------------------------------
 
@@ -210,11 +207,11 @@ const RegistrationScreen = ({navigation}) => {
                 style={styles.eyeIcon}
                 hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
                 onPress={() => setIsPasswordVisible(!isPasswordVisible)}>
-                {/* {isPasswordVisible ? (
-                  <EyeOpenIcon width={20} height={20} />
+                {isPasswordVisible ? (
+                  <Ionicons name="eye-outline" size={20} />
                 ) : (
-                  <EyeCloseIcon width={20} height={20} />
-                )} */}
+                  <Ionicons name="eye-off-outline" size={20} />
+                )}
               </TouchableOpacity>
             </View>
             {errors.password && (
@@ -255,9 +252,9 @@ const RegistrationScreen = ({navigation}) => {
                   setIsConfirmPasswordVisible(!isConfirmPasswordVisible)
                 }>
                 {isConfirmPasswordVisible ? (
-                  <EyeOpenIcon width={20} height={20} />
+                  <Ionicons name="eye-outline" size={20} />
                 ) : (
-                  <EyeCloseIcon width={20} height={20} />
+                  <Ionicons name="eye-off-outline" size={20} />
                 )}
               </TouchableOpacity>
             </View>
@@ -390,21 +387,6 @@ const styles = StyleSheet.create({
   eyeIcon: {
     position: 'absolute',
     right: 20,
-  },
-  // --- Styles cho Checkbox Row (MỚI - cần tinh chỉnh) ---
-  checkboxWrapper: {
-    flexDirection: 'row',
-    alignItems: 'center', // Căn giữa checkbox và text
-    width: '100%',
-    marginBottom: 5, // Khoảng cách dưới trước khi hiển thị lỗi (nếu có)
-    // paddingHorizontal: 5, // Thêm padding nếu cần
-  },
-  checkbox: {
-    // React Native Community Checkbox có thể khó style trực tiếp kích thước
-    // Dùng transform để thay đổi kích thước nếu cần
-    transform: [{scaleX: 0.9}, {scaleY: 0.9}], // Thu nhỏ một chút
-    marginRight: 5, // Khoảng cách phải với text
-    marginLeft: -5, // Kéo sát lề trái hơn một chút
   },
   agreeLabel: {
     flex: 1, // Để text chiếm không gian còn lại
