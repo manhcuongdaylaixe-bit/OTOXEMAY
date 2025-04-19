@@ -6,6 +6,7 @@ import ExamScreen from '../screens/Main/ExamScreen';
 import LookupScreen from '../screens/Main/LookupScreen';
 import NewsScreen from '../screens/Main/NewsScreen';
 import ProfileScreen from '../screens/Main/ProfileScreen';
+import { COLORS } from '../utils/constants';
 const Tab = createBottomTabNavigator();
 
 export default function AppNavigator() {
@@ -38,7 +39,7 @@ export default function AppNavigator() {
           // Trả về component Icon
           return <Ionicons name={iconName} size={size} color={color} />;
         },
-        tabBarActiveTintColor: 'tomato', // Màu khi active
+        tabBarActiveTintColor: COLORS.primary, // Màu khi active
         tabBarInactiveTintColor: 'gray', // Màu khi inactive
         headerShown: false, // Tùy chọn: ẩn header nếu muốn
       })}>
