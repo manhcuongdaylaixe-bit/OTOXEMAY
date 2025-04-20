@@ -8,7 +8,8 @@
     "pod": "npx pod-install ios",
     "lint": "eslint .",
     "start": "react-native start",
-    "test": "jest"
+    "test": "jest",
+    "generate": "npx react-native generate-bootsplash ./src/assets/logo.png --platforms=android,ios --logo-width=150 --assets-output=assets/bootsplash --flavor=main"
   },
   "dependencies": {
     "react": "19.0.0",
@@ -26,7 +27,8 @@
     "@hookform/resolvers": "^5.0.1",
     "react-native-fs": "^2.20.0",
     "realm": "^20.1.0",
-    "@realm/react": "^0.11.0"
+    "@realm/react": "^0.11.0",
+    "react-native-bootsplash": "^6.3.5"
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",

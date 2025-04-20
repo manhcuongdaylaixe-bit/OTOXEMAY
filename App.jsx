@@ -5,6 +5,7 @@ import {RealmProvider} from '@realm/react';
 import schemas from './src/realm/schema';
 import {ActivityIndicator} from 'react-native';
 import RootStackNavigator from './src/navigation/RootStackNavigator';
+import BootSplash from 'react-native-bootsplash';
 
 export default function App() {
   const [realmReady, setRealmReady] = useState(false);
@@ -25,7 +26,10 @@ export default function App() {
   }
   return (
     <RealmProvider path={realmPath} schemaVersion={1} schema={schemas}>
-      <NavigationContainer>
+      <NavigationContainer
+        onReady={() => {
+          BootSplash.hide();
+        }}>
         <RootStackNavigator />
       </NavigationContainer>
     </RealmProvider>

@@ -9,10 +9,12 @@
 /* Begin PBXBuildFile section */
 		0C80B921A6F3F58F76C31292 /* libPods-OnThiGPLX.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 5DCACB8F33CDC322A6C60F78 /* libPods-OnThiGPLX.a */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
+		3CF5BBE23C954A33AD837947 /* BootSplash.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 4873A5543C304D1291FF2B16 /* BootSplash.storyboard */; };
 		629F4104910BEF4A315A4453 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */; };
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
 		AE7C3BA42DB3A60A0090777C /* data.realm in Resources */ = {isa = PBXBuildFile; fileRef = AE7C3BA32DB3A60A0090777C /* data.realm */; };
+		B37AF90718834BEF95F8C2D1 /* Colors.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 24450CA7568849FCB72121FE /* Colors.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -20,7 +22,9 @@
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = OnThiGPLX/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = OnThiGPLX/Info.plist; sourceTree = "<group>"; };
 		13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = PrivacyInfo.xcprivacy; path = OnThiGPLX/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		24450CA7568849FCB72121FE /* Colors.xcassets */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = folder.assetcatalog; name = Colors.xcassets; path = OnThiGPLX/Colors.xcassets; sourceTree = "<group>"; };
 		3B4392A12AC88292D35C810B /* Pods-OnThiGPLX.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-OnThiGPLX.debug.xcconfig"; path = "Target Support Files/Pods-OnThiGPLX/Pods-OnThiGPLX.debug.xcconfig"; sourceTree = "<group>"; };
+		4873A5543C304D1291FF2B16 /* BootSplash.storyboard */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = file.storyboard; name = BootSplash.storyboard; path = OnThiGPLX/BootSplash.storyboard; sourceTree = "<group>"; };
 		5709B34CF0A7D63546082F79 /* Pods-OnThiGPLX.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-OnThiGPLX.release.xcconfig"; path = "Target Support Files/Pods-OnThiGPLX/Pods-OnThiGPLX.release.xcconfig"; sourceTree = "<group>"; };
 		5DCACB8F33CDC322A6C60F78 /* libPods-OnThiGPLX.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-OnThiGPLX.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = OnThiGPLX/AppDelegate.swift; sourceTree = "<group>"; };
@@ -49,6 +53,8 @@
 				13B07FB61A68108700A75B9A /* Info.plist */,
 				81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */,
 				13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */,
+				24450CA7568849FCB72121FE /* Colors.xcassets */,
+				4873A5543C304D1291FF2B16 /* BootSplash.storyboard */,
 			);
 			name = OnThiGPLX;
 			sourceTree = "<group>";
@@ -165,6 +171,8 @@
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
 				629F4104910BEF4A315A4453 /* PrivacyInfo.xcprivacy in Resources */,
 				AE7C3BA42DB3A60A0090777C /* data.realm in Resources */,
+				3CF5BBE23C954A33AD837947 /* BootSplash.storyboard in Resources */,
+				B37AF90718834BEF95F8C2D1 /* Colors.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
