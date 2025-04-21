@@ -1,12 +1,12 @@
-import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import React from 'react';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import CoursesScreen from '../screens/Main/CoursesScreen';
-import ExamScreen from '../screens/Main/ExamScreen';
 import LookupScreen from '../screens/Main/LookupScreen';
 import NewsScreen from '../screens/Main/NewsScreen';
 import ProfileScreen from '../screens/Main/ProfileScreen';
-import {COLORS} from '../utils/constants';
+import { COLORS } from '../utils/constants';
+import ExamStackNavigator from './ExamStack/ExamStackNavigator';
 const Tab = createBottomTabNavigator();
 
 export default function AppNavigator() {
@@ -50,7 +50,7 @@ export default function AppNavigator() {
       />
       <Tab.Screen
         name="exam"
-        component={ExamScreen}
+        component={ExamStackNavigator}
         options={{tabBarLabel: 'Ôn thi'}}
       />
       <Tab.Screen

@@ -1,15 +1,15 @@
 import {createMaterialTopTabNavigator} from '@react-navigation/material-top-tabs';
 import DetailPage from '../components/DetailPage';
 
-const Tab = createMaterialTopTabNavigator();
+const TopTab = createMaterialTopTabNavigator();
 
-const DetailTopTabNavigator = () => {
+const TopTabNavigator = () => {
   return (
-    <Tab.Navigator tabBarPosition="top">
-      <Tab.Screen name="Home" component={DetailPage} />
-      <Tab.Screen name="Profile" component={DetailPage} />
-    </Tab.Navigator>
+    <TopTab.Navigator tabBarPosition="top" initialRouteName="bienBaoCam">
+      <TopTab.Screen name="bienBaoCam" component={DetailPage} />
+      <TopTab.Screen name="bienBaoNguyHiem" component={DetailPage} />
+    </TopTab.Navigator>
   );
 };
 
-export default DetailTopTabNavigator;
+export default TopTabNavigator;

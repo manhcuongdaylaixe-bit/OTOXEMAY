@@ -35,7 +35,6 @@ const RootStackNavigator = () => {
       )}
       <RootStack.Screen name="Main" component={AppNavigator} />
       <RootStack.Screen name="Auth" component={AuthStackNavigator} />
-      <RootStack.Screen name="DetailTabs" component={DetailTopTabNavigator} />
     </RootStack.Navigator>
   );
 };
