@@ -23,8 +23,7 @@ const DATA_FAKE = [
   {id: 14, title: '12312'},
 ];
 
-const DetailPage = ({itemTab}) => {
-  console.log('itemTab', itemTab);
+const DetailPage = () => {
   const renderDetailPage = ({item}) => {
     return (
       <View style={styles.container}>

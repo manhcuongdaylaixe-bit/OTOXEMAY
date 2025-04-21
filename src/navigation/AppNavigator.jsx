@@ -6,7 +6,7 @@ import ExamScreen from '../screens/Main/ExamScreen';
 import LookupScreen from '../screens/Main/LookupScreen';
 import NewsScreen from '../screens/Main/NewsScreen';
 import ProfileScreen from '../screens/Main/ProfileScreen';
-import { COLORS } from '../utils/constants';
+import {COLORS} from '../utils/constants';
 const Tab = createBottomTabNavigator();
 
 export default function AppNavigator() {

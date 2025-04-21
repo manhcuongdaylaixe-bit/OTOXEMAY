@@ -5,6 +5,7 @@ import OnboardingNavigator from './OnboardingNavigator';
 import AppNavigator from './AppNavigator';
 import { hasOnboarded } from '../storage';
 import AuthStackNavigator from './AuthStackNavigator';
+import DetailTopTabNavigator from './TopTabNavigator';
 
 const RootStack = createNativeStackNavigator();
 
@@ -34,6 +35,7 @@ const RootStackNavigator = () => {
       )}
       <RootStack.Screen name="Main" component={AppNavigator} />
       <RootStack.Screen name="Auth" component={AuthStackNavigator} />
+      <RootStack.Screen name="DetailTabs" component={DetailTopTabNavigator} />
     </RootStack.Navigator>
   );
 };
