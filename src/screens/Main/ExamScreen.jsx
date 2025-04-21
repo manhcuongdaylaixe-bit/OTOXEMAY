@@ -1,26 +1,36 @@
 import React from 'react';
-import {Alert, Button, FlatList, StatusBar, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {
+  Alert,
+  Button,
+  FlatList,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {COLORS} from '../../utils/constants';
 import {useObject, useQuery, useRealm} from '@realm/react';
-import { Question } from '../../realm/schema';
+import {Question} from '../../realm/schema';
 
 const ExamScreen = ({navigation}) => {
   const user = null;
   const questions = useQuery(Question);
   console.log('questions', questions.length);
   const handleExam = () => {
-    if (!user) {
-      navigation.navigate('Auth', {
-        screen: 'Login',
-        params: {
-          redirectTo: 'exam',
-        },
-      });
-      return;
-    }
-    //TODO: chuyển tới làm bài thi
-    Alert.alert('Login rồi');
+    // if (!user) {
+    //   navigation.navigate('Auth', {
+    //     screen: 'Login',
+    //     params: {
+    //       redirectTo: 'exam',
+    //     },
+    //   });
+    //   return;
+    // }
+    // //TODO: chuyển tới làm bài thi
+    // Alert.alert('Login rồi');
+    navigation.navigate('bienBaoTopTab');
   };
   return (
     <SafeAreaView style={styles.container}>
@@ -38,7 +48,7 @@ const ExamScreen = ({navigation}) => {
           )}
           keyExtractor={item => item._id}
         />
-        <Button onPress={handleExam} title="Làm bài thi" />
+        <Button onPress={handleExam} title="Biển báo" />
       </View>
     </SafeAreaView>
   );

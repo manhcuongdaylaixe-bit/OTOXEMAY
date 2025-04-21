@@ -1,12 +1,12 @@
 import {View, Text, FlatList, StyleSheet, Image} from 'react-native';
-import React from 'react';
-import { COLORS } from '../utils/constants';
+import React, {useRef} from 'react';
+import {COLORS} from '../utils/constants';
 
 const DATA_FAKE = [
   {
     id: 1,
     title:
-      '12312',
+      '22kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk',
   },
   {id: 2, title: '12312'},
   {id: 3, title: '12312'},
@@ -24,12 +24,13 @@ const DATA_FAKE = [
 ];
 
 const DetailPage = () => {
+  const flatListRef = useRef(null);
   const renderDetailPage = ({item}) => {
     return (
       <View style={styles.container}>
         <View style={styles.imageContainer}>
           <Image
-            source={require('../assets/BienBao/BienCam/P.124d.png')}
+            source={require('../assets/BienBao/BienCam/P.127a.png')}
             style={styles.imageStyle}
             resizeMode="contain"
           />
@@ -44,6 +45,7 @@ const DetailPage = () => {
   return (
     <View>
       <FlatList
+        nestedScrollEnabled={true}
         data={DATA_FAKE}
         key={item => item.id}
         renderItem={renderDetailPage}
@@ -58,6 +60,7 @@ const DetailPage = () => {
 
 const styles = StyleSheet.create({
   container: {
+    backgroundColor: COLORS.lightGray,
     flexDirection: 'row',
     minHeight: 100, // Hoặc đặt chiều cao tối thiểu nếu muốn
     width: '100%', // Chiếm toàn bộ chiều rộng nếu dùng trong FlatList
@@ -67,6 +70,8 @@ const styles = StyleSheet.create({
   },
   imageContainer: {
     flex: 0.25, // Chiếm 25% chiều rộng
+    height: 110,
+    alignSelf: 'center',
     // backgroundColor: 'green',
     justifyContent: 'center', // Căn giữa ảnh theo chiều dọc
     alignItems: 'center', // Căn giữa ảnh theo chiều ngang
