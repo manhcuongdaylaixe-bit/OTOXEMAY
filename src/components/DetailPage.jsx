@@ -1,30 +1,13 @@
 import {View, Text, FlatList, StyleSheet, Image} from 'react-native';
 import React, {useEffect, useRef, useState} from 'react';
 import {COLORS} from '../utils/constants';
+import ALL_SIGN_DATA from '~/data/sign.json';
+import IMAGE_MAP from '~/data/imageMap';
 
-const DATA_FAKE = [
-  {
-    id: 1,
-    title:
-      '22kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk',
-  },
-  {id: 2, title: '12312'},
-  {id: 3, title: '12312'},
-  {id: 4, title: '12312'},
-  {id: 5, title: '12312'},
-  {id: 6, title: '12312'},
-  {id: 7, title: '12312'},
-  {id: 8, title: '12312'},
-  {id: 9, title: '12312'},
-  {id: 10, title: '12312'},
-  {id: 11, title: '12312'},
-  {id: 12, title: '12312'},
-  {id: 13, title: '12312'},
-  {id: 14, title: '12312'},
-];
+const IMAGE_DEFAULT = require('~/assets/logo.png');
 
 const DetailPage = ({route}) => {
-  const { categoryKey } = route.params;
+  const {categoryKey} = route.params;
   const [signs, setSigns] = useState([]);
 
   useEffect(() => {
@@ -33,17 +16,19 @@ const DetailPage = ({route}) => {
   }, [categoryKey]);
 
   const renderDetailPage = ({item}) => {
+    const imageSource = IMAGE_MAP[item.img] || IMAGE_DEFAULT;
     return (
       <View style={styles.container}>
         <View style={styles.imageContainer}>
           <Image
-            source={require('../assets/BienBao/BienCam/P.127a.png')}
+            source={imageSource}
             style={styles.imageStyle}
             resizeMode="contain"
           />
         </View>
-        <View style={{flex: 0.75}}>
-          <Text style={styles.pageText}>{item.title}</Text>
+        <View style={styles.textContainer}>
+          <Text style={styles.pageText}>{item.name}</Text>
+          <Text style={styles.des}>{item.des}</Text>
         </View>
       </View>
     );
@@ -53,13 +38,14 @@ const DetailPage = ({route}) => {
     <View>
       <FlatList
         nestedScrollEnabled={true}
-        data={DATA_FAKE}
+        data={signs}
         key={item => item.id}
         renderItem={renderDetailPage}
-        showsVerticalScrollIndicator={false}
+        // showsVerticalScrollIndicator={false}
         initialNumToRender={10}
         maxToRenderPerBatch={10}
         windowSize={2}
+        bounces={false}
       />
     </View>
   );
@@ -74,7 +60,6 @@ const styles = StyleSheet.create({
     borderBottomWidth: 0.2,
     borderBottomColor: COLORS.darkGray,
     paddingVertical: 10,
-    paddingRight: 5,
   },
   imageContainer: {
     flex: 0.25, // Chiếm 25% chiều rộng
@@ -85,14 +70,23 @@ const styles = StyleSheet.create({
     alignItems: 'center', // Căn giữa ảnh theo chiều ngang
     padding: 5, // Thêm chút đệm xung quanh ảnh
   },
+  textContainer: {
+    flex: 0.75,
+    paddingRight: 10,
+    paddingLeft: 5,
+  },
   pageText: {
-    fontSize: 20,
+    fontSize: 16,
     fontWeight: 'bold',
   },
   imageStyle: {
     flex: 1,
     width: '100%', // Chiếm toàn bộ chiều rộng của cha
     height: '100%', // Chiếm toàn bộ chiều cao của cha
+  },
+  des: {
+    textAlign: 'justify',
+    fontSize: 13,
   },
 });
 
