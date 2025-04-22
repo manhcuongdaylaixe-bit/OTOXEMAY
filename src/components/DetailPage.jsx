@@ -1,5 +1,5 @@
 import {View, Text, FlatList, StyleSheet, Image} from 'react-native';
-import React, {useRef} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {COLORS} from '../utils/constants';
 
 const DATA_FAKE = [
@@ -23,8 +23,15 @@ const DATA_FAKE = [
   {id: 14, title: '12312'},
 ];
 
-const DetailPage = () => {
-  const flatListRef = useRef(null);
+const DetailPage = ({route}) => {
+  const { categoryKey } = route.params;
+  const [signs, setSigns] = useState([]);
+
+  useEffect(() => {
+    const relevantSigns = ALL_SIGN_DATA[categoryKey] || [];
+    setSigns(relevantSigns);
+  }, [categoryKey]);
+
   const renderDetailPage = ({item}) => {
     return (
       <View style={styles.container}>
