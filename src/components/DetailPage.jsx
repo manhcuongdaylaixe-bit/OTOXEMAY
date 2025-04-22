@@ -67,6 +67,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 0.2,
     borderBottomColor: COLORS.darkGray,
     paddingVertical: 10,
+    paddingRight: 5,
   },
   imageContainer: {
     flex: 0.25, // Chiếm 25% chiều rộng
