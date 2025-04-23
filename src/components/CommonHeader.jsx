@@ -1,0 +1,70 @@
+import React from 'react';
+import {View, Text, TouchableOpacity, StyleSheet} from 'react-native';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import { COLORS } from '~/utils/constants';
+
+const CommonHeader = ({
+  leftText = '',
+  onLeftPress,
+  centerContent = null, // có thể là chuỗi hoặc component
+  rightText = '',
+  onRightPress,
+}) => {
+  return (
+    <View style={styles.header}>
+      {onLeftPress ? (
+        <TouchableOpacity
+          onPress={onLeftPress}
+          hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
+          <Ionicons name="chevron-back-outline" size={16} color={COLORS.primary}/>
+        </TouchableOpacity>
+      ) : (
+        <Text style={styles.sideText}>{leftText}</Text>
+      )}
+
+      <View style={styles.centerContainer}>
+        {typeof centerContent === 'string' ? (
+          <Text style={styles.centerText}>{centerContent}</Text>
+        ) : (
+          centerContent
+        )}
+      </View>
+
+      {onRightPress ? (
+        <TouchableOpacity onPress={onRightPress}>
+          <Text style={styles.sideText}>{rightText}</Text>
+        </TouchableOpacity>
+      ) : (
+        <Text style={styles.sideText}>{rightText}</Text>
+      )}
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  header: {
+    paddingHorizontal: 16,
+    paddingVertical: 20,
+    backgroundColor: '#fff',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    // borderBottomColor: COLORS,
+    // borderBottomWidth: 0.2,
+  },
+  sideText: {
+    fontSize: 16,
+    color: '#007aff',
+  },
+  centerContainer: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  centerText: {
+    fontSize: 18,
+    fontWeight: '500',
+    color: '#333',
+  },
+});
+
+export default CommonHeader;

@@ -8,6 +8,8 @@ module.exports = {
         alias: {
           '~/assets': './src/assets',
           '~/data': './src/data',
+          '~/realm': './src/realm',
+          '~/utils': './src/utils',
         },
         extensions: ['.js', '.jsx', '.ts', '.tsx'],
       },

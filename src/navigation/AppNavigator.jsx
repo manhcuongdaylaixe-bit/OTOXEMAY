@@ -1,15 +1,24 @@
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import React from 'react';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import CoursesScreen from '../screens/Main/CoursesScreen';
 import LookupScreen from '../screens/Main/LookupScreen';
 import NewsScreen from '../screens/Main/NewsScreen';
 import ProfileScreen from '../screens/Main/ProfileScreen';
-import { COLORS } from '../utils/constants';
+import {COLORS} from '../utils/constants';
 import ExamStackNavigator from './ExamStack/ExamStackNavigator';
 const Tab = createBottomTabNavigator();
 
 export default function AppNavigator() {
+  // Hàm xác định có nên ẩn bottom tab không
+  const getTabBarStyle = route => {
+    const routeName = getFocusedRouteNameFromRoute(route) ?? 'ExamScreen';
+
+    if (['ExamScreen'].includes(routeName)) {
+      return {display: 'none'};
+    }
+    return null;
+  };
   return (
     <Tab.Navigator
       screenOptions={({route}) => ({
@@ -42,6 +51,7 @@ export default function AppNavigator() {
         tabBarActiveTintColor: COLORS.primary, // Màu khi active
         tabBarInactiveTintColor: 'gray', // Màu khi inactive
         headerShown: false, // Tùy chọn: ẩn header nếu muốn
+        tabBarStyle: getTabBarStyle(route),
       })}>
       <Tab.Screen
         name="course"
@@ -51,7 +61,7 @@ export default function AppNavigator() {
       <Tab.Screen
         name="exam"
         component={ExamStackNavigator}
-        options={{tabBarLabel: 'Ôn thi'}}
+        options={{tabBarLabel: 'Ôn - Thi'}}
       />
       <Tab.Screen
         name="lookup"
