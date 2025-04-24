@@ -12,6 +12,9 @@ function ExamStackNavigator() {
       <Tab2Stack.Screen
         name="MainTabExamScreen"
         component={MainTabExamScreen}
+        options={{
+          headerShown: false
+        }}
       />
       <Tab2Stack.Screen
         name="ExamScreen"

@@ -9,6 +9,7 @@ import CommonHeader from '@components/CommonHeader';
 import ConfirmExitModal from '@components/ConfirmExitModal';
 import CountdownTimer from '@components/CountdownTimer';
 import {TYPE_FINISH_EXAM} from '@data/Exam';
+import {useFocusEffect} from '@react-navigation/native';
 
 const questions = [
   {
@@ -20,6 +21,14 @@ const questions = [
   },
   {
     id: 'q2',
+    question:
+      'Theo tín hiệu đèn, xe nào được quyền đi là đúng quy tắc giao thông?',
+    image: 'https://your-image-url.jpg',
+    choices: ['Xe khách, mô tô.', 'Xe con, xe tải.', 'Xe tải, mô tô.'],
+    mustPass: true,
+  },
+  {
+    id: 'q3',
     question:
       'Theo tín hiệu đèn, xe nào được quyền đi là đúng quy tắc giao thông?',
     image: 'https://your-image-url.jpg',
@@ -57,12 +66,13 @@ const ExamScreen = ({navigation}) => {
       [questionId]: answer,
     }));
   };
+  console.log('currentPage', currentPage);
 
-  useEffect(() => {
-    if (bookmark) {
-      //TODO: update bookmark db for question
-    }
-  }, [bookmark]);
+  // useEffect(() => {
+  //   if (bookmark) {
+  //     //TODO: update bookmark db for question
+  //   }
+  // }, [bookmark]);
 
   //Check hết thời gian làm bài thi
   useEffect(() => {
@@ -82,15 +92,17 @@ const ExamScreen = ({navigation}) => {
   //Check hành động vuốt trở lại
   useFocusEffect(
     useCallback(() => {
-      BackHandler.addEventListener('hardwareBackPress', handleLeftExam);
+      const subcribe = BackHandler.addEventListener(
+        'hardwareBackPress',
+        handleLeftExam,
+      );
       return () => {
-        BackHandler.removeEventListener('hardwareBackPress', handleLeftExam);
+        subcribe.remove();
       };
     }, []),
   );
 
   const goToPage = page => {
-    if (!page) return;
     if (pagerRef.current && page >= 0 && page < questions.length) {
       pagerRef.current?.setPage(page);
     }
@@ -151,25 +163,24 @@ const ExamScreen = ({navigation}) => {
       />
 
       {/* Modal khi thoát bên phải */}
-      {/* <ConfirmExitModal
+      <ConfirmExitModal
         visible={showExitRightModal}
         onSubmit={onSubmitRight}
         onResume={onResume}
         unansweredCount={totalQuestions - Object.keys(answers).length}
-      /> */}
-      <View>
-        {/* Header */}
-        <CommonHeader
-          onLeftPress={handleLeftExam}
-          centerContent={
-            <CountdownTimer timerRef={timerRef} durationInMinutes={5} />
-          }
-          rightText="NỘP BÀI"
-          onRightPress={handleRightExam}
-        />
+      />
+      {/* Header */}
+      <CommonHeader
+        onLeftPress={handleLeftExam}
+        centerContent={
+          <CountdownTimer timerRef={timerRef} durationInMinutes={1} />
+        }
+        rightText="NỘP BÀI"
+        onRightPress={handleRightExam}
+      />
 
-        {/* Danh sách câu */}
-        <View style={styles.questionNumbers}>
+      {/* Danh sách câu */}
+      {/* <View style={styles.questionNumbers}>
           {questions.map((_, idx) => (
             <TouchableOpacity
               key={idx}
@@ -182,68 +193,67 @@ const ExamScreen = ({navigation}) => {
               <Text>{idx + 1}</Text>
             </TouchableOpacity>
           ))}
-        </View>
+        </View> */}
 
-        {/* Pager View */}
-        <PagerView
-          style={styles.pager}
-          initialPage={0}
-          ref={pagerRef}
-          onPageSelected={e => setCurrentPage(e.nativeEvent.position)}>
-          {questions.map((q, idx) => (
-            <View key={q.id} style={styles.page}>
-              <View
-                style={{flexDirection: 'row', justifyContent: 'space-between'}}>
-                <Text style={styles.questionText}>
-                  Câu {idx + 1}/{questions.length}{' '}
-                  {q?.mustPass && <Text>Câu điểm liệt</Text>}
-                </Text>
-                <TouchableOpacity
-                  onPress={() => setBookmark(!bookmark)}
-                  hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
-                  <Ionicons
-                    name={bookmark ? 'bookmark' : 'bookmark-outline'}
-                    size={18}
-                    color={bookmark ? 'yellow' : '#fff'}
-                  />
-                </TouchableOpacity>
-              </View>
-              <Text style={styles.questionContent}>{q.question}</Text>
-              {q.image && (
-                <Image
-                  source={{uri: q.image}}
-                  style={{width: '100%', height: 200, marginVertical: 10}}
-                  resizeMode="contain"
+      {/* Pager View */}
+      <PagerView
+        style={styles.pager}
+        initialPage={0}
+        ref={pagerRef}
+        onPageSelected={e => setCurrentPage(e.nativeEvent.position)}>
+        {questions.map((q, idx) => (
+          <View key={q.id} style={styles.page}>
+            <View
+              style={{flexDirection: 'row', justifyContent: 'space-between'}}>
+              <Text style={styles.questionText}>
+                Câu {idx + 1}/{questions.length}{' '}
+                {q?.mustPass && <Text>Câu điểm liệt</Text>}
+              </Text>
+              <TouchableOpacity
+                onPress={() => setBookmark(!bookmark)}
+                hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
+                <Ionicons
+                  name={bookmark ? 'bookmark' : 'bookmark-outline'}
+                  size={18}
+                  color={bookmark ? 'yellow' : '#fff'}
                 />
-              )}
-              {q.choices.map((choice, cIdx) => (
-                <TouchableOpacity
-                  key={cIdx}
-                  style={[
-                    styles.choice,
-                    answers[q.id] === choice && styles.choiceSelected,
-                  ]}
-                  onPress={handleAnswer(q.id, choice)}>
-                  <Text>{`${cIdx + 1}. ${choice}`}</Text>
-                </TouchableOpacity>
-              ))}
+              </TouchableOpacity>
             </View>
-          ))}
-        </PagerView>
+            <Text style={styles.questionContent}>{q.question}</Text>
+            {q.image && (
+              <Image
+                source={{uri: q.image}}
+                style={{width: '100%', height: 200, marginVertical: 10}}
+                resizeMode="contain"
+              />
+            )}
+            {q.choices.map((choice, cIdx) => (
+              <TouchableOpacity
+                key={cIdx}
+                style={[
+                  styles.choice,
+                  answers[q.id] === choice && styles.choiceSelected,
+                ]}
+                onPress={() => handleAnswer(q.id, choice)}>
+                <Text>{`${cIdx + 1}. ${choice}`}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        ))}
+      </PagerView>
 
-        {/* Thanh điều hướng */}
-        <View style={styles.navButtons}>
-          <TouchableOpacity
-            disabled={disabledPrevPage}
-            onPress={() => goToPage(currentPage - 1)}>
-            <Text>Prev</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            disabled={disabledNextPage}
-            onPress={() => goToPage(currentPage + 1)}>
-            <Text>Next</Text>
-          </TouchableOpacity>
-        </View>
+      {/* Thanh điều hướng */}
+      <View style={styles.navButtons}>
+        <TouchableOpacity
+          disabled={disabledPrevPage}
+          onPress={() => goToPage(currentPage - 1)}>
+          <Text>Prev</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          disabled={disabledNextPage}
+          onPress={() => goToPage(currentPage + 1)}>
+          <Text>Next</Text>
+        </TouchableOpacity>
       </View>
     </SafeAreaView>
   );

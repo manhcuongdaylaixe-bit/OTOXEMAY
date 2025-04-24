@@ -9,14 +9,14 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
-import {COLORS} from '../../utils/constants';
+import {COLORS} from '@utils/constants';
 import {useObject, useQuery, useRealm} from '@realm/react';
-import {Question} from '~/realm/schema';
+import { Question } from '../../realm/schema';
 
 export default function CoursesScreen({navigation}) {
   const questions = useQuery(Question);
   const handleGotoSign = () => {
-    navigation.navigate('ExamStackNavigator', {
+    navigation.navigate('exam', {
       screen: 'SignTopTab',
     });
   };

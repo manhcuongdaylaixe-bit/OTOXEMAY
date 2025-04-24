@@ -27,7 +27,7 @@ const DetailPage = ({route}) => {
           />
         </View>
         <View style={styles.textContainer}>
-          <Text style={styles.pageText}>{item.name}</Text>
+          <Text style={styles.pageText}>{item.img} - {item.name}</Text>
           <Text style={styles.des}>{item.des}</Text>
         </View>
       </View>
@@ -44,7 +44,7 @@ const DetailPage = ({route}) => {
         // showsVerticalScrollIndicator={false}
         initialNumToRender={10}
         maxToRenderPerBatch={10}
-        windowSize={2}
+        windowSize={7}
         bounces={false}
       />
     </View>
@@ -72,12 +72,14 @@ const styles = StyleSheet.create({
   },
   textContainer: {
     flex: 0.75,
+    alignSelf:'center',
     paddingRight: 10,
     paddingLeft: 5,
   },
   pageText: {
     fontSize: 16,
     fontWeight: 'bold',
+    marginBottom: 3,
   },
   imageStyle: {
     flex: 1,

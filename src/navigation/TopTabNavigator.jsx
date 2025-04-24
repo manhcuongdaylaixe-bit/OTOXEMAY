@@ -9,7 +9,7 @@ const TopTabNavigator = () => {
     <TopTab.Navigator
       tabBarPosition="top"
       screenOptions={{
-        tabBarLabelStyle: {fontSize: 14, fontWeight: 800},
+        tabBarLabelStyle: {fontSize: 13, fontWeight: 800},
         lazy: true,
         tabBarScrollEnabled: true,
       }}>

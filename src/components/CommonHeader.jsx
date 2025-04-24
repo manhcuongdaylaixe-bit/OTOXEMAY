@@ -49,15 +49,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    // borderBottomColor: COLORS,
-    // borderBottomWidth: 0.2,
+    borderBottomColor: COLORS.primaryLight,
+    borderBottomWidth: 0.2,
+    position: 'relative',
   },
   sideText: {
     fontSize: 16,
     color: '#007aff',
   },
+
   centerContainer: {
-    flex: 1,
+    position: 'absolute',
+    left: 0,
+    right: 0,
     alignItems: 'center',
   },
   centerText: {
