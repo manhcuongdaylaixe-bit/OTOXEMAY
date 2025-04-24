@@ -8,3 +8,9 @@ export const PAGES_DATA = [
   {id: 7, key: 'vachKeDuong', title: 'Vạch kẻ đường'},
   {id: 8, key: 'denTapLo', title: 'Đèn táp lô'},
 ];
+
+export const TYPE_FINISH_EXAM = {
+  DONE: 'done',
+  PENDING: 'pending',
+  CANCEL: 'cancel',
+};

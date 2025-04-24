@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useRef, useState} from 'react';
+import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {BackHandler, StatusBar, StyleSheet, Text, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {COLORS} from '../../utils/constants';
@@ -7,6 +7,8 @@ import PagerView from 'react-native-pager-view';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import CommonHeader from '~/components/CommonHeader';
 import ConfirmExitModal from '~/components/ConfirmExitModal';
+import CountdownTimer from '~/components/CountdownTimer';
+import {TYPE_FINISH_EXAM} from '~/data/Exam';
 
 const questions = [
   {
@@ -26,15 +28,27 @@ const questions = [
   },
 ];
 
+//TODO: Có 2 cách thoát bài thi:
+//1: Khi hết thời gian -> Show thông báo hết thời gian -> HIển thị màn hình kết quả
+//2: Khi chưa hết thời gian
+// -> Nếu đã làm hết -> HIển thị màn hình kết quả
+// -> Nếu chưa làm hết -> Hiển thị màn hình xác nhận còn ... câu chưa thực hiện -> HIển thị màn hình kết quả
+
 const ExamScreen = ({navigation}) => {
   const pagerRef = useRef(null);
+  const timerRef = useRef(null);
   const [currentPage, setCurrentPage] = useState(0);
   const [bookmark, setBookmark] = useState(false);
   const [answers, setAnswers] = useState({});
-  const [showExitModal, setShowExitModal] = useState(false);
+  const [showExitLeftModal, setShowExitLeftModal] = useState(false);
+  const [showExitRightModal, setShowExitRightModal] = useState(false);
 
   const disabledPrevPage = currentPage === 0;
   const disabledNextPage = currentPage === (questions?.length || 2) - 1;
+
+  const totalQuestions = useMemo(() => {
+    return questions.length;
+  }, [questions]);
 
   const handleAnswer = (questionId, answer) => {
     if (!questionId || !answer) return;
@@ -50,6 +64,31 @@ const ExamScreen = ({navigation}) => {
     }
   }, [bookmark]);
 
+  //Check hết thời gian làm bài thi
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const timeLeft = timerRef.current?.getRemainingTime?.();
+      if (timeLeft === 0) {
+        clearInterval(interval);
+        // Show modal hết thời gian
+        // Realm save user result
+        // navigation.replace('ExamResultScreen', { ... })
+      }
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  //Check hành động vuốt trở lại
+  useFocusEffect(
+    useCallback(() => {
+      BackHandler.addEventListener('hardwareBackPress', handleLeftExam);
+      return () => {
+        BackHandler.removeEventListener('hardwareBackPress', handleLeftExam);
+      };
+    }, []),
+  );
+
   const goToPage = page => {
     if (!page) return;
     if (pagerRef.current && page >= 0 && page < questions.length) {
@@ -57,47 +96,76 @@ const ExamScreen = ({navigation}) => {
     }
   };
 
-  const handleRightPress = () => {};
-
-
-  //Check exit exam
-  const handleBackPress = () => {
-    setShowExitModal(true);
-    return true; // chặn back mặc định
+  const handleLeftExam = () => {
+    setShowExitLeftModal(true);
   };
 
-  const confirmExit = () => {
-    setShowExitModal(false);
-    navigation.goBack();
+  const handleRightExam = () => {
+    setShowExitRightModal(true);
   };
 
-  const cancelExit = () => {
-    setShowExitModal(false);
+  //Hủy bỏ bài thi
+  const onCancelLeft = () => {
+    setShowExitLeftModal(false);
+    // navigation.replace();
   };
 
-  useFocusEffect(
-    useCallback(() => {
-      BackHandler.addEventListener('hardwareBackPress', handleBackPress);
-      return () => {
-        BackHandler.removeEventListener('hardwareBackPress', handleBackPress);
-      };
-    }, [])
-  );
+  //Tạm dừng bài thi
+  const onPendingLeft = () => {
+    setShowExitLeftModal(false);
+    // Realm save user result
+    // -> thay màn hình bằng màn bộ đề thi
+    // navigation.replace();
+  };
+
+  //Tiếp tục bài thi
+  const onResume = () => {
+    setShowExitLeftModal(false);
+  };
+
+  //Hoàn thành bài thi
+  const onSubmitRight = () => {
+    const answeredCount = Object.keys(answers).length;
+
+    setShowExitRightModal(false);
+    // -> lưu kết quả bài thi của user
+    // -> thay màn hình bằng màn kết quả
+    // Realm save user result
+    // navigation.replace('ExamResultScreen', { ... })
+  };
+
+  //Cần 2 modal:
+  // thoát bên trái: cần 3 callback
+  // nộp bài bên phải: cần 2 callback
+
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.lightGray} />
+
+      {/* Modal khi thoát bên trái */}
       <ConfirmExitModal
-        visible={showExitModal}
-        onConfirm={confirmExit}
-        onCancel={cancelExit}
+        visible={showExitLeftModal}
+        onCancel={onCancelLeft}
+        onPending={onPendingLeft}
+        onResume={onResume}
       />
+
+      {/* Modal khi thoát bên phải */}
+      {/* <ConfirmExitModal
+        visible={showExitRightModal}
+        onSubmit={onSubmitRight}
+        onResume={onResume}
+        unansweredCount={totalQuestions - Object.keys(answers).length}
+      /> */}
       <View>
         {/* Header */}
         <CommonHeader
-          onLeftPress={handleBackPress}
-          centerContent="17:46"
+          onLeftPress={handleLeftExam}
+          centerContent={
+            <CountdownTimer timerRef={timerRef} durationInMinutes={5} />
+          }
           rightText="NỘP BÀI"
-          onRightPress={handleRightPress}
+          onRightPress={handleRightExam}
         />
 
         {/* Danh sách câu */}
