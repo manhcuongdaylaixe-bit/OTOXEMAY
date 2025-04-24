@@ -6,12 +6,12 @@ module.exports = {
       {
         root: ['./src'],
         alias: {
-          '~/assets': './src/assets',
-          '~/data': './src/data',
-          '~/realm': './src/realm',
-          '~/utils': './src/utils',
+          '@components': './src/components',
+          '@screens': './src/screens',
+          '@utils': './src/utils',
+          '@assets': './src/assets',
+          '@data': './src/data',
         },
-        extensions: ['.js', '.jsx', '.ts', '.tsx'],
       },
     ],
   ],

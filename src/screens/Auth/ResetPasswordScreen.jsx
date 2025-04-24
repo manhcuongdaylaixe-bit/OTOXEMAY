@@ -14,7 +14,7 @@ import {
 import {useForm, Controller} from 'react-hook-form';
 import {zodResolver} from '@hookform/resolvers/zod';
 import {z} from 'zod';
-import {UI} from '~/utils/constants';
+import {UI} from '@utils/constants';
 
 // --- Placeholder Text Color ---
 const placeholderTextColor = 'rgba(8, 41, 98, 0.50)';

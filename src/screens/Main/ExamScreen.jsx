@@ -5,10 +5,10 @@ import {COLORS} from '../../utils/constants';
 import {ScrollView, TouchableOpacity, Button, Image} from 'react-native';
 import PagerView from 'react-native-pager-view';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import CommonHeader from '~/components/CommonHeader';
-import ConfirmExitModal from '~/components/ConfirmExitModal';
-import CountdownTimer from '~/components/CountdownTimer';
-import {TYPE_FINISH_EXAM} from '~/data/Exam';
+import CommonHeader from '@components/CommonHeader';
+import ConfirmExitModal from '@components/ConfirmExitModal';
+import CountdownTimer from '@components/CountdownTimer';
+import {TYPE_FINISH_EXAM} from '@data/Exam';
 
 const questions = [
   {

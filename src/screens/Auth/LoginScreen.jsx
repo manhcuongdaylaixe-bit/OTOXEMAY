@@ -15,7 +15,7 @@ import {
 import {zodResolver} from '@hookform/resolvers/zod';
 import {Controller, useForm} from 'react-hook-form';
 import {z} from 'zod';
-// import GoogleIcon from '~/assets/icons/google.png';
+// import GoogleIcon from '@assets/icons/google.png';
 import {
   signInWithEmailPassword,
   signInWithGoogle,
