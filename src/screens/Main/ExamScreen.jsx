@@ -6,10 +6,11 @@ import {ScrollView, TouchableOpacity, Button, Image} from 'react-native';
 import PagerView from 'react-native-pager-view';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import CommonHeader from '@components/CommonHeader';
-import ConfirmExitModal from '@components/ConfirmExitModal';
+import ConfirmExamRightModal from '@components/ConfirmExamRightModal';
 import CountdownTimer from '@components/CountdownTimer';
 import {TYPE_FINISH_EXAM} from '@data/Exam';
 import {useFocusEffect} from '@react-navigation/native';
+import ConfirmExamLeftModal from '@components/ConfirmExamLeftModal';
 
 const questions = [
   {
@@ -147,16 +148,12 @@ const ExamScreen = ({navigation}) => {
     // navigation.replace('ExamResultScreen', { ... })
   };
 
-  //Cần 2 modal:
-  // thoát bên trái: cần 3 callback
-  // nộp bài bên phải: cần 2 callback
-
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.lightGray} />
 
       {/* Modal khi thoát bên trái */}
-      <ConfirmExitModal
+      <ConfirmExamLeftModal
         visible={showExitLeftModal}
         onCancel={onCancelLeft}
         onPending={onPendingLeft}
@@ -164,12 +161,13 @@ const ExamScreen = ({navigation}) => {
       />
 
       {/* Modal khi thoát bên phải */}
-      <ConfirmExitModal
+      <ConfirmExamRightModal
         visible={showExitRightModal}
         onSubmit={onSubmitRight}
         onResume={onResume}
         unansweredCount={totalQuestions - Object.keys(answers).length}
       />
+
       {/* Header */}
       <CommonHeader
         onLeftPress={handleLeftExam}
@@ -181,20 +179,20 @@ const ExamScreen = ({navigation}) => {
       />
 
       {/* Danh sách câu */}
-      {/* <View style={styles.questionNumbers}>
-          {questions.map((_, idx) => (
-            <TouchableOpacity
-              key={idx}
-              style={[
-                styles.qNum,
-                currentPage === idx && styles.qNumActive,
-                answers[questions[idx].id] && styles.qNumAnswered,
-              ]}
-              onPress={() => goToPage(idx)}>
-              <Text>{idx + 1}</Text>
-            </TouchableOpacity>
-          ))}
-        </View> */}
+      <View style={styles.questionNumbers}>
+        {questions.map((_, idx) => (
+          <TouchableOpacity
+            key={idx}
+            style={[
+              styles.qNum,
+              currentPage === idx && styles.qNumActive,
+              answers[questions[idx].id] && styles.qNumAnswered,
+            ]}
+            onPress={() => goToPage(idx)}>
+            <Text>{idx + 1}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
 
       {/* Pager View */}
       <PagerView
@@ -225,7 +223,10 @@ const ExamScreen = ({navigation}) => {
             <ScrollView
               bounces={false}
               showsVerticalScrollIndicator={false}
-              style={{}}>
+              style={{
+                borderBottomLeftRadius: 10,
+                borderBottomRightRadius: 10,
+              }}>
               {q.image && (
                 <Image
                   source={{uri: q.image}}
@@ -310,10 +311,12 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.lightGray,
   },
   questionNumbers: {
+    flexDirection: 'row',
     paddingVertical: 5,
-    paddingHorizontal: 10,
-    borderBottomWidth: 1,
-    borderColor: '#ddd',
+    paddingRight: 5,
+    // paddingHorizontal: 10,
+    // borderBottomWidth: 1,
+    // borderColor: '#ddd',
   },
   qNum: {
     width: 30,

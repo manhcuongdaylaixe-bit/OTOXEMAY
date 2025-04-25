@@ -1,0 +1,90 @@
+import React from 'react';
+import {Modal, View, Text, TouchableOpacity, StyleSheet} from 'react-native';
+
+const ConfirmExamRightModal = ({
+  visible,
+  onSubmit,
+  onResume,
+  unansweredCount,
+}) => {
+  return (
+    <Modal
+      animationType="fade"
+      transparent={true}
+      visible={visible}
+      onRequestClose={onResume}>
+      <View style={styles.overlay}>
+        <View style={styles.modalContent}>
+          <Text style={styles.title}>Hoàn thành bài thi</Text>
+          {unansweredCount > 0 && (
+            <Text style={styles.message}>Bạn còn {unansweredCount} câu chưa làm</Text>
+          )}
+          <Text style={styles.message}>Bạn có muốn nộp bài thi không?</Text>
+
+          <View style={styles.buttons}>
+            <TouchableOpacity style={styles.cancelButton} onPress={onResume}>
+              <Text style={styles.cancelText}>Tiếp tục làm bài thi</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.confirmButton} onPress={onSubmit}>
+              <Text style={styles.confirmText}>Nộp bài</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </View>
+    </Modal>
+  );
+};
+
+export default ConfirmExamRightModal;
+
+const styles = StyleSheet.create({
+  overlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.4)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalContent: {
+    width: '80%',
+    padding: 20,
+    backgroundColor: '#fff',
+    borderRadius: 12,
+  },
+  title: {
+    fontSize: 18,
+    fontWeight: '600',
+    marginBottom: 10,
+    textAlign: 'center',
+  },
+  message: {
+    fontSize: 16,
+    marginBottom: 20,
+    textAlign: 'center',
+  },
+  buttons: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  cancelButton: {
+    padding: 10,
+    backgroundColor: '#eee',
+    borderRadius: 6,
+    flex: 1,
+    marginRight: 5,
+  },
+  confirmButton: {
+    padding: 10,
+    backgroundColor: '#f44',
+    borderRadius: 6,
+    flex: 1,
+    marginLeft: 5,
+  },
+  cancelText: {
+    textAlign: 'center',
+    color: '#333',
+  },
+  confirmText: {
+    textAlign: 'center',
+    color: '#fff',
+  },
+});

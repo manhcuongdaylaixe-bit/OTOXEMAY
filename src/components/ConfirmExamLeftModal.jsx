@@ -1,24 +1,27 @@
 import React from 'react';
 import {Modal, View, Text, TouchableOpacity, StyleSheet} from 'react-native';
 
-const ConfirmExitModal = ({visible, onConfirm, onCancel}) => {
+const ConfirmExamLeftModal = ({visible, onCancel, onPending, onResume}) => {
   return (
     <Modal
       animationType="fade"
       transparent={true}
       visible={visible}
-      onRequestClose={onCancel}>
+      onRequestClose={onResume}>
       <View style={styles.overlay}>
         <View style={styles.modalContent}>
           <Text style={styles.title}>Bạn đang rời bài thi</Text>
-          <Text style={styles.message}>Xác nhận rời khỏi và bỏ bài thi?</Text>
+          <Text style={styles.message}>Xác nhận rời khỏi bài thi?</Text>
 
           <View style={styles.buttons}>
-            <TouchableOpacity style={styles.cancelButton} onPress={onCancel}>
-              <Text style={styles.cancelText}>Hủy</Text>
+            <TouchableOpacity style={styles.cancelButton} onPress={onResume}>
+              <Text style={styles.cancelText}>Tiếp tục làm bài thi</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.confirmButton} onPress={onConfirm}>
-              <Text style={styles.confirmText}>Xác nhận</Text>
+            <TouchableOpacity style={styles.pendingButton} onPress={onPending}>
+              <Text style={styles.confirmText}>Tạm dừng bài thi</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.confirmButton} onPress={onCancel}>
+              <Text style={styles.confirmText}>Bỏ bài thi</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -27,7 +30,7 @@ const ConfirmExitModal = ({visible, onConfirm, onCancel}) => {
   );
 };
 
-export default ConfirmExitModal;
+export default ConfirmExamLeftModal;
 
 const styles = StyleSheet.create({
   overlay: {
@@ -41,7 +44,6 @@ const styles = StyleSheet.create({
     padding: 20,
     backgroundColor: '#fff',
     borderRadius: 12,
-    elevation: 5,
   },
   title: {
     fontSize: 18,
@@ -55,8 +57,8 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   buttons: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    // flexDirection: 'row',
+    // justifyContent: 'space-between',
   },
   cancelButton: {
     padding: 10,
@@ -64,6 +66,11 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     flex: 1,
     marginRight: 5,
+  },
+  pendingButton: {
+    padding: 10,
+    backgroundColor: 'yellow',
+    borderRadius: 6,
   },
   confirmButton: {
     padding: 10,

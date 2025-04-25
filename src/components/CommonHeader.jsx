@@ -16,7 +16,7 @@ const CommonHeader = ({
         <TouchableOpacity
           onPress={onLeftPress}
           hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
-          <Ionicons name="chevron-back-outline" size={16} color={COLORS.primary}/>
+          <Ionicons name="chevron-back-outline" size={20} color={COLORS.primary}/>
         </TouchableOpacity>
       ) : (
         <Text style={styles.sideText}>{leftText}</Text>

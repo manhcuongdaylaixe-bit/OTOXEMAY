@@ -1,11 +1,10 @@
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import React, {useEffect, useState} from 'react';
 import {ActivityIndicator, Platform} from 'react-native';
-import OnboardingNavigator from './OnboardingNavigator';
+import {hasOnboarded} from '../storage';
 import AppNavigator from './AppNavigator';
-import { hasOnboarded } from '../storage';
 import AuthStackNavigator from './AuthStackNavigator';
-import DetailTopTabNavigator from './TopTabNavigator';
+import OnboardingNavigator from './OnboardingNavigator';
 
 const RootStack = createNativeStackNavigator();
 
