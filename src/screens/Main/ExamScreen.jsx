@@ -16,7 +16,6 @@ const questions = [
     id: 'q1',
     question:
       'Theo tín hiệu đèn, xe nào được quyền đi là đúng quy tắc giao thông?',
-    image: 'https://your-image-url.jpg',
     choices: ['Xe khách, mô tô.', 'Xe con, xe tải.', 'Xe tải, mô tô.'],
   },
   {
@@ -68,11 +67,28 @@ const ExamScreen = ({navigation}) => {
   };
   console.log('currentPage', currentPage);
 
-  // useEffect(() => {
-  //   if (bookmark) {
-  //     //TODO: update bookmark db for question
-  //   }
-  // }, [bookmark]);
+  // //Ẩn bottom tab
+  // useFocusEffect(
+  //   React.useCallback(() => {
+  //     navigation.getParent()?.setOptions({tabBarStyle: {display: 'none'}});
+
+  //     return () => {
+  //       navigation.getParent()?.setOptions({tabBarStyle: undefined});
+  //     };
+  //   }, []),
+  // );
+  //Check hành động vuốt trở lại (Android)
+  useFocusEffect(
+    useCallback(() => {
+      const subcribe = BackHandler.addEventListener(
+        'hardwareBackPress',
+        handleLeftExam,
+      );
+      return () => {
+        subcribe.remove();
+      };
+    }, []),
+  );
 
   //Check hết thời gian làm bài thi
   useEffect(() => {
@@ -88,19 +104,6 @@ const ExamScreen = ({navigation}) => {
 
     return () => clearInterval(interval);
   }, []);
-
-  //Check hành động vuốt trở lại
-  useFocusEffect(
-    useCallback(() => {
-      const subcribe = BackHandler.addEventListener(
-        'hardwareBackPress',
-        handleLeftExam,
-      );
-      return () => {
-        subcribe.remove();
-      };
-    }, []),
-  );
 
   const goToPage = page => {
     if (pagerRef.current && page >= 0 && page < questions.length) {
@@ -119,7 +122,7 @@ const ExamScreen = ({navigation}) => {
   //Hủy bỏ bài thi
   const onCancelLeft = () => {
     setShowExitLeftModal(false);
-    // navigation.replace();
+    navigation.replace('MainTabExamScreen');
   };
 
   //Tạm dừng bài thi
@@ -127,7 +130,7 @@ const ExamScreen = ({navigation}) => {
     setShowExitLeftModal(false);
     // Realm save user result
     // -> thay màn hình bằng màn bộ đề thi
-    // navigation.replace();
+    navigation.replace('MainTabExamScreen');
   };
 
   //Tiếp tục bài thi
@@ -137,8 +140,6 @@ const ExamScreen = ({navigation}) => {
 
   //Hoàn thành bài thi
   const onSubmitRight = () => {
-    const answeredCount = Object.keys(answers).length;
-
     setShowExitRightModal(false);
     // -> lưu kết quả bài thi của user
     // -> thay màn hình bằng màn kết quả
@@ -200,7 +201,8 @@ const ExamScreen = ({navigation}) => {
         style={styles.pager}
         initialPage={0}
         ref={pagerRef}
-        onPageSelected={e => setCurrentPage(e.nativeEvent.position)}>
+        onPageSelected={e => setCurrentPage(e.nativeEvent.position)}
+        offscreenPageLimit={3}>
         {questions.map((q, idx) => (
           <View key={q.id} style={styles.page}>
             <View
@@ -220,24 +222,49 @@ const ExamScreen = ({navigation}) => {
               </TouchableOpacity>
             </View>
             <Text style={styles.questionContent}>{q.question}</Text>
-            {q.image && (
-              <Image
-                source={{uri: q.image}}
-                style={{width: '100%', height: 200, marginVertical: 10}}
-                resizeMode="contain"
-              />
-            )}
-            {q.choices.map((choice, cIdx) => (
-              <TouchableOpacity
-                key={cIdx}
-                style={[
-                  styles.choice,
-                  answers[q.id] === choice && styles.choiceSelected,
-                ]}
-                onPress={() => handleAnswer(q.id, choice)}>
-                <Text>{`${cIdx + 1}. ${choice}`}</Text>
-              </TouchableOpacity>
-            ))}
+            <ScrollView
+              bounces={false}
+              showsVerticalScrollIndicator={false}
+              style={{}}>
+              {q.image && (
+                <Image
+                  source={{uri: q.image}}
+                  style={{width: '100%', height: 200, marginVertical: 10}}
+                  resizeMode="contain"
+                />
+              )}
+              {q.choices.map((choice, cIdx) => (
+                <TouchableOpacity
+                  key={cIdx}
+                  style={[
+                    styles.choice,
+                    answers[q.id] === choice && styles.choiceSelected,
+                  ]}
+                  onPress={() => handleAnswer(q.id, choice)}>
+                  <Text>{`${cIdx + 1}. ${choice}`}</Text>
+                </TouchableOpacity>
+              ))}
+              <Text>{'test'}</Text>
+              <Text>{'test'}</Text>
+              <Text>{'test'}</Text>
+              <Text>{'test'}</Text>
+              <Text>{'test'}</Text>
+              <Text>{'test'}</Text>
+              <Text>{'test'}</Text>
+              <Text>{'test'}</Text>
+              <Text>{'test'}</Text>
+              <Text>{'test'}</Text>
+              <Text>{'test'}</Text>
+              <Text>{'test'}</Text>
+              <Text>{'test'}</Text>
+              <Text>{'test'}</Text>
+              <Text>{'test'}</Text>
+              <Text>{'test'}</Text>
+              <Text>{'test'}</Text>
+              <Text>{'test'}</Text>
+              <Text>{'test'}</Text>
+              <Text>{'test'}</Text>
+            </ScrollView>
           </View>
         ))}
       </PagerView>
@@ -246,13 +273,31 @@ const ExamScreen = ({navigation}) => {
       <View style={styles.navButtons}>
         <TouchableOpacity
           disabled={disabledPrevPage}
-          onPress={() => goToPage(currentPage - 1)}>
-          <Text>Prev</Text>
+          onPress={() => goToPage(currentPage - 1)}
+          hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
+          style={{opacity: disabledPrevPage ? 0.2 : 1}}>
+          <Ionicons
+            name={
+              disabledPrevPage
+                ? 'arrow-back-circle-outline'
+                : 'arrow-back-circle'
+            }
+            size={38}
+          />
         </TouchableOpacity>
         <TouchableOpacity
           disabled={disabledNextPage}
-          onPress={() => goToPage(currentPage + 1)}>
-          <Text>Next</Text>
+          onPress={() => goToPage(currentPage + 1)}
+          hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
+          style={{opacity: disabledNextPage ? 0.2 : 1}}>
+          <Ionicons
+            name={
+              disabledNextPage
+                ? 'arrow-forward-circle-outline'
+                : 'arrow-forward-circle'
+            }
+            size={38}
+          />
         </TouchableOpacity>
       </View>
     </SafeAreaView>
@@ -294,9 +339,13 @@ const styles = StyleSheet.create({
   questionContent: {marginVertical: 8, fontSize: 15},
 
   navButtons: {
+    bottom: 0,
+    left: 0,
+    right: 0,
     flexDirection: 'row',
-    justifyContent: 'space-around',
-    padding: 10,
+    justifyContent: 'space-between',
+    paddingVertical: 10,
+    paddingHorizontal: 40,
   },
 });
 

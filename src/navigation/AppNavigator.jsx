@@ -7,20 +7,10 @@ import NewsScreen from '../screens/Main/NewsScreen';
 import ProfileScreen from '../screens/Main/ProfileScreen';
 import {COLORS} from '../utils/constants';
 import ExamStackNavigator from './ExamStack/ExamStackNavigator';
-import { getFocusedRouteNameFromRoute } from '@react-navigation/native';
+import {getFocusedRouteNameFromRoute} from '@react-navigation/native';
 const Tab = createBottomTabNavigator();
 
 export default function AppNavigator() {
-  // Hàm xác định có nên ẩn bottom tab không
-  const getTabBarStyle = route => {
-//     console.log('route', route)
-//     const routeName = getFocusedRouteNameFromRoute(route) ?? '';
-// console.log('routeName', routeName)
-    // if (['ExamScreen'].includes(routeName)) {
-    //   return {display: 'none'};
-    // }
-    return {display: 'block'};
-  };
   return (
     <Tab.Navigator
       screenOptions={({route}) => ({
@@ -53,7 +43,6 @@ export default function AppNavigator() {
         tabBarActiveTintColor: COLORS.primary, // Màu khi active
         tabBarInactiveTintColor: 'gray', // Màu khi inactive
         headerShown: false, // Tùy chọn: ẩn header nếu muốn
-        tabBarStyle: getTabBarStyle(route),
       })}>
       <Tab.Screen
         name="course"

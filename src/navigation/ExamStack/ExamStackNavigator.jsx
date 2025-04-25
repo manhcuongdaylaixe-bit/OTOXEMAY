@@ -22,6 +22,8 @@ function ExamStackNavigator() {
         options={{
           headerShown: false,
           gestureEnabled: false, // ✅ chặn swipe back (iOS)
+          presentation:'fullScreenModal',
+          animation:'ios_from_right'
         }}
       />
       <Tab2Stack.Screen
