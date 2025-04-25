@@ -12,13 +12,13 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import {COLORS} from '@utils/constants';
 import {useObject, useQuery, useRealm} from '@realm/react';
 import { Question } from '../../realm/schema';
+import { useNavigation } from '@react-navigation/native';
 
-export default function CoursesScreen({navigation}) {
+export default function CoursesScreen() {
   const questions = useQuery(Question);
+  const navigation = useNavigation();
   const handleGotoSign = () => {
-    navigation.navigate('exam', {
-      screen: 'SignTopTab',
-    });
+    navigation.navigate('SignTopTab');
   };
   return (
     <SafeAreaView style={styles.container}>

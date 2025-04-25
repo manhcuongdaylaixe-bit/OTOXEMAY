@@ -5,6 +5,8 @@ import {hasOnboarded} from '../storage';
 import AppNavigator from './AppNavigator';
 import AuthStackNavigator from './AuthStackNavigator';
 import OnboardingNavigator from './OnboardingNavigator';
+import ExamScreen from '@screens/Main/ExamScreen';
+import TopTabNavigator from './TopTabNavigator';
 
 const RootStack = createNativeStackNavigator();
 
@@ -33,6 +35,20 @@ const RootStackNavigator = () => {
         <RootStack.Screen name="Onboarding" component={OnboardingNavigator} />
       )}
       <RootStack.Screen name="Main" component={AppNavigator} />
+      <RootStack.Screen
+        name="ExamScreen"
+        component={ExamScreen}
+        options={{
+          headerShown: false,
+          gestureEnabled: false, // chặn swipe back (iOS)
+          animation: 'ios_from_right',
+        }}
+      />
+      <RootStack.Screen
+        name="SignTopTab"
+        component={TopTabNavigator}
+        options={{title: 'Biển Báo'}}
+      />
       <RootStack.Screen name="Auth" component={AuthStackNavigator} />
     </RootStack.Navigator>
   );
