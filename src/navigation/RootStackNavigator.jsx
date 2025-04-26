@@ -13,6 +13,7 @@ const RootStack = createNativeStackNavigator();
 const RootStackNavigator = () => {
   const [ready, setReady] = useState(false);
   const [onboarded, setOnboarded] = useState(false);
+  const animationScreen = Platform.OS === 'ios' ? 'ios_from_right' : 'slide_from_right';
 
   useEffect(() => {
     const init = () => {
@@ -28,8 +29,7 @@ const RootStackNavigator = () => {
     <RootStack.Navigator
       screenOptions={{
         headerShown: false,
-        animation:
-          Platform.OS === 'ios' ? 'ios_from_right' : 'slide_from_right',
+        animation: animationScreen,
       }}>
       {!onboarded && (
         <RootStack.Screen name="Onboarding" component={OnboardingNavigator} />
@@ -41,7 +41,7 @@ const RootStackNavigator = () => {
         options={{
           headerShown: false,
           gestureEnabled: false, // chặn swipe back (iOS)
-          animation: 'ios_from_right',
+          animation: animationScreen,
         }}
       />
       <RootStack.Screen
