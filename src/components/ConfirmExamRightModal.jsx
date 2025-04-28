@@ -1,5 +1,6 @@
 import React from 'react';
-import {Modal, View, Text, TouchableOpacity, StyleSheet} from 'react-native';
+import {View, Text, TouchableOpacity, StyleSheet} from 'react-native';
+import Modal from 'react-native-modal';
 
 const ConfirmExamRightModal = ({
   visible,
@@ -9,21 +10,26 @@ const ConfirmExamRightModal = ({
 }) => {
   return (
     <Modal
-      animationType="fade"
-      transparent={true}
-      visible={visible}
-      onRequestClose={onResume}>
+      animationIn="bounceIn"
+      animationOut="bounceOut"
+      customBackdrop={
+        <View style={{flex: 1, backgroundColor: 'rgba(0,0,0,0.4)'}} />
+      }
+      backdropTransitionOutTiming={0}
+      isVisible={visible}>
       <View style={styles.overlay}>
         <View style={styles.modalContent}>
           <Text style={styles.title}>Hoàn thành bài thi</Text>
           {unansweredCount > 0 && (
-            <Text style={styles.message}>Bạn còn {unansweredCount} câu chưa làm</Text>
+            <Text style={styles.message}>
+              Bạn còn {unansweredCount} câu chưa làm
+            </Text>
           )}
           <Text style={styles.message}>Bạn có muốn nộp bài thi không?</Text>
 
           <View style={styles.buttons}>
             <TouchableOpacity style={styles.cancelButton} onPress={onResume}>
-              <Text style={styles.cancelText}>Tiếp tục làm bài thi</Text>
+              <Text style={styles.cancelText}>Tiếp tục làm bài</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.confirmButton} onPress={onSubmit}>
               <Text style={styles.confirmText}>Nộp bài</Text>
@@ -40,7 +46,7 @@ export default ConfirmExamRightModal;
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.4)',
+
     justifyContent: 'center',
     alignItems: 'center',
   },

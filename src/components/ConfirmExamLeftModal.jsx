@@ -1,13 +1,17 @@
 import React from 'react';
-import {Modal, View, Text, TouchableOpacity, StyleSheet} from 'react-native';
+import {View, Text, TouchableOpacity, StyleSheet} from 'react-native';
+import Modal from 'react-native-modal';
 
 const ConfirmExamLeftModal = ({visible, onCancel, onPending, onResume}) => {
   return (
     <Modal
-      animationType="fade"
-      transparent={true}
-      visible={visible}
-      onRequestClose={onResume}>
+      animationIn="bounceIn"
+      animationOut="bounceOut"
+      customBackdrop={
+        <View style={{flex: 1, backgroundColor: 'rgba(0,0,0,0.4)'}} />
+      }
+      backdropTransitionOutTiming={0}
+      isVisible={visible}>
       <View style={styles.overlay}>
         <View style={styles.modalContent}>
           <Text style={styles.title}>Bạn đang rời bài thi</Text>
@@ -18,7 +22,7 @@ const ConfirmExamLeftModal = ({visible, onCancel, onPending, onResume}) => {
               <Text style={styles.cancelText}>Tiếp tục làm bài thi</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.pendingButton} onPress={onPending}>
-              <Text style={styles.confirmText}>Tạm dừng bài thi</Text>
+              <Text style={styles.pendingText}>Tạm dừng bài thi</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.confirmButton} onPress={onCancel}>
               <Text style={styles.confirmText}>Bỏ bài thi</Text>
@@ -35,7 +39,6 @@ export default ConfirmExamLeftModal;
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.4)',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -57,31 +60,32 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   buttons: {
-    // flexDirection: 'row',
-    // justifyContent: 'space-between',
+    flexDirection: 'column',
+    justifyContent: 'space-between',
+    gap: 10,
   },
   cancelButton: {
     padding: 10,
-    backgroundColor: '#eee',
+    backgroundColor: 'blue',
     borderRadius: 6,
-    flex: 1,
-    marginRight: 5,
   },
   pendingButton: {
     padding: 10,
-    backgroundColor: 'yellow',
+    backgroundColor: '#eee',
     borderRadius: 6,
   },
   confirmButton: {
     padding: 10,
     backgroundColor: '#f44',
     borderRadius: 6,
-    flex: 1,
-    marginLeft: 5,
   },
   cancelText: {
     textAlign: 'center',
-    color: '#333',
+    color: '#fff',
+  },
+  pendingText: {
+    textAlign: 'center',
+    color: 'black',
   },
   confirmText: {
     textAlign: 'center',

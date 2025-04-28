@@ -2,7 +2,13 @@ import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {BackHandler, StatusBar, StyleSheet, Text, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {COLORS} from '../../utils/constants';
-import {ScrollView, TouchableOpacity, Button, Image} from 'react-native';
+import {
+  ScrollView,
+  TouchableOpacity,
+  Button,
+  Image,
+  TouchableWithoutFeedback,
+} from 'react-native';
 import PagerView from 'react-native-pager-view';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import CommonHeader from '@components/CommonHeader';
@@ -90,10 +96,12 @@ const ExamScreen = () => {
 
   const handleLeftExam = () => {
     setShowExitLeftModal(true);
+    return true;
   };
 
   const handleRightExam = () => {
     setShowExitRightModal(true);
+    return true;
   };
 
   //Hủy bỏ bài thi
@@ -117,6 +125,7 @@ const ExamScreen = () => {
   //Tiếp tục bài thi
   const onResume = () => {
     setShowExitLeftModal(false);
+    setShowExitRightModal(false);
   };
 
   //Hoàn thành bài thi
@@ -125,16 +134,17 @@ const ExamScreen = () => {
     // -> lưu kết quả bài thi của user
     // -> thay màn hình bằng màn kết quả
     // Realm save user result
-    // navigation.replace('ExamResultScreen', { ... })
+    navigation.replace('Main', {
+      screen: 'exam',
+    });
   };
 
   const handleTimeUp = () => {
     console.log('⏰ Hết giờ!');
-    navigation.reset({
-      index: 0,
-      routes: [{ name: 'exam' }],
+    navigation.replace('Main', {
+      screen: 'exam',
     });
-  }
+  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -160,7 +170,7 @@ const ExamScreen = () => {
       <CommonHeader
         onLeftPress={handleLeftExam}
         centerContent={
-          <CountdownTimer timerRef={timerRef} durationInMinutes={0.2} onTimeUp={handleTimeUp}/>
+          <CountdownTimer durationInMinutes={0.5} onTimeUp={handleTimeUp} />
         }
         rightText="NỘP BÀI"
         onRightPress={handleRightExam}
@@ -201,9 +211,9 @@ const ExamScreen = () => {
                 onPress={() => setBookmark(!bookmark)}
                 hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
                 <Ionicons
-                  name={bookmark ? 'bookmark' : 'bookmark-outline'}
+                  name={bookmark ? 'flag' : 'flag-outline'}
                   size={18}
-                  color={bookmark ? 'yellow' : '#fff'}
+                  color={bookmark ? 'red' : 'black'}
                 />
               </TouchableOpacity>
             </View>
@@ -211,10 +221,12 @@ const ExamScreen = () => {
             <ScrollView
               bounces={false}
               showsVerticalScrollIndicator={false}
-              style={{
-                borderBottomLeftRadius: 10,
-                borderBottomRightRadius: 10,
-              }}>
+              style={
+                {
+                  // borderBottomLeftRadius: 10,
+                  // borderBottomRightRadius: 10,
+                }
+              }>
               {q.image && (
                 <Image
                   source={{uri: q.image}}
@@ -230,29 +242,11 @@ const ExamScreen = () => {
                     answers[q.id] === choice && styles.choiceSelected,
                   ]}
                   onPress={() => handleAnswer(q.id, choice)}>
-                  <Text>{`${cIdx + 1}. ${choice}`}</Text>
+                  <Text style={styles.textChoice}>{`${
+                    cIdx + 1
+                  }. ${choice}`}</Text>
                 </TouchableOpacity>
               ))}
-              <Text>{'test'}</Text>
-              <Text>{'test'}</Text>
-              <Text>{'test'}</Text>
-              <Text>{'test'}</Text>
-              <Text>{'test'}</Text>
-              <Text>{'test'}</Text>
-              <Text>{'test'}</Text>
-              <Text>{'test'}</Text>
-              <Text>{'test'}</Text>
-              <Text>{'test'}</Text>
-              <Text>{'test'}</Text>
-              <Text>{'test'}</Text>
-              <Text>{'test'}</Text>
-              <Text>{'test'}</Text>
-              <Text>{'test'}</Text>
-              <Text>{'test'}</Text>
-              <Text>{'test'}</Text>
-              <Text>{'test'}</Text>
-              <Text>{'test'}</Text>
-              <Text>{'test'}</Text>
             </ScrollView>
           </View>
         ))}
@@ -260,11 +254,10 @@ const ExamScreen = () => {
 
       {/* Thanh điều hướng */}
       <View style={styles.navButtons}>
-        <TouchableOpacity
+        <TouchableWithoutFeedback
           disabled={disabledPrevPage}
           onPress={() => goToPage(currentPage - 1)}
-          hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
-          style={{opacity: disabledPrevPage ? 0.2 : 1}}>
+          hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
           <Ionicons
             name={
               disabledPrevPage
@@ -273,12 +266,11 @@ const ExamScreen = () => {
             }
             size={38}
           />
-        </TouchableOpacity>
-        <TouchableOpacity
+        </TouchableWithoutFeedback>
+        <TouchableWithoutFeedback
           disabled={disabledNextPage}
           onPress={() => goToPage(currentPage + 1)}
-          hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
-          style={{opacity: disabledNextPage ? 0.2 : 1}}>
+          hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
           <Ionicons
             name={
               disabledNextPage
@@ -287,7 +279,7 @@ const ExamScreen = () => {
             }
             size={38}
           />
-        </TouchableOpacity>
+        </TouchableWithoutFeedback>
       </View>
     </SafeAreaView>
   );
@@ -302,9 +294,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     paddingVertical: 5,
     paddingRight: 5,
-    // paddingHorizontal: 10,
-    // borderBottomWidth: 1,
-    // borderColor: '#ddd',
   },
   qNum: {
     width: 30,
@@ -328,6 +317,14 @@ const styles = StyleSheet.create({
   page: {padding: 16},
   questionText: {fontSize: 16, fontWeight: 'bold'},
   questionContent: {marginVertical: 8, fontSize: 15},
+  choice: {
+    paddingVertical: 10,
+    marginVertical: 5,
+    // borderBottomWidth: 0.2,
+  },
+  textChoice: {
+    // marginLeft: 5,
+  },
 
   navButtons: {
     bottom: 0,

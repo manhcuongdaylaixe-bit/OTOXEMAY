@@ -1,23 +1,12 @@
-import React, {
-  useEffect,
-  useState,
-  useRef,
-  forwardRef,
-  useImperativeHandle,
-} from 'react';
-import {View, Text, AppState} from 'react-native';
+import React, {useEffect, useRef, useState} from 'react';
+import {AppState, Text, View} from 'react-native';
 
-const CountdownTimer = forwardRef(({durationInMinutes = 5, onTimeUp}, timerRef) => {
+const CountdownTimer = ({durationInMinutes = 5, onTimeUp}) => {
   const durationInSeconds = durationInMinutes * 60;
 
   const [remainingTime, setRemainingTime] = useState(durationInSeconds);
   const deadlineRef = useRef(Date.now() + durationInSeconds * 1000);
   const appState = useRef(AppState.currentState);
-
-  useImperativeHandle(timerRef, () => ({
-    getRemainingTime: () => remainingTime,
-    // isTimeUp: () => remainingTime === 0,
-  }));
 
   useEffect(() => {
     const tick = () => {
@@ -27,11 +16,6 @@ const CountdownTimer = forwardRef(({durationInMinutes = 5, onTimeUp}, timerRef) 
         Math.floor((deadlineRef.current - now) / 1000),
       );
       setRemainingTime(remaining);
-      console.log('remainingTime', remainingTime)
-      if (remainingTime === 0){
-        clearInterval(interval);
-        onTimeUp?.();
-      }
     };
 
     tick(); // Cập nhật ngay khi mount
@@ -54,6 +38,12 @@ const CountdownTimer = forwardRef(({durationInMinutes = 5, onTimeUp}, timerRef) 
     };
   }, []);
 
+  useEffect(() => {
+    if (remainingTime === 0) {
+      onTimeUp?.();
+    }
+  }, [remainingTime]);
+
   const minutes = String(Math.floor(remainingTime / 60)).padStart(2, '0');
   const seconds = String(remainingTime % 60).padStart(2, '0');
 
@@ -64,6 +54,6 @@ const CountdownTimer = forwardRef(({durationInMinutes = 5, onTimeUp}, timerRef) 
       </Text>
     </View>
   );
-});
+};
 
 export default CountdownTimer;
