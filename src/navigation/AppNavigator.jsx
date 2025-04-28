@@ -7,6 +7,7 @@ import LookupScreen from '../screens/Main/LookupScreen';
 import NewsScreen from '../screens/Main/NewsScreen';
 import ProfileScreen from '../screens/Main/ProfileScreen';
 import { COLORS } from '../utils/constants';
+import ExamStackNavigator from './ExamStack/ExamStackNavigator';
 const Tab = createBottomTabNavigator();
 
 export default function AppNavigator() {
@@ -50,7 +51,7 @@ export default function AppNavigator() {
       />
       <Tab.Screen
         name="exam"
-        component={MainTabExamScreen}
+        component={ExamStackNavigator}
         options={{tabBarLabel: 'Ôn - Thi'}}
       />
       <Tab.Screen

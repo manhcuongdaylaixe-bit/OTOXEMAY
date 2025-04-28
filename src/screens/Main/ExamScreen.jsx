@@ -9,7 +9,7 @@ import CommonHeader from '@components/CommonHeader';
 import ConfirmExamRightModal from '@components/ConfirmExamRightModal';
 import CountdownTimer from '@components/CountdownTimer';
 import {TYPE_FINISH_EXAM} from '@data/Exam';
-import {useFocusEffect} from '@react-navigation/native';
+import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import ConfirmExamLeftModal from '@components/ConfirmExamLeftModal';
 
 const questions = [
@@ -43,7 +43,8 @@ const questions = [
 // -> Nếu đã làm hết -> HIển thị màn hình kết quả
 // -> Nếu chưa làm hết -> Hiển thị màn hình xác nhận còn ... câu chưa thực hiện -> HIển thị màn hình kết quả
 
-const ExamScreen = ({navigation}) => {
+const ExamScreen = () => {
+  const navigation = useNavigation();
   const pagerRef = useRef(null);
   const timerRef = useRef(null);
   const [currentPage, setCurrentPage] = useState(0);
@@ -68,16 +69,6 @@ const ExamScreen = ({navigation}) => {
   };
   console.log('currentPage', currentPage);
 
-  // //Ẩn bottom tab
-  // useFocusEffect(
-  //   React.useCallback(() => {
-  //     navigation.getParent()?.setOptions({tabBarStyle: {display: 'none'}});
-
-  //     return () => {
-  //       navigation.getParent()?.setOptions({tabBarStyle: undefined});
-  //     };
-  //   }, []),
-  // );
   //Check hành động vuốt trở lại (Android)
   useFocusEffect(
     useCallback(() => {
@@ -90,21 +81,6 @@ const ExamScreen = ({navigation}) => {
       };
     }, []),
   );
-
-  //Check hết thời gian làm bài thi
-  useEffect(() => {
-    const interval = setInterval(() => {
-      const timeLeft = timerRef.current?.getRemainingTime?.();
-      if (timeLeft === 0) {
-        clearInterval(interval);
-        // Show modal hết thời gian
-        // Realm save user result
-        // navigation.replace('ExamResultScreen', { ... })
-      }
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, []);
 
   const goToPage = page => {
     if (pagerRef.current && page >= 0 && page < questions.length) {
@@ -123,7 +99,9 @@ const ExamScreen = ({navigation}) => {
   //Hủy bỏ bài thi
   const onCancelLeft = () => {
     setShowExitLeftModal(false);
-    navigation.replace('MainTabExamScreen');
+    navigation.replace('Main', {
+      screen: 'exam',
+    });
   };
 
   //Tạm dừng bài thi
@@ -131,7 +109,9 @@ const ExamScreen = ({navigation}) => {
     setShowExitLeftModal(false);
     // Realm save user result
     // -> thay màn hình bằng màn bộ đề thi
-    navigation.replace('MainTabExamScreen');
+    navigation.replace('Main', {
+      screen: 'exam',
+    });
   };
 
   //Tiếp tục bài thi
@@ -147,6 +127,14 @@ const ExamScreen = ({navigation}) => {
     // Realm save user result
     // navigation.replace('ExamResultScreen', { ... })
   };
+
+  const handleTimeUp = () => {
+    console.log('⏰ Hết giờ!');
+    navigation.reset({
+      index: 0,
+      routes: [{ name: 'exam' }],
+    });
+  }
 
   return (
     <SafeAreaView style={styles.container}>
@@ -172,7 +160,7 @@ const ExamScreen = ({navigation}) => {
       <CommonHeader
         onLeftPress={handleLeftExam}
         centerContent={
-          <CountdownTimer timerRef={timerRef} durationInMinutes={1} />
+          <CountdownTimer timerRef={timerRef} durationInMinutes={0.2} onTimeUp={handleTimeUp}/>
         }
         rightText="NỘP BÀI"
         onRightPress={handleRightExam}

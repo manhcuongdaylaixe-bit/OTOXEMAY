@@ -7,7 +7,7 @@ import React, {
 } from 'react';
 import {View, Text, AppState} from 'react-native';
 
-const CountdownTimer = forwardRef(({durationInMinutes = 5}, timerRef) => {
+const CountdownTimer = forwardRef(({durationInMinutes = 5, onTimeUp}, timerRef) => {
   const durationInSeconds = durationInMinutes * 60;
 
   const [remainingTime, setRemainingTime] = useState(durationInSeconds);
@@ -27,6 +27,11 @@ const CountdownTimer = forwardRef(({durationInMinutes = 5}, timerRef) => {
         Math.floor((deadlineRef.current - now) / 1000),
       );
       setRemainingTime(remaining);
+      console.log('remainingTime', remainingTime)
+      if (remainingTime === 0){
+        clearInterval(interval);
+        onTimeUp?.();
+      }
     };
 
     tick(); // Cập nhật ngay khi mount

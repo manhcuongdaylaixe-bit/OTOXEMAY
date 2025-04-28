@@ -18,7 +18,9 @@ export default function CoursesScreen() {
   const questions = useQuery(Question);
   const navigation = useNavigation();
   const handleGotoSign = () => {
-    navigation.navigate('SignTopTab');
+    navigation.navigate('exam', {
+      screen: 'SignTopTab'
+    });
   };
   return (
     <SafeAreaView style={styles.container}>

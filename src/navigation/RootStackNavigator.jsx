@@ -44,11 +44,6 @@ const RootStackNavigator = () => {
           animation: animationScreen,
         }}
       />
-      <RootStack.Screen
-        name="SignTopTab"
-        component={TopTabNavigator}
-        options={{title: 'Biển Báo'}}
-      />
       <RootStack.Screen name="Auth" component={AuthStackNavigator} />
     </RootStack.Navigator>
   );

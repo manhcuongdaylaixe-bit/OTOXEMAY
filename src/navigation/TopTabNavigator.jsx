@@ -1,6 +1,7 @@
 import {createMaterialTopTabNavigator} from '@react-navigation/material-top-tabs';
 import DetailPage from '../components/DetailPage';
 import {PAGES_DATA} from '../data/Exam';
+import {SafeAreaView} from 'react-native-safe-area-context';
 
 const TopTab = createMaterialTopTabNavigator();
 
