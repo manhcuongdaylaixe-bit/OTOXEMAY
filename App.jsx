@@ -6,6 +6,7 @@ import schemas from './src/realm/schema';
 import {ActivityIndicator} from 'react-native';
 import RootStackNavigator from './src/navigation/RootStackNavigator';
 import BootSplash from 'react-native-bootsplash';
+import {SafeAreaProvider} from 'react-native-safe-area-context';
 
 export default function App() {
   const [realmReady, setRealmReady] = useState(false);
@@ -30,7 +31,9 @@ export default function App() {
         onReady={() => {
           BootSplash.hide();
         }}>
-        <RootStackNavigator />
+        <SafeAreaProvider>
+          <RootStackNavigator />
+        </SafeAreaProvider>
       </NavigationContainer>
     </RealmProvider>
   );

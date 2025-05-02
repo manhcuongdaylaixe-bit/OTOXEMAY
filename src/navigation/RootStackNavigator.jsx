@@ -13,7 +13,8 @@ const RootStack = createNativeStackNavigator();
 const RootStackNavigator = () => {
   const [ready, setReady] = useState(false);
   const [onboarded, setOnboarded] = useState(false);
-  const animationScreen = Platform.OS === 'ios' ? 'ios_from_right' : 'slide_from_right';
+  const animationScreen =
+    Platform.OS === 'ios' ? 'ios_from_right' : 'slide_from_right';
 
   useEffect(() => {
     const init = () => {

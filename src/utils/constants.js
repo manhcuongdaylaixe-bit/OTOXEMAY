@@ -1,6 +1,7 @@
 // --- Bảng màu ---
 export const COLORS = {
-  primary: '#4A90E2', // Xanh dương làm màu chính
+  bluePrimary: '#4A90E2',
+  primary: 'red', // Xanh dương làm màu chính
   primaryLight: '#A8D8FF', // Xanh dương nhạt hơn cho trạng thái disabled
   white: '#FFFFFF',
   lightGray: '#FFFFFF', // Nền chính

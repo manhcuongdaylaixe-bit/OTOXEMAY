@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import PagerView from 'react-native-pager-view';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import CommonHeader from '@components/CommonHeader';
+import ExamHeader from '@components/ExamHeader';
 import ConfirmExamRightModal from '@components/ConfirmExamRightModal';
 import CountdownTimer from '@components/CountdownTimer';
 import {TYPE_FINISH_EXAM} from '@data/Exam';
@@ -159,7 +159,7 @@ const ExamScreen = () => {
       />
 
       {/* Header */}
-      <CommonHeader
+      <ExamHeader
         onLeftPress={handleLeftExam}
         centerContent={
           <CountdownTimer durationInMinutes={0.5} onTimeUp={handleTimeUp} />

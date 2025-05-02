@@ -1,48 +1,52 @@
 import React from 'react';
-import {View, Text, TouchableOpacity, StyleSheet} from 'react-native';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  StatusBar,
+} from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import {COLORS} from '@utils/constants';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {useNavigation} from '@react-navigation/native';
 
 const CommonHeader = ({
-  leftText = '',
-  onLeftPress,
   centerContent = null, // có thể là chuỗi hoặc component
   rightText = '',
-  onRightPress,
 }) => {
+  const insert = useSafeAreaInsets();
+  const navigation = useNavigation();
+  const paddingTop = insert.top + 5;
   return (
-    <View style={styles.header}>
-      {onLeftPress ? (
+    <View style={[styles.header, {paddingTop}]}>
+      <StatusBar barStyle="dark-content" backgroundColor={COLORS.lightGray} />
+      <View style={styles.leftContainer}>
         <TouchableOpacity
-          onPress={onLeftPress}
+          onPress={() => navigation.goBack()}
           hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
           <Ionicons
             name="chevron-back-outline"
             size={20}
-            color={COLORS.primary}
+            color={COLORS.bluePrimary}
           />
         </TouchableOpacity>
-      ) : (
-        <Text style={styles.sideText}>{leftText}</Text>
-      )}
-
-      <View style={styles.centerContainer}>
-        {typeof centerContent === 'string' ? (
-          <Text style={styles.centerText}>{centerContent}</Text>
-        ) : (
-          centerContent
-        )}
       </View>
 
-      {onRightPress ? (
-        <TouchableOpacity
-          onPress={onRightPress}
-          hitSlop={{top: 15, bottom: 15, left: 15, right: 15}}>
-          <Text style={styles.sideText}>{rightText}</Text>
-        </TouchableOpacity>
-      ) : (
+      <View
+        style={{
+          position: 'absolute',
+          top: paddingTop,
+          right: 0,
+          left: 0,
+          alignItems: 'center',
+        }}>
+        <Text style={styles.centerText}>{centerContent}</Text>
+      </View>
+
+      <View style={styles.rightContainer}>
         <Text style={styles.sideText}>{rightText}</Text>
-      )}
+      </View>
     </View>
   );
 };
@@ -54,7 +58,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     borderBottomColor: COLORS.primaryLight,
     borderBottomWidth: 0.2,
     position: 'relative',
@@ -63,17 +66,21 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#007aff',
   },
+  leftContainer: {
+    // width: 30,
+  },
 
   centerContainer: {
     position: 'absolute',
-    left: 0,
-    right: 0,
-    alignItems: 'center',
   },
   centerText: {
     fontSize: 18,
     fontWeight: '500',
     color: '#333',
+  },
+  rightContainer: {
+    // width: 30,
+    alignItems: 'center',
   },
 });
 

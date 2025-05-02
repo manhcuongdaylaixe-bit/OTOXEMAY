@@ -2,7 +2,7 @@ import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import React from 'react';
 import TopTabNavigator from '../TopTabNavigator';
 import MainTabExamScreen from '@screens/Main/MainTabExamScreen';
-import ExamScreen from '@screens/Main/ExamScreen';
+import CommonHeader from '@components/CommonHeader';
 
 const Tab2Stack = createNativeStackNavigator();
 
@@ -13,13 +13,13 @@ function ExamStackNavigator() {
         name="MainTabExamScreen"
         component={MainTabExamScreen}
         options={{
-          headerShown: false
+          headerShown: false,
         }}
       />
       <Tab2Stack.Screen
         name="SignTopTab"
         component={TopTabNavigator} // Component chứa Top Tabs
-        options={{title: 'Biển Báo'}} // Tiêu đề của màn hình Top Tabs
+        options={{header: () => <CommonHeader centerContent={'Biển báo'} />}} // Tiêu đề của màn hình Top Tabs
       />
     </Tab2Stack.Navigator>
   );
