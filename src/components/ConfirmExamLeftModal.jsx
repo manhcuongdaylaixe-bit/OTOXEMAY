@@ -5,8 +5,8 @@ import Modal from 'react-native-modal';
 const ConfirmExamLeftModal = ({visible, onCancel, onPending, onResume}) => {
   return (
     <Modal
-      animationIn="bounceIn"
-      animationOut="bounceOut"
+      animationIn="fadeIn"
+      animationOut="fadeOut"
       customBackdrop={
         <View style={{flex: 1, backgroundColor: 'rgba(0,0,0,0.4)'}} />
       }
@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
   },
   pendingButton: {
     padding: 10,
-    backgroundColor: '#eee',
+    backgroundColor: 'yellow',
     borderRadius: 6,
   },
   confirmButton: {

@@ -10,8 +10,8 @@ const ConfirmExamRightModal = ({
 }) => {
   return (
     <Modal
-      animationIn="bounceIn"
-      animationOut="bounceOut"
+      animationIn="fadeIn"
+      animationOut="fadeOut"
       customBackdrop={
         <View style={{flex: 1, backgroundColor: 'rgba(0,0,0,0.4)'}} />
       }
@@ -21,15 +21,19 @@ const ConfirmExamRightModal = ({
         <View style={styles.modalContent}>
           <Text style={styles.title}>Hoàn thành bài thi</Text>
           {unansweredCount > 0 && (
-            <Text style={styles.message}>
+            <Text style={styles.messageUN}>
               Bạn còn {unansweredCount} câu chưa làm
             </Text>
           )}
-          <Text style={styles.message}>Bạn có muốn nộp bài thi không?</Text>
+          <Text style={styles.message}>
+            {unansweredCount > 0
+              ? 'Bạn có muốn nộp bài thi không?'
+              : 'Nộp bài thi ngay và chấm điểm'}
+          </Text>
 
           <View style={styles.buttons}>
             <TouchableOpacity style={styles.cancelButton} onPress={onResume}>
-              <Text style={styles.cancelText}>Tiếp tục làm bài</Text>
+              <Text style={styles.cancelText}>Không</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.confirmButton} onPress={onSubmit}>
               <Text style={styles.confirmText}>Nộp bài</Text>
@@ -65,6 +69,11 @@ const styles = StyleSheet.create({
   message: {
     fontSize: 16,
     marginBottom: 20,
+    textAlign: 'center',
+  },
+  messageUN: {
+    fontSize: 16,
+    marginBottom: 10,
     textAlign: 'center',
   },
   buttons: {

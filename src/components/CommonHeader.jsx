@@ -1,7 +1,7 @@
 import React from 'react';
 import {View, Text, TouchableOpacity, StyleSheet} from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import { COLORS } from '@utils/constants';
+import {COLORS} from '@utils/constants';
 
 const CommonHeader = ({
   leftText = '',
@@ -16,7 +16,11 @@ const CommonHeader = ({
         <TouchableOpacity
           onPress={onLeftPress}
           hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
-          <Ionicons name="chevron-back-outline" size={20} color={COLORS.primary}/>
+          <Ionicons
+            name="chevron-back-outline"
+            size={20}
+            color={COLORS.primary}
+          />
         </TouchableOpacity>
       ) : (
         <Text style={styles.sideText}>{leftText}</Text>
@@ -31,7 +35,9 @@ const CommonHeader = ({
       </View>
 
       {onRightPress ? (
-        <TouchableOpacity onPress={onRightPress}>
+        <TouchableOpacity
+          onPress={onRightPress}
+          hitSlop={{top: 15, bottom: 15, left: 15, right: 15}}>
           <Text style={styles.sideText}>{rightText}</Text>
         </TouchableOpacity>
       ) : (

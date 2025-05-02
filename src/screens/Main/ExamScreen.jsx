@@ -1,6 +1,6 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {BackHandler, StatusBar, StyleSheet, Text, View} from 'react-native';
-import {SafeAreaView} from 'react-native-safe-area-context';
+import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 import {COLORS} from '../../utils/constants';
 import {
   ScrollView,
@@ -17,31 +17,24 @@ import CountdownTimer from '@components/CountdownTimer';
 import {TYPE_FINISH_EXAM} from '@data/Exam';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import ConfirmExamLeftModal from '@components/ConfirmExamLeftModal';
+// import LinearGradient from 'react-native-linear-gradient';
 
-const questions = [
-  {
-    id: 'q1',
-    question:
-      'Theo tín hiệu đèn, xe nào được quyền đi là đúng quy tắc giao thông?',
+const questions = Array.from({length: 30}, (_, index) => {
+  const id = `q${index + 1}`;
+  const hasImage = index % 3 === 0; // Cứ 3 câu có 1 hình
+  const mustPass = index % 5 === 0; // Cứ 5 câu là bắt buộc
+  const bookMark = index % 3 === 0;
+  return {
+    id,
+    question: `Theo tín hiệu đèn, xe nào được quyền đi là đúng quy tắc giao thông?`,
+    ...(hasImage && {
+      image: 'https://your-image-url.jpg',
+    }),
     choices: ['Xe khách, mô tô.', 'Xe con, xe tải.', 'Xe tải, mô tô.'],
-  },
-  {
-    id: 'q2',
-    question:
-      'Theo tín hiệu đèn, xe nào được quyền đi là đúng quy tắc giao thông?',
-    image: 'https://your-image-url.jpg',
-    choices: ['Xe khách, mô tô.', 'Xe con, xe tải.', 'Xe tải, mô tô.'],
-    mustPass: true,
-  },
-  {
-    id: 'q3',
-    question:
-      'Theo tín hiệu đèn, xe nào được quyền đi là đúng quy tắc giao thông?',
-    image: 'https://your-image-url.jpg',
-    choices: ['Xe khách, mô tô.', 'Xe con, xe tải.', 'Xe tải, mô tô.'],
-    mustPass: true,
-  },
-];
+    ...(mustPass && {mustPass: true}),
+    ...(bookMark && {bookMark: true}),
+  };
+});
 
 //TODO: Có 2 cách thoát bài thi:
 //1: Khi hết thời gian -> Show thông báo hết thời gian -> HIển thị màn hình kết quả
@@ -51,10 +44,9 @@ const questions = [
 
 const ExamScreen = () => {
   const navigation = useNavigation();
+  const insets = useSafeAreaInsets();
   const pagerRef = useRef(null);
-  const timerRef = useRef(null);
   const [currentPage, setCurrentPage] = useState(0);
-  const [bookmark, setBookmark] = useState(false);
   const [answers, setAnswers] = useState({});
   const [showExitLeftModal, setShowExitLeftModal] = useState(false);
   const [showExitRightModal, setShowExitRightModal] = useState(false);
@@ -141,9 +133,9 @@ const ExamScreen = () => {
 
   const handleTimeUp = () => {
     console.log('⏰ Hết giờ!');
-    navigation.replace('Main', {
-      screen: 'exam',
-    });
+    // navigation.replace('Main', {
+    //   screen: 'exam',
+    // });
   };
 
   return (
@@ -186,8 +178,20 @@ const ExamScreen = () => {
               currentPage === idx && styles.qNumActive,
               answers[questions[idx].id] && styles.qNumAnswered,
             ]}
-            onPress={() => goToPage(idx)}>
-            <Text>{idx + 1}</Text>
+            onPress={() => goToPage(idx)}
+            hitSlop={{top: 3, bottom: 3, left: 3, right: 3}}>
+            {questions[idx].mustPass && (
+              <View style={styles.mussPassDot}></View>
+            )}
+            <Text
+              style={[
+                {fontSize: 10},
+                (currentPage === idx || answers[questions[idx].id]) && {
+                  color: '#fff',
+                },
+              ]}>
+              {idx + 1}
+            </Text>
           </TouchableOpacity>
         ))}
       </View>
@@ -202,31 +206,33 @@ const ExamScreen = () => {
         {questions.map((q, idx) => (
           <View key={q.id} style={styles.page}>
             <View
-              style={{flexDirection: 'row', justifyContent: 'space-between'}}>
+              style={{
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                paddingVertical: 5,
+              }}>
               <Text style={styles.questionText}>
                 Câu {idx + 1}/{questions.length}{' '}
-                {q?.mustPass && <Text>Câu điểm liệt</Text>}
+                {q?.mustPass && (
+                  <Ionicons name="flash-outline" size={13} color="#d4a700" />
+                )}
               </Text>
               <TouchableOpacity
-                onPress={() => setBookmark(!bookmark)}
+                onPress={() => {}}
                 hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
                 <Ionicons
-                  name={bookmark ? 'flag' : 'flag-outline'}
+                  name={q.bookMark ? 'flag' : 'flag-outline'}
                   size={18}
-                  color={bookmark ? 'red' : 'black'}
+                  color={q.bookMark ? 'red' : 'black'}
                 />
               </TouchableOpacity>
             </View>
-            <Text style={styles.questionContent}>{q.question}</Text>
+
             <ScrollView
               bounces={false}
               showsVerticalScrollIndicator={false}
-              style={
-                {
-                  // borderBottomLeftRadius: 10,
-                  // borderBottomRightRadius: 10,
-                }
-              }>
+              contentContainerStyle={{paddingBottom: insets.bottom + 10}}>
+              <Text style={styles.questionContent}>{q.question}</Text>
               {q.image && (
                 <Image
                   source={{uri: q.image}}
@@ -253,7 +259,11 @@ const ExamScreen = () => {
       </PagerView>
 
       {/* Thanh điều hướng */}
-      <View style={styles.navButtons}>
+      <View
+        style={[
+          styles.navButtons,
+          {paddingBottom: insets.bottom, paddingTop: 10},
+        ]}>
         <TouchableWithoutFeedback
           disabled={disabledPrevPage}
           onPress={() => goToPage(currentPage - 1)}
@@ -265,6 +275,7 @@ const ExamScreen = () => {
                 : 'arrow-back-circle'
             }
             size={38}
+            // color="red"
           />
         </TouchableWithoutFeedback>
         <TouchableWithoutFeedback
@@ -278,9 +289,21 @@ const ExamScreen = () => {
                 : 'arrow-forward-circle'
             }
             size={38}
+            // color="red"
           />
         </TouchableWithoutFeedback>
       </View>
+      {/* <LinearGradient
+        colors={['rgba(255, 255, 255, 0.99)', 'white']}
+        style={{
+          position: 'absolute',
+          bottom: 80,
+          left: 0,
+          right: 0,
+          height: 30,
+        }}
+        pointerEvents="none"
+      /> */}
     </SafeAreaView>
   );
 };
@@ -289,51 +312,70 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: COLORS.lightGray,
+    position: 'relative',
   },
   questionNumbers: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     paddingVertical: 5,
-    paddingRight: 5,
+    paddingHorizontal: 10,
+    maxWidth: '100%',
+    rowGap: 4,
+    columnGap: 5.8,
   },
   qNum: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    marginHorizontal: 4,
+    position: 'relative',
+    width: 20,
+    height: 20,
+    borderRadius: 5,
     justifyContent: 'center',
     alignItems: 'center',
-    borderWidth: 1,
+    borderWidth: 0.5,
     borderColor: '#aaa',
   },
+  mussPassDot: {
+    position: 'absolute',
+    top: 1,
+    width: 3,
+    height: 3,
+    borderRadius: 3,
+    backgroundColor: '#d4a700',
+  },
   qNumActive: {
-    backgroundColor: '#3399ff',
+    backgroundColor: 'red',
   },
   qNumAnswered: {
-    backgroundColor: '#a6e3a1',
+    backgroundColor: '#3399ff',
   },
 
   pager: {flex: 1},
 
-  page: {padding: 16},
-  questionText: {fontSize: 16, fontWeight: 'bold'},
-  questionContent: {marginVertical: 8, fontSize: 15},
+  page: {paddingHorizontal: 10, paddingTop: 5},
+  questionText: {fontSize: 14, color: 'grey'},
+  questionContent: {fontSize: 16, fontWeight: 'bold', marginBottom: 5},
   choice: {
-    paddingVertical: 10,
-    marginVertical: 5,
-    // borderBottomWidth: 0.2,
+    paddingVertical: 15,
+    paddingHorizontal: 2,
+  },
+  choiceSelected: {
+    backgroundColor: '#cce5ff',
+    // borderWidth: 0.2,
+    // borderColor: 'green',
+    borderRadius: 5,
   },
   textChoice: {
     // marginLeft: 5,
   },
 
   navButtons: {
+    position: 'absolute',
     bottom: 0,
     left: 0,
     right: 0,
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingVertical: 10,
     paddingHorizontal: 40,
+    backgroundColor: '#fff',
   },
 });
 
