@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
     zIndex: 1,
     paddingHorizontal: 10,
 
-    elevation: 1, // Thêm bóng nhẹ (Android)
+    elevation: 5, // Thêm bóng nhẹ (Android)
     shadowColor: '#000', // Thêm bóng nhẹ (iOS)
     shadowOffset: {width: 0, height: 2},
     shadowOpacity: 0.2,
@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
   },
   tabButtonUnselected: {
-    backgroundColor: 'transpert', // Nền trong suốt
+    // backgroundColor: 'transpert', // Nền trong suốt
     // borderRadius: 10, // Bo góc nhẹ khi không chọn
   },
   tabButtonText: {
