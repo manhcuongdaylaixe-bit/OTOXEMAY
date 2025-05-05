@@ -15,9 +15,8 @@ export default function AppNavigator() {
   return (
     <Tab.Navigator
       tabBar={props => <CustomTabBar {...props} />}
+      initialRouteName='exam'
       screenOptions={{
-        tabBarActiveTintColor: COLORS.primary,
-        tabBarInactiveTintColor: 'gray',
         headerShown: false,
       }}>
       <Tab.Screen name="course" component={CoursesScreen} />
