@@ -1,0 +1,82 @@
+import {useNavigation} from '@react-navigation/native';
+import React from 'react';
+import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+
+const EXAMS = Array.from({length: 20}, (_, index) => {
+  const id = `Đề ${index + 1}`;
+  const status = index % 5 === 0 ? 'done' : 'pending';
+  return {
+    id,
+    ...(status && {status}),
+  };
+});
+
+// Chọn ngẫu nhiên một đề từ EXAMS
+const randomIndex = Math.floor(Math.random() * EXAMS.length);
+const randomExam = EXAMS[randomIndex];
+
+// Gán đề đó là đề "ngẫu nhiên"
+const randomExamWithLabel = {
+  ...randomExam,
+  id: `Đề ngẫu nhiên`,
+};
+
+// Thêm vào đầu danh sách
+EXAMS.unshift(randomExamWithLabel);
+
+const TabThiThu = () => {
+  const navigation = useNavigation();
+  const handleExam = () => {
+    navigation.navigate('ExamScreen');
+  };
+  return (
+    <View>
+      <View style={styles.block}>
+        {EXAMS.map(item => (
+          <TouchableOpacity
+            onPress={handleExam}
+            key={item.id}
+            style={styles.button}>
+            <Text style={styles.buttonText}>{item.id}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  block: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    columnGap: 17,
+    rowGap: 17,
+  },
+  button: {
+    width: '30%',
+    paddingHorizontal: 5,
+    // aspectRatio: 1,
+    backgroundColor: 'rgb(250, 250, 250)',
+    borderRadius: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: 100,
+
+    // Thêm viền
+    borderWidth: 1,
+    borderColor: 'rgba(0, 0, 0, 0.06)',
+
+    // Thêm bóng (iOS & Android)
+    shadowColor: '#000',
+    shadowOffset: {width: 0, height: 1},
+    shadowOpacity: 0.08,
+    shadowRadius: 4,
+    elevation: 2, // Android
+  },
+  buttonText: {
+    // backgroundColor: 'red',
+    textAlign: 'center',
+  },
+});
+
+export default TabThiThu;

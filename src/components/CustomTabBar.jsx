@@ -1,16 +1,15 @@
 import React from 'react';
 import {
-  View,
-  TouchableOpacity,
-  StyleSheet,
   Dimensions,
-  Text,
   Pressable,
+  StyleSheet,
+  Text,
+  View
 } from 'react-native';
-import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import Svg, {Circle, Path} from 'react-native-svg';
-import Ionicons from 'react-native-vector-icons/Ionicons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Path } from 'react-native-svg';
 import FontAwesomeIcon from 'react-native-vector-icons/FontAwesome';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 
 const {width} = Dimensions.get('window');
 const tabWidth = width / 5;
@@ -31,14 +30,15 @@ const getTabIconName = (routeName, focused) => {
 };
 
 const labels = ['Khóa học', 'Tra cứu', 'Ôn - Thi', 'Tin tức', 'Cá nhân'];
-const HEIGHT_TAB = 60;
+
 const SIDE_CURVE = 35; //do cong cua 2 ben tren cung
 const CURVE = 35; // chieu sau khi cong xuong 2 ben
 
 const CustomTabBar = ({state, descriptors, navigation}) => {
   const insets = useSafeAreaInsets();
+  const HEIGHT_TAB = 60 + insets.bottom;
   return (
-    <View style={[styles.container, {bottom: insets.bottom}]}>
+    <View style={[styles.container, {bottom: 0, height: HEIGHT_TAB}]}>
       <View style={styles.svgContainer}>
         <Svg
           width={width}
@@ -66,7 +66,7 @@ const CustomTabBar = ({state, descriptors, navigation}) => {
         </Svg>
       </View>
 
-      <View style={styles.tabBar}>
+      <View style={[styles.tabBar, {height: 60}]}>
         {state.routes.map((route, index) => {
           console.log('route?.name', route?.name);
           const isFocused = state.index === index;
@@ -137,7 +137,6 @@ const styles = StyleSheet.create({
   container: {
     position: 'absolute',
     width,
-    height: HEIGHT_TAB,
     backgroundColor: 'transparent',
   },
   svgContainer: {
@@ -148,7 +147,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-around',
     alignItems: 'center',
-    height: HEIGHT_TAB,
   },
   tabButton: {
     flex: 1,
