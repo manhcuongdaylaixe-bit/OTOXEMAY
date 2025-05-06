@@ -7,7 +7,7 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 const TopContainerTab2 = () => {
   const {width} = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const {progress, setProgress} = useState(0);
+  const [progress, setProgress] = useState(0);
 
   useEffect(() => {
     const caculateProgress = 0.5;
