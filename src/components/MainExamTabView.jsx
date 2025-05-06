@@ -15,8 +15,8 @@ import TabThiThu from './TabThiThu';
 const {height} = Dimensions.get('window');
 
 const tabData = [
-  {id: 'onthi', label: 'Ôn Thi', icon: 'book-open-variant'},
-  {id: 'thithu', label: 'Thi Thử', icon: 'pencil'},
+  {id: 'onthi', label: 'Ôn tập', icon: 'book-open-variant'},
+  {id: 'thithu', label: 'Luyện thi', icon: 'pencil'},
 ];
 
 const MainExamTabView = () => {
