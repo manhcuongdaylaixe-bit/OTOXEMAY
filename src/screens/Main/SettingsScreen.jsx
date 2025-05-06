@@ -1,0 +1,172 @@
+import React, {useState} from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  Switch,
+  Image,
+  TouchableOpacity,
+  ScrollView,
+} from 'react-native';
+import Icon from 'react-native-vector-icons/Ionicons';
+import {SafeAreaView} from 'react-native-safe-area-context';
+import {COLORS} from '@utils/constants';
+import {getLicense} from 'src/storage';
+import {licenseMapName} from '@data/Onboading';
+
+export default function SettingsScreen() {
+  const [backgroundPlay, setBackgroundPlay] = useState(true);
+  const licenseValue = getLicense();
+  return (
+    <SafeAreaView style={styles.container}>
+      <StatusBar barStyle="dark-content" backgroundColor={COLORS.lightGray} />
+      <ScrollView style={styles.container}>
+        <View style={styles.header}>
+          <View style={styles.avatarContainer}>
+            <Image
+              source={{uri: 'https://i.pravatar.cc/100'}}
+              style={styles.avatar}
+            />
+            <View style={{marginLeft: 12}}>
+              <Text style={styles.name}>Ryan Schnetzer</Text>
+              <Text style={styles.email}>ryansc@acme.co</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Content Section */}
+        <View style={styles.section}>
+          <SettingItem
+            label="Đổi hạng GPLX"
+            icon="sync-outline"
+            value={licenseMapName[licenseValue]}
+          />
+          <SettingItem label="Xóa dữ liệu học" icon="trash-outline" />
+        </View>
+
+        {/* Preferences Section */}
+        <View style={styles.section}>
+          <SettingItemSwitch
+            label="Background play"
+            icon="play-circle-outline"
+            value={backgroundPlay}
+            onValueChange={setBackgroundPlay}
+          />
+          <SettingItem label="Đăng xuất" icon="log-out-outline" />
+          <SettingItem
+            label="Chia sẻ link tải ứng dụng"
+            icon="share-social-outline"
+          />
+          <SettingItem
+            label="Cộng đồng học lái xe trên facebook"
+            icon="people-outline"
+          />
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+function SettingItem({label, icon, value, handlePress}) {
+  return (
+    <TouchableOpacity style={styles.item} onPress={handlePress}>
+      <View style={styles.left}>
+        <Icon name={icon} size={22} color="#666" style={{marginRight: 12}} />
+        <Text style={styles.label}>{label}</Text>
+      </View>
+      <View style={styles.right}>
+        {value && <Text style={styles.value}>{value}</Text>}
+        <Icon name="chevron-forward" size={18} color="#999" />
+      </View>
+    </TouchableOpacity>
+  );
+}
+
+function SettingItemSwitch({label, icon, value, onValueChange}) {
+  return (
+    <View style={styles.item}>
+      <View style={styles.left}>
+        <Icon name={icon} size={22} color="#666" style={{marginRight: 12}} />
+        <Text style={styles.label}>{label}</Text>
+      </View>
+      <Switch value={value} onValueChange={onValueChange} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#f9f9f9',
+  },
+  header: {
+    flexDirection: 'row',
+    padding: 20,
+    // justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  avatarContainer: {
+    // flexDirection: 'row',
+    alignItems: 'center',
+  },
+  avatar: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+  },
+  name: {
+    fontWeight: '600',
+    fontSize: 16,
+  },
+  email: {
+    color: '#777',
+    fontSize: 13,
+  },
+  logout: {
+    color: '#007AFF',
+    fontWeight: '500',
+  },
+  editButton: {
+    alignSelf: 'center',
+    backgroundColor: '#007AFF',
+    paddingHorizontal: 20,
+    paddingVertical: 6,
+    borderRadius: 20,
+    marginBottom: 20,
+  },
+  editText: {
+    color: 'white',
+    fontWeight: '500',
+  },
+  section: {
+    backgroundColor: 'white',
+    marginBottom: 20,
+    paddingVertical: 5,
+  },
+  item: {
+    paddingHorizontal: 20,
+    paddingVertical: 15,
+    borderBottomColor: '#eee',
+    borderBottomWidth: 1,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  left: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  label: {
+    fontSize: 16,
+    color: '#333',
+  },
+  right: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  value: {
+    marginRight: 6,
+    fontSize: 14,
+    color: '#555',
+  },
+});
