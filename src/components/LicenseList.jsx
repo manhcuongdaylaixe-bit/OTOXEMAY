@@ -1,6 +1,14 @@
 import {licenseData} from '@data/Onboading';
-import React from 'react';
-import {SafeAreaView, SectionList, StyleSheet, Text, View} from 'react-native';
+import {useRoute} from '@react-navigation/native';
+import React, {useState} from 'react';
+import {
+  Pressable,
+  SafeAreaView,
+  SectionList,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
 const sections = [
@@ -9,7 +17,7 @@ const sections = [
     data: licenseData.moto,
   },
   {
-    title: 'Ô tô con và Tải',
+    title: 'Ô tô con và Ô tô tải',
     data: licenseData.car_truck,
   },
   {
@@ -22,15 +30,19 @@ const sections = [
   },
 ];
 
-const LicenseList = ({selectedHang, onSelectItem}) => {
+const LicenseList = ({onSelectItem}) => {
+  const route = useRoute();
+  const {licenseValue} = route.params;
+  const [selectedLicense, setSelectedLicense] = useState(licenseValue || null);
   const handlePressItem = item => {
+    setSelectedLicense(item);
     if (onSelectItem) {
       onSelectItem(item);
     }
   };
 
   const renderItem = ({item}) => {
-    const isSelected = item.id === selectedHang;
+    const isSelected = item.value === selectedLicense;
 
     return (
       <Pressable
@@ -38,8 +50,7 @@ const LicenseList = ({selectedHang, onSelectItem}) => {
           styles.item,
           {backgroundColor: pressed ? '#e0e0e0' : '#ffffff'},
         ]}
-        onPress={() => handlePressItem(item.value)}
-      >
+        onPress={() => handlePressItem(item.value)}>
         <View style={styles.itemContent}>
           <View style={styles.textContainer}>
             <Text style={styles.itemLabel}>{item.label}</Text>
@@ -80,7 +91,7 @@ const LicenseList = ({selectedHang, onSelectItem}) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: '#fff',
   },
   header: {
     backgroundColor: '#e0e0e0',
@@ -88,7 +99,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
     borderBottomWidth: 1,
     borderBottomColor: '#cccccc',
-    marginTop: 10, // Space above each section header
+    // marginTop: 10, // Space above each section header
   },
   headerText: {
     fontSize: 18,
@@ -117,8 +128,8 @@ const styles = StyleSheet.create({
   itemDescription: {
     fontSize: 14,
     color: '#555',
+    textAlign: 'justify',
   },
-  checkmarkIcon: {
-  },
+  checkmarkIcon: {},
 });
 export default LicenseList;

@@ -10,7 +10,7 @@ import {
 import {SafeAreaView} from 'react-native-safe-area-context';
 
 import LicenseList from '@components/LicenseList';
-import {hasOnboarded, setHangOnboading} from 'src/storage';
+import {hasOnboarded, setHangOnboading} from '@storage/index';
 
 import {COLORS} from '@utils/constants';
 import {commonStyles} from './style/commonStyles';
@@ -45,15 +45,12 @@ const OnboardingScreen2 = ({navigation}) => {
           style={{
             textAlign: 'center',
             padding: 10,
-            fontSize: 16,
+            fontSize: 20,
             fontWeight: 500,
           }}>
           Chọn hạng bằng lái
         </Text>
-        <LicenseList
-          selectedHang={selectedHang}
-          onSelectItem={handleSelected}
-        />
+        <LicenseList onSelectItem={handleSelected} />
       </View>
       <View style={{flex: 0.1, marginHorizontal: 20}}>
         <TouchableOpacity

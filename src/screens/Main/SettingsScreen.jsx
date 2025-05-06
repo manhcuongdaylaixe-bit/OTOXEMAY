@@ -7,15 +7,19 @@ import {
   Image,
   TouchableOpacity,
   ScrollView,
+  StatusBar,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {COLORS} from '@utils/constants';
-import {getLicense} from 'src/storage';
+
 import {licenseMapName} from '@data/Onboading';
+import {getLicense} from '@storage/index';
+import {useNavigation} from '@react-navigation/native';
 
 export default function SettingsScreen() {
   const [backgroundPlay, setBackgroundPlay] = useState(true);
+  const navigation = useNavigation();
   const licenseValue = getLicense();
   return (
     <SafeAreaView style={styles.container}>
@@ -40,6 +44,11 @@ export default function SettingsScreen() {
             label="Đổi hạng GPLX"
             icon="sync-outline"
             value={licenseMapName[licenseValue]}
+            handlePress={() => {
+              navigation.navigate('ChangeLicense', {
+                licenseValue: licenseValue,
+              });
+            }}
           />
           <SettingItem label="Xóa dữ liệu học" icon="trash-outline" />
         </View>
@@ -52,7 +61,6 @@ export default function SettingsScreen() {
             value={backgroundPlay}
             onValueChange={setBackgroundPlay}
           />
-          <SettingItem label="Đăng xuất" icon="log-out-outline" />
           <SettingItem
             label="Chia sẻ link tải ứng dụng"
             icon="share-social-outline"
@@ -61,6 +69,7 @@ export default function SettingsScreen() {
             label="Cộng đồng học lái xe trên facebook"
             icon="people-outline"
           />
+          <SettingItem label="Đăng xuất" icon="log-out-outline" />
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -97,7 +106,7 @@ function SettingItemSwitch({label, icon, value, onValueChange}) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f9f9f9',
+    backgroundColor: '#fff',
   },
   header: {
     flexDirection: 'row',

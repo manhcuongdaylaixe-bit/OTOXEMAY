@@ -1,10 +1,11 @@
 import {licenseMapName} from '@data/Onboading';
+import { getLicense } from '@storage/index';
 import React, {useEffect, useState} from 'react';
 import {StyleSheet, Text, useWindowDimensions, View} from 'react-native';
 import ProgressBar from 'react-native-progress/Bar';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import {getLicense} from 'src/storage';
+
 
 const TopContainerTab2 = () => {
   const {width} = useWindowDimensions();

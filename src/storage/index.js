@@ -21,7 +21,7 @@ export const setHangOnboading = value => {
   storage.set(LICENSE_KEY, value);
 };
 export const getLicense = () => {
-  storage.getString(LICENSE_KEY);
+  return storage.getString(LICENSE_KEY);
 };
 
 // export const initializeDB = () => {

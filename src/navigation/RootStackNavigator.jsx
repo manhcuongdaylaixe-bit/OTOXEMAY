@@ -1,12 +1,13 @@
+import LicenseList from '@components/LicenseList';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
+import ExamScreen from '@screens/Main/ExamScreen';
 import React, {useEffect, useState} from 'react';
 import {ActivityIndicator, Platform} from 'react-native';
 import {hasOnboarded} from '../storage';
 import AppNavigator from './AppNavigator';
 import AuthStackNavigator from './AuthStackNavigator';
 import OnboardingNavigator from './OnboardingNavigator';
-import ExamScreen from '@screens/Main/ExamScreen';
-import TopTabNavigator from './TopTabNavigator';
+import CommonHeader from '@components/CommonHeader';
 
 const RootStack = createNativeStackNavigator();
 
@@ -29,13 +30,20 @@ const RootStackNavigator = () => {
   return (
     <RootStack.Navigator
       screenOptions={{
-        headerShown: false,
         animation: animationScreen,
       }}>
       {!onboarded && (
-        <RootStack.Screen name="Onboarding" component={OnboardingNavigator} />
+        <RootStack.Screen
+          options={{headerShown: false}}
+          name="Onboarding"
+          component={OnboardingNavigator}
+        />
       )}
-      <RootStack.Screen name="Main" component={AppNavigator} />
+      <RootStack.Screen
+        options={{headerShown: false}}
+        name="Main"
+        component={AppNavigator}
+      />
       <RootStack.Screen
         name="ExamScreen"
         component={ExamScreen}
@@ -44,6 +52,11 @@ const RootStackNavigator = () => {
           gestureEnabled: false, // chặn swipe back (iOS)
           animation: animationScreen,
         }}
+      />
+      <RootStack.Screen
+        name="ChangeLicense"
+        component={LicenseList}
+        options={{header: () => <CommonHeader centerContent={'Đổi hạng GPLX'} />}}
       />
       <RootStack.Screen name="Auth" component={AuthStackNavigator} />
     </RootStack.Navigator>

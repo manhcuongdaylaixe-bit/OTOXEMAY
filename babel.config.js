@@ -11,6 +11,7 @@ module.exports = {
           '@utils': './src/utils',
           '@assets': './src/assets',
           '@data': './src/data',
+          '@storage': './src/storage',
         },
       },
     ],

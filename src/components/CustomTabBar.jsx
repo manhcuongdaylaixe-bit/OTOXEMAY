@@ -68,7 +68,6 @@ const CustomTabBar = ({state, descriptors, navigation}) => {
 
       <View style={[styles.tabBar, {height: 60}]}>
         {state.routes.map((route, index) => {
-          console.log('route?.name', route?.name);
           const isFocused = state.index === index;
           const onPress = () => {
             if (!isFocused) {
