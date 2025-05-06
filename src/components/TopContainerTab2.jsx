@@ -1,11 +1,20 @@
-import {View, Text, StyleSheet, useWindowDimensions} from 'react-native';
-import React from 'react';
-import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import React, { useEffect, useState } from 'react';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import ProgressBar from 'react-native-progress/Bar';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
 const TopContainerTab2 = () => {
   const {width} = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const {progress, setProgress} = useState(0);
+
+  useEffect(() => {
+    const caculateProgress = 0.5;
+    setProgress(
+      caculateProgress < 0 || caculateProgress > 1 ? 0 : caculateProgress,
+    );
+  }, []);
   return (
     <View style={[styles.container, {paddingTop: insets.top + 5}]}>
       <View style={styles.header}>
@@ -23,6 +32,7 @@ const TopContainerTab2 = () => {
       </Text>
       <View style={[styles.progress, {width: width - 20}]}>
         <View style={styles.left}>
+          <ProgressBar progress={progress} width={200} />
           <View style={{flexDirection: 'row', columnGap: 5}}>
             <View style={styles.checkProgress}>
               <Ionicons name="checkmark" size={20} color="#d4a700" />
@@ -37,7 +47,7 @@ const TopContainerTab2 = () => {
 
         <View style={styles.right}>
           <Text style={{fontSize: 26, fontWeight: 600, marginBottom: 2}}>
-            50%
+            {`${progress * 100}%`}
           </Text>
           <Text>300/600 câu</Text>
         </View>
