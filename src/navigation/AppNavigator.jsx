@@ -1,21 +1,18 @@
+import CustomTabBar from '@components/CustomTabBar';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
-import MainTabExamScreen from '@screens/Main/MainTabExamScreen';
 import React from 'react';
-import Ionicons from 'react-native-vector-icons/Ionicons';
 import CoursesScreen from '../screens/Main/CoursesScreen';
 import LookupScreen from '../screens/Main/LookupScreen';
 import NewsScreen from '../screens/Main/NewsScreen';
 import ProfileScreen from '../screens/Main/ProfileScreen';
-import {COLORS} from '../utils/constants';
 import ExamStackNavigator from './ExamStack/ExamStackNavigator';
-import CustomTabBar from '@components/CustomTabBar';
 const Tab = createBottomTabNavigator();
 
 export default function AppNavigator() {
   return (
     <Tab.Navigator
       tabBar={props => <CustomTabBar {...props} />}
-      initialRouteName='exam'
+      initialRouteName="exam"
       screenOptions={{
         headerShown: false,
       }}>

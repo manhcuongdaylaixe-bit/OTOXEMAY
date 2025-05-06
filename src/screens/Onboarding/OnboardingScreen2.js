@@ -9,22 +9,13 @@ import {
 } from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 
-import {hasOnboarded, setHangOnboading} from '../../storage';
-import {COLORS} from '../../utils/constants';
+import LicenseList from '@components/LicenseList';
+import {hasOnboarded, setHangOnboading} from 'src/storage';
+
+import {COLORS} from '@utils/constants';
 import {commonStyles} from './style/commonStyles';
-import MotoTab from './tabs/MotoTab';
-import OtoTab from './tabs/OtoTab';
-
-const TAB1 = 'tab1';
-const TAB2 = 'tab2';
-
-const data = [
-  {id: 1, tabName: 'Ô tô', value: TAB1},
-  {id: 2, tabName: 'Mô tô', value: TAB2},
-];
 
 const OnboardingScreen2 = ({navigation}) => {
-  const [activeTab, setActiveTab] = useState(TAB1);
   const [selectedHang, setSelectedHang] = useState(null);
   console.log('selectedHang', selectedHang);
   const isButtonEnabled = selectedHang !== null;
@@ -37,13 +28,11 @@ const OnboardingScreen2 = ({navigation}) => {
     if (!isButtonEnabled) return;
     setHangOnboading(selectedHang);
     if (hasOnboarded()) {
-      navigation.replace('Main', { screen: 'course' });
+      navigation.replace('Main', {screen: 'exam'});
     } else {
       Alert.alert('Thông báo', 'Vui lòng chọn đủ thông tin!');
     }
   };
-
-  const styleActiveTab = [styles.tabContainer, styles.tabActive];
   return (
     <SafeAreaView style={styles.safeArea}>
       <StatusBar
@@ -61,43 +50,10 @@ const OnboardingScreen2 = ({navigation}) => {
           }}>
           Chọn hạng bằng lái
         </Text>
-        <View
-          style={{
-            flexDirection: 'row',
-            justifyContent: 'center',
-          }}>
-          {data.map(item => {
-            return (
-              <TouchableOpacity
-                key={item.id}
-                style={
-                  activeTab === item.value
-                    ? styleActiveTab
-                    : styles.tabContainer
-                }
-                onPress={() => setActiveTab(item.value)}>
-                <Text
-                  style={{
-                    alignSelf: 'center',
-                    fontWeight: 600,
-                    color: activeTab === item.value ? COLORS.white : 'black',
-                  }}>
-                  {item.tabName}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-
-        {activeTab === TAB1 && (
-          <OtoTab selectedHang={selectedHang} handleSelected={handleSelected} />
-        )}
-        {activeTab === TAB2 && (
-          <MotoTab
-            selectedHang={selectedHang}
-            handleSelected={handleSelected}
-          />
-        )}
+        <LicenseList
+          selectedHang={selectedHang}
+          onSelectItem={handleSelected}
+        />
       </View>
       <View style={{flex: 0.1, marginHorizontal: 20}}>
         <TouchableOpacity

@@ -14,8 +14,8 @@ import {commonStyles} from './style/commonStyles';
 import { setHeOnboading } from '../../storage';
 
 const heOptions = [
-  {label: 'Hệ Dân sự', value: 'dan_su'},
-  {label: 'Hệ Công an', value: 'cong_an'},
+  {label: 'Dân sự', value: 'dan_su'},
+  {label: 'Nội bộ', value: 'cong_an'},
 ];
 
 export default function OnboardingScreen({navigation}) {

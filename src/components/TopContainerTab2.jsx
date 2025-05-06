@@ -1,14 +1,16 @@
-import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import {licenseMapName} from '@data/Onboading';
+import React, {useEffect, useState} from 'react';
+import {StyleSheet, Text, useWindowDimensions, View} from 'react-native';
 import ProgressBar from 'react-native-progress/Bar';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import {getLicense} from 'src/storage';
 
 const TopContainerTab2 = () => {
   const {width} = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [progress, setProgress] = useState(0);
-
+  const licenseValue = getLicense();
   useEffect(() => {
     const caculateProgress = 0.5;
     setProgress(
@@ -18,7 +20,9 @@ const TopContainerTab2 = () => {
   return (
     <View style={[styles.container, {paddingTop: insets.top + 5}]}>
       <View style={styles.header}>
-        <Text style={styles.textHeader}>OTOXEMAY - {'B1'}</Text>
+        <Text style={styles.textHeader}>
+          OTOXEMAY - {licenseMapName[licenseValue]}
+        </Text>
       </View>
       <Text
         style={{
