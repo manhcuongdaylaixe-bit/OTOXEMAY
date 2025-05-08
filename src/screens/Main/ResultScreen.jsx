@@ -1,0 +1,154 @@
+import React from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  FlatList,
+  ScrollView,
+  TouchableOpacity,
+} from 'react-native';
+
+const questionData = [
+  {
+    id: '1',
+    text: 'Phần của đường bộ được sử dụng cho các phương tiện giao thông qua lại là gì?',
+    isFatal: false,
+  },
+  {
+    id: '2',
+    text: '“Phương tiện tham gia giao thông đường bộ” gồm những loại nào?',
+    isFatal: false,
+  },
+  {
+    id: '3',
+    text: 'Sử dụng rượu, bia khi lái xe, nếu bị phát hiện thì bị xử lý như thế nào?',
+    isFatal: true,
+  },
+  {
+    id: '4',
+    text: 'Bạn đang lái xe, phía trước có một xe cứu thương đang phát tín hiệu ưu tiên bạn có được phép vượt không?',
+    isFatal: false,
+  },
+  {
+    id: '5',
+    text: 'Hành vi sử dụng xe mô tô để kéo, đẩy xe mô tô khác bị hết xăng đến trạm mua xăng có được phép không?',
+    isFatal: true,
+  },
+  {
+    id: '6',
+    text: 'Biển báo hiệu hình tròn có nền xanh lam có hình vẽ màu trắng là loại biển gì?',
+    isFatal: false,
+  },
+];
+
+const ResultScreen = () => {
+  const renderQuestion = ({item}) => (
+    <View style={styles.questionRow}>
+      <Text style={styles.warningIcon}>{'!'}</Text>
+      <View style={styles.questionTextContainer}>
+        <Text
+          style={[styles.questionTitle, item.isFatal && styles.fatalQuestion]}>
+          {item.isFatal ? '🔥 ' : ''}Câu số {item.id}
+        </Text>
+        <Text style={styles.questionDescription} numberOfLines={2}>
+          {item.text}
+        </Text>
+      </View>
+    </View>
+  );
+
+  return (
+    <ScrollView contentContainerStyle={styles.container}>
+      <Text style={styles.resultText}>RỚT</Text>
+      <Text style={styles.subText}>Sai câu điểm liệt 🔥</Text>
+
+      <View style={styles.statsContainer}>
+        <TouchableOpacity style={[styles.statsBox, styles.activeTab]}>
+          <Text style={styles.statsTabText}>Tất cả</Text>
+        </TouchableOpacity>
+        <View style={styles.statsBox}>
+          <Text style={styles.correct}>✔ 0</Text>
+        </View>
+        <View style={styles.statsBox}>
+          <Text style={styles.incorrect}>✘ 0</Text>
+        </View>
+        <View style={styles.statsBox}>
+          <Text style={styles.unanswered}>! 25</Text>
+        </View>
+      </View>
+
+      <FlatList
+        data={questionData}
+        renderItem={renderQuestion}
+        keyExtractor={item => item.id}
+      />
+    </ScrollView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    padding: 20,
+  },
+  resultText: {
+    fontSize: 40,
+    fontWeight: 'bold',
+    color: 'red',
+    textAlign: 'center',
+    marginBottom: 4,
+  },
+  subText: {
+    textAlign: 'center',
+    fontSize: 16,
+    marginBottom: 20,
+  },
+  statsContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    borderRadius: 30,
+    overflow: 'hidden',
+    backgroundColor: '#eee',
+    marginBottom: 20,
+  },
+  statsBox: {
+    flex: 1,
+    alignItems: 'center',
+    padding: 12,
+  },
+  activeTab: {
+    backgroundColor: '#007bff',
+  },
+  statsTabText: {
+    color: 'white',
+    fontWeight: 'bold',
+  },
+  correct: {color: 'green', fontWeight: 'bold'},
+  incorrect: {color: 'red', fontWeight: 'bold'},
+  unanswered: {color: '#ffcc00', fontWeight: 'bold'},
+
+  questionRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    marginBottom: 15,
+  },
+  warningIcon: {
+    fontSize: 20,
+    color: '#ffcc00',
+    marginRight: 10,
+  },
+  questionTextContainer: {
+    flex: 1,
+  },
+  questionTitle: {
+    fontWeight: 'bold',
+    marginBottom: 4,
+  },
+  fatalQuestion: {
+    color: '#ff5500',
+  },
+  questionDescription: {
+    color: '#666',
+  },
+});
+
+export default ResultScreen;

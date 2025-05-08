@@ -126,16 +126,12 @@ const ExamScreen = () => {
     // -> lưu kết quả bài thi của user
     // -> thay màn hình bằng màn kết quả
     // Realm save user result
-    navigation.replace('Main', {
-      screen: 'exam',
-    });
+    navigation.replace('ResultScreen');
   };
 
   const handleTimeUp = () => {
     console.log('⏰ Hết giờ!');
-    // navigation.replace('Main', {
-    //   screen: 'exam',
-    // });
+    onSubmitRight();
   };
 
   return (

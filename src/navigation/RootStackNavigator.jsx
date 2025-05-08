@@ -8,6 +8,8 @@ import AppNavigator from './AppNavigator';
 import AuthStackNavigator from './AuthStackNavigator';
 import OnboardingNavigator from './OnboardingNavigator';
 import CommonHeader from '@components/CommonHeader';
+import PracticeTestScreen from '@screens/Main/PracticeTestScreen';
+import ResultScreen from '@screens/Main/ResultScreen';
 
 const RootStack = createNativeStackNavigator();
 
@@ -50,6 +52,30 @@ const RootStackNavigator = () => {
         options={{
           headerShown: false,
           gestureEnabled: false, // chặn swipe back (iOS)
+          animation: animationScreen,
+        }}
+      />
+      <RootStack.Screen
+        name="PracticeTestScreen"
+        component={PracticeTestScreen}
+        options={{
+          headerShown: false,
+          animation: animationScreen,
+        }}
+      />
+      <RootStack.Screen
+        name="ResultScreen"
+        component={ResultScreen}
+        options={{
+          headerShown: false,
+          animation: animationScreen,
+        }}
+      />
+      <RootStack.Screen
+        name="ResultScreen"
+        component={ResultScreen}
+        options={{
+          headerShown: false,
           animation: animationScreen,
         }}
       />

@@ -26,15 +26,17 @@ EXAMS.unshift(randomExamWithLabel);
 
 const TabThiThu = () => {
   const navigation = useNavigation();
-  const handleExam = () => {
-    navigation.navigate('ExamScreen');
+  const handleExam = examId => {
+    navigation.navigate('PracticeTestScreen', {
+      examId,
+    });
   };
   return (
     <View>
       <View style={styles.block}>
         {EXAMS.map(item => (
           <TouchableOpacity
-            onPress={handleExam}
+            onPress={() => handleExam(item.id)}
             key={item.id}
             style={styles.button}>
             <Text style={styles.buttonText}>{item.id}</Text>
