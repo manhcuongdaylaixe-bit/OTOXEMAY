@@ -10,6 +10,7 @@ import OnboardingNavigator from './OnboardingNavigator';
 import CommonHeader from '@components/CommonHeader';
 import PracticeTestScreen from '@screens/Main/PracticeTestScreen';
 import ResultScreen from '@screens/Main/ResultScreen';
+import LessonScreen from '@screens/Main/LessonScreen';
 
 const RootStack = createNativeStackNavigator();
 
@@ -59,24 +60,24 @@ const RootStackNavigator = () => {
         name="PracticeTestScreen"
         component={PracticeTestScreen}
         options={{
-          headerShown: false,
           animation: animationScreen,
+          header: () => <CommonHeader centerContent={'Hướng dẫn thi'} />
         }}
       />
       <RootStack.Screen
         name="ResultScreen"
         component={ResultScreen}
         options={{
-          headerShown: false,
           animation: animationScreen,
+          header: () => <CommonHeader centerContent={'Kết quả thi'} />
         }}
       />
       <RootStack.Screen
-        name="ResultScreen"
-        component={ResultScreen}
+        name="LessonScreen"
+        component={LessonScreen}
         options={{
-          headerShown: false,
           animation: animationScreen,
+          header: () => <CommonHeader centerContent={'Video hướng dẫn'} />
         }}
       />
       <RootStack.Screen

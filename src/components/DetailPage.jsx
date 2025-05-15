@@ -35,7 +35,7 @@ const DetailPage = ({route}) => {
   };
 
   return (
-    <View>
+    <View style={{backgroundColor: COLORS.lightGray}}>
       <FlatList
         nestedScrollEnabled={true}
         data={signs}
@@ -45,7 +45,10 @@ const DetailPage = ({route}) => {
         initialNumToRender={10}
         maxToRenderPerBatch={10}
         windowSize={7}
-        bounces={false}
+        // bounces={false}
+        contentContainerStyle={{
+          paddingBottom: 120,
+        }}
       />
     </View>
   );

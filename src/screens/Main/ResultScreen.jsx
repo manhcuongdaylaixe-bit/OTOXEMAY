@@ -1,13 +1,6 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-  ScrollView,
-  TouchableOpacity,
-} from 'react-native';
-
+import {FlatList, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 const questionData = [
   {
     id: '1',
@@ -41,6 +34,16 @@ const questionData = [
   },
 ];
 
+const getIcon = (name, color) => {
+  return (
+    <Ionicons
+      name={name}
+      size={18}
+      color="green"
+    />
+  );
+};
+
 const ResultScreen = () => {
   const renderQuestion = ({item}) => (
     <View style={styles.questionRow}>
@@ -48,7 +51,7 @@ const ResultScreen = () => {
       <View style={styles.questionTextContainer}>
         <Text
           style={[styles.questionTitle, item.isFatal && styles.fatalQuestion]}>
-          {item.isFatal ? '🔥 ' : ''}Câu số {item.id}
+          {item.isFatal ? <Ionicons name="flash-outline" size={15} color="#d4a700"/> : ''}Câu số {item.id}
         </Text>
         <Text style={styles.questionDescription} numberOfLines={2}>
           {item.text}
@@ -58,7 +61,7 @@ const ResultScreen = () => {
   );
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <View style={styles.container}>
       <Text style={styles.resultText}>RỚT</Text>
       <Text style={styles.subText}>Sai câu điểm liệt 🔥</Text>
 
@@ -81,14 +84,17 @@ const ResultScreen = () => {
         data={questionData}
         renderItem={renderQuestion}
         keyExtractor={item => item.id}
+        showsVerticalScrollIndicator={true}
       />
-    </ScrollView>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    padding: 20,
+    padding: 15,
+    backgroundColor: '#fff',
+    flex: 1,
   },
   resultText: {
     fontSize: 40,

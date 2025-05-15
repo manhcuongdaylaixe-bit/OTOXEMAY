@@ -1,53 +1,134 @@
+import { useNavigation } from '@react-navigation/native';
+import {BOTTOM_HEIGHT, BOTTOM_HEIGHT_PADDING} from '@utils/constants';
 import React from 'react';
 import {
-  Button,
-  StatusBar,
-  StyleSheet,
-  Text,
   View,
-  FlatList,
+  Text,
+  ScrollView,
+  StyleSheet,
   TouchableOpacity,
 } from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
-import {COLORS} from '@utils/constants';
-import {useObject, useQuery, useRealm} from '@realm/react';
-import { Question } from '../../realm/schema';
-import { useNavigation } from '@react-navigation/native';
+// Assuming you might use a library for icons, e.g., react-native-vector-icons
+import Icon from 'react-native-vector-icons/Ionicons';
 
-export default function CoursesScreen() {
-  const questions = useQuery(Question);
+const SectionHeader = ({title}) => (
+  <View style={styles.sectionHeader}>
+    <Text style={styles.sectionHeaderText}>{title}</Text>
+  </View>
+);
+
+const CourseItem = ({text, onPress, iconName}) => (
+  <TouchableOpacity style={styles.courseItem} onPress={onPress}>
+    <Icon name={iconName} size={24} color="#556080" />
+    <Text style={styles.courseItemText}>{text}</Text>
+  </TouchableOpacity>
+);
+
+const CoursesScreen = () => {
   const navigation = useNavigation();
-  const handleGotoSign = () => {
-    navigation.navigate('exam', {
-      screen: 'SignTopTab'
-    });
-  };
+  const handlePress = () => {
+    navigation.navigate('LessonScreen')
+  }
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor={COLORS.lightGray} />
-
-      <View>
-        <Text>CoursesScreen</Text>
-        <Button onPress={handleGotoSign} title="Biển báo" />
-
-        <FlatList
-          data={questions}
-          scrollEnabled={false}
-          renderItem={({item}) => (
-            <TouchableOpacity onPress={() => {}}>
-              <Text>{item.content}</Text>
-              <Text>{item.explanation}</Text>
-            </TouchableOpacity>
-          )}
-          keyExtractor={item => item._id}
+      <ScrollView showsVerticalScrollIndicator={false}>
+        <SectionHeader title="Tổng quan khoá học lái xe ô tô (xe máy)" />
+        <CourseItem
+          text="Luật trật tự an toàn giao thông đường bộ"
+          onPress={handlePress}
+          iconName="book-outline"
         />
-      </View>
+
+        <SectionHeader title="Luật trật tự an toàn giao thông đường bộ" />
+        <CourseItem
+          text="Chương 1: Khái niệm quy tắc"
+          onPress={handlePress}
+          iconName="bookmark-outline"
+        />
+        <CourseItem
+          text="Chương 2: Quy tắc giao thông đường bộ"
+          onPress={handlePress}
+          iconName="bookmark-outline"
+        />
+        <CourseItem
+          text="Chương 2: Phương tiện tham gia giao thông đường bộ"
+          onPress={handlePress}
+          iconName="bookmark-outline"
+        />
+
+        <SectionHeader title="Kỹ thuật lái xe" />
+        <CourseItem
+          text="Học vỡ"
+          onPress={handlePress}
+          iconName="car-sport-outline"
+        />
+        <CourseItem
+          text="Ghéo chuồng dọc, ghép chuồng ngang"
+          onPress={handlePress}
+          iconName="car-outline"
+        />
+
+        <SectionHeader title="Bài thi thực hành" />
+        <CourseItem
+          text="Bài thi sa hình"
+          onPress={handlePress}
+          iconName="clipboard-outline"
+        />
+        <CourseItem
+          text="Bài thi đường trường"
+          onPress={handlePress}
+          iconName="road-outline"
+        />
+        <View style={{paddingBottom: 60}}></View>
+        {/* Add more items as needed */}
+      </ScrollView>
     </SafeAreaView>
   );
-}
+};
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.lightGray,
+    backgroundColor: '#f0f2f5', // Soft background color
+    paddingTop: 20,
+  },
+  sectionHeader: {
+    backgroundColor: '#e0d8f3', // Softer header background
+    paddingVertical: 12,
+    paddingHorizontal: 15,
+    marginVertical: 10,
+    borderRadius: 8, // Rounded corners
+    alignSelf: 'stretch', // Make header fill the width
+    marginHorizontal: 15, // Add horizontal margin
+  },
+  sectionHeaderText: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#4a3a7d', // Darker text for contrast
+    textAlign: 'center', // Center text
+  },
+  courseItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#ffffff', // White background for items
+    borderRadius: 8, // Rounded corners
+    paddingVertical: 15,
+    paddingHorizontal: 15,
+    marginHorizontal: 15, // Add horizontal margin
+    marginVertical: 5, // Space between items
+    shadowColor: '#000', // Subtle shadow
+    shadowOffset: {width: 0, height: 1},
+    shadowOpacity: 0.1,
+    shadowRadius: 3,
+    elevation: 2, // For Android shadow
+  },
+  courseItemText: {
+    flex: 1, // Allow text to take up remaining space
+    fontSize: 16,
+    color: '#333', // Dark grey text
+    marginLeft: 10,
   },
 });
+
+export default CoursesScreen;

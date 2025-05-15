@@ -6,15 +6,15 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 const videos = [
   {
     id: 'v1',
-    title: 'What is C Programming',
+    title: 'Kỹ thuật lái xe',
     duration: '07:02',
-    videoId: 'MKKmKfeR5-s',
+    videoId: 'abPmZCZZrFA',
   },
   {
     id: 'v2',
-    title: 'Data Types in C',
+    title: 'Kỹ thuật lái xe 2',
     duration: '08:30',
-    videoId: 'ANf6kQM9XqI',
+    videoId: 'abPmZCZZrFA',
   },
 ];
 

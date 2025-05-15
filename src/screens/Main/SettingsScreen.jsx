@@ -56,7 +56,7 @@ export default function SettingsScreen() {
         {/* Preferences Section */}
         <View style={styles.section}>
           <SettingItemSwitch
-            label="Background play"
+            label="Test"
             icon="play-circle-outline"
             value={backgroundPlay}
             onValueChange={setBackgroundPlay}
@@ -109,9 +109,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
   },
   header: {
-    flexDirection: 'row',
-    padding: 20,
-    // justifyContent: 'space-between',
+    // flexDirection: 'row',
+    paddingVertical: 20,
+    justifyContent: 'center',
     alignItems: 'center',
   },
   avatarContainer: {
@@ -126,10 +126,12 @@ const styles = StyleSheet.create({
   name: {
     fontWeight: '600',
     fontSize: 16,
+    textAlign: 'center',
   },
   email: {
     color: '#777',
     fontSize: 13,
+    textAlign: 'center',
   },
   logout: {
     color: '#007AFF',

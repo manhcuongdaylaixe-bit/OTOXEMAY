@@ -11,3 +11,6 @@ export const COLORS = {
   textSecondary: '#4A5568', // Text phụ (xám đậm)
   textOnPrimary: '#FFFFFF', // Text trên nền màu chính (trắng)
 };
+
+export const BOTTOM_HEIGHT = 20;
+export const BOTTOM_HEIGHT_PADDING = 60;

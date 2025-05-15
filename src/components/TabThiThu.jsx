@@ -3,10 +3,12 @@ import React from 'react';
 import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 
 const EXAMS = Array.from({length: 20}, (_, index) => {
-  const id = `Đề ${index + 1}`;
+  const id = index;
+  const name = `Đề ${index + 1}`;
   const status = index % 5 === 0 ? 'done' : 'pending';
   return {
     id,
+    name,
     ...(status && {status}),
   };
 });
@@ -18,7 +20,8 @@ const randomExam = EXAMS[randomIndex];
 // Gán đề đó là đề "ngẫu nhiên"
 const randomExamWithLabel = {
   ...randomExam,
-  id: `Đề ngẫu nhiên`,
+  id: 100,
+  name: `Đề ngẫu nhiên`,
 };
 
 // Thêm vào đầu danh sách
@@ -39,7 +42,7 @@ const TabThiThu = () => {
             onPress={() => handleExam(item.id)}
             key={item.id}
             style={styles.button}>
-            <Text style={styles.buttonText}>{item.id}</Text>
+            <Text style={styles.buttonText}>{item.name}</Text>
           </TouchableOpacity>
         ))}
       </View>

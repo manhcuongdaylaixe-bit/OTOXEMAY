@@ -11,6 +11,7 @@ import {
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons'; // Cần thư viện này
 import TabOnThi from './TabOnThi';
 import TabThiThu from './TabThiThu';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const {height} = Dimensions.get('window');
 
@@ -45,11 +46,11 @@ const MainExamTabView = () => {
         return null;
     }
   };
-
+  const insets = useSafeAreaInsets();
   return (
     // Container chính của MainExamTabView, nó sẽ nằm trong bottomContainer của component cha
     // Container này sẽ quản lý bố cục các tab và vùng nội dung trắng
-    <View style={styles.container}>
+    <View style={[styles.container]}>
       <View style={styles.tabBarContainer}>
         {tabData.map(tab => {
           const isSelected = activeTab === tab.id;
@@ -62,22 +63,14 @@ const MainExamTabView = () => {
                 isSelected
                   ? styles.tabButtonSelected
                   : styles.tabButtonUnselected,
-                // Style bo góc đặc trưng cho tab được chọn vẫn ở đây
-                isSelected && {
-                  borderTopLeftRadius: 10,
-                  borderTopRightRadius: 10,
-                },
-                // Style bo góc nhẹ cho tab không được chọn (nếu muốn)
-                !isSelected && {
-                  borderRadius: 10,
-                },
+                activeTab == 'onthi' ? {borderTopLeftRadius: 20} : {borderTopRightRadius: 20}
               ]}>
               {/* Icon */}
-              <Icon
+              {/* <Icon
                 name={tab.icon}
                 size={20}
-                color={isSelected ? 'red' : '#fff'} // Màu icon theo trạng thái
-              />
+                color={isSelected ? '#fff' : 'red'} // Màu icon theo trạng thái
+              /> */}
               {/* Text */}
               <Text
                 style={[
@@ -95,12 +88,9 @@ const MainExamTabView = () => {
       <View
         style={[
           styles.contentContainer,
-          {maxHeight: height / 2.4},
-          activeTab === 'onthi'
-            ? {borderTopRightRadius: 10}
-            : {borderTopLeftRadius: 10},
+          {paddingBottom: insets.bottom + 50}
         ]}>
-        <ScrollView bounces={false}>{renderContent()}</ScrollView>
+        <ScrollView>{renderContent()}</ScrollView>
       </View>
     </View>
   );
@@ -109,21 +99,18 @@ const MainExamTabView = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    position: 'absolute',
-    top: -70,
-    left: 0,
-    right: 0,
-    zIndex: 1,
-    paddingHorizontal: 10,
-
-    elevation: 5, // Thêm bóng nhẹ (Android)
+    marginTop: 30,
+  },
+  tabBarContainer: {
+    flexDirection: 'row',
+    backgroundColor:'red',
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    elevation: 2, // Thêm bóng nhẹ (Android)
     shadowColor: '#000', // Thêm bóng nhẹ (iOS)
     shadowOffset: {width: 0, height: 2},
     shadowOpacity: 0.2,
     shadowRadius: 3,
-  },
-  tabBarContainer: {
-    flexDirection: 'row',
   },
   tabButton: {
     flex: 1, // Mỗi tab chiếm phần không gian bằng nhau
@@ -137,8 +124,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
   },
   tabButtonUnselected: {
-    // backgroundColor: 'transpert', // Nền trong suốt
-    // borderRadius: 10, // Bo góc nhẹ khi không chọn
+    backgroundColor: 'transpert', // Nền trong suốt
   },
   tabButtonText: {
     marginLeft: 5,

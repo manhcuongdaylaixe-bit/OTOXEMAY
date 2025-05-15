@@ -32,8 +32,8 @@ const sections = [
 
 const LicenseList = ({onSelectItem}) => {
   const route = useRoute();
-  const {licenseValue} = route.params;
-  const [selectedLicense, setSelectedLicense] = useState(licenseValue || null);
+  const params = route.params;
+  const [selectedLicense, setSelectedLicense] = useState(params?.licenseValue || null);
   const handlePressItem = item => {
     setSelectedLicense(item);
     if (onSelectItem) {

@@ -1,32 +1,35 @@
-import {useNavigation} from '@react-navigation/native';
+import {licenseMapName} from '@data/Onboading';
+import {useNavigation, useRoute} from '@react-navigation/native';
+import {getLicense} from '@storage/index';
 import React from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ScrollView,
-} from 'react-native';
+import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 
-const PracticeTestScreen = examId => {
+const PracticeTestScreen = () => {
   const navigation = useNavigation();
-  console.log('examId', examId);
+  const route = useRoute();
+  const {examId} = route.params;
   const handleTest = () => {
     navigation.navigate('ExamScreen', {
       examId,
     });
   };
+  const licenseValue = getLicense();
+  const getNameExam = examId => {
+    return examId === 100 ? 'Đề ngẫu nhiên' : `Đề ${examId + 1}`;
+  };
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.title}>Bài thi thử lý thuyết GPLX hạng A1</Text>
+    <View style={styles.container}>
+      <Text style={styles.title}>
+        {getNameExam(examId)} - Hạng {licenseMapName[licenseValue]}
+      </Text>
 
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>THÔNG TIN BÀI THI</Text>
         <View style={styles.infoBox}>
           <Text style={styles.infoText}>Tổng số câu: 25</Text>
+          <Text style={styles.infoText}>Số câu đúng tối thiểu: 21</Text>
           <Text style={styles.infoText}>Thời gian làm bài: 19 phút</Text>
-          <Text style={styles.infoText}>Số câu đúng tối thiểu: 21/25</Text>
-          <Text style={styles.infoText}>
+          <Text style={[styles.infoText, {color: 'red'}]}>
             Câu hỏi điểm liệt: Sai một câu bất kỳ trong nhóm câu điểm liệt, học
             viên sẽ trượt bài thi.
           </Text>
@@ -36,14 +39,16 @@ const PracticeTestScreen = examId => {
       <TouchableOpacity style={styles.button} onPress={handleTest}>
         <Text style={styles.buttonText}>BẮT ĐẦU LÀM BÀI</Text>
       </TouchableOpacity>
-    </ScrollView>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    padding: 20,
+    paddingTop: 15,
+    paddingHorizontal: 20,
     backgroundColor: '#fff',
+    flex: 1,
   },
   title: {
     fontSize: 22,
@@ -71,7 +76,7 @@ const styles = StyleSheet.create({
     lineHeight: 22,
   },
   button: {
-    marginTop: 32,
+    marginTop: 45,
     backgroundColor: '#007bff',
     paddingVertical: 14,
     borderRadius: 10,
