@@ -3,6 +3,7 @@ import React from 'react';
 import TopTabNavigator from '../TopTabNavigator';
 import MainTabExamScreen from '@screens/Main/MainTabExamScreen';
 import CommonHeader from '@components/CommonHeader';
+import StudyScreen from '@screens/Main/StudyScreen';
 
 const Tab2Stack = createNativeStackNavigator();
 

@@ -11,6 +11,7 @@ import CommonHeader from '@components/CommonHeader';
 import PracticeTestScreen from '@screens/Main/PracticeTestScreen';
 import ResultScreen from '@screens/Main/ResultScreen';
 import LessonScreen from '@screens/Main/LessonScreen';
+import StudyScreen from '@screens/Main/StudyScreen';
 
 const RootStack = createNativeStackNavigator();
 
@@ -61,7 +62,7 @@ const RootStackNavigator = () => {
         component={PracticeTestScreen}
         options={{
           animation: animationScreen,
-          header: () => <CommonHeader centerContent={'Hướng dẫn thi'} />
+          header: () => <CommonHeader centerContent={'Hướng dẫn thi'} />,
         }}
       />
       <RootStack.Screen
@@ -69,7 +70,7 @@ const RootStackNavigator = () => {
         component={ResultScreen}
         options={{
           animation: animationScreen,
-          header: () => <CommonHeader centerContent={'Kết quả thi'} />
+          header: () => <CommonHeader centerContent={'Kết quả thi'} />,
         }}
       />
       <RootStack.Screen
@@ -77,13 +78,23 @@ const RootStackNavigator = () => {
         component={LessonScreen}
         options={{
           animation: animationScreen,
-          header: () => <CommonHeader centerContent={'Video hướng dẫn'} />
+          header: () => <CommonHeader centerContent={'Video hướng dẫn'} />,
+        }}
+      />
+      <RootStack.Screen
+        name="StudyScreen"
+        component={StudyScreen}
+        options={{
+          animation: animationScreen,
+          header: () => <CommonHeader centerContent={'Lý thuyết'} />,
         }}
       />
       <RootStack.Screen
         name="ChangeLicense"
         component={LicenseList}
-        options={{header: () => <CommonHeader centerContent={'Đổi hạng GPLX'} />}}
+        options={{
+          header: () => <CommonHeader centerContent={'Đổi hạng GPLX'} />,
+        }}
       />
       <RootStack.Screen name="Auth" component={AuthStackNavigator} />
     </RootStack.Navigator>

@@ -7,12 +7,31 @@ Question.schema = {
   primaryKey: '_id',
   properties: {
     _id: 'objectId',
-    examSetId: 'objectId',
+    // examSetId: "objectId",
+    questionType: 'int',
     content: 'string',
-    options: 'string[]',
+    img: 'string?',
+    option1: 'string?',
+    option2: 'string?',
+    option3: 'string?',
+    option4: 'string?',
     answerIndex: 'int',
     explanation: 'string?',
-    imageName: 'string?',
+    // typeHE: { type: "int", default: 1 },
+    isHard: {type: 'bool', default: false},
+  },
+};
+
+export class QuestionType extends Realm.Object {}
+QuestionType.schema = {
+  name: 'QuestionType',
+  primaryKey: '_id',
+  properties: {
+    _id: 'objectId',
+    type: 'int',
+    name: 'string',
+    des: 'string',
+    total: 'int',
   },
 };
 
@@ -24,31 +43,45 @@ ExamSet.schema = {
     _id: 'objectId',
     title: 'string',
     description: 'string?',
+    numberOfQuestions: 'int?',
   },
 };
 
+//Trạng thái học
+export class UserQuestionState extends Realm.Object {}
+UserQuestionState.schema = {
+  name: 'UserQuestionState',
+  primaryKey: '_id',
+  properties: {
+    _id: 'objectId',
+    userId: 'string', // default: "local"
+    questionId: 'objectId',
+
+    isLearned: {type: 'bool', default: false},
+    isMarked: {type: 'bool', default: false},
+    isWrong: {type: 'bool', default: false},
+
+    lastAnsweredIndex: {type: 'int', default: null, optional: true},
+    updatedAt: {type: 'date', default: null, optional: true},
+  },
+};
+
+//Kết quả từng câu THI
 export class UserAnswer extends Realm.Object {}
 UserAnswer.schema = {
   name: 'UserAnswer',
   primaryKey: '_id',
   properties: {
     _id: 'objectId',
+    userId: {type: 'string', default: 'local'},
     questionId: 'objectId',
-    selectedIndex: 'int',
-    answeredAt: 'date',
     examSetId: 'objectId',
-  },
-};
 
-export class AppSetting extends Realm.Object {}
-AppSetting.schema = {
-  name: 'AppSetting',
-  primaryKey: '_id',
-  properties: {
-    _id: 'objectId',
-    darkMode: 'bool',
-    notificationsEnabled: 'bool',
-    soundEnabled: 'bool',
+    selectedIndex: 'int?',
+    isCorrect: {type: 'bool', default: false},
+    answeredAt: {type: 'date', default: null, optional: true},
+
+    //attemptNumber Tính năng nếu muốn xem lại bài thi cũ
   },
 };
 
@@ -62,5 +95,12 @@ Metadata.schema = {
   },
 };
 
-const schemas = [Question, ExamSet, UserAnswer, AppSetting, Metadata];
+const schemas = [
+  ExamSet,
+  Question,
+  QuestionType,
+  UserAnswer,
+  UserQuestionState,
+  Metadata,
+];
 export default schemas;

@@ -18,6 +18,7 @@ const TabOnThi = () => {
   const handlePress = type => {
     switch (type) {
       case 'study':
+        navigation.navigate('StudyScreen');
         break;
       case 'sign':
         navigation.navigate('exam', {
