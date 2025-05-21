@@ -27,8 +27,8 @@ const CommonHeader = ({
           hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
           <Ionicons
             name="chevron-back-outline"
-            size={20}
-            color={COLORS.bluePrimary}
+            size={22}
+            color={COLORS.mainTabExamRed}
           />
         </TouchableOpacity>
       </View>
@@ -55,10 +55,10 @@ const styles = StyleSheet.create({
   header: {
     paddingHorizontal: 16,
     paddingVertical: 20,
-    backgroundColor: '#fff',
+    backgroundColor: 'rgba(245, 245, 245, 0.5)',
     flexDirection: 'row',
     alignItems: 'center',
-    borderBottomColor: COLORS.primaryLight,
+    borderBottomColor: COLORS.mainTabExamRedBorderColor,
     borderBottomWidth: 0.2,
     position: 'relative',
   },
@@ -75,8 +75,8 @@ const styles = StyleSheet.create({
   },
   centerText: {
     fontSize: 18,
-    fontWeight: '500',
-    color: '#333',
+    fontWeight: 500,
+    color: COLORS.mainTabExamRed,
   },
   rightContainer: {
     // width: 30,

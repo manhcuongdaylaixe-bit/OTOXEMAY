@@ -21,9 +21,7 @@ const TabOnThi = () => {
         navigation.navigate('StudyScreen');
         break;
       case 'sign':
-        navigation.navigate('exam', {
-          screen: 'SignTopTab',
-        });
+        navigation.navigate('SignTopTab');
         break;
       case 'hard':
         break;

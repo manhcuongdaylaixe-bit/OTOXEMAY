@@ -1,15 +1,12 @@
 import React from 'react';
-import {
-  Dimensions,
-  Pressable,
-  StyleSheet,
-  Text,
-  View
-} from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Path } from 'react-native-svg';
+import {Dimensions, Pressable, StyleSheet, Text, View} from 'react-native';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import Svg, {Path} from 'react-native-svg';
 import FontAwesomeIcon from 'react-native-vector-icons/FontAwesome';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import IconMainTabIcon from '@assets/iconApp/bottommain.svg';
+import ScheduleIcon from '@assets/iconApp/schedule.svg';
+import {COLORS} from '@utils/constants';
 
 const {width} = Dimensions.get('window');
 const tabWidth = width / 5;
@@ -29,17 +26,19 @@ const getTabIconName = (routeName, focused) => {
   }
 };
 
-const labels = ['Khóa học', 'Tra cứu', 'Ôn - Thi', 'Tin tức', 'Cá nhân'];
+const labels = ['Khóa học', 'Tra cứu', 'Ôn-Thi', 'Đặt lịch', 'Cá nhân'];
 
 const SIDE_CURVE = 35; //do cong cua 2 ben tren cung
 const CURVE = 35; // chieu sau khi cong xuong 2 ben
+
+const COLOR_GRAY = 'rgba(125, 123, 123, 1)'
 
 const CustomTabBar = ({state, descriptors, navigation}) => {
   const insets = useSafeAreaInsets();
   const HEIGHT_TAB = 60 + insets.bottom;
   return (
-    <View style={[styles.container, {bottom: 0, height: HEIGHT_TAB}]}>
-      <View style={styles.svgContainer}>
+    <View style={[styles.container, {bottom: insets.bottom + 5}]}>
+      {/* <View style={styles.svgContainer}>
         <Svg
           width={width}
           height={HEIGHT_TAB}
@@ -64,7 +63,7 @@ const CustomTabBar = ({state, descriptors, navigation}) => {
             `}
           />
         </Svg>
-      </View>
+      </View> */}
 
       <View style={[styles.tabBar, {height: 60}]}>
         {state.routes.map((route, index) => {
@@ -90,16 +89,18 @@ const CustomTabBar = ({state, descriptors, navigation}) => {
                       styles.middleIcon,
                       {
                         backgroundColor: isFocused
-                          ? 'red'
+                          ? COLORS.mainTabExamRed
                           : 'rgb(180, 180, 180)',
                       },
                     ]}>
                     <FontAwesomeIcon name="car" color={'#fff'} size={26} />
+                    {/* <IconMainTabIcon /> */}
                   </View>
                   <Text
                     style={{
-                      color: isFocused ? 'red' : 'gray',
-                      fontSize: 13,
+                      color: isFocused ? COLORS.mainTabExamRed : COLOR_GRAY,
+                      fontSize: 20,
+                      fontWeight: 700,
                       marginTop: 30,
                     }}>
                     {labels[index]}
@@ -110,15 +111,16 @@ const CustomTabBar = ({state, descriptors, navigation}) => {
                   <View style={styles.iconWrapper}>
                     <Ionicons
                       name={getTabIconName(route.name, isFocused)}
-                      size={22}
-                      color={isFocused ? 'red' : 'gray'}
+                      size={25}
+                      color={isFocused ? COLORS.mainTabExamRed : COLOR_GRAY}
                     />
                   </View>
                   <Text
                     style={{
-                      color: isFocused ? 'red' : 'gray',
-                      marginTop: 4,
+                      color: isFocused ? COLORS.mainTabExamRed : COLOR_GRAY,
+                      marginTop: 3,
                       fontSize: 12,
+                      fontWeight: 500
                     }}>
                     {labels[index]}
                   </Text>
@@ -135,13 +137,18 @@ const CustomTabBar = ({state, descriptors, navigation}) => {
 const styles = StyleSheet.create({
   container: {
     position: 'absolute',
-    width,
-    backgroundColor: 'transparent',
+    width: '97%',
+    alignSelf: 'center',
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    borderColor: COLORS.mainTabExamRedBorderColor,
+    borderWidth: 1,
+    boxShadow: '0px 4px 4px 0px rgba(0, 0, 0, 0.2)',
   },
-  svgContainer: {
-    position: 'absolute',
-    top: 0,
-  },
+  // svgContainer: {
+  //   position: 'absolute',
+  //   top: 0,
+  // },
   tabBar: {
     flexDirection: 'row',
     justifyContent: 'space-around',
@@ -154,7 +161,7 @@ const styles = StyleSheet.create({
   },
   middleIcon: {
     position: 'absolute',
-    top: -30,
+    top: -20,
     zIndex: 10,
 
     width: 50,

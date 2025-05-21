@@ -13,6 +13,7 @@ import ResultScreen from '@screens/Main/ResultScreen';
 import LessonScreen from '@screens/Main/LessonScreen';
 import StudyScreen from '@screens/Main/StudyScreen';
 import StudyDetail from '@screens/Main/StudyDetail';
+import TopTabNavigator from './TopTabNavigator';
 
 const RootStack = createNativeStackNavigator();
 
@@ -104,6 +105,11 @@ const RootStackNavigator = () => {
         options={{
           header: () => <CommonHeader centerContent={'Đổi hạng GPLX'} />,
         }}
+      />
+      <RootStack.Screen
+        name="SignTopTab"
+        component={TopTabNavigator}
+        options={{header: () => <CommonHeader centerContent={'Biển báo'} />}}
       />
       <RootStack.Screen name="Auth" component={AuthStackNavigator} />
     </RootStack.Navigator>

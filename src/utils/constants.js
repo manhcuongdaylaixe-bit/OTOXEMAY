@@ -11,7 +11,8 @@ export const COLORS = {
   textSecondary: '#4A5568', // Text phụ (xám đậm)
   textOnPrimary: '#FFFFFF', // Text trên nền màu chính (trắng)
 
-  mainTabExamRed: 'rgba(181, 30, 47, 1)'
+  mainTabExamRed: 'rgba(181, 30, 47, 1)',
+  mainTabExamRedBorderColor: 'rgba(181, 30, 47, 0.5)',
 };
 
 export const BOTTOM_HEIGHT = 20;

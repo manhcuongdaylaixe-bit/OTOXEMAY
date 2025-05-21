@@ -47,7 +47,7 @@ const DetailPage = ({route}) => {
         windowSize={7}
         // bounces={false}
         contentContainerStyle={{
-          paddingBottom: 120,
+          paddingBottom: 10,
         }}
       />
     </View>

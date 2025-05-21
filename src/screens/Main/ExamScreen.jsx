@@ -217,7 +217,7 @@ const ExamScreen = () => {
                 onPress={() => {}}
                 hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
                 <Ionicons
-                  name={q.bookMark ? 'flag' : 'flag-outline'}
+                  name={q.bookMark ? 'bookmark' : 'bookmark-outline'}
                   size={18}
                   color={q.bookMark ? 'red' : 'black'}
                 />

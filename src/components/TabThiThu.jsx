@@ -38,7 +38,7 @@ const TabThiThu = () => {
     });
   };
   return (
-    <View>
+    <>
       <View style={styles.block}>
         {EXAMS.map(item => (
           <TouchableOpacity
@@ -46,11 +46,14 @@ const TabThiThu = () => {
             key={item.id}
             style={styles.button}>
             {item?.randomExam && <RandomIcon />}
-            <Text style={[styles.buttonText, item?.randomExam && {fontSize: 14}]}>{item.name}</Text>
+            <Text
+              style={[styles.buttonText, item?.randomExam && {fontSize: 14}]}>
+              {item.name}
+            </Text>
           </TouchableOpacity>
         ))}
       </View>
-    </View>
+    </>
   );
 };
 

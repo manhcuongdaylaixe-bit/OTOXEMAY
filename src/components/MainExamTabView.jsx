@@ -80,7 +80,7 @@ const MainExamTabView = () => {
         })}
       </View>
       <View
-        style={[styles.contentContainer, {paddingBottom: insets.bottom + 50}]}>
+        style={[styles.contentContainer, {paddingBottom: insets.bottom + 90}]}>
         <ScrollView showsVerticalScrollIndicator={false}>
           {renderContent()}
         </ScrollView>

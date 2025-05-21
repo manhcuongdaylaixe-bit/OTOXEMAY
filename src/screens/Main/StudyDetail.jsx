@@ -28,7 +28,7 @@ const StudyDetail = () => {
   const pagerRef = useRef(null);
   const [currentPage, setCurrentPage] = useState(0);
   const [answers, setAnswers] = useState({});
-  console.log('answers', answers)
+  console.log('answers', answers);
   const questionType = params?.questionType || 1;
   const questions = useQuery(
     {
@@ -77,7 +77,7 @@ const StudyDetail = () => {
             onPress={() => {}}
             hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
             <Ionicons
-              name={item.bookMark ? 'flag' : 'flag-outline'}
+              name={item.bookMark ? 'bookmark' : 'bookmark-outline'}
               size={18}
               color={item.bookMark ? 'red' : 'black'}
             />
@@ -88,7 +88,10 @@ const StudyDetail = () => {
           bounces={false}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{paddingBottom: insets.bottom + 10}}>
-          <Text style={styles.questionContent}>{item.content}</Text>
+          <View
+            style={{backgroundColor: '#F5F5F5', borderRadius: 5, padding: 10, marginBottom: 20}}>
+            <Text style={styles.questionContent}>{item.content}</Text>
+          </View>
           {item.img && (
             <Image
               source={{uri: item.image}}
@@ -97,20 +100,22 @@ const StudyDetail = () => {
             />
           )}
           {choices?.map((choice, cIdx) => {
+            if (!choice) return;
             return (
-              <TouchableOpacity
-                key={cIdx}
-                style={[
-                  styles.choice,
-                  answers[item._id] === cIdx && styles.choiceSelected,
-                ]}
-                onPress={() => handleAnswer(item._id, cIdx)}>
+              <View key={cIdx} style={{marginBottom: 8}}>
                 {choice && (
-                  <Text style={styles.textChoice}>{`${
-                    cIdx + 1
-                  }. ${choice}`}</Text>
+                  <TouchableOpacity
+                    style={[
+                      styles.choice,
+                      answers[item._id] === cIdx && styles.choiceSelected,
+                    ]}
+                    onPress={() => handleAnswer(item._id, cIdx)}>
+                    <Text style={styles.textChoice}>{`${
+                      cIdx + 1
+                    }. ${choice}`}</Text>
+                  </TouchableOpacity>
                 )}
-              </TouchableOpacity>
+              </View>
             );
           })}
         </ScrollView>
@@ -195,10 +200,15 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: 'bold',
     marginBottom: 5,
+    color: COLORS.mainTabExamRed,
   },
   choice: {
     paddingVertical: 15,
     paddingHorizontal: 2,
+    borderRadius: 12,
+    // border: '1px solid #D0D0D0',
+    borderWidth: 1,
+    borderColor: '#D0D0D0',
   },
   choiceSelected: {
     backgroundColor: '#cce5ff',

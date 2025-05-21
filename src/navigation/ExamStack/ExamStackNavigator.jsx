@@ -17,11 +17,11 @@ function ExamStackNavigator() {
           headerShown: false,
         }}
       />
-      <Tab2Stack.Screen
+      {/* <Tab2Stack.Screen
         name="SignTopTab"
         component={TopTabNavigator} // Component chứa Top Tabs
         options={{header: () => <CommonHeader centerContent={'Biển báo'} />}} // Tiêu đề của màn hình Top Tabs
-      />
+      /> */}
     </Tab2Stack.Navigator>
   );
 }
