@@ -30,14 +30,14 @@ const TopContainerTab2 = () => {
         <Text
           style={{
             fontSize: 18,
-            fontWeight: 600,
-            color: COLORS.primary,
-            marginTop: 5,
-            paddingHorizontal: 10,
+            fontWeight: 700,
+            color: COLORS.mainTabExamRed,
+            marginVertical: 5,
+            textTransform: 'uppercase',
           }}>
           Tiến độ học tập
         </Text>
-        <View style={[styles.progress, {width: width - 20}]}>
+        <View style={styles.progress}>
           <View
             style={styles.left}
             onLayout={event => {
@@ -49,25 +49,55 @@ const TopContainerTab2 = () => {
               width={containerWidth * 0.9}
               height={15}
               borderRadius={10}
-              color={COLORS.primary}
+              color={COLORS.mainTabExamRed}
             />
-            <View style={styles.progressStudy}>
-              <View style={styles.checkProgress}>
-                <Ionicons name="checkmark" size={20} color="#d4a700" />
-                <Text>{'02'} đề đã luyện</Text>
+            <View>
+              <View style={[styles.progressStudy, {marginTop: 5}]}>
+                <View style={styles.checkProgress}>
+                  <Text style={styles.textProgess}>360/600 câu</Text>
+                </View>
+                <View
+                  style={[
+                    styles.checkProgress,
+                    {flexDirection: 'row', columnGap: 20},
+                  ]}>
+                  <Text style={styles.textProgess}>312 đúng</Text>
+                  <Text style={styles.textProgess}>48 sai</Text>
+                </View>
               </View>
-              <View style={styles.checkProgress}>
-                <Ionicons name="close" size={20} color="red" />
-                <Text>{'10'} câu sai</Text>
+              <View style={[styles.progressStudy]}>
+                <View style={styles.checkProgress}>
+                  <Text style={styles.textProgess}>02/32 đề thi</Text>
+                </View>
+                <View
+                  style={[
+                    styles.checkProgress,
+                    {flexDirection: 'row', columnGap: 20},
+                  ]}>
+                  <Text style={styles.textProgess}>312 đạt</Text>
+                  <Text style={styles.textProgess}>48 trượt</Text>
+                </View>
               </View>
             </View>
           </View>
 
           <View style={styles.right}>
-            <Text style={{fontSize: 26, fontWeight: 600, marginBottom: 2}}>
-              {`${progress * 100}%`}
+            <Text
+              style={{
+                fontSize: 12,
+                fontWeight: 400,
+                marginBottom: 2,
+                color: COLORS.mainTabExamRed,
+              }}>
+              Tỉ lệ đỗ
             </Text>
-            <Text>300/600 câu</Text>
+            <Text
+              style={{
+                fontSize: 24,
+                fontWeight: 600,
+                marginBottom: 2,
+                color: COLORS.mainTabExamRed,
+              }}>{`${progress * 100}%`}</Text>
           </View>
         </View>
       </View>
@@ -75,19 +105,14 @@ const TopContainerTab2 = () => {
   );
 };
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  centerTop: {
-    flex: 1,
-    justifyContent: 'center',
-  },
+  container: {},
+  centerTop: {},
 
   header: {
-    // marginBottom: 20
+    marginBottom: 20
   },
   textHeader: {
-    color: COLORS.primary,
+    color: COLORS.mainTabExamRed,
     fontSize: 22,
     fontWeight: 600,
     textAlign: 'center',
@@ -95,14 +120,13 @@ const styles = StyleSheet.create({
   progress: {
     position: 'relative',
     marginTop: 5,
-    height: 80,
+    height: 90,
     backgroundColor: '#fff',
     alignSelf: 'center',
-    borderRadius: 10,
-    paddingHorizontal: 15,
+    borderRadius: 12,
     flexDirection: 'row',
 
-    elevation: 2, // Thêm bóng nhẹ (Android)
+    elevation: 5, // Thêm bóng nhẹ (Android)
     shadowColor: '#000', // Thêm bóng nhẹ (iOS)
     shadowOffset: {width: 0, height: 2},
     shadowOpacity: 0.2,
@@ -114,20 +138,29 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  textProgess: {
+    color: 'rgba(125, 123, 123, 1)',
+    fontSize: 12,
+    fontWeight: 500,
+  },
   left: {
-    // alignItems: 'center',
+    paddingHorizontal: 15,
+    paddingTop: 20,
+    paddingBottom: 10,
     justifyContent: 'center',
     flex: 1,
+    borderRightWidth: 0.6,
+    borderRightColor: 'rgba(233, 233, 233, 1)',
+    justifyContent: 'space-between',
   },
   right: {
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: 15,
   },
   progressStudy: {
-    position: 'absolute',
     flexDirection: 'row',
-    columnGap: 20,
-    bottom: 5,
+    justifyContent: 'space-between',
   },
 });
 

@@ -45,7 +45,7 @@ const TabOnThi = () => {
             onPress={() => handlePress(item.type)}
             key={item.id}
             style={styles.button}>
-            <Ionicons name="trail-sign-outline" size={55} color="#d4a700" />
+            {/* <Ionicons name="trail-sign-outline" size={55} color="#d4a700" /> */}
             <Text style={styles.buttonText}>{item.name}</Text>
           </TouchableOpacity>
         ))}
@@ -58,18 +58,18 @@ const styles = StyleSheet.create({
   block: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    justifyContent: 'space-between',
+    justifyContent: 'center',
+    // columnGap: 10,
+    rowGap: 15,
+    gap: 10
   },
   button: {
-    gap: 10,
-    width: '30%',
-    aspectRatio: 1,
-    backgroundColor: 'rgb(250, 250, 250)',
-    borderRadius: 10,
-    marginVertical: 12,
+    width: '48%',
+    backgroundColor: '#F5F5F5',
+    borderRadius: 12,
     justifyContent: 'center',
     alignItems: 'center',
-    height: 100,
+    padding: 25,
 
     // Thêm viền
     borderWidth: 1,

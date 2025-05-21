@@ -12,6 +12,7 @@ import PracticeTestScreen from '@screens/Main/PracticeTestScreen';
 import ResultScreen from '@screens/Main/ResultScreen';
 import LessonScreen from '@screens/Main/LessonScreen';
 import StudyScreen from '@screens/Main/StudyScreen';
+import StudyDetail from '@screens/Main/StudyDetail';
 
 const RootStack = createNativeStackNavigator();
 
@@ -87,6 +88,14 @@ const RootStackNavigator = () => {
         options={{
           animation: animationScreen,
           header: () => <CommonHeader centerContent={'Lý thuyết'} />,
+        }}
+      />
+      <RootStack.Screen
+        name="StudyDetail"
+        component={StudyDetail}
+        options={{
+          animation: animationScreen,
+          headerShown: false,
         }}
       />
       <RootStack.Screen

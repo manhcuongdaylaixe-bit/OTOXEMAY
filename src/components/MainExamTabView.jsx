@@ -11,13 +11,14 @@ import {
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons'; // Cần thư viện này
 import TabOnThi from './TabOnThi';
 import TabThiThu from './TabThiThu';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {COLORS} from '@utils/constants';
 
 const {height} = Dimensions.get('window');
 
 const tabData = [
   {id: 'onthi', label: 'Ôn tập', icon: 'book-open-variant'},
-  {id: 'thithu', label: 'Luyện thi', icon: 'pencil'},
+  {id: 'thithu', label: 'Thi thử', icon: 'pencil'},
 ];
 
 const MainExamTabView = () => {
@@ -63,15 +64,8 @@ const MainExamTabView = () => {
                 isSelected
                   ? styles.tabButtonSelected
                   : styles.tabButtonUnselected,
-                activeTab == 'onthi' ? {borderTopLeftRadius: 20} : {borderTopRightRadius: 20}
+                // activeTab == 'onthi' ? {borderTopLeftRadius: 20} : {borderTopRightRadius: 20}
               ]}>
-              {/* Icon */}
-              {/* <Icon
-                name={tab.icon}
-                size={20}
-                color={isSelected ? '#fff' : 'red'} // Màu icon theo trạng thái
-              /> */}
-              {/* Text */}
               <Text
                 style={[
                   styles.tabButtonText,
@@ -86,11 +80,10 @@ const MainExamTabView = () => {
         })}
       </View>
       <View
-        style={[
-          styles.contentContainer,
-          {paddingBottom: insets.bottom + 50}
-        ]}>
-        <ScrollView>{renderContent()}</ScrollView>
+        style={[styles.contentContainer, {paddingBottom: insets.bottom + 50}]}>
+        <ScrollView showsVerticalScrollIndicator={false}>
+          {renderContent()}
+        </ScrollView>
       </View>
     </View>
   );
@@ -103,39 +96,33 @@ const styles = StyleSheet.create({
   },
   tabBarContainer: {
     flexDirection: 'row',
-    backgroundColor:'red',
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    elevation: 2, // Thêm bóng nhẹ (Android)
-    shadowColor: '#000', // Thêm bóng nhẹ (iOS)
-    shadowOffset: {width: 0, height: 2},
-    shadowOpacity: 0.2,
-    shadowRadius: 3,
+    borderColor: 'rgba(0, 0, 0, 0.20)',
+    borderWidth: 1,
+    borderRadius: 10,
   },
   tabButton: {
-    flex: 1, // Mỗi tab chiếm phần không gian bằng nhau
-    flexDirection: 'row',
+    paddingVertical: 15,
+    width: '50%',
     alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 10,
-    paddingHorizontal: 5,
   },
   tabButtonSelected: {
-    backgroundColor: '#fff',
+    backgroundColor: COLORS.mainTabExamRed,
+    borderRadius: 5,
   },
   tabButtonUnselected: {
-    backgroundColor: 'transpert', // Nền trong suốt
+    backgroundColor: '#fff', // Nền trong suốt
+    borderRadius: 10,
   },
   tabButtonText: {
-    marginLeft: 5,
     fontSize: 16,
-    fontWeight: 'bold',
+    fontWeight: '500',
+    textTransform: 'uppercase',
   },
   tabButtonTextSelected: {
-    color: 'red', // Màu đỏ khi được chọn
+    color: '#fff',
   },
   tabButtonTextUnselected: {
-    color: '#fff', // Màu xám khi không được chọn
+    color: '',
   },
   contentContainer: {
     flex: 1, // Chiếm hết phần không gian còn lại
@@ -145,7 +132,8 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 10,
   },
   tabContent: {
-    padding: 20,
+    paddingTop: 20,
+    paddingHorizontal: 10,
   },
   contentTextTitle: {
     fontSize: 18,

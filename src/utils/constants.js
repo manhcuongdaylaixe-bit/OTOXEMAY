@@ -10,6 +10,8 @@ export const COLORS = {
   textPrimary: '#1A202C', // Text chính (đen xám)
   textSecondary: '#4A5568', // Text phụ (xám đậm)
   textOnPrimary: '#FFFFFF', // Text trên nền màu chính (trắng)
+
+  mainTabExamRed: 'rgba(181, 30, 47, 1)'
 };
 
 export const BOTTOM_HEIGHT = 20;
