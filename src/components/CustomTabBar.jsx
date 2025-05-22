@@ -4,7 +4,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import Svg, {Path} from 'react-native-svg';
 import FontAwesomeIcon from 'react-native-vector-icons/FontAwesome';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import IconMainTabIcon from '@assets/iconApp/bottommain.svg';
+import IconMainTabIcon from '@assets/iconApp/mainTab.svg';
 import ScheduleIcon from '@assets/iconApp/schedule.svg';
 import {COLORS} from '@utils/constants';
 
@@ -31,7 +31,7 @@ const labels = ['Khóa học', 'Tra cứu', 'Ôn-Thi', 'Đặt lịch', 'Cá nh�
 const SIDE_CURVE = 35; //do cong cua 2 ben tren cung
 const CURVE = 35; // chieu sau khi cong xuong 2 ben
 
-const COLOR_GRAY = 'rgba(125, 123, 123, 1)'
+const COLOR_GRAY = 'rgba(125, 123, 123, 1)';
 
 const CustomTabBar = ({state, descriptors, navigation}) => {
   const insets = useSafeAreaInsets();
@@ -84,17 +84,8 @@ const CustomTabBar = ({state, descriptors, navigation}) => {
               style={styles.tabButton}>
               {isMiddle ? (
                 <>
-                  <View
-                    style={[
-                      styles.middleIcon,
-                      {
-                        backgroundColor: isFocused
-                          ? COLORS.mainTabExamRed
-                          : 'rgb(180, 180, 180)',
-                      },
-                    ]}>
-                    <FontAwesomeIcon name="car" color={'#fff'} size={26} />
-                    {/* <IconMainTabIcon /> */}
+                  <View style={[styles.middleIcon]}>
+                    <IconMainTabIcon />
                   </View>
                   <Text
                     style={{
@@ -120,7 +111,7 @@ const CustomTabBar = ({state, descriptors, navigation}) => {
                       color: isFocused ? COLORS.mainTabExamRed : COLOR_GRAY,
                       marginTop: 3,
                       fontSize: 12,
-                      fontWeight: 500
+                      fontWeight: 500,
                     }}>
                     {labels[index]}
                   </Text>
@@ -161,7 +152,7 @@ const styles = StyleSheet.create({
   },
   middleIcon: {
     position: 'absolute',
-    top: -20,
+    top: -30,
     zIndex: 10,
 
     width: 50,
@@ -169,6 +160,7 @@ const styles = StyleSheet.create({
     borderRadius: 25,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: '#fff',
   },
   iconWrapper: {
     alignItems: 'center',

@@ -17,7 +17,7 @@ Question.schema = {
     option4: 'string?',
     answerIndex: 'int',
     explanation: 'string?',
-    // typeHE: { type: "int", default: 1 },
+    typeLicense: "string[]",
     isHard: {type: 'bool', default: false},
   },
 };
