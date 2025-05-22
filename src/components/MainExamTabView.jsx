@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   tabButtonText: {
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: '500',
     textTransform: 'uppercase',
   },

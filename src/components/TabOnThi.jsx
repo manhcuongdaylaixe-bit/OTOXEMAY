@@ -2,14 +2,29 @@ import {View, Text, TouchableOpacity, StyleSheet} from 'react-native';
 import React from 'react';
 import {useNavigation} from '@react-navigation/native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import TabIcon1 from '@assets/iconApp/idea.svg';
+import TabIcon2 from '@assets/iconApp/sign.svg';
+import TabIcon3 from '@assets/iconApp/document.svg';
+import TabIcon4 from '@assets/iconApp/star.svg';
+import TabIcon5 from '@assets/iconApp/false.svg';
+import TabIcon6 from '@assets/iconApp/bookmark.svg';
+
+const TYPE = {
+  MEO: 'meo',
+  SIGN: 'sign',
+  STUDY: 'STUDY',
+  HARD: 'hard',
+  WRONG: 'wrong',
+  BOOKMARK: 'bookmark',
+};
 
 const MainTab = [
-  {id: 1, name: 'Lý thuyết', icon: '', type: 'study'},
-  {id: 2, name: 'Biển báo', icon: '', type: 'sign'},
-  {id: 3, name: 'Câu khó', icon: '', type: 'hard'},
-  {id: 4, name: 'Câu điểm liệt', icon: '', type: 'exam'},
-  {id: 5, name: 'Đang sai', icon: '', type: 'wrong'},
-  {id: 6, name: 'Đánh dấu', icon: '', type: 'bookmark'},
+  {id: 1, name: 'Mẹo ghi nhớ', icon: <TabIcon1 />, type: TYPE.MEO},
+  {id: 2, name: 'Biển báo', icon: <TabIcon2 />, type: TYPE.SIGN},
+  {id: 3, name: 'Ôn theo chủ đề', icon: <TabIcon3 />, type: TYPE.STUDY},
+  {id: 4, name: 'Câu hỏi khó', icon: <TabIcon4 />, type: TYPE.HARD},
+  {id: 5, name: 'Câu sai', icon: <TabIcon5 />, type: TYPE.WRONG},
+  {id: 6, name: 'Đánh dấu', icon: <TabIcon6 />, type: TYPE.BOOKMARK},
 ];
 
 const TabOnThi = () => {
@@ -17,19 +32,19 @@ const TabOnThi = () => {
 
   const handlePress = type => {
     switch (type) {
-      case 'study':
+      case TYPE.STUDY:
         navigation.navigate('StudyScreen');
         break;
-      case 'sign':
+      case TYPE.SIGN:
         navigation.navigate('SignTopTab');
         break;
-      case 'hard':
+      case TYPE.HARD:
         break;
-      case 'exam':
+      case TYPE.MEO:
         break;
-      case 'wrong':
+      case TYPE.WRONG:
         break;
-      case 'bookmark':
+      case TYPE.BOOKMARK:
         break;
       default:
         break;
@@ -43,7 +58,7 @@ const TabOnThi = () => {
             onPress={() => handlePress(item.type)}
             key={item.id}
             style={styles.button}>
-            {/* <Ionicons name="trail-sign-outline" size={55} color="#d4a700" /> */}
+            <View style={styles.icon}>{item.icon}</View>
             <Text style={styles.buttonText}>{item.name}</Text>
           </TouchableOpacity>
         ))}
@@ -59,15 +74,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     // columnGap: 10,
     rowGap: 15,
-    gap: 10
+    gap: 10,
   },
   button: {
     width: '48%',
     backgroundColor: '#F5F5F5',
     borderRadius: 12,
-    justifyContent: 'center',
+    // justifyContent: 'center',
     alignItems: 'center',
-    padding: 25,
+    paddingVertical: 20,
+    flexDirection: 'row',
+    paddingHorizontal: 10,
 
     // Thêm viền
     borderWidth: 1,
@@ -79,6 +96,18 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.08,
     shadowRadius: 4,
     elevation: 2, // Android
+  },
+  icon: {
+    // paddingHorizontal: 10,
+  },
+  buttonText: {
+    marginLeft: 8,
+    fontSize: 18,
+    fontWeight: 500,
+    color: '#0E2837',
+    flexShrink: 1, // Cho phép co lại
+    flexWrap: 'wrap', // Cho phép xuống dòng
+    maxWidth: '80%', // Giới hạn chiều rộng chữ
   },
 });
 

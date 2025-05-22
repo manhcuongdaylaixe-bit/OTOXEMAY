@@ -66,19 +66,22 @@ const StudyScreen = () => {
           style={styles.rightCard}
           onLayout={event => {
             const {width} = event.nativeEvent.layout;
-            setContainerWidth(width);
+            setContainerWidth(width - 5);
           }}>
           <Text style={styles.textCard}>{item.name}</Text>
           <ProgressBar
             progress={0.5}
             width={containerWidth}
-            height={5}
-            borderRadius={10}
-            color={COLORS.primary}
+            height={4}
+            borderRadius={5}
+            color={'#0E2837'}
           />
           <View style={styles.bottomRightCard}>
-            <Text style={styles.textBottom}>Đã học 05/05</Text>
+            <Text style={styles.textBottom}>Đã học 05/{item.total}</Text>
             <Text style={styles.textBottom}>6 đúng, 5 sai</Text>
+            <Text style={styles.textBottom}>
+              Tỉ lệ đúng: {(10 * item.total) / 100}%
+            </Text>
           </View>
         </View>
       </Pressable>
@@ -109,22 +112,25 @@ const styles = StyleSheet.create({
 
     marginVertical: 10,
     alignSelf: 'center',
-    padding: 10,
+    paddingHorizontal: 10,
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 20,
   },
   textCard: {
     fontSize: 16,
     fontWeight: 500,
     marginBottom: 5,
+    color: COLORS.mainTabExamRed,
   },
   leftCard: {
     justifyContent: 'center',
     alignItems: 'center',
-    paddingRight: 15,
+    flex: 0.2,
   },
-  rightCard: {flex: 1},
+  rightCard: {
+    flex: 1,
+    paddingLeft: 5,
+  },
   bottomRightCard: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -132,7 +138,7 @@ const styles = StyleSheet.create({
   },
   textBottom: {
     fontSize: 12,
-    color: COLORS.textSecondary,
+    color: '#0E2837',
   },
 });
 

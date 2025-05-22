@@ -40,7 +40,6 @@ const StudyDetail = () => {
   );
 
   const goToPage = page => {
-    console.log('page', page);
     if (pagerRef.current && page >= 0 && page < questions.length) {
       pagerRef.current?.scrollToIndex({index: page, animated: true});
     }
@@ -58,7 +57,7 @@ const StudyDetail = () => {
   const disabledNextPage = currentPage === (questions?.length || 2) - 1;
   const renderItem = ({item, index}) => {
     const choices = [item.option1, item.option2, item.option3, item.option4];
-
+    console.log('item', item);
     return (
       <View key={item._id} style={styles.page}>
         <View
@@ -89,7 +88,12 @@ const StudyDetail = () => {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{paddingBottom: insets.bottom + 10}}>
           <View
-            style={{backgroundColor: '#F5F5F5', borderRadius: 5, padding: 10, marginBottom: 20}}>
+            style={{
+              backgroundColor: '#F5F5F5',
+              borderRadius: 5,
+              padding: 10,
+              marginBottom: 20,
+            }}>
             <Text style={styles.questionContent}>{item.content}</Text>
           </View>
           {item.img && (
@@ -100,24 +104,65 @@ const StudyDetail = () => {
             />
           )}
           {choices?.map((choice, cIdx) => {
-            if (!choice) return;
+            if (!choice) return null;
+
+            const userAnswer = answers[item._id];
+            const isSelected = userAnswer === cIdx;
+            const isCorrect = item.answerIndex === cIdx;
+
+            let choiceStyle = styles.choice;
+            if (userAnswer != null) {
+              if (isCorrect) {
+                choiceStyle = [styles.choice, styles.correctChoice];
+              } else if (isSelected) {
+                choiceStyle = [styles.choice, styles.incorrectChoice];
+              }
+            }
+
             return (
               <View key={cIdx} style={{marginBottom: 8}}>
-                {choice && (
-                  <TouchableOpacity
-                    style={[
-                      styles.choice,
-                      answers[item._id] === cIdx && styles.choiceSelected,
-                    ]}
-                    onPress={() => handleAnswer(item._id, cIdx)}>
-                    <Text style={styles.textChoice}>{`${
-                      cIdx + 1
-                    }. ${choice}`}</Text>
-                  </TouchableOpacity>
-                )}
+                <TouchableOpacity
+                  style={choiceStyle}
+                  onPress={() => handleAnswer(item._id, cIdx)}
+                  disabled={userAnswer != null}>
+                  <View style={styles.choiceCircle}>
+                    {answers[item._id] === cIdx ? (
+                      <Ionicons
+                        name={isCorrect ? 'checkmark-circle' : 'close-circle'}
+                        size={28}
+                        color={isCorrect ? '#2e7d32' : 'red'}
+                      />
+                    ) : (
+                      <View style={styles.circle}>
+                        <Text style={styles.circleText}>{cIdx + 1}</Text>
+                      </View>
+                    )}
+                  </View>
+                  <View
+                    style={{flex: 1, flexShrink: 1, justifyContent: 'center'}}>
+                    <Text style={styles.textChoice}>{choice}</Text>
+                  </View>
+                </TouchableOpacity>
               </View>
             );
           })}
+
+          {answers[item._id] != null && (
+            <View style={styles.answerExplanationBox}>
+              <Text
+                style={
+                  answers[item._id] === item.answerIndex
+                    ? styles.correctText
+                    : styles.incorrectText
+                }>
+                {answers[item._id] === item.answerIndex ? '✅ ĐÚNG' : '❌ SAI'}
+              </Text>
+              <Text style={styles.explanationTitle}>Giải thích đáp án:</Text>
+              <Text style={styles.explanationText}>
+                {item.explanation || 'Chưa có giải thích cho câu hỏi này.'}
+              </Text>
+            </View>
+          )}
         </ScrollView>
       </View>
     );
@@ -203,9 +248,12 @@ const styles = StyleSheet.create({
     color: COLORS.mainTabExamRed,
   },
   choice: {
+    flexDirection: 'row',
+    // alignItems: 'center',
     paddingVertical: 15,
-    paddingHorizontal: 2,
+    paddingHorizontal: 10,
     borderRadius: 12,
+
     // border: '1px solid #D0D0D0',
     borderWidth: 1,
     borderColor: '#D0D0D0',
@@ -219,6 +267,68 @@ const styles = StyleSheet.create({
   textChoice: {
     // marginLeft: 5,
     lineHeight: 22,
+  },
+
+  correctChoice: {
+    backgroundColor: '#d4edda',
+    borderColor: '#28a745',
+  },
+
+  incorrectChoice: {
+    backgroundColor: '#f8d7da',
+    borderColor: '#dc3545',
+  },
+
+  answerExplanationBox: {
+    marginTop: 15,
+    padding: 10,
+    backgroundColor: '#f1f1f1',
+    borderRadius: 5,
+    borderWidth: 1,
+    borderColor: '#ccc',
+  },
+
+  correctText: {
+    color: '#28a745',
+    fontWeight: 'bold',
+    marginBottom: 5,
+  },
+
+  incorrectText: {
+    color: '#dc3545',
+    fontWeight: 'bold',
+    marginBottom: 5,
+  },
+
+  explanationTitle: {
+    fontWeight: 'bold',
+    marginBottom: 5,
+  },
+
+  explanationText: {
+    color: '#333',
+    lineHeight: 20,
+  },
+
+  choiceCircle: {
+    marginRight: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  circle: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#555',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  circleText: {
+    fontSize: 12,
+    color: '#555',
   },
 
   navButtons: {
