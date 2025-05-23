@@ -54,10 +54,10 @@ const StudyDetail = () => {
   };
 
   const disabledPrevPage = currentPage === 0;
-  const disabledNextPage = currentPage === (questions?.length || 2) - 1;
+  const disabledNextPage = currentPage === (questions?.length || 1) - 1;
   const renderItem = ({item, index}) => {
     const choices = [item.option1, item.option2, item.option3, item.option4];
-    console.log('item', item);
+
     return (
       <View key={item._id} style={styles.page}>
         <View
@@ -128,7 +128,7 @@ const StudyDetail = () => {
                   <View style={styles.choiceCircle}>
                     {answers[item._id] === cIdx ? (
                       <Ionicons
-                        name={isCorrect ? 'checkmark-circle' : 'close-circle'}
+                        name={isCorrect ? 'checkmark-outline' : 'close-outline'}
                         size={28}
                         color={isCorrect ? '#2e7d32' : 'red'}
                       />
