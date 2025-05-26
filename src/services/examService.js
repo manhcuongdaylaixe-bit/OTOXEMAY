@@ -1,22 +1,22 @@
-import {useQuery, useRealm} from '@realm/react';
 import Realm from 'realm';
-import {UserAnswer} from 'src/realm/schema';
 
 const {ObjectId} = Realm.BSON;
 
 // Hàm để lưu kết quả thi
-export async function saveExamResult(dataBatch = []) {
-  const realm = useRealm();
-  const userAnswers = [];
+export async function saveExamResult(realm, dataBatch = []) {
+  if (!dataBatch.length) return;
   try {
-    dataBatch.forEach(answer => {
-      userAnswers.push({
-        _id: new ObjectId(),
-        ...answer,
-      });
-    });
     realm.write(() => {
-      realm.create('ExamResult', userAnswers, Realm.UpdateMode.Never);
+      dataBatch.forEach(answer => {
+        realm.create(
+          'UserAnswer',
+          {
+            _id: new ObjectId(),
+            ...answer,
+          },
+          Realm.UpdateMode.Never,
+        );
+      });
     });
     console.log('Kết quả thi đã được lưu.');
   } catch (error) {
@@ -25,13 +25,25 @@ export async function saveExamResult(dataBatch = []) {
   }
 }
 
-// Hàm để xóa tất cả kết quả thi
-export async function deleteAllExamResults() {
-  const realm = useRealm();
-
+// Hàm để lưu kết quả học
+export async function saveStudyResult(realm, studyResult = {}) {
+  if (!Object.keys(studyResult).length) return;
   try {
     realm.write(() => {
-      const resultsToDelete1 = realm.objects('ExamResult');
+      realm.create('UserQuestionState', studyResult, Realm.UpdateMode.Never);
+    });
+    console.log('Kết quả học đã được lưu.');
+  } catch (error) {
+    console.error('Lỗi khi học kết quả thi:', error);
+    throw error;
+  }
+}
+
+// Hàm để xóa tất cả kết quả thi
+export async function deleteAllExamResults(realm) {
+  try {
+    realm.write(() => {
+      const resultsToDelete1 = realm.objects('UserAnswer');
       // .filtered(
       //   'userId == $0 AND examId == $1',
       //   userIdToDelete,

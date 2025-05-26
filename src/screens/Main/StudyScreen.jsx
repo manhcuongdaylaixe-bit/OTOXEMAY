@@ -1,4 +1,4 @@
-import {useQuery} from '@realm/react';
+import {useQuery, useRealm} from '@realm/react';
 import React, {useState} from 'react';
 import {FlatList, Pressable, StyleSheet, Text, View} from 'react-native';
 import {QuestionType} from '../../realm/schema';
@@ -13,12 +13,16 @@ import StudyIcon4 from '@assets/iconApp/Study4.svg';
 import StudyIcon5 from '@assets/iconApp/Study5.svg';
 import StudyIcon6 from '@assets/iconApp/Study6.svg';
 import StudyIcon7 from '@assets/iconApp/Study7.svg';
+import {useQuestionTypeStats} from 'src/hooks/useQuestionTypeStats';
 
 const StudyScreen = () => {
   const navigation = useNavigation();
   const [containerWidth, setContainerWidth] = useState(0);
-  const questionType = useQuery(QuestionType);
-  console.log('questionType', questionType);
+  // const questionType = useQuery(QuestionType);
+  // console.log('questionType', questionType);
+  
+  const questionType = useQuestionTypeStats();
+
   const handlePress = item => {
     navigation.navigate('StudyDetail', {
       header: item.name,
@@ -58,10 +62,7 @@ const StudyScreen = () => {
   const renderItem = ({item, index}) => {
     return (
       <Pressable style={styles.card} onPress={() => handlePress(item)}>
-        <View style={styles.leftCard}>
-          {/* <Icon name="bookmark-outline" size={24} color="#556080" /> */}
-          {iconMap(index + 1)}
-        </View>
+        <View style={styles.leftCard}>{iconMap(index + 1)}</View>
         <View
           style={styles.rightCard}
           onLayout={event => {
