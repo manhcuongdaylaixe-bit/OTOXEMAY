@@ -1,7 +1,8 @@
-import React from 'react';
+import {useRoute} from '@react-navigation/native';
+import React, {useMemo, useState} from 'react';
 import {FlatList, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-const questionData = [
+const questionData = [ 
   {
     id: '1',
     text: 'Phần của đường bộ được sử dụng cho các phương tiện giao thông qua lại là gì?',
@@ -37,21 +38,74 @@ const questionData = [
 const getIcon = (name, color) => {
   return (
     <Ionicons
-      name={name}
+      name={name || 'checkmark-outline'}
       size={18}
-      color="green"
+      color={color || 'black'}
     />
   );
 };
 
+const RESULT = {
+  PASS: 'ĐỖ',
+  FAIL: 'TRƯỢT',
+};
+
 const ResultScreen = () => {
+  const route = useRoute();
+  const [activetab, setActiveTab] = useState('all');
+  const {
+    pass = false, //đỗ, trượt
+    missPoint = false, //điểm liệt
+    correct = 0, //số cấu đúng
+    incorrect = 0, //số cấu sai
+    unanswered = 0, //số cấu chưa làm
+  } = route?.params ?? {};
+
+  const statsTabs = useMemo(() => {
+    return [
+      {
+        key: 'all',
+        label: 'Tất cả',
+        icon: null,
+        count: null,
+      },
+      {
+        key: 'correct',
+        icon: getIcon('checkmark-outline', 'green'),
+        count: 0,
+        textStyle: styles.correct,
+      },
+      {
+        key: 'incorrect',
+        icon: getIcon('close-outline', 'red'),
+        count: 0,
+        textStyle: styles.incorrect,
+      },
+      {
+        key: 'unanswered',
+        icon: getIcon('alert-outline', 'yellow'),
+        count: 25,
+        textStyle: styles.unanswered,
+      },
+    ];
+  }, [correct, incorrect, unanswered]);
+
+  const handlePress = item => {
+    setActiveTab(item);
+  };
+
   const renderQuestion = ({item}) => (
     <View style={styles.questionRow}>
       <Text style={styles.warningIcon}>{'!'}</Text>
       <View style={styles.questionTextContainer}>
         <Text
           style={[styles.questionTitle, item.isFatal && styles.fatalQuestion]}>
-          {item.isFatal ? <Ionicons name="flash-outline" size={15} color="#d4a700"/> : ''}Câu số {item.id}
+          {item.isFatal ? (
+            <Ionicons name="flash-outline" size={15} color="#d4a700" />
+          ) : (
+            ''
+          )}
+          Câu số {item.id}
         </Text>
         <Text style={styles.questionDescription} numberOfLines={2}>
           {item.text}
@@ -62,22 +116,21 @@ const ResultScreen = () => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.resultText}>RỚT</Text>
-      <Text style={styles.subText}>Sai câu điểm liệt 🔥</Text>
+      <Text style={styles.resultText}>{pass ? RESULT.PASS : RESULT.FAIL}</Text>
+      {missPoint && <Text style={styles.subText}>Sai câu điểm liệt 🔥</Text>}
 
       <View style={styles.statsContainer}>
-        <TouchableOpacity style={[styles.statsBox, styles.activeTab]}>
-          <Text style={styles.statsTabText}>Tất cả</Text>
-        </TouchableOpacity>
-        <View style={styles.statsBox}>
-          <Text style={styles.correct}>✔ 0</Text>
-        </View>
-        <View style={styles.statsBox}>
-          <Text style={styles.incorrect}>✘ 0</Text>
-        </View>
-        <View style={styles.statsBox}>
-          <Text style={styles.unanswered}>! 25</Text>
-        </View>
+        {statsTabs.map(tab => (
+          <TouchableOpacity
+            key={tab.key}
+            style={[styles.statsBox, tab.key === activetab && styles.activeTab]}
+            onPress={() => handlePress(tab.key)}>
+            {tab.icon}
+            <Text style={tab.textStyle || styles.statsTabText}>
+              {tab.label || tab.count}
+            </Text>
+          </TouchableOpacity>
+        ))}
       </View>
 
       <FlatList
@@ -120,6 +173,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     padding: 12,
+    flexDirection: 'row',
   },
   activeTab: {
     backgroundColor: '#007bff',
