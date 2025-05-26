@@ -29,6 +29,7 @@ export async function saveExamResult(realm, dataBatch = []) {
 export async function saveStudyResult(realm, studyResult = {}) {
   if (!Object.keys(studyResult).length) return;
   try {
+    console.log('studyResult', studyResult)
     realm.write(() => {
       realm.create('UserQuestionState', studyResult, Realm.UpdateMode.Never);
     });

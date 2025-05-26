@@ -1,13 +1,22 @@
 // schema.js
 const Realm = require('realm');
 
+export class Metadata extends Realm.Object {}
+Metadata.schema = {
+  name: 'Metadata',
+  primaryKey: '_id',
+  properties: {
+    _id: 'objectId',
+    questionVersion: 'int',
+  },
+};
+
 export class Question extends Realm.Object {}
 Question.schema = {
   name: 'Question',
   primaryKey: '_id',
   properties: {
     _id: 'objectId',
-    // examSetId: "objectId",
     questionType: 'int',
     content: 'string',
     img: 'string?',
@@ -17,7 +26,7 @@ Question.schema = {
     option4: 'string?',
     answerIndex: 'int',
     explanation: 'string?',
-    typeLicense: "string[]",
+    typeLicense: 'string[]',
     isHard: {type: 'bool', default: false},
   },
 };
@@ -32,18 +41,6 @@ QuestionType.schema = {
     name: 'string',
     des: 'string',
     total: 'int',
-  },
-};
-
-export class ExamSet extends Realm.Object {}
-ExamSet.schema = {
-  name: 'ExamSet',
-  primaryKey: '_id',
-  properties: {
-    _id: 'objectId',
-    title: 'string',
-    description: 'string?',
-    numberOfQuestions: 'int?',
   },
 };
 
@@ -85,22 +82,54 @@ UserAnswer.schema = {
   },
 };
 
-export class Metadata extends Realm.Object {}
-Metadata.schema = {
-  name: 'Metadata',
+export class LicenseType extends Realm.Object {}
+LicenseType.schema = {
+  name: 'LicenseType',
   primaryKey: '_id',
   properties: {
     _id: 'objectId',
-    questionVersion: 'int',
+    code: 'string', // A1, B2, C,...
+    name: 'string', // "Hạng A1", "Hạng B2"
+    totalQuestions: 'int',
+    passingScore: 'int',
+    timeLimit: 'int',
+  },
+};
+
+export class ExamSet extends Realm.Object {}
+ExamSet.schema = {
+  name: 'ExamSet',
+  primaryKey: '_id',
+  properties: {
+    _id: 'objectId',
+    licenseTypeId: 'objectId', // FK tới LicenseType
+    name: 'string', // "Đề số 1", "Đề số 2", ...
+    description: 'string?',
+    status: 'string', // "pass", "fail", "pending"
+  },
+};
+
+//Lấy bộ đề theo loại licenseType
+export class ExamSetQuestion extends Realm.Object {}
+ExamSetQuestion.schema = {
+  name: 'ExamSetQuestion',
+  primaryKey: '_id',
+  properties: {
+    _id: 'objectId',
+    examSetId: 'objectId',
+    questionId: 'objectId',
+    order: 'int',
   },
 };
 
 const schemas = [
-  ExamSet,
+  Metadata,
   Question,
   QuestionType,
   UserAnswer,
   UserQuestionState,
-  Metadata,
+  LicenseType,
+  ExamSet,
+  ExamSetQuestion,
 ];
 export default schemas;

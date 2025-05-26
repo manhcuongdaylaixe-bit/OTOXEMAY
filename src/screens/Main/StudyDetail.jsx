@@ -1,6 +1,7 @@
 import CommonHeader from '@components/CommonHeader';
 import {useRoute} from '@react-navigation/native';
-import {useQuery} from '@realm/react';
+import {useQuery, useRealm} from '@realm/react';
+import {COLORS} from '@utils/constants';
 import React, {useRef, useState} from 'react';
 import {
   Dimensions,
@@ -13,22 +14,24 @@ import {
   TouchableWithoutFeedback,
   View,
 } from 'react-native';
-import PagerView from 'react-native-pager-view';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import {Question} from '../../realm/schema';
-import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {COLORS} from '@utils/constants';
+import Realm from 'realm';
+import {saveStudyResult} from '../../services/examService';
 
+const {ObjectId} = Realm.BSON;
 const {width: screenWidth} = Dimensions.get('window');
 
 const StudyDetail = () => {
+  const realm = useRealm();
   const route = useRoute();
   const insets = useSafeAreaInsets();
   const params = route.params;
   const pagerRef = useRef(null);
   const [currentPage, setCurrentPage] = useState(0);
   const [answers, setAnswers] = useState({});
-  console.log('answers', answers);
+
   const questionType = params?.questionType || 1;
   const questions = useQuery(
     {
@@ -45,12 +48,29 @@ const StudyDetail = () => {
     }
   };
 
-  const handleAnswer = (questionId, answerIndex) => {
+  const handleAnswer = async (questionId, answerIndex, isCorrect) => {
     if (!questionId || answerIndex == null) return;
     setAnswers(prev => ({
       ...prev,
       [questionId]: answerIndex,
     }));
+    try {
+      const data = {
+        _id: new ObjectId(),
+        userId: 'local',
+        questionId,
+
+        isLearned: true,
+        isMarked: false,
+        isWrong: !isCorrect,
+
+        lastAnsweredIndex: answerIndex,
+        updatedAt: new Date(),
+      };
+      await saveStudyResult(realm, data);
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   const disabledPrevPage = currentPage === 0;
@@ -108,7 +128,7 @@ const StudyDetail = () => {
 
             const userAnswer = answers[item._id];
             const isSelected = userAnswer === cIdx;
-            const isCorrect = item.answerIndex === cIdx;
+            const isCorrect = item.answerIndex === cIdx + 1;
 
             let choiceStyle = styles.choice;
             if (userAnswer != null) {
@@ -123,7 +143,7 @@ const StudyDetail = () => {
               <View key={cIdx} style={{marginBottom: 8}}>
                 <TouchableOpacity
                   style={choiceStyle}
-                  onPress={() => handleAnswer(item._id, cIdx)}
+                  onPress={() => handleAnswer(item._id, cIdx + 1, isCorrect)}
                   disabled={userAnswer != null}>
                   <View style={styles.choiceCircle}>
                     {answers[item._id] === cIdx ? (

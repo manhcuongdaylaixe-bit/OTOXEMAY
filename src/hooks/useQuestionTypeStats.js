@@ -3,39 +3,41 @@ import {useQuery} from '@realm/react';
 
 /**
  * Hook tính thống kê câu hỏi theo từng loại câu hỏi (QuestionType)
- * @returns [{ id, name, type, total, answered, correct, incorrect }]
+ * @returns [{ id, name, type, total, learned, correct, incorrect }]
  */
 export const useQuestionTypeStats = () => {
   const questionTypes = useQuery('QuestionType');
   const questions = useQuery('Question');
-  const userAnswers = useQuery('UserAnswer');
+  const userStates = useQuery('UserQuestionState');
 
   const stats = useMemo(() => {
     return questionTypes.map(qt => {
       const questionsOfType = questions.filtered('questionType == $0', qt.type);
       const questionIds = questionsOfType.map(q => q._id);
 
-      const answersOfType = userAnswers.filtered(
+      const userStatesOfType = userStates.filtered(
         'questionId IN $0',
         questionIds,
       );
 
-      const total = questionsOfType.length;
-      const answered = answersOfType.filtered('selectedIndex != null').length;
-      const correct = answersOfType.filtered('isCorrect == true').length;
-      const incorrect = answersOfType.filtered('isCorrect == false').length;
+      const total = qt.total;
+      const learned = userStatesOfType.filtered('isLearned == true').length;
+      const incorrect = userStatesOfType.filtered('isWrong == true').length;
+      const correct = userStatesOfType.filtered(
+        'isLearned == true AND isWrong == false',
+      ).length;
 
       return {
         id: qt._id.toHexString(),
         name: qt.name,
         type: qt.type,
         total,
-        answered,
+        learned,
         correct,
         incorrect,
       };
     });
-  }, [questionTypes, questions, userAnswers]);
+  }, [questionTypes, questions, userStates]);
 
   return stats;
 };

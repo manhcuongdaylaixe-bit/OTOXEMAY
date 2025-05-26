@@ -1,11 +1,3 @@
-import {useQuery, useRealm} from '@realm/react';
-import React, {useState} from 'react';
-import {FlatList, Pressable, StyleSheet, Text, View} from 'react-native';
-import {QuestionType} from '../../realm/schema';
-import {useNavigation} from '@react-navigation/native';
-import Icon from 'react-native-vector-icons/Ionicons';
-import ProgressBar from 'react-native-progress/Bar';
-import {COLORS} from '@utils/constants';
 import StudyIcon1 from '@assets/iconApp/Study1.svg';
 import StudyIcon2 from '@assets/iconApp/Study2.svg';
 import StudyIcon3 from '@assets/iconApp/Study3.svg';
@@ -13,15 +5,19 @@ import StudyIcon4 from '@assets/iconApp/Study4.svg';
 import StudyIcon5 from '@assets/iconApp/Study5.svg';
 import StudyIcon6 from '@assets/iconApp/Study6.svg';
 import StudyIcon7 from '@assets/iconApp/Study7.svg';
-import {useQuestionTypeStats} from 'src/hooks/useQuestionTypeStats';
+import {useNavigation} from '@react-navigation/native';
+import {COLORS} from '@utils/constants';
+import React, {useMemo, useState} from 'react';
+import {FlatList, Pressable, StyleSheet, Text, View} from 'react-native';
+import ProgressBar from 'react-native-progress/Bar';
+import {useQuestionTypeStats} from '../../hooks/useQuestionTypeStats';
 
 const StudyScreen = () => {
   const navigation = useNavigation();
   const [containerWidth, setContainerWidth] = useState(0);
-  // const questionType = useQuery(QuestionType);
-  // console.log('questionType', questionType);
-  
+
   const questionType = useQuestionTypeStats();
+  console.log('questionType', questionType);
 
   const handlePress = item => {
     navigation.navigate('StudyDetail', {
@@ -60,6 +56,13 @@ const StudyScreen = () => {
     return icon;
   };
   const renderItem = ({item, index}) => {
+    const caculatePercent = (correct, learned) => {
+      if (!learned) return 0;
+      const percent = (correct / learned) * 100;
+      return percent % 1 === 0 ? percent : percent.toFixed(1);
+    };
+    const progress = item?.learned / item.total;
+    console.log('progress', progress);
     return (
       <Pressable style={styles.card} onPress={() => handlePress(item)}>
         <View style={styles.leftCard}>{iconMap(index + 1)}</View>
@@ -71,17 +74,21 @@ const StudyScreen = () => {
           }}>
           <Text style={styles.textCard}>{item.name}</Text>
           <ProgressBar
-            progress={0.5}
+            progress={progress || 0}
             width={containerWidth}
             height={4}
             borderRadius={5}
             color={'#0E2837'}
           />
           <View style={styles.bottomRightCard}>
-            <Text style={styles.textBottom}>Đã học 05/{item.total}</Text>
-            <Text style={styles.textBottom}>6 đúng, 5 sai</Text>
             <Text style={styles.textBottom}>
-              Tỉ lệ đúng: {(10 * item.total) / 100}%
+              Đã học {item?.learned || 0}/{item.total}
+            </Text>
+            <Text style={styles.textBottom}>
+              {item?.correct || 0} đúng, {item?.incorrect || 0} sai
+            </Text>
+            <Text style={styles.textBottom}>
+              Tỉ lệ đúng: {caculatePercent(item.correct, item.learned)}%
             </Text>
           </View>
         </View>
@@ -93,7 +100,7 @@ const StudyScreen = () => {
       <FlatList
         data={questionType}
         renderItem={renderItem}
-        keyExtractor={item => item._id}
+        keyExtractor={item => item.id}
         contentContainerStyle={{
           marginTop: 10,
         }}
