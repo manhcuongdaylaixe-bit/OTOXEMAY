@@ -31,7 +31,7 @@ export async function saveStudyResult(realm, studyResult = {}) {
   try {
     console.log('studyResult', studyResult)
     realm.write(() => {
-      realm.create('UserQuestionState', studyResult, Realm.UpdateMode.Never);
+      realm.create('UserQuestionState', studyResult, Realm.UpdateMode.Modified);
     });
     console.log('Kết quả học đã được lưu.');
   } catch (error) {

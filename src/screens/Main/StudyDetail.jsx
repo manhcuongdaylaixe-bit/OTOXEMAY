@@ -16,7 +16,7 @@ import {
 } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import {Question} from '../../realm/schema';
+import {Question, UserQuestionState} from '../../realm/schema';
 import Realm from 'realm';
 import {saveStudyResult} from '../../services/examService';
 
@@ -41,13 +41,13 @@ const StudyDetail = () => {
     },
     [questionType],
   );
+  const userStates = useQuery({type: UserQuestionState}, [answers]);
 
   const goToPage = page => {
     if (pagerRef.current && page >= 0 && page < questions.length) {
       pagerRef.current?.scrollToIndex({index: page, animated: true});
     }
   };
-
   const handleAnswer = async (questionId, answerIndex, isCorrect) => {
     if (!questionId || answerIndex == null) return;
     setAnswers(prev => ({
@@ -55,18 +55,24 @@ const StudyDetail = () => {
       [questionId]: answerIndex,
     }));
     try {
-      const data = {
-        _id: new ObjectId(),
-        userId: 'local',
+      const questionStates = userStates.filtered(
+        'questionId == $0',
         questionId,
-
+      );
+      const data = {
         isLearned: true,
         isMarked: false,
         isWrong: !isCorrect,
-
         lastAnsweredIndex: answerIndex,
         updatedAt: new Date(),
       };
+      if (!questionStates[0]) {
+        data._id = new ObjectId();
+        data.userId = 'local';
+        data.questionId = questionId;
+      } else {
+        data._id = questionStates[0]._id;
+      }
       await saveStudyResult(realm, data);
     } catch (error) {
       console.error(error);
@@ -77,6 +83,9 @@ const StudyDetail = () => {
   const disabledNextPage = currentPage === (questions?.length || 1) - 1;
   const renderItem = ({item, index}) => {
     const choices = [item.option1, item.option2, item.option3, item.option4];
+    const questionStates = userStates.filtered('questionId == $0', item._id);
+    const isLearned = questionStates[0]?.isLearned || false;
+    const isWrong = questionStates[0]?.isWrong || false;
 
     return (
       <View key={item._id} style={styles.page}>
@@ -86,12 +95,31 @@ const StudyDetail = () => {
             justifyContent: 'space-between',
             paddingVertical: 5,
           }}>
-          <Text style={styles.questionText}>
-            Câu {index + 1}/{questions.length}{' '}
-            {item?.mustPass && (
-              <Ionicons name="flash-outline" size={13} color="#d4a700" />
+          <View style={{flexDirection: 'row'}}>
+            <Text style={styles.questionText}>
+              Câu {index + 1}/{questions.length}{' '}
+              {item?.mustPass && (
+                <Ionicons name="flash-outline" size={13} color="#d4a700" />
+              )}
+            </Text>
+            {isLearned && (
+              <View
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  paddingHorizontal: 2,
+                }}>
+                <Ionicons
+                  name={!isWrong ? 'checkmark-circle' : 'close-circle'}
+                  size={13}
+                  color={!isWrong ? 'green' : 'red'}
+                  style={{paddingRight: 2}}
+                />
+                <Text style={styles.questionText}>Đã học</Text>
+              </View>
             )}
-          </Text>
+          </View>
           <TouchableOpacity
             onPress={() => {}}
             hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
@@ -123,12 +151,12 @@ const StudyDetail = () => {
               resizeMode="contain"
             />
           )}
-          {choices?.map((choice, cIdx) => {
+          {choices?.map((choice, index) => {
             if (!choice) return null;
-
+            const idx = index + 1;
             const userAnswer = answers[item._id];
-            const isSelected = userAnswer === cIdx;
-            const isCorrect = item.answerIndex === cIdx + 1;
+            const isSelected = userAnswer === idx;
+            const isCorrect = item.answerIndex === idx;
 
             let choiceStyle = styles.choice;
             if (userAnswer != null) {
@@ -140,13 +168,13 @@ const StudyDetail = () => {
             }
 
             return (
-              <View key={cIdx} style={{marginBottom: 8}}>
+              <View key={index} style={{marginBottom: 8}}>
                 <TouchableOpacity
                   style={choiceStyle}
-                  onPress={() => handleAnswer(item._id, cIdx + 1, isCorrect)}
+                  onPress={() => handleAnswer(item._id, idx, isCorrect)}
                   disabled={userAnswer != null}>
                   <View style={styles.choiceCircle}>
-                    {answers[item._id] === cIdx ? (
+                    {isSelected ? (
                       <Ionicons
                         name={isCorrect ? 'checkmark-outline' : 'close-outline'}
                         size={28}
@@ -154,7 +182,7 @@ const StudyDetail = () => {
                       />
                     ) : (
                       <View style={styles.circle}>
-                        <Text style={styles.circleText}>{cIdx + 1}</Text>
+                        <Text style={styles.circleText}>{idx}</Text>
                       </View>
                     )}
                   </View>
