@@ -18,7 +18,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import {Question, UserQuestionState} from '../../realm/schema';
 import Realm from 'realm';
-import {saveStudyResult} from '../../services/examService';
+import {saveStudyBookmark, saveStudyResult} from '../../services/examService';
 
 const {ObjectId} = Realm.BSON;
 const {width: screenWidth} = Dimensions.get('window');
@@ -31,6 +31,7 @@ const StudyDetail = () => {
   const pagerRef = useRef(null);
   const [currentPage, setCurrentPage] = useState(0);
   const [answers, setAnswers] = useState({});
+  const [bookmark, setBookmark] = useState({});
 
   const questionType = params?.questionType || 1;
   const questions = useQuery(
@@ -48,6 +49,7 @@ const StudyDetail = () => {
       pagerRef.current?.scrollToIndex({index: page, animated: true});
     }
   };
+
   const handleAnswer = async (questionId, answerIndex, isCorrect) => {
     if (!questionId || answerIndex == null) return;
     setAnswers(prev => ({
@@ -59,9 +61,9 @@ const StudyDetail = () => {
         'questionId == $0',
         questionId,
       );
+      if (!questionStates || !questionStates[0]?._id) return;
       const data = {
         isLearned: true,
-        isMarked: false,
         isWrong: !isCorrect,
         lastAnsweredIndex: answerIndex,
         updatedAt: new Date(),
@@ -79,16 +81,41 @@ const StudyDetail = () => {
     }
   };
 
+  const handleSaveBookmark = async questionId => {
+    if (!questionId) return;
+    try {
+      const questionStates = userStates.filtered(
+        'questionId == $0',
+        questionId,
+      );
+      if (!questionStates || !questionStates?.[0]?._id) return;
+      const valueBookmark = !bookmark[questionId];
+      await saveStudyBookmark(realm, {
+        _id: questionStates[0]._id,
+        isMarked: valueBookmark,
+      });
+
+      setBookmark(prev => ({
+        ...prev,
+        [questionId]: valueBookmark,
+      }));
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
   const disabledPrevPage = currentPage === 0;
   const disabledNextPage = currentPage === (questions?.length || 1) - 1;
   const renderItem = ({item, index}) => {
     const choices = [item.option1, item.option2, item.option3, item.option4];
     const questionStates = userStates.filtered('questionId == $0', item._id);
-    const isLearned = questionStates[0]?.isLearned || false;
-    const isWrong = questionStates[0]?.isWrong || false;
-
+    const isLearned = questionStates?.[0]?.isLearned || false;
+    const isWrong = questionStates?.[0]?.isWrong || false;
+    const isMarked = questionStates?.[0]?.isMarked || false;
+    const questionId = item._id;
+    const isCorrectAnwser = answers[questionId] === item.answerIndex;
     return (
-      <View key={item._id} style={styles.page}>
+      <View key={questionId} style={styles.page}>
         <View
           style={{
             flexDirection: 'row',
@@ -121,12 +148,12 @@ const StudyDetail = () => {
             )}
           </View>
           <TouchableOpacity
-            onPress={() => {}}
+            onPress={() => handleSaveBookmark(questionId)}
             hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
             <Ionicons
-              name={item.bookMark ? 'bookmark' : 'bookmark-outline'}
+              name={isMarked ? 'bookmark' : 'bookmark-outline'}
               size={18}
-              color={item.bookMark ? 'red' : 'black'}
+              color={isMarked ? 'red' : 'black'}
             />
           </TouchableOpacity>
         </View>
@@ -154,7 +181,7 @@ const StudyDetail = () => {
           {choices?.map((choice, index) => {
             if (!choice) return null;
             const idx = index + 1;
-            const userAnswer = answers[item._id];
+            const userAnswer = answers[questionId];
             const isSelected = userAnswer === idx;
             const isCorrect = item.answerIndex === idx;
 
@@ -171,7 +198,7 @@ const StudyDetail = () => {
               <View key={index} style={{marginBottom: 8}}>
                 <TouchableOpacity
                   style={choiceStyle}
-                  onPress={() => handleAnswer(item._id, idx, isCorrect)}
+                  onPress={() => handleAnswer(questionId, idx, isCorrect)}
                   disabled={userAnswer != null}>
                   <View style={styles.choiceCircle}>
                     {isSelected ? (
@@ -195,19 +222,24 @@ const StudyDetail = () => {
             );
           })}
 
-          {answers[item._id] != null && (
+          {answers[questionId] != null && (
             <View style={styles.answerExplanationBox}>
-              <Text
-                style={
-                  answers[item._id] === item.answerIndex
-                    ? styles.correctText
-                    : styles.incorrectText
-                }>
-                {answers[item._id] === item.answerIndex ? '✅ ĐÚNG' : '❌ SAI'}
-              </Text>
+              <View style={{flexDirection: 'row', justifyContent: 'center'}}>
+                <Ionicons
+                  name={isCorrectAnwser ? 'checkmark-circle' : 'close-circle'}
+                  size={13}
+                  color={isCorrectAnwser ? 'green' : 'red'}
+                />
+                <Text
+                  style={
+                    isCorrectAnwser ? styles.correctText : styles.incorrectText
+                  }>
+                  {isCorrectAnwser ? 'ĐÚNG' : 'SAI'}
+                </Text>
+              </View>
               <Text style={styles.explanationTitle}>Giải thích đáp án:</Text>
               <Text style={styles.explanationText}>
-                {item.explanation || 'Chưa có giải thích cho câu hỏi này.'}
+                {item?.explanation || 'Chưa có giải thích cho câu hỏi này.'}
               </Text>
             </View>
           )}

@@ -40,6 +40,20 @@ export async function saveStudyResult(realm, studyResult = {}) {
   }
 }
 
+// Hàm để bookmark câu hỏi
+export async function saveStudyBookmark(realm, studyResult = {}) {
+  if (!Object.keys(studyResult).length) return;
+  try {
+    realm.write(() => {
+      realm.create('UserQuestionState', studyResult, Realm.UpdateMode.Modified);
+    });
+    console.log('Bookmark đã được lưu.');
+  } catch (error) {
+    console.error('Lỗi khi lưu Bookmark:', error);
+    throw error;
+  }
+}
+
 // Hàm để xóa tất cả kết quả thi
 export async function deleteAllExamResults(realm) {
   try {
