@@ -19,6 +19,9 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import {Question, UserQuestionState} from '../../realm/schema';
 import Realm from 'realm';
 import {saveStudyBookmark, saveStudyResult} from '../../services/examService';
+import QUESTION_MAP from '@data/questionMap';
+import IMAGE_DEFAULT from '@assets/questions/36.webp';
+import QuestionPopup from '@components/QuestionPopup';
 
 const {ObjectId} = Realm.BSON;
 const {width: screenWidth} = Dimensions.get('window');
@@ -30,6 +33,7 @@ const StudyDetail = () => {
   const params = route.params;
   const pagerRef = useRef(null);
   const [currentPage, setCurrentPage] = useState(0);
+  const [showQuestionPopup, setShowQuestionPopup] = useState(false);
   const [answers, setAnswers] = useState({});
   const [bookmark, setBookmark] = useState({});
 
@@ -61,7 +65,7 @@ const StudyDetail = () => {
         'questionId == $0',
         questionId,
       );
-      if (!questionStates || !questionStates[0]?._id) return;
+      if (!questionStates) return;
       const data = {
         isLearned: true,
         isWrong: !isCorrect,
@@ -88,7 +92,7 @@ const StudyDetail = () => {
         'questionId == $0',
         questionId,
       );
-      if (!questionStates || !questionStates?.[0]?._id) return;
+      if (!questionStates) return;
       const valueBookmark = !bookmark[questionId];
       await saveStudyBookmark(realm, {
         _id: questionStates[0]._id,
@@ -114,8 +118,11 @@ const StudyDetail = () => {
     const isMarked = questionStates?.[0]?.isMarked || false;
     const questionId = item._id;
     const isCorrectAnwser = answers[questionId] === item.answerIndex;
+
     return (
-      <View key={questionId} style={styles.page}>
+      <View
+        key={questionId}
+        style={[styles.page, {paddingBottom: insets.bottom + 30}]}>
         <View
           style={{
             flexDirection: 'row',
@@ -139,7 +146,7 @@ const StudyDetail = () => {
                 }}>
                 <Ionicons
                   name={!isWrong ? 'checkmark-circle' : 'close-circle'}
-                  size={13}
+                  size={15}
                   color={!isWrong ? 'green' : 'red'}
                   style={{paddingRight: 2}}
                 />
@@ -173,8 +180,8 @@ const StudyDetail = () => {
           </View>
           {item.img && (
             <Image
-              source={{uri: item.image}}
-              style={{width: '100%', height: 200, marginVertical: 10}}
+              source={QUESTION_MAP[item.img] || IMAGE_DEFAULT}
+              style={{width: '100%', height: 200, marginBottom: 20}}
               resizeMode="contain"
             />
           )}
@@ -204,7 +211,7 @@ const StudyDetail = () => {
                     {isSelected ? (
                       <Ionicons
                         name={isCorrect ? 'checkmark-outline' : 'close-outline'}
-                        size={28}
+                        size={24}
                         color={isCorrect ? '#2e7d32' : 'red'}
                       />
                     ) : (
@@ -224,10 +231,10 @@ const StudyDetail = () => {
 
           {answers[questionId] != null && (
             <View style={styles.answerExplanationBox}>
-              <View style={{flexDirection: 'row', justifyContent: 'center'}}>
+              <View style={{flexDirection: 'row', alignItems: 'center'}}>
                 <Ionicons
                   name={isCorrectAnwser ? 'checkmark-circle' : 'close-circle'}
-                  size={13}
+                  size={15}
                   color={isCorrectAnwser ? 'green' : 'red'}
                 />
                 <Text
@@ -257,60 +264,85 @@ const StudyDetail = () => {
   const viewabilityConfig = {
     itemVisiblePercentThreshold: 50,
   };
+  const handleShowQuestionPopup = () => {
+    setShowQuestionPopup(!showQuestionPopup);
+  };
   return (
-    <View style={styles.container}>
-      <CommonHeader centerContent={params?.header || 'Lý thuyết'} />
-      <FlatList
-        data={questions}
-        ref={pagerRef}
-        horizontal
-        pagingEnabled
-        keyExtractor={item => item._id.toString()}
-        renderItem={renderItem}
-        initialScrollIndex={0}
-        windowSize={3}
-        initialNumToRender={1}
-        maxToRenderPerBatch={2}
-        onViewableItemsChanged={onViewableItemsChanged}
-        viewabilityConfig={viewabilityConfig}
-        showsHorizontalScrollIndicator={false}
+    <>
+      <QuestionPopup
+        visible={showQuestionPopup}
+        onClose={handleShowQuestionPopup}
+        questions={questions}
       />
-      {/* Thanh điều hướng */}
-      <View
-        style={[
-          styles.navButtons,
-          {paddingBottom: insets.bottom, paddingTop: 10},
-        ]}>
-        <TouchableWithoutFeedback
-          disabled={disabledPrevPage}
-          onPress={() => goToPage(currentPage - 1)}
-          hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
-          <Ionicons
-            name={
-              disabledPrevPage
-                ? 'arrow-back-circle-outline'
-                : 'arrow-back-circle'
-            }
-            size={38}
-            // color="red"
-          />
-        </TouchableWithoutFeedback>
-        <TouchableWithoutFeedback
-          disabled={disabledNextPage}
-          onPress={() => goToPage(currentPage + 1)}
-          hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
-          <Ionicons
-            name={
-              disabledNextPage
-                ? 'arrow-forward-circle-outline'
-                : 'arrow-forward-circle'
-            }
-            size={38}
-            // color="red"
-          />
-        </TouchableWithoutFeedback>
+      <View style={styles.container}>
+        <CommonHeader centerContent={params?.header || 'Lý thuyết'} />
+        <FlatList
+          data={questions}
+          ref={pagerRef}
+          horizontal
+          pagingEnabled
+          keyExtractor={item => item._id.toString()}
+          renderItem={renderItem}
+          initialScrollIndex={0}
+          windowSize={3}
+          initialNumToRender={1}
+          maxToRenderPerBatch={2}
+          onViewableItemsChanged={onViewableItemsChanged}
+          viewabilityConfig={viewabilityConfig}
+          showsHorizontalScrollIndicator={false}
+        />
+        {/* Thanh điều hướng */}
+        <View
+          style={[
+            styles.navButtons,
+            {paddingBottom: insets.bottom, paddingTop: 10},
+          ]}>
+          <TouchableWithoutFeedback
+            disabled={disabledPrevPage}
+            onPress={() => goToPage(currentPage - 1)}
+            hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
+            <Ionicons
+              name={
+                disabledPrevPage
+                  ? 'arrow-back-circle-outline'
+                  : 'arrow-back-circle'
+              }
+              size={38}
+              color="#fff"
+            />
+          </TouchableWithoutFeedback>
+
+          <TouchableWithoutFeedback
+            onPress={handleShowQuestionPopup}
+            hitSlop={{top: 20, bottom: 20, left: 20, right: 20}}>
+            <Text
+              style={{
+                fontSize: 16,
+                textTransform: 'uppercase',
+                fontWeight: 500,
+                color: '#fff',
+              }}>
+              Danh sách câu hỏi
+            </Text>
+          </TouchableWithoutFeedback>
+
+          <TouchableWithoutFeedback
+            disabled={disabledNextPage}
+            onPress={() => goToPage(currentPage + 1)}
+            hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
+            <Ionicons
+              name={
+                disabledNextPage
+                  ? 'arrow-forward-circle-outline'
+                  : 'arrow-forward-circle'
+              }
+              size={38}
+              color="#fff"
+            />
+          </TouchableWithoutFeedback>
+        </View>
       </View>
-    </View>
+    </>
   );
 };
 const styles = StyleSheet.create({
@@ -371,18 +403,18 @@ const styles = StyleSheet.create({
   correctText: {
     color: '#28a745',
     fontWeight: 'bold',
-    marginBottom: 5,
+    marginLeft: 1,
   },
 
   incorrectText: {
     color: '#dc3545',
     fontWeight: 'bold',
-    marginBottom: 5,
+    marginLeft: 1,
   },
 
   explanationTitle: {
     fontWeight: 'bold',
-    marginBottom: 5,
+    marginVertical: 5,
   },
 
   explanationText: {
@@ -418,8 +450,9 @@ const styles = StyleSheet.create({
     right: 0,
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingHorizontal: 40,
-    backgroundColor: '#fff',
+    paddingHorizontal: 30,
+    backgroundColor: COLORS.mainTabExamRed,
+    alignItems: 'center',
   },
 });
 

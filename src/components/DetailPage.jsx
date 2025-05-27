@@ -3,8 +3,7 @@ import React, {useEffect, useRef, useState} from 'react';
 import {COLORS} from '../utils/constants';
 import ALL_SIGN_DATA from '@data/sign.json';
 import IMAGE_MAP from '@data/imageMap';
-
-const IMAGE_DEFAULT = require('@assets/logo.png');
+import IMAGE_DEFAULT from '@assets/logo.png';
 
 const DetailPage = ({route}) => {
   const {categoryKey} = route.params;

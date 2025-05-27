@@ -1,87 +1,105 @@
-import React, {useState} from 'react';
-import {
-  Modal,
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  FlatList,
-} from 'react-native';
+import {useQuery} from '@realm/react';
+import {COLORS} from '@utils/constants';
+import React from 'react';
+import {FlatList, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import Modal from 'react-native-modal';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 
-const QuestionPopup = ({visible, onClose}) => {
-  // Dữ liệu ví dụ: trạng thái mỗi câu hỏi: 'correct', 'wrong', 'unanswered'
-  const questions = Array.from({length: 36}, (_, i) => ({
-    id: i + 1,
-    status: i % 6 === 0 ? 'correct' : i % 6 === 1 ? 'wrong' : 'unanswered', // bạn thay theo trạng thái thực tế
-  }));
-
-  const getColor = status => {
-    switch (status) {
-      case 'correct':
-        return '#3CB371'; // xanh lá
-      case 'wrong':
-        return '#DC3545'; // đỏ
-      case 'unanswered':
-        return '#E0E0E0'; // xám nhạt
-      default:
-        return '#E0E0E0';
-    }
+const QuestionPopup = ({questions, visible, onClose}) => {
+  const COLORS_STATUS = {
+    CORRECT: '#41964A',
+    INCORRECT: '#D52420',
+    UNANSWERED: '#E0E0E0',
   };
 
-  const renderItem = ({item}) => (
-    <View style={styles.questionBox}>
-      <TouchableOpacity
-        style={[styles.questionItem, {backgroundColor: getColor(item.status)}]}
-        onPress={() => {
-          // Handle chọn câu hỏi
-        }}>
-        <Text style={styles.questionText}>{item.id}</Text>
-      </TouchableOpacity>
-    </View>
-  );
+  const getColor = item => {
+    console.log('item', item);
+    if (item.isLearned) {
+      return COLORS_STATUS.CORRECT;
+    } else if (item.isWrong) {
+      return COLORS_STATUS.INCORRECT;
+    } else {
+      return COLORS_STATUS.UNANSWERED;
+    }
+    // switch (item) {
+    //   case 'correct':
+    //     return COLORS_STATUS.CORRECT;
+    //   case 'wrong':
+    //     return COLORS_STATUS.INCORRECT;
+    //   case 'unanswered':
+    //     return COLORS_STATUS.UNANSWERED;
+    //   default:
+    //     return COLORS_STATUS.UNANSWERED;
+    // }
+  };
+
+  const renderItem = ({item, index}) => {
+    console.log('item', item)
+    return (
+      <View style={styles.questionBox}>
+        <TouchableOpacity
+          style={[styles.questionItem, {backgroundColor: getColor(item)}]}
+          onPress={() => {
+            // Handle chọn câu hỏi
+          }}>
+          <Text style={styles.questionText}>{index + 1}</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  };
 
   return (
-    <Modal animationType="slide" transparent={true} visible={visible}>
-      <View style={styles.overlay}>
-        <View style={styles.container}>
-          <Text style={styles.title}>DANH SÁCH CÂU HỎI</Text>
+    <Modal
+      isVisible={visible}
+      onBackdropPress={onClose}
+      onBackButtonPress={onClose}
+      animationIn="zoomIn"
+      animationOut="zoomOut"
+      backdropOpacity={0.4}
+      useNativeDriver>
+      <View style={styles.container}>
+        <Text style={styles.title}>DANH SÁCH CÂU HỎI</Text>
 
-          <View style={styles.buttonGroup}>
-            <TouchableOpacity style={styles.retryWrongButton}>
-              <Text style={styles.buttonText}>🔄 LÀM LẠI CÂU SAI</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.retryAllButton}>
-              <Text style={styles.buttonText}>📄 LÀM LẠI TOÀN BỘ</Text>
-            </TouchableOpacity>
-          </View>
-
-          <FlatList
-            data={questions}
-            keyExtractor={item => item.id.toString()}
-            renderItem={renderItem}
-            numColumns={6}
-            scrollEnabled={false}
-            contentContainerStyle={styles.grid}
-          />
-
-          <View style={styles.legend}>
-            <View style={styles.legendItem}>
-              <View style={[styles.dot, {backgroundColor: '#3CB371'}]} />
-              <Text style={styles.legendText}>Câu đúng</Text>
-            </View>
-            <View style={styles.legendItem}>
-              <View style={[styles.dot, {backgroundColor: '#DC3545'}]} />
-              <Text style={styles.legendText}>Câu sai</Text>
-            </View>
-            <View style={styles.legendItem}>
-              <View style={[styles.dot, {backgroundColor: '#E0E0E0'}]} />
-              <Text style={styles.legendText}>Câu chưa làm</Text>
-            </View>
-          </View>
-
-          <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-            <Text style={{color: '#007BFF'}}>Đóng</Text>
+        <View style={styles.buttonGroup}>
+          <TouchableOpacity style={styles.retryWrongButton}>
+            <Ionicons name="sync-outline" size={20} color="red" />
+            <Text style={styles.buttonText}>LÀM LẠI CÂU SAI</Text>
           </TouchableOpacity>
+          <TouchableOpacity style={styles.retryAllButton}>
+            <Ionicons name="sync-outline" size={20} color="red" />
+            <Text style={styles.buttonText}>LÀM LẠI TOÀN BỘ</Text>
+          </TouchableOpacity>
+        </View>
+
+        <FlatList
+          data={questions}
+          keyExtractor={item => item._id.toString()}
+          renderItem={renderItem}
+          numColumns={6}
+          scrollEnabled={true}
+          contentContainerStyle={styles.grid}
+          style={{maxHeight: 300}}
+        />
+
+        <View style={styles.legend}>
+          <View style={styles.legendItem}>
+            <View
+              style={[styles.dot, {backgroundColor: COLORS_STATUS.CORRECT}]}
+            />
+            <Text style={styles.legendText}>Câu đúng</Text>
+          </View>
+          <View style={styles.legendItem}>
+            <View
+              style={[styles.dot, {backgroundColor: COLORS_STATUS.INCORRECT}]}
+            />
+            <Text style={styles.legendText}>Câu sai</Text>
+          </View>
+          <View style={styles.legendItem}>
+            <View
+              style={[styles.dot, {backgroundColor: COLORS_STATUS.UNANSWERED}]}
+            />
+            <Text style={styles.legendText}>Câu chưa làm</Text>
+          </View>
         </View>
       </View>
     </Modal>
@@ -89,14 +107,7 @@ const QuestionPopup = ({visible, onClose}) => {
 };
 
 const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.4)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
   container: {
-    width: '90%',
     backgroundColor: '#fff',
     borderRadius: 12,
     padding: 20,
@@ -104,9 +115,9 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#C62828',
+    color: COLORS.mainTabExamRed,
     textAlign: 'center',
-    marginBottom: 10,
+    marginBottom: 5,
   },
   buttonGroup: {
     flexDirection: 'row',
@@ -119,6 +130,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   retryAllButton: {
     borderColor: '#DC3545',
@@ -126,15 +139,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   buttonText: {
-    fontSize: 14,
+    fontSize: 12,
     fontWeight: '600',
     color: '#333',
+    marginLeft: 3,
   },
   grid: {
-    marginTop: 10,
-    alignItems: 'center',
+    alignSelf: 'center',
   },
   questionBox: {
     margin: 5,
@@ -160,17 +175,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   dot: {
-    width: 16,
-    height: 16,
-    borderRadius: 4,
+    width: 20,
+    height: 20,
+    borderRadius: 5,
     marginRight: 5,
   },
   legendText: {
     fontSize: 12,
-  },
-  closeBtn: {
-    marginTop: 10,
-    alignSelf: 'center',
+    fontWeight: 400,
   },
 });
 

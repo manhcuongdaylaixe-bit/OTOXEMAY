@@ -11,15 +11,21 @@ import React, {useMemo, useState} from 'react';
 import {FlatList, Pressable, StyleSheet, Text, View} from 'react-native';
 import ProgressBar from 'react-native-progress/Bar';
 import {useQuestionTypeStats} from '../../hooks/useQuestionTypeStats';
+import FeatureModal from '@components/FeatureModal';
 
 const StudyScreen = () => {
   const navigation = useNavigation();
   const [containerWidth, setContainerWidth] = useState(0);
+  const [isFeature, setIsFeature] = useState(false);
 
   const questionType = useQuestionTypeStats();
   console.log('questionType', questionType);
 
   const handlePress = item => {
+    if (!item?.total) {
+      setIsFeature(!isFeature);
+      return;
+    }
     navigation.navigate('StudyDetail', {
       header: item.name,
       questionType: item.type,
@@ -62,7 +68,6 @@ const StudyScreen = () => {
       return percent % 1 === 0 ? percent : percent.toFixed(1);
     };
     const progress = item?.learned / item.total;
-    console.log('progress', progress);
     return (
       <Pressable style={styles.card} onPress={() => handlePress(item)}>
         <View style={styles.leftCard}>{iconMap(index + 1)}</View>
@@ -96,16 +101,23 @@ const StudyScreen = () => {
     );
   };
   return (
-    <View style={styles.container}>
-      <FlatList
-        data={questionType}
-        renderItem={renderItem}
-        keyExtractor={item => item.id}
-        contentContainerStyle={{
-          marginTop: 10,
-        }}
+    <>
+      <FeatureModal
+        isVisible={isFeature}
+        onClose={() => setIsFeature(!isFeature)}
+        body={'Tính năng đang được phát triển'}
       />
-    </View>
+      <View style={styles.container}>
+        <FlatList
+          data={questionType}
+          renderItem={renderItem}
+          keyExtractor={item => item.id}
+          contentContainerStyle={{
+            marginTop: 10,
+          }}
+        />
+      </View>
+    </>
   );
 };
 

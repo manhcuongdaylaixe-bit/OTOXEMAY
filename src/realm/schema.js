@@ -3,80 +3,83 @@ const Realm = require('realm');
 
 export class Metadata extends Realm.Object {}
 Metadata.schema = {
-  name: 'Metadata',
-  primaryKey: '_id',
+  name: "Metadata",
+  primaryKey: "_id",
   properties: {
-    _id: 'objectId',
-    questionVersion: 'int',
+    _id: "objectId",
+    questionVersion: "int",
   },
 };
 
 export class Question extends Realm.Object {}
 Question.schema = {
-  name: 'Question',
-  primaryKey: '_id',
+  name: "Question",
+  primaryKey: "_id",
   properties: {
-    _id: 'objectId',
-    questionType: 'int',
-    content: 'string',
-    img: 'string?',
-    option1: 'string?',
-    option2: 'string?',
-    option3: 'string?',
-    option4: 'string?',
-    answerIndex: 'int',
-    explanation: 'string?',
-    typeLicense: 'string[]',
-    isHard: {type: 'bool', default: false},
+    _id: "objectId",
+    questionType: { type: "int", indexed: true },
+    questionIndex: "int?",
+    content: "string",
+    img: "string?",
+    option1: "string?",
+    option2: "string?",
+    option3: "string?",
+    option4: "string?",
+    answerIndex: "int",
+    explanation: "string?",
+    typeLicense: { type: "list", objectType: "string", indexed: true },
+    isHard: { type: "bool", default: false },
+    requirePoint: { type: "bool", default: false },
   },
 };
 
 export class QuestionType extends Realm.Object {}
 QuestionType.schema = {
-  name: 'QuestionType',
-  primaryKey: '_id',
+  name: "QuestionType",
+  primaryKey: "_id",
   properties: {
-    _id: 'objectId',
-    type: 'int',
-    name: 'string',
-    des: 'string',
-    total: 'int',
+    _id: "objectId",
+    type: "int",
+    name: "string",
+    des: "string",
+    total: "int",
   },
 };
 
 //Trạng thái học
 export class UserQuestionState extends Realm.Object {}
 UserQuestionState.schema = {
-  name: 'UserQuestionState',
-  primaryKey: '_id',
+  name: "UserQuestionState",
+  primaryKey: "_id",
   properties: {
-    _id: 'objectId',
-    userId: 'string', // default: "local"
-    questionId: 'objectId',
+    _id: "objectId",
+    userId: "string", // default: "local"
+    questionId: { type: "objectId", indexed: true },
 
-    isLearned: {type: 'bool', default: false},
-    isMarked: {type: 'bool', default: false},
-    isWrong: {type: 'bool', default: false},
+    isLearned: { type: "bool", default: false, indexed: true }, // Thêm index
+    isMarked: { type: "bool", default: false, indexed: true }, // Thêm index
+    isWrong: { type: "bool", default: false, indexed: true }, // Thêm index
 
-    lastAnsweredIndex: {type: 'int', default: null, optional: true},
-    updatedAt: {type: 'date', default: null, optional: true},
+    lastAnsweredIndex: { type: "int", default: null, optional: true },
+    updatedAt: { type: "date", default: null, optional: true },
   },
 };
 
 //Kết quả từng câu THI
 export class UserAnswer extends Realm.Object {}
 UserAnswer.schema = {
-  name: 'UserAnswer',
-  primaryKey: '_id',
+  name: "UserAnswer",
+  primaryKey: "_id",
   properties: {
-    _id: 'objectId',
-    userId: {type: 'string', default: 'local'},
-    questionId: 'objectId',
-    examSetId: 'objectId',
+    _id: "objectId",
+    userId: { type: "string", default: "local" },
+    questionId: { type: "objectId", indexed: true }, // Thêm index
+    examSetId: { type: "objectId", indexed: true }, // Thêm index
 
-    selectedIndex: 'int?',
-    isCorrect: {type: 'bool', default: false},
-    answeredAt: {type: 'date', default: null, optional: true},
+    selectedIndex: "int?",
+    isMarked: { type: "bool", default: false },
+    isWrong: { type: "bool", default: false },
+    answeredAt: { type: "date", default: null, optional: true },
 
     //attemptNumber Tính năng nếu muốn xem lại bài thi cũ
   },
@@ -84,41 +87,41 @@ UserAnswer.schema = {
 
 export class LicenseType extends Realm.Object {}
 LicenseType.schema = {
-  name: 'LicenseType',
-  primaryKey: '_id',
+  name: "LicenseType",
+  primaryKey: "_id",
   properties: {
-    _id: 'objectId',
-    code: 'string', // A1, B2, C,...
-    name: 'string', // "Hạng A1", "Hạng B2"
-    totalQuestions: 'int',
-    passingScore: 'int',
-    timeLimit: 'int',
+    _id: "objectId",
+    code: "string", // A1, B2, C,...
+    name: "string", // "Hạng A1", "Hạng B2"
+    totalQuestions: "int",
+    passingScore: "int",
+    timeLimit: "int",
   },
 };
 
 export class ExamSet extends Realm.Object {}
 ExamSet.schema = {
-  name: 'ExamSet',
-  primaryKey: '_id',
+  name: "ExamSet",
+  primaryKey: "_id",
   properties: {
-    _id: 'objectId',
-    licenseTypeId: 'objectId', // FK tới LicenseType
-    name: 'string', // "Đề số 1", "Đề số 2", ...
-    description: 'string?',
-    status: 'string', // "pass", "fail", "pending"
+    _id: "objectId",
+    licenseTypeMap: { type: "list", objectType: "string", indexed: true },
+    name: "string",
+    status: { type: "string", indexed: true }, // "pass", "fail", "pending", 'none'
   },
 };
 
 //Lấy bộ đề theo loại licenseType
 export class ExamSetQuestion extends Realm.Object {}
 ExamSetQuestion.schema = {
-  name: 'ExamSetQuestion',
-  primaryKey: '_id',
+  name: "ExamSetQuestion",
+  primaryKey: "_id",
   properties: {
-    _id: 'objectId',
-    examSetId: 'objectId',
-    questionId: 'objectId',
-    order: 'int',
+    _id: "objectId",
+    examSetId: { type: "objectId", indexed: true },
+    questionId: "objectId",
+    order: "int",
+    isImportant: "bool",
   },
 };
 
