@@ -6,7 +6,7 @@ import QUESTION_MAP from '@data/questionMap';
 import {useRoute} from '@react-navigation/native';
 import {useQuery, useRealm} from '@realm/react';
 import {COLORS} from '@utils/constants';
-import React, {useRef, useState} from 'react';
+import React, {useCallback, useRef, useState} from 'react';
 import {
   Dimensions,
   Image,
@@ -23,6 +23,7 @@ import {useQuestionQuery} from '@hooks/useQuestionQuery';
 import {UserQuestionState} from '../../realm/schema';
 import {saveStudyBookmark, saveStudyResult} from '../../services/examService';
 import ExamPager from '@components/ExamPager';
+import {useLicense} from '@hooks/useLicense';
 
 const {ObjectId} = Realm.BSON;
 const {width: screenWidth} = Dimensions.get('window');
@@ -32,6 +33,7 @@ const StudyDetail = () => {
   const insets = useSafeAreaInsets();
   const route = useRoute();
   const params = route.params;
+  const licenseValue = useLicense();
 
   const pagerRef = useRef(null);
   const [currentPage, setCurrentPage] = useState(0);
@@ -50,6 +52,15 @@ const StudyDetail = () => {
     }
   };
 
+  const getQuestionStates = useCallback(questionId => {
+    const questionStates = userStates.filtered(
+      'questionId == $0 AND licenseCode == $1',
+      questionId,
+      licenseValue,
+    );
+    return questionStates;
+  });
+
   const handleAnswer = async (questionId, answerIndex, isCorrect) => {
     if (!questionId || answerIndex == null) return;
     setAnswers(prev => ({
@@ -57,12 +68,10 @@ const StudyDetail = () => {
       [questionId]: answerIndex,
     }));
     try {
-      const questionStates = userStates.filtered(
-        'questionId == $0',
-        questionId,
-      );
+      const questionStates = getQuestionStates(questionId);
       if (!questionStates) return;
       const data = {
+        licenseCode: licenseValue,
         isLearned: true,
         isWrong: !isCorrect,
         lastAnsweredIndex: answerIndex,
@@ -84,10 +93,7 @@ const StudyDetail = () => {
   const handleSaveBookmark = async questionId => {
     if (!questionId) return;
     try {
-      const questionStates = userStates.filtered(
-        'questionId == $0',
-        questionId,
-      );
+      const questionStates = getQuestionStates(questionId);
       if (!questionStates) return;
       const valueBookmark = !bookmark[questionId];
       await saveStudyBookmark(realm, {
@@ -106,7 +112,7 @@ const StudyDetail = () => {
 
   const renderItem = ({item, index}) => {
     const choices = [item.option1, item.option2, item.option3, item.option4];
-    const questionStates = userStates.filtered('questionId == $0', item._id);
+    const questionStates = getQuestionStates(item._id);
     const isLearned = questionStates?.[0]?.isLearned || false;
     const isWrong = questionStates?.[0]?.isWrong || false;
     const isMarked = questionStates?.[0]?.isMarked || false;
@@ -275,6 +281,7 @@ const StudyDetail = () => {
           onClose={handleShowQuestionPopup}
           questions={questions}
           scrollToQuestion={scrollToQuestion}
+          getQuestionStates={getQuestionStates}
         />
       )}
 

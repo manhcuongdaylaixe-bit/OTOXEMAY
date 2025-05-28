@@ -26,9 +26,9 @@ const ExamPager = forwardRef(
           index,
         })}
         initialScrollIndex={initialScrollIndex}
-        windowSize={3}
+        windowSize={10}
         initialNumToRender={1}
-        maxToRenderPerBatch={2}
+        maxToRenderPerBatch={3}
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
         showsHorizontalScrollIndicator={false}

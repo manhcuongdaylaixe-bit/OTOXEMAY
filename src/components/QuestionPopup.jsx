@@ -11,40 +11,60 @@ const COLORS_STATUS = {
   UNANSWERED: '#E0E0E0',
 };
 
-const QuestionItem = React.memo(({item, index, onPress}) => {
+const QuestionItem = React.memo(({item, index, onPress, getQuestionStates}) => {
+  const questionStates = getQuestionStates(item._id);
+  const isLearned = questionStates?.[0]?.isLearned || false;
+  const isWrong = questionStates?.[0]?.isWrong || false;
+  const isMarked = questionStates?.[0]?.isMarked || false;
   const getColor = () => {
-    if (item.isLearned) return '#41964A';
-    if (item.isWrong) return '#D52420';
-    return '#E0E0E0';
+    if (!isLearned) {
+      return COLORS_STATUS.UNANSWERED;
+    } else {
+      return isWrong ? COLORS_STATUS.INCORRECT : COLORS_STATUS.CORRECT;
+    }
   };
 
   return (
     <View style={styles.questionBox}>
       <TouchableOpacity
         style={[styles.questionItem, {backgroundColor: getColor()}]}
-        onPress={() => onPress(index)}
-        >
-        <Text style={styles.questionText}>{index + 1}</Text>
+        onPress={() => onPress(index)}>
+        <Text style={[styles.questionText, !isLearned && {color: '#626262'}]}>
+          {index + 1}
+        </Text>
+        {isMarked && (
+          <View style={styles.iconBookmark}>
+            <Ionicons name="bookmark" color="yellow" />
+          </View>
+        )}
       </TouchableOpacity>
     </View>
   );
 });
 
-const QuestionPopup = ({questions, visible, onClose, scrollToQuestion}) => {
+const QuestionPopup = ({
+  questions,
+  visible,
+  onClose,
+  scrollToQuestion,
+  getQuestionStates,
+}) => {
   const [canRenderFlatList, setCanRenderFlatList] = useState(false);
 
   const handleModalShow = () => {
     setCanRenderFlatList(true); // chỉ render FlatList sau khi modal mở xong
   };
 
-  const renderItem = useCallback(
-    ({item, index}) => {
-      return (
-        <QuestionItem item={item} index={index} onPress={scrollToQuestion} />
-      );
-    },
-    [scrollToQuestion],
-  );
+  const renderItem = useCallback(({item, index}) => {
+    return (
+      <QuestionItem
+        item={item}
+        index={index}
+        onPress={scrollToQuestion}
+        getQuestionStates={getQuestionStates}
+      />
+    );
+  }, []);
   console.log('questions.length', questions.length);
 
   return (
@@ -79,10 +99,10 @@ const QuestionPopup = ({questions, visible, onClose, scrollToQuestion}) => {
             numColumns={6}
             scrollEnabled={true}
             contentContainerStyle={styles.grid}
-            style={{maxHeight: 200}}
-            initialNumToRender={24}
-            maxToRenderPerBatch={24}
-            windowSize={7}
+            style={{maxHeight: 300}}
+            initialNumToRender={18}
+            maxToRenderPerBatch={18}
+            windowSize={21}
             // ✅ Tránh giữ view không cần thiết
             removeClippedSubviews={true}
             updateCellsBatchingPeriod={50}
@@ -170,6 +190,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     justifyContent: 'center',
     alignItems: 'center',
+    position: 'relative',
   },
   questionText: {
     color: '#fff',
@@ -193,6 +214,11 @@ const styles = StyleSheet.create({
   legendText: {
     fontSize: 12,
     fontWeight: 400,
+  },
+  iconBookmark: {
+    position: 'absolute',
+    top: 1,
+    right: 1,
   },
 });
 

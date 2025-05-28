@@ -55,6 +55,7 @@ UserQuestionState.schema = {
     _id: "objectId",
     userId: "string", // default: "local"
     questionId: { type: "objectId", indexed: true },
+    licenseCode: { type: "string", indexed: true },
 
     isLearned: { type: "bool", default: false, indexed: true }, // Thêm index
     isMarked: { type: "bool", default: false, indexed: true }, // Thêm index
@@ -62,6 +63,29 @@ UserQuestionState.schema = {
 
     lastAnsweredIndex: { type: "int", default: null, optional: true },
     updatedAt: { type: "date", default: null, optional: true },
+  },
+};
+
+export class ExamAttempt extends Realm.Object {}
+ExamAttempt.schema = {
+  name: "ExamAttempt",
+  primaryKey: "_id",
+  properties: {
+    _id: "objectId",
+    userId: { type: "string"}, // Ai làm
+    examSetId: { type: "objectId", indexed: true }, // Làm bộ đề nào
+    licenseCode: { type: "string", indexed: true },
+
+    status: { type: "string", indexed: true }, // "none", "progress", "paused", "completed"
+    passed: { type: "bool", default: false },
+
+    totalCorrect: { type: "int", default: 0 },
+    totalWrong: { type: "int", default: 0 },
+    totalUnanswered: { type: "int", default: 0 },
+    isWrongRequirePoint: { type: "bool", default: false },
+
+    // Người dùng đang ở câu nào nếu có thể tạm dừng và làm tiếp
+    currentQuestionProgress: "string?",
   },
 };
 
@@ -74,8 +98,9 @@ UserAnswer.schema = {
     _id: "objectId",
     userId: { type: "string", default: "local" },
     questionId: { type: "objectId", indexed: true }, // Thêm index
-    examSetId: { type: "objectId", indexed: true }, // Thêm index
-
+    examAttemptId: { type: "objectId", indexed: true }, // Liên kết với ExamAttempt._id
+    licenseCode: { type: "string", indexed: true },
+    
     selectedIndex: "int?",
     isMarked: { type: "bool", default: false },
     isWrong: { type: "bool", default: false },
@@ -107,7 +132,6 @@ ExamSet.schema = {
     _id: "objectId",
     licenseTypeMap: { type: "list", objectType: "string", indexed: true },
     name: "string",
-    status: { type: "string", indexed: true }, // "pass", "fail", "pending", 'none'
   },
 };
 
@@ -125,6 +149,7 @@ ExamSetQuestion.schema = {
   },
 };
 
+
 const schemas = [
   Metadata,
   Question,
@@ -132,6 +157,7 @@ const schemas = [
   UserAnswer,
   UserQuestionState,
   LicenseType,
+  ExamAttempt,
   ExamSet,
   ExamSetQuestion,
 ];

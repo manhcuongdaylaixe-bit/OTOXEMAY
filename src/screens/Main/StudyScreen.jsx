@@ -7,24 +7,17 @@ import StudyIcon6 from '@assets/iconApp/Study6.svg';
 import StudyIcon7 from '@assets/iconApp/Study7.svg';
 import {useNavigation} from '@react-navigation/native';
 import {COLORS} from '@utils/constants';
-import React, {useMemo, useState} from 'react';
+import React, {useState} from 'react';
 import {FlatList, Pressable, StyleSheet, Text, View} from 'react-native';
 import ProgressBar from 'react-native-progress/Bar';
 import {useQuestionTypeStats} from '../../hooks/useQuestionTypeStats';
-import FeatureModal from '@components/FeatureModal';
 
 const StudyScreen = () => {
   const navigation = useNavigation();
   const [containerWidth, setContainerWidth] = useState(0);
-  const [isFeature, setIsFeature] = useState(false);
-
   const questionType = useQuestionTypeStats();
 
   const handlePress = item => {
-    if (!item?.total) {
-      setIsFeature(!isFeature);
-      return;
-    }
     navigation.navigate('StudyDetail', {
       header: item.name,
       questionType: item.type,
@@ -61,6 +54,7 @@ const StudyScreen = () => {
     return icon;
   };
   const renderItem = ({item, index}) => {
+    if ((item?.total || 0) === 0) return <></>;
     const caculatePercent = (correct, learned) => {
       if (!learned) return 0;
       const percent = (correct / learned) * 100;
@@ -101,11 +95,6 @@ const StudyScreen = () => {
   };
   return (
     <>
-      <FeatureModal
-        isVisible={isFeature}
-        onClose={() => setIsFeature(!isFeature)}
-        body={'Tính năng đang được phát triển'}
-      />
       <View style={styles.container}>
         <FlatList
           data={questionType}

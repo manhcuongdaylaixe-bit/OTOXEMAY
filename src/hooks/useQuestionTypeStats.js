@@ -1,16 +1,16 @@
-import { useQuery } from '@realm/react';
-import { useMemo } from 'react';
-import { useLicense } from './useLicense';
+import {useQuery} from '@realm/react';
+import {useMemo} from 'react';
+import {useLicense} from './useLicense';
 
 /**
  * Hook tính thống kê câu hỏi theo từng loại câu hỏi (QuestionType)
  * @returns [{ id, name, type, total, learned, correct, incorrect }]
  */
 export const useQuestionTypeStats = () => {
+  const licenseValue = useLicense();
   const questionTypes = useQuery('QuestionType');
   const questions = useQuery('Question');
   const userStates = useQuery('UserQuestionState');
-  const licenseValue = useLicense();
 
   const stats = useMemo(() => {
     return questionTypes.map(qt => {
@@ -19,15 +19,15 @@ export const useQuestionTypeStats = () => {
         qt.type,
         licenseValue,
       );
-      console.log('licenseValue', licenseValue)
       const questionIds = questionsOfType.map(q => q._id);
 
       const userStatesOfType = userStates.filtered(
-        'questionId IN $0',
+        'questionId IN $0 AND licenseCode == $1',
         questionIds,
+        licenseValue,
       );
 
-      const total = qt.total;
+      const total = questionsOfType.length;
       const learned = userStatesOfType.filtered('isLearned == true').length;
       const incorrect = userStatesOfType.filtered('isWrong == true').length;
       const correct = userStatesOfType.filtered(
