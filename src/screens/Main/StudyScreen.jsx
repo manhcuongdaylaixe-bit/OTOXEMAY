@@ -19,7 +19,6 @@ const StudyScreen = () => {
   const [isFeature, setIsFeature] = useState(false);
 
   const questionType = useQuestionTypeStats();
-  console.log('questionType', questionType);
 
   const handlePress = item => {
     if (!item?.total) {

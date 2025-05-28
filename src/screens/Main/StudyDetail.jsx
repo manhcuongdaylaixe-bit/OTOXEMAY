@@ -267,13 +267,25 @@ const StudyDetail = () => {
   const handleShowQuestionPopup = () => {
     setShowQuestionPopup(!showQuestionPopup);
   };
+  const scrollToQuestion = index => {
+    if (index === null || !pagerRef?.current) return;
+    // setShowQuestionPopup(!showQuestionPopup);
+    pagerRef.current?.scrollToIndex({
+      index,
+      animated: false,
+    });
+  };
   return (
     <>
-      <QuestionPopup
-        visible={showQuestionPopup}
-        onClose={handleShowQuestionPopup}
-        questions={questions}
-      />
+      {showQuestionPopup && (
+        <QuestionPopup
+          visible={showQuestionPopup}
+          onClose={handleShowQuestionPopup}
+          questions={questions}
+          scrollToQuestion={scrollToQuestion}
+        />
+      )}
+
       <View style={styles.container}>
         <CommonHeader centerContent={params?.header || 'Lý thuyết'} />
         <FlatList
@@ -283,6 +295,11 @@ const StudyDetail = () => {
           pagingEnabled
           keyExtractor={item => item._id.toString()}
           renderItem={renderItem}
+          getItemLayout={(data, index) => ({
+            length: screenWidth,
+            offset: screenWidth * index,
+            index,
+          })}
           initialScrollIndex={0}
           windowSize={3}
           initialNumToRender={1}

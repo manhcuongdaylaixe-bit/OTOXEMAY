@@ -1,52 +1,51 @@
 import {useQuery} from '@realm/react';
 import {COLORS} from '@utils/constants';
-import React from 'react';
+import React, {useCallback, useState} from 'react';
 import {FlatList, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import Modal from 'react-native-modal';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
-const QuestionPopup = ({questions, visible, onClose}) => {
-  const COLORS_STATUS = {
-    CORRECT: '#41964A',
-    INCORRECT: '#D52420',
-    UNANSWERED: '#E0E0E0',
+const COLORS_STATUS = {
+  CORRECT: '#41964A',
+  INCORRECT: '#D52420',
+  UNANSWERED: '#E0E0E0',
+};
+
+const QuestionItem = React.memo(({item, index, onPress}) => {
+  const getColor = () => {
+    if (item.isLearned) return '#41964A';
+    if (item.isWrong) return '#D52420';
+    return '#E0E0E0';
   };
 
-  const getColor = item => {
-    console.log('item', item);
-    if (item.isLearned) {
-      return COLORS_STATUS.CORRECT;
-    } else if (item.isWrong) {
-      return COLORS_STATUS.INCORRECT;
-    } else {
-      return COLORS_STATUS.UNANSWERED;
-    }
-    // switch (item) {
-    //   case 'correct':
-    //     return COLORS_STATUS.CORRECT;
-    //   case 'wrong':
-    //     return COLORS_STATUS.INCORRECT;
-    //   case 'unanswered':
-    //     return COLORS_STATUS.UNANSWERED;
-    //   default:
-    //     return COLORS_STATUS.UNANSWERED;
-    // }
+  return (
+    <View style={styles.questionBox}>
+      <TouchableOpacity
+        style={[styles.questionItem, {backgroundColor: getColor()}]}
+        onPress={() => onPress(index)}
+        >
+        <Text style={styles.questionText}>{index + 1}</Text>
+      </TouchableOpacity>
+    </View>
+  );
+});
+
+const QuestionPopup = ({questions, visible, onClose, scrollToQuestion}) => {
+  const [canRenderFlatList, setCanRenderFlatList] = useState(false);
+
+  const handleModalShow = () => {
+    setCanRenderFlatList(true); // chỉ render FlatList sau khi modal mở xong
   };
 
-  const renderItem = ({item, index}) => {
-    console.log('item', item)
-    return (
-      <View style={styles.questionBox}>
-        <TouchableOpacity
-          style={[styles.questionItem, {backgroundColor: getColor(item)}]}
-          onPress={() => {
-            // Handle chọn câu hỏi
-          }}>
-          <Text style={styles.questionText}>{index + 1}</Text>
-        </TouchableOpacity>
-      </View>
-    );
-  };
+  const renderItem = useCallback(
+    ({item, index}) => {
+      return (
+        <QuestionItem item={item} index={index} onPress={scrollToQuestion} />
+      );
+    },
+    [scrollToQuestion],
+  );
+  console.log('questions.length', questions.length);
 
   return (
     <Modal
@@ -56,7 +55,8 @@ const QuestionPopup = ({questions, visible, onClose}) => {
       animationIn="zoomIn"
       animationOut="zoomOut"
       backdropOpacity={0.4}
-      useNativeDriver>
+      onModalShow={handleModalShow}
+      onModalHide={() => setCanRenderFlatList(false)}>
       <View style={styles.container}>
         <Text style={styles.title}>DANH SÁCH CÂU HỎI</Text>
 
@@ -71,15 +71,25 @@ const QuestionPopup = ({questions, visible, onClose}) => {
           </TouchableOpacity>
         </View>
 
-        <FlatList
-          data={questions}
-          keyExtractor={item => item._id.toString()}
-          renderItem={renderItem}
-          numColumns={6}
-          scrollEnabled={true}
-          contentContainerStyle={styles.grid}
-          style={{maxHeight: 300}}
-        />
+        {canRenderFlatList ? (
+          <FlatList
+            data={questions}
+            keyExtractor={item => item._id.toString()}
+            renderItem={renderItem}
+            numColumns={6}
+            scrollEnabled={true}
+            contentContainerStyle={styles.grid}
+            style={{maxHeight: 200}}
+            initialNumToRender={24}
+            maxToRenderPerBatch={24}
+            windowSize={7}
+            // ✅ Tránh giữ view không cần thiết
+            removeClippedSubviews={true}
+            updateCellsBatchingPeriod={50}
+          />
+        ) : (
+          <Text>Loading...</Text>
+        )}
 
         <View style={styles.legend}>
           <View style={styles.legendItem}>
