@@ -12,6 +12,8 @@ module.exports = {
           '@assets': './src/assets',
           '@data': './src/data',
           '@storage': './src/storage',
+          '@hooks': './src/hooks',
+          '@myrealm': './src/realm',
         },
       },
     ],

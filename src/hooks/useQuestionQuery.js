@@ -1,10 +1,10 @@
-import {useMemo} from 'react';
-import {useQuery} from '@realm/react';
-import {Question} from 'src/realm/schema';
-import {getLicense} from '@storage/index';
+import { Question } from '@myrealm/schema';
+import { useQuery } from '@realm/react';
+import { useMemo } from 'react';
+import { useLicense } from './useLicense';
 
 export const useQuestionQuery = questionType => {
-  const licenseValue = getLicense();
+  const licenseValue = useLicense();
 
   const filterClauses = [];
   const queryArgs = [];

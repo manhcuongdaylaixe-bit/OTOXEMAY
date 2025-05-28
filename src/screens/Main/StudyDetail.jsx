@@ -19,9 +19,10 @@ import {
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import Realm from 'realm';
-import {useQuestionQuery} from 'src/hooks/useQuestionQuery';
+import {useQuestionQuery} from '@hooks/useQuestionQuery';
 import {UserQuestionState} from '../../realm/schema';
 import {saveStudyBookmark, saveStudyResult} from '../../services/examService';
+import ExamPager from '@components/ExamPager';
 
 const {ObjectId} = Realm.BSON;
 const {width: screenWidth} = Dimensions.get('window');

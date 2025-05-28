@@ -1,8 +1,8 @@
-import {licenseMapName} from '@data/Onboading';
-import {useNavigation, useRoute} from '@react-navigation/native';
-import {getLicense} from '@storage/index';
+import { licenseMapName } from '@data/Onboading';
+import { useLicense } from '@hooks/useLicense';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import React from 'react';
-import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 const PracticeTestScreen = () => {
   const navigation = useNavigation();
@@ -13,7 +13,7 @@ const PracticeTestScreen = () => {
       examId,
     });
   };
-  const licenseValue = getLicense();
+  const licenseValue = useLicense();
   const getNameExam = examId => {
     return examId === 100 ? 'Đề ngẫu nhiên' : `Đề ${examId + 1}`;
   };

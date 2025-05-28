@@ -14,6 +14,7 @@ import LessonScreen from '@screens/Main/LessonScreen';
 import StudyScreen from '@screens/Main/StudyScreen';
 import StudyDetail from '@screens/Main/StudyDetail';
 import TopTabNavigator from './TopTabNavigator';
+import OnboardingScreen2 from '@screens/Onboarding/OnboardingScreen2';
 
 const RootStack = createNativeStackNavigator();
 
@@ -101,7 +102,7 @@ const RootStackNavigator = () => {
       />
       <RootStack.Screen
         name="ChangeLicense"
-        component={LicenseList}
+        component={OnboardingScreen2}
         options={{
           header: () => <CommonHeader centerContent={'Đổi hạng GPLX'} />,
         }}

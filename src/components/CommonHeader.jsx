@@ -12,6 +12,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {useNavigation} from '@react-navigation/native';
 
 const CommonHeader = ({
+  hideLeft = false,
   centerContent = null, // có thể là chuỗi hoặc component
   rightText = '',
 }) => {
@@ -22,15 +23,17 @@ const CommonHeader = ({
     <View style={[styles.header, {paddingTop}]}>
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.lightGray} />
       <View style={styles.leftContainer}>
-        <TouchableOpacity
-          onPress={() => navigation.goBack()}
-          hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
-          <Ionicons
-            name="chevron-back-outline"
-            size={22}
-            color={COLORS.mainTabExamRed}
-          />
-        </TouchableOpacity>
+        {!hideLeft && (
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
+            <Ionicons
+              name="chevron-back-outline"
+              size={22}
+              color={COLORS.mainTabExamRed}
+            />
+          </TouchableOpacity>
+        )}
       </View>
 
       <View

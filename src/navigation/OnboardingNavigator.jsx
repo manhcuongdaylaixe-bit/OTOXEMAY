@@ -3,6 +3,7 @@ import React from 'react';
 import OnboardingScreen from '../screens/Onboarding/OnboardingScreen';
 import OnboardingScreen2 from '../screens/Onboarding/OnboardingScreen2';
 import {Platform} from 'react-native';
+import CommonHeader from '@components/CommonHeader';
 
 const Stack = createNativeStackNavigator();
 
@@ -22,7 +23,14 @@ const OnboardingNavigator = () => {
       <Stack.Screen
         name="OnboardingScreen2"
         component={OnboardingScreen2}
-        options={{headerShown: false}}
+        options={{
+          header: () => (
+            <CommonHeader
+              hideLeft={true}
+              centerContent={'Chọn hạng bằng lái'}
+            />
+          ),
+        }}
       />
     </Stack.Navigator>
   );

@@ -1,26 +1,27 @@
-import React, {useState} from 'react';
+import { COLORS } from '@utils/constants';
+import React, { useState } from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
-  Switch,
   Image,
-  TouchableOpacity,
   ScrollView,
   StatusBar,
+  StyleSheet,
+  Switch,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {SafeAreaView} from 'react-native-safe-area-context';
-import {COLORS} from '@utils/constants';
 
-import {licenseMapName} from '@data/Onboading';
-import {getLicense} from '@storage/index';
-import {useNavigation} from '@react-navigation/native';
+import { licenseMapName } from '@data/Onboading';
+import { useLicense } from '@hooks/useLicense';
+import { useNavigation } from '@react-navigation/native';
 
 export default function SettingsScreen() {
   const [backgroundPlay, setBackgroundPlay] = useState(true);
   const navigation = useNavigation();
-  const licenseValue = getLicense();
+  const licenseValue = useLicense();
+
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.lightGray} />
@@ -47,6 +48,7 @@ export default function SettingsScreen() {
             handlePress={() => {
               navigation.navigate('ChangeLicense', {
                 licenseValue: licenseValue,
+                save: true,
               });
             }}
           />

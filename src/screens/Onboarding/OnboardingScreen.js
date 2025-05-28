@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
   },
   optionRowSelected: {
     borderColor: COLORS.mainTabExamRedBorderColor, // Viền màu chính khi chọn
-    backgroundColor: '#EBF8FF', // Nền xanh rất nhạt khi chọn (tùy chọn)
+    // backgroundColor: '#EBF8FF',
   },
   optionText: {
     fontSize: 16,

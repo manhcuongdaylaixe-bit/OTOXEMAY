@@ -14,18 +14,26 @@ import {hasOnboarded, setLicenseOnboading} from '@storage/index';
 
 import {COLORS} from '@utils/constants';
 import {commonStyles} from './style/commonStyles';
+import {useRoute} from '@react-navigation/native';
 
 const OnboardingScreen2 = ({navigation}) => {
-  const [selectedLicense, setSelectedLicense] = useState(null);
+  const route = useRoute();
+  const params = route.params;
+  const [selectedLicense, setSelectedLicense] = useState(
+    params?.licenseValue || null,
+  );
   const isButtonEnabled = selectedLicense !== null;
 
   const handleSelected = useCallback(value => {
     setSelectedLicense(value);
   });
-
   const handleNext = () => {
     if (!isButtonEnabled) return;
     setLicenseOnboading(selectedLicense);
+    if (params?.save) {
+      navigation.goBack();
+      return;
+    }
     if (hasOnboarded()) {
       navigation.replace('Main', {screen: 'exam'});
     } else {
@@ -33,22 +41,13 @@ const OnboardingScreen2 = ({navigation}) => {
     }
   };
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <View style={styles.safeArea}>
       <StatusBar
         barStyle="dark-content"
         backgroundColor={styles.safeArea.backgroundColor}
       />
 
       <View style={{flex: 0.9}}>
-        <Text
-          style={{
-            textAlign: 'center',
-            padding: 10,
-            fontSize: 20,
-            fontWeight: 500,
-          }}>
-          Chọn hạng bằng lái
-        </Text>
         <LicenseList onSelectItem={handleSelected} />
       </View>
       <View style={{flex: 0.1, marginHorizontal: 20}}>
@@ -61,10 +60,12 @@ const OnboardingScreen2 = ({navigation}) => {
           onPress={handleNext}
           disabled={!isButtonEnabled}
           activeOpacity={0.8}>
-          <Text style={commonStyles.startButtonText}>Bắt đầu học</Text>
+          <Text style={commonStyles.startButtonText}>
+            {params?.save ? 'Lưu' : 'Bắt đầu học'}
+          </Text>
         </TouchableOpacity>
       </View>
-    </SafeAreaView>
+    </View>
   );
 };
 
