@@ -1,36 +1,37 @@
+import IMAGE_DEFAULT from '@assets/questions/36.webp';
 import CommonHeader from '@components/CommonHeader';
+import ExamNavigationBar from '@components/ExamNavigationBar';
+import QuestionPopup from '@components/QuestionPopup';
+import QUESTION_MAP from '@data/questionMap';
 import {useRoute} from '@react-navigation/native';
 import {useQuery, useRealm} from '@realm/react';
 import {COLORS} from '@utils/constants';
 import React, {useRef, useState} from 'react';
 import {
   Dimensions,
-  FlatList,
   Image,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
-  TouchableWithoutFeedback,
   View,
 } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import {Question, UserQuestionState} from '../../realm/schema';
 import Realm from 'realm';
+import {useQuestionQuery} from 'src/hooks/useQuestionQuery';
+import {UserQuestionState} from '../../realm/schema';
 import {saveStudyBookmark, saveStudyResult} from '../../services/examService';
-import QUESTION_MAP from '@data/questionMap';
-import IMAGE_DEFAULT from '@assets/questions/36.webp';
-import QuestionPopup from '@components/QuestionPopup';
 
 const {ObjectId} = Realm.BSON;
 const {width: screenWidth} = Dimensions.get('window');
 
 const StudyDetail = () => {
   const realm = useRealm();
-  const route = useRoute();
   const insets = useSafeAreaInsets();
+  const route = useRoute();
   const params = route.params;
+
   const pagerRef = useRef(null);
   const [currentPage, setCurrentPage] = useState(0);
   const [showQuestionPopup, setShowQuestionPopup] = useState(false);
@@ -38,14 +39,8 @@ const StudyDetail = () => {
   const [bookmark, setBookmark] = useState({});
 
   const questionType = params?.questionType || 1;
-  const questions = useQuery(
-    {
-      type: Question,
-      query: collection =>
-        collection.filtered('questionType == $0', questionType),
-    },
-    [questionType],
-  );
+  const initialScrollIndexForPager = params?.initialQuestionIndex || 0;
+  const questions = useQuestionQuery(questionType);
   const userStates = useQuery({type: UserQuestionState}, [answers]);
 
   const goToPage = page => {
@@ -108,8 +103,6 @@ const StudyDetail = () => {
     }
   };
 
-  const disabledPrevPage = currentPage === 0;
-  const disabledNextPage = currentPage === (questions?.length || 1) - 1;
   const renderItem = ({item, index}) => {
     const choices = [item.option1, item.option2, item.option3, item.option4];
     const questionStates = userStates.filtered('questionId == $0', item._id);
@@ -256,14 +249,11 @@ const StudyDetail = () => {
   };
 
   const onViewableItemsChanged = useRef(({viewableItems}) => {
-    if (viewableItems.length > 0) {
+    if (viewableItems.length > 0 && viewableItems[0].index != null) {
       setCurrentPage(viewableItems[0].index);
     }
   }).current;
 
-  const viewabilityConfig = {
-    itemVisiblePercentThreshold: 50,
-  };
   const handleShowQuestionPopup = () => {
     setShowQuestionPopup(!showQuestionPopup);
   };
@@ -275,6 +265,7 @@ const StudyDetail = () => {
       animated: false,
     });
   };
+
   return (
     <>
       {showQuestionPopup && (
@@ -288,76 +279,20 @@ const StudyDetail = () => {
 
       <View style={styles.container}>
         <CommonHeader centerContent={params?.header || 'Lý thuyết'} />
-        <FlatList
-          data={questions}
+        <ExamPager
           ref={pagerRef}
-          horizontal
-          pagingEnabled
-          keyExtractor={item => item._id.toString()}
+          questions={questions}
           renderItem={renderItem}
-          getItemLayout={(data, index) => ({
-            length: screenWidth,
-            offset: screenWidth * index,
-            index,
-          })}
-          initialScrollIndex={0}
-          windowSize={3}
-          initialNumToRender={1}
-          maxToRenderPerBatch={2}
           onViewableItemsChanged={onViewableItemsChanged}
-          viewabilityConfig={viewabilityConfig}
-          showsHorizontalScrollIndicator={false}
+          initialScrollIndex={initialScrollIndexForPager}
         />
         {/* Thanh điều hướng */}
-        <View
-          style={[
-            styles.navButtons,
-            {paddingBottom: insets.bottom, paddingTop: 10},
-          ]}>
-          <TouchableWithoutFeedback
-            disabled={disabledPrevPage}
-            onPress={() => goToPage(currentPage - 1)}
-            hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
-            <Ionicons
-              name={
-                disabledPrevPage
-                  ? 'arrow-back-circle-outline'
-                  : 'arrow-back-circle'
-              }
-              size={38}
-              color="#fff"
-            />
-          </TouchableWithoutFeedback>
-
-          <TouchableWithoutFeedback
-            onPress={handleShowQuestionPopup}
-            hitSlop={{top: 20, bottom: 20, left: 20, right: 20}}>
-            <Text
-              style={{
-                fontSize: 16,
-                textTransform: 'uppercase',
-                fontWeight: 500,
-                color: '#fff',
-              }}>
-              Danh sách câu hỏi
-            </Text>
-          </TouchableWithoutFeedback>
-
-          <TouchableWithoutFeedback
-            disabled={disabledNextPage}
-            onPress={() => goToPage(currentPage + 1)}
-            hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
-            <Ionicons
-              name={
-                disabledNextPage
-                  ? 'arrow-forward-circle-outline'
-                  : 'arrow-forward-circle'
-              }
-              size={38}
-              color="#fff"
-            />
-          </TouchableWithoutFeedback>
-        </View>
+        <ExamNavigationBar
+          currentPage={currentPage}
+          totalQuestions={questions?.length || 0}
+          onGoToPage={goToPage}
+          onShowQuestionPopup={handleShowQuestionPopup}
+        />
       </View>
     </>
   );
@@ -458,18 +393,6 @@ const styles = StyleSheet.create({
   circleText: {
     fontSize: 12,
     color: '#555',
-  },
-
-  navButtons: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingHorizontal: 30,
-    backgroundColor: COLORS.mainTabExamRed,
-    alignItems: 'center',
   },
 });
 

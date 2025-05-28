@@ -28,7 +28,7 @@ export const commonStyles = StyleSheet.create({
     borderColor: COLORS.mediumGray,
   },
   optionRowSelected: {
-    borderColor: COLORS.primary,
+    borderColor: COLORS.mainTabExamRed,
     backgroundColor: '#EBF8FF',
   },
   optionText: {
@@ -37,7 +37,7 @@ export const commonStyles = StyleSheet.create({
     fontWeight: '500',
   },
   optionTextSelected: {
-    color: COLORS.primary,
+    color: COLORS.mainTabExamRed,
     fontWeight: '600',
   },
   radioCircle: {
@@ -51,8 +51,8 @@ export const commonStyles = StyleSheet.create({
     backgroundColor: COLORS.white, // Nền trắng khi không chọn
   },
   radioSelected: {
-    backgroundColor: COLORS.primary, // Nền màu chính khi chọn
-    borderColor: COLORS.primary, // Viền màu chính khi chọn
+    backgroundColor: COLORS.mainTabExamRed, // Nền màu chính khi chọn
+    borderColor: COLORS.mainTabExamRedBorderColor, // Viền màu chính khi chọn
   },
   radioUnselected: {
     // Giữ lại để rõ ràng, dù style mặc định đã là unselected
@@ -60,7 +60,7 @@ export const commonStyles = StyleSheet.create({
     backgroundColor: COLORS.white,
   },
   startButton: {
-    backgroundColor: COLORS.primary,
+    backgroundColor: COLORS.mainTabExamRed,
     paddingVertical: 16, // Padding nút
     borderRadius: 12, // Bo góc nút
     alignItems: 'center',

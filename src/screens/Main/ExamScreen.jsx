@@ -17,6 +17,7 @@ import CountdownTimer from '@components/CountdownTimer';
 import {TYPE_FINISH_EXAM} from '@data/Exam';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import ConfirmExamLeftModal from '@components/ConfirmExamLeftModal';
+import ExamNavigationBar from '@components/ExamNavigationBar';
 // import LinearGradient from 'react-native-linear-gradient';
 
 const questions = Array.from({length: 30}, (_, index) => {
@@ -36,12 +37,6 @@ const questions = Array.from({length: 30}, (_, index) => {
   };
 });
 
-//TODO: Có 2 cách thoát bài thi:
-//1: Khi hết thời gian -> Show thông báo hết thời gian -> HIển thị màn hình kết quả
-//2: Khi chưa hết thời gian
-// -> Nếu đã làm hết -> HIển thị màn hình kết quả
-// -> Nếu chưa làm hết -> Hiển thị màn hình xác nhận còn ... câu chưa thực hiện -> HIển thị màn hình kết quả
-
 const ExamScreen = () => {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
@@ -50,9 +45,7 @@ const ExamScreen = () => {
   const [answers, setAnswers] = useState({});
   const [showExitLeftModal, setShowExitLeftModal] = useState(false);
   const [showExitRightModal, setShowExitRightModal] = useState(false);
-
-  const disabledPrevPage = currentPage === 0;
-  const disabledNextPage = currentPage === (questions?.length || 2) - 1;
+  const [showQuestionPopup, setShowQuestionPopup] = useState(false);
 
   const totalQuestions = useMemo(() => {
     return questions.length;
@@ -134,25 +127,33 @@ const ExamScreen = () => {
     onSubmitRight();
   };
 
+  const handleShowQuestionPopup = () => {
+    setShowQuestionPopup(!showQuestionPopup);
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.lightGray} />
 
       {/* Modal khi thoát bên trái */}
-      <ConfirmExamLeftModal
-        visible={showExitLeftModal}
-        onCancel={onCancelLeft}
-        onPending={onPendingLeft}
-        onResume={onResume}
-      />
+      {showExitLeftModal && (
+        <ConfirmExamLeftModal
+          visible={showExitLeftModal}
+          onCancel={onCancelLeft}
+          onPending={onPendingLeft}
+          onResume={onResume}
+        />
+      )}
 
       {/* Modal khi thoát bên phải */}
-      <ConfirmExamRightModal
-        visible={showExitRightModal}
-        onSubmit={onSubmitRight}
-        onResume={onResume}
-        unansweredCount={totalQuestions - Object.keys(answers).length}
-      />
+      {showExitRightModal && (
+        <ConfirmExamRightModal
+          visible={showExitRightModal}
+          onSubmit={onSubmitRight}
+          onResume={onResume}
+          unansweredCount={totalQuestions - Object.keys(answers).length}
+        />
+      )}
 
       {/* Header */}
       <ExamHeader
@@ -255,51 +256,12 @@ const ExamScreen = () => {
       </PagerView>
 
       {/* Thanh điều hướng */}
-      <View
-        style={[
-          styles.navButtons,
-          {paddingBottom: insets.bottom, paddingTop: 10},
-        ]}>
-        <TouchableWithoutFeedback
-          disabled={disabledPrevPage}
-          onPress={() => goToPage(currentPage - 1)}
-          hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
-          <Ionicons
-            name={
-              disabledPrevPage
-                ? 'arrow-back-circle-outline'
-                : 'arrow-back-circle'
-            }
-            size={38}
-            // color="red"
-          />
-        </TouchableWithoutFeedback>
-        <TouchableWithoutFeedback
-          disabled={disabledNextPage}
-          onPress={() => goToPage(currentPage + 1)}
-          hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
-          <Ionicons
-            name={
-              disabledNextPage
-                ? 'arrow-forward-circle-outline'
-                : 'arrow-forward-circle'
-            }
-            size={38}
-            // color="red"
-          />
-        </TouchableWithoutFeedback>
-      </View>
-      {/* <LinearGradient
-        colors={['rgba(255, 255, 255, 0.99)', 'white']}
-        style={{
-          position: 'absolute',
-          bottom: 80,
-          left: 0,
-          right: 0,
-          height: 30,
-        }}
-        pointerEvents="none"
-      /> */}
+      <ExamNavigationBar
+        currentPage={currentPage}
+        totalQuestions={questions?.length || 0}
+        onGoToPage={goToPage}
+        onShowQuestionPopup={handleShowQuestionPopup}
+      />
     </SafeAreaView>
   );
 };
@@ -363,16 +325,6 @@ const styles = StyleSheet.create({
     // marginLeft: 5,
   },
 
-  navButtons: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingHorizontal: 40,
-    backgroundColor: '#fff',
-  },
 });
 
 export default ExamScreen;

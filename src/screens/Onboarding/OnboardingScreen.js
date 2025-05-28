@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
     borderColor: COLORS.mediumGray, // Viền mặc định
   },
   optionRowSelected: {
-    borderColor: COLORS.primary, // Viền màu chính khi chọn
+    borderColor: COLORS.mainTabExamRedBorderColor, // Viền màu chính khi chọn
     backgroundColor: '#EBF8FF', // Nền xanh rất nhạt khi chọn (tùy chọn)
   },
   optionText: {
@@ -155,10 +155,10 @@ const styles = StyleSheet.create({
     fontWeight: '500', // Medium weight
   },
   optionTextSelected: {
-    color: COLORS.primary, // Đổi màu text khi chọn (tùy chọn)
+    color: COLORS.mainTabExamRed, // Đổi màu text khi chọn (tùy chọn)
     fontWeight: '600',
   },
   // Icon color helper
-  primaryColor: {color: COLORS.primary},
+  primaryColor: {color: COLORS.mainTabExamRed},
   iconColor: {color: COLORS.darkGray},
 });

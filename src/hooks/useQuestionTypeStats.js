@@ -1,5 +1,7 @@
 import {useMemo} from 'react';
 import {useQuery} from '@realm/react';
+import {Question} from 'src/realm/schema';
+import {useQuestionQuery} from './useQuestionQuery';
 
 /**
  * Hook tính thống kê câu hỏi theo từng loại câu hỏi (QuestionType)
@@ -7,7 +9,7 @@ import {useQuery} from '@realm/react';
  */
 export const useQuestionTypeStats = () => {
   const questionTypes = useQuery('QuestionType');
-  const questions = useQuery('Question');
+  const questions = useQuestionQuery();
   const userStates = useQuery('UserQuestionState');
 
   const stats = useMemo(() => {
@@ -20,7 +22,7 @@ export const useQuestionTypeStats = () => {
         questionIds,
       );
 
-      const total = qt.total;
+      const total = userStatesOfType.length;
       const learned = userStatesOfType.filtered('isLearned == true').length;
       const incorrect = userStatesOfType.filtered('isWrong == true').length;
       const correct = userStatesOfType.filtered(

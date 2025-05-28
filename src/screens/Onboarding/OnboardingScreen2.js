@@ -10,23 +10,22 @@ import {
 import {SafeAreaView} from 'react-native-safe-area-context';
 
 import LicenseList from '@components/LicenseList';
-import {hasOnboarded, setHangOnboading} from '@storage/index';
+import {hasOnboarded, setLicenseOnboading} from '@storage/index';
 
 import {COLORS} from '@utils/constants';
 import {commonStyles} from './style/commonStyles';
 
 const OnboardingScreen2 = ({navigation}) => {
-  const [selectedHang, setSelectedHang] = useState(null);
-  console.log('selectedHang', selectedHang);
-  const isButtonEnabled = selectedHang !== null;
+  const [selectedLicense, setSelectedLicense] = useState(null);
+  const isButtonEnabled = selectedLicense !== null;
 
   const handleSelected = useCallback(value => {
-    setSelectedHang(value);
+    setSelectedLicense(value);
   });
 
   const handleNext = () => {
     if (!isButtonEnabled) return;
-    setHangOnboading(selectedHang);
+    setLicenseOnboading(selectedLicense);
     if (hasOnboarded()) {
       navigation.replace('Main', {screen: 'exam'});
     } else {

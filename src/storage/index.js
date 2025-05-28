@@ -10,14 +10,14 @@ export const LICENSE_KEY = 'licenseKey';
 // hàm check đã onboarding chưa
 export const hasOnboarded = () => {
   const he = storage.getString(HE_KEY);
-  const hang = storage.getString(LICENSE_KEY);
-  return !!he && !!hang;
+  const license = storage.getString(LICENSE_KEY);
+  return !!he && !!license;
 };
 
 export const setHeOnboading = value => {
   storage.set(HE_KEY, value);
 };
-export const setHangOnboading = value => {
+export const setLicenseOnboading = value => {
   storage.set(LICENSE_KEY, value);
 };
 export const getLicense = () => {
