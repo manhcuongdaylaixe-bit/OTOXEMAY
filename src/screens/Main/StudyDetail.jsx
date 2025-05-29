@@ -44,14 +44,13 @@ const StudyDetail = () => {
   const questionType = params?.questionType || 1;
   const initialScrollIndexForPager = params?.initialQuestionIndex || 0;
   const questions = useQuestionQuery(questionType);
-  const userStates = useQuery({type: UserQuestionState}, [answers]);
+  const userStates = useQuery({type: UserQuestionState});
 
   const goToPage = page => {
     if (pagerRef.current && page >= 0 && page < questions.length) {
       pagerRef.current?.scrollToIndex({index: page, animated: true});
     }
   };
-
   const getQuestionStates = useCallback(questionId => {
     const questionStates = userStates.filtered(
       'questionId == $0 AND licenseCode == $1',
@@ -59,7 +58,7 @@ const StudyDetail = () => {
       licenseValue,
     );
     return questionStates;
-  });
+  }, []);
 
   const handleAnswer = async (questionId, answerIndex, isCorrect) => {
     if (!questionId || answerIndex == null) return;
@@ -264,14 +263,6 @@ const StudyDetail = () => {
   const handleShowQuestionPopup = () => {
     setShowQuestionPopup(!showQuestionPopup);
   };
-  const scrollToQuestion = index => {
-    if (index === null || !pagerRef?.current) return;
-    // setShowQuestionPopup(!showQuestionPopup);
-    pagerRef.current?.scrollToIndex({
-      index,
-      animated: false,
-    });
-  };
 
   return (
     <>
@@ -280,7 +271,7 @@ const StudyDetail = () => {
           visible={showQuestionPopup}
           onClose={handleShowQuestionPopup}
           questions={questions}
-          scrollToQuestion={scrollToQuestion}
+          scrollToQuestion={goToPage}
           getQuestionStates={getQuestionStates}
         />
       )}
