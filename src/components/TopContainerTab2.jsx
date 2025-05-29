@@ -1,13 +1,12 @@
-import { licenseMapName } from '@data/Onboading';
-import { useLicense } from '@hooks/useLicense';
-import { COLORS } from '@utils/constants';
-import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import {licenseMapName} from '@data/Onboading';
+import {useLicense} from '@hooks/useLicense';
+import {COLORS} from '@utils/constants';
+import React, {useEffect, useState} from 'react';
+import {StyleSheet, Text, View} from 'react-native';
 import ProgressBar from 'react-native-progress/Bar';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
 const TopContainerTab2 = () => {
-  const {width} = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [progress, setProgress] = useState(0);
   const licenseValue = useLicense();
@@ -21,21 +20,35 @@ const TopContainerTab2 = () => {
   return (
     <View style={[styles.container, {paddingTop: insets.top + 5}]}>
       <View style={styles.header}>
-        <Text style={styles.textHeader}>
-          OTOXEMAY - {licenseMapName[licenseValue]}
-        </Text>
+        <Text style={styles.textHeader}>OTOXEMAY</Text>
       </View>
       <View style={styles.centerTop}>
-        <Text
+        <View
           style={{
-            fontSize: 18,
-            fontWeight: 700,
-            color: COLORS.mainTabExamRed,
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
             marginVertical: 5,
-            textTransform: 'uppercase',
           }}>
-          Tiến độ học tập
-        </Text>
+          <Text
+            style={{
+              fontSize: 18,
+              fontWeight: 700,
+              color: COLORS.mainTabExamRed,
+              textTransform: 'uppercase',
+            }}>
+            Tiến độ học tập
+          </Text>
+          <Text
+            style={{
+              fontSize: 16,
+              fontWeight: 700,
+              color: COLORS.mainTabExamRed,
+            }}>
+            Hạng {licenseMapName[licenseValue]}
+          </Text>
+        </View>
+
         <View style={styles.progress}>
           <View
             style={styles.left}
@@ -108,7 +121,7 @@ const styles = StyleSheet.create({
   centerTop: {},
 
   header: {
-    marginBottom: 20
+    marginBottom: 20,
   },
   textHeader: {
     color: COLORS.mainTabExamRed,

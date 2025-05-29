@@ -1,43 +1,35 @@
 // src/components/MainExamTabView.js (hoặc đường dẫn tương ứng trong project của bạn)
-import React, {useState} from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  Pressable,
-  Dimensions,
-  ScrollView,
-} from 'react-native';
-import Icon from 'react-native-vector-icons/MaterialCommunityIcons'; // Cần thư viện này
+import {getMainTabIndex, setMainTabIndex} from '@storage/index';
+import {COLORS} from '@utils/constants';
+import React, {useEffect, useState} from 'react';
+import {Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import TabOnThi from './TabOnThi';
 import TabThiThu from './TabThiThu';
-import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {COLORS} from '@utils/constants';
-
-const {height} = Dimensions.get('window');
 
 const tabData = [
-  {id: 'onthi', label: 'Ôn tập', icon: 'book-open-variant'},
-  {id: 'thithu', label: 'Thi thử', icon: 'pencil'},
+  {id: 1, label: 'Ôn tập', icon: 'book-open-variant'},
+  {id: 2, label: 'Thi thử', icon: 'pencil'},
 ];
 
 const MainExamTabView = () => {
-  const [activeTab, setActiveTab] = useState(tabData[0].id);
+  const tabIndex = getMainTabIndex();
+  const [activeTab, setActiveTab] = useState(tabIndex || tabData[0].id);
 
   const handleTabPress = tabId => {
     setActiveTab(tabId);
+    setMainTabIndex(tabId);
   };
 
-  // Nội dung demo cho mỗi tab
   const renderContent = () => {
     switch (activeTab) {
-      case 'onthi':
+      case 1:
         return (
           <View style={styles.tabContent}>
             <TabOnThi />
           </View>
         );
-      case 'thithu':
+      case 2:
         return (
           <View style={styles.tabContent}>
             <TabThiThu />
@@ -49,8 +41,6 @@ const MainExamTabView = () => {
   };
   const insets = useSafeAreaInsets();
   return (
-    // Container chính của MainExamTabView, nó sẽ nằm trong bottomContainer của component cha
-    // Container này sẽ quản lý bố cục các tab và vùng nội dung trắng
     <View style={[styles.container]}>
       <View style={styles.tabBarContainer}>
         {tabData.map(tab => {
