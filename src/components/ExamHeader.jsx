@@ -19,7 +19,7 @@ const ExamHeader = ({
           <Ionicons
             name="chevron-back-outline"
             size={20}
-            color={COLORS.bluePrimary}
+            color={COLORS.mainTabExamRed}
           />
         </TouchableOpacity>
       ) : (
@@ -61,7 +61,7 @@ const styles = StyleSheet.create({
   },
   sideText: {
     fontSize: 16,
-    color: '#007aff',
+    color: COLORS.mainTabExamRed,
   },
 
   centerContainer: {

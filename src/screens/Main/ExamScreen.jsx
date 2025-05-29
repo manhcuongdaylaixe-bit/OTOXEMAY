@@ -18,22 +18,28 @@ import {useQuery} from '@realm/react';
 import React, {useCallback, useMemo, useRef, useState} from 'react';
 import {
   BackHandler,
+  FlatList,
   Image,
   ScrollView,
   StatusBar,
   StyleSheet,
   Text,
   TouchableOpacity,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import {COLORS, RANDOM_ID} from '@utils/constants';
+import {useQuestionByExam} from '@hooks/useQuestionByExam';
+import QUESTION_MAP from '@data/questionMap';
 
 const ExamScreen = () => {
+  const {width: screenWidth} = useWindowDimensions();
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const pagerRef = useRef(null);
+  const questionPageRef = useRef(null);
   const [currentPage, setCurrentPage] = useState(0);
   const licenseValue = useLicense();
   const [answers, setAnswers] = useState({});
@@ -45,26 +51,23 @@ const ExamScreen = () => {
   const route = useRoute();
   const params = route.params;
   const examId = params?.examId;
+  const timeLimit = params?.timeLimit || 10;
   if (!examId) {
     navigation.goBack();
     return;
   }
 
-  const questionCollection = useQuery({
-    type: ExamSetQuestion,
-    query: collection => collection.filtered('examSetId == $0', examId),
-  });
-
   const randomQuestionsFromHook = useGeneratedRandomQuestions(
     examId === RANDOM_ID,
   );
+  const questionsFromHook = useQuestionByExam(examId);
 
   const questions = useMemo(() => {
     if (examId === RANDOM_ID) {
       return randomQuestionsFromHook;
     }
-    return questionCollection?.map(item => item.toJSON()) || [];
-  }, [examId, questionCollection, randomQuestionsFromHook]);
+    return questionsFromHook;
+  }, [examId, questionsFromHook, randomQuestionsFromHook]);
 
   const totalQuestions = useMemo(() => {
     return questions?.length || 0;
@@ -81,7 +84,7 @@ const ExamScreen = () => {
     if (!questionId) return;
     setBookmark(prev => ({
       ...prev,
-      [questionId]: true,
+      [questionId]: !bookmark[questionId],
     }));
   };
 
@@ -100,9 +103,13 @@ const ExamScreen = () => {
 
   const goToPage = page => {
     if (pagerRef.current && page >= 0 && page < questions.length) {
-      pagerRef.current?.scrollToIndex({index: page, animated: true});
+      pagerRef.current?.scrollToIndex({
+        index: page,
+        animated: true,
+      });
     }
   };
+
   const userStates = useQuery({type: UserAnswer});
   const getQuestionStates = useCallback(
     questionId => {
@@ -132,7 +139,7 @@ const ExamScreen = () => {
         {item.mustPass && <View style={styles.mussPassDot}></View>}
         <Text
           style={[
-            {fontSize: 10, color: '#000'},
+            {fontSize: 15, color: '#000'},
             (activeQuestion || answers[questionId]) && {color: '#fff'},
           ]}>
           {index + 1}
@@ -144,11 +151,13 @@ const ExamScreen = () => {
   const renderItem = ({item, index}) => {
     const choices = [item.option1, item.option2, item.option3, item.option4];
     const questionId = item._id;
-
     return (
       <View
         key={questionId}
-        style={[styles.page, {paddingBottom: insets.bottom + 30}]}>
+        style={[
+          styles.page,
+          {paddingBottom: insets.bottom + 30, width: screenWidth},
+        ]}>
         <View
           style={{
             flexDirection: 'row',
@@ -200,7 +209,10 @@ const ExamScreen = () => {
             return (
               <View key={index} style={{marginBottom: 8}}>
                 <TouchableOpacity
-                  style={styles.choice}
+                  style={[
+                    styles.choice,
+                    answers[questionId] === idx && styles.choiceSelected,
+                  ]}
                   onPress={() => handleAnswer(questionId, idx)}>
                   <View style={styles.choiceCircle}>
                     <View style={styles.circle}>
@@ -317,7 +329,10 @@ const ExamScreen = () => {
       <ExamHeader
         onLeftPress={handleLeftExam}
         centerContent={
-          <CountdownTimer durationInMinutes={0.5} onTimeUp={handleTimeUp} />
+          <CountdownTimer
+            durationInMinutes={timeLimit}
+            onTimeUp={handleTimeUp}
+          />
         }
         rightText="NỘP BÀI"
         onRightPress={handleRightExam}
@@ -331,7 +346,7 @@ const ExamScreen = () => {
           keyExtractor={(item, index) => item._id.toString()}
           horizontal
           showsHorizontalScrollIndicator={false}
-          // contentContainerStyle={styles.questionNumbersFlatlistContent} // Dùng nếu cần style cho content bên trong FlatList
+          contentContainerStyle={{gap: 5, marginTop: 5}}
         />
       </View>
 
@@ -362,11 +377,8 @@ const styles = StyleSheet.create({
   },
   questionNumbers: {
     flexDirection: 'row',
-    // flexWrap: 'wrap',
-    // maxWidth: '100%',
     paddingVertical: 5,
     paddingHorizontal: 10,
-    rowGap: 4,
   },
   qNum: {
     position: 'relative',
@@ -392,21 +404,26 @@ const styles = StyleSheet.create({
     backgroundColor: '#626262',
   },
 
-  page: {paddingHorizontal: 10, paddingTop: 5},
+  page: {paddingHorizontal: 10, paddingTop: 5, flex: 1},
   questionText: {fontSize: 14, color: 'grey'},
   questionContent: {
     fontSize: 16,
     fontWeight: 'bold',
-    marginBottom: 5,
+    // marginBottom: 5,
     color: COLORS.mainTabExamRed,
   },
   choice: {
+    flexDirection: 'row',
     paddingVertical: 15,
-    paddingHorizontal: 2,
+    paddingHorizontal: 10,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#D0D0D0',
   },
   choiceSelected: {
-    backgroundColor: '#cce5ff',
-    borderRadius: 5,
+    backgroundColor: '#F5F5F5',
+    borderRadius: 12,
+    borderColor: '#646464',
   },
   textChoice: {
     lineHeight: 22,

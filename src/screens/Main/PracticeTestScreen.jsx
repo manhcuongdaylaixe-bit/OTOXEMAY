@@ -3,44 +3,65 @@ import {useLicense} from '@hooks/useLicense';
 import {LicenseType} from '@myrealm/schema';
 import {useNavigation, useRoute} from '@react-navigation/native';
 import {useQuery} from '@realm/react';
-import {COLORS} from '@utils/constants';
-import React from 'react';
-import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {COLORS} from '@utils/constants'; // Assuming COLORS.mainTabExamRed and other necessary colors are here
+import React, {useMemo} from 'react';
+import {
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
 const PracticeTestScreen = () => {
   const navigation = useNavigation();
   const route = useRoute();
   const {examId, nameExam} = route.params;
+
   const handleTest = () => {
     navigation.navigate('ExamScreen', {
       examId,
+      timeLimit,
     });
   };
+
   const licenseValue = useLicense();
   const licenseData = useQuery(
     {
       type: LicenseType,
-      query: collection =>
-        collection.filtered('licenseCode == $0', licenseValue),
+      query: collection => collection.filtered('code == $0', licenseValue),
     },
     [licenseValue],
   );
 
+  // Memoized values derived from licenseData
+  const currentLicenseInfo = useMemo(() => {
+    return licenseData?.[0];
+  }, [licenseData]);
+
   const totalQuestions = useMemo(() => {
-    return licenseData?.[0]?.totalQuestions || 0;
-  }, [licenseValue]);
+    return currentLicenseInfo?.totalQuestions || 0;
+  }, [currentLicenseInfo]);
 
   const passingScore = useMemo(() => {
-    return licenseData?.[0]?.passingScore || 0;
-  }, [licenseValue]);
+    return currentLicenseInfo?.passingScore || 0;
+  }, [currentLicenseInfo]);
 
   const timeLimit = useMemo(() => {
-    return licenseData?.[0]?.timeLimit || 0;
-  }, [licenseValue]);
+    return currentLicenseInfo?.timeLimit || 0;
+  }, [currentLicenseInfo]);
+
+  // Array for rendering info items, makes it easier to add dividers
+  const infoDetails = [
+    {label: 'Số lượng câu hỏi', value: totalQuestions, unit: 'CÂU'},
+    {label: 'Điểm đạt tối thiểu', value: passingScore, unit: 'ĐIỂM'},
+    {label: 'Thời gian làm bài', value: timeLimit, unit: 'PHÚT'},
+  ];
 
   return (
-    <View style={styles.container}>
+    <ScrollView style={styles.container}>
+      {/* These titles are not in the provided image, styling retained from original code */}
       <Text style={styles.title}>{nameExam}</Text>
       <Text style={styles.titleLicense}>
         Hạng {licenseMapName[licenseValue]}
@@ -49,18 +70,30 @@ const PracticeTestScreen = () => {
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>THÔNG TIN BÀI THI</Text>
         <View style={styles.infoBox}>
-          <Text style={styles.infoText}>Tổng số câu: {totalQuestions} Câu</Text>
-          <Text style={styles.infoText}>
-            Số câu đúng tối thiểu: {passingScore} Câu
-          </Text>
-          <Text style={styles.infoText}>
-            Thời gian làm bài: {timeLimit} Phút
-          </Text>
+          {infoDetails.map((item, index) => (
+            <React.Fragment key={item.label}>
+              <View style={styles.infoRow}>
+                <Text style={styles.infoLabel}>{item.label}</Text>
+                <Text style={styles.infoValue}>
+                  {item.value} {item.unit}
+                </Text>
+              </View>
+              {index < infoDetails.length - 1 && (
+                <View style={styles.divider} />
+              )}
+            </React.Fragment>
+          ))}
         </View>
 
-        <View style={{flexDirection: 'row', alignItems: 'center'}}>
-          <Ionicons name="information-circle-outline" color="red" size="13" />
-          <Text style={[styles.infoText, {color: 'red'}]}>
+        {/* Note Section */}
+        <View style={styles.noteContainer}>
+          <Ionicons
+            name="information-circle-outline"
+            size={16} // Adjusted icon size
+            color={COLORS.mainTabExamRed}
+            style={styles.noteIcon}
+          />
+          <Text style={styles.noteText}>
             Lưu ý: Trong {totalQuestions} câu hỏi sẽ có 1 câu điểm liệt, nếu trả
             lời sai câu này bạn sẽ bị đánh trượt.
           </Text>
@@ -73,7 +106,7 @@ const PracticeTestScreen = () => {
         onPress={handleTest}>
         <Text style={styles.buttonText}>BẮT ĐẦU LÀM BÀI</Text>
       </TouchableOpacity>
-    </View>
+    </ScrollView>
   );
 };
 
@@ -85,52 +118,95 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   title: {
-    fontSize: 26,
+    fontSize: 40,
     fontWeight: 'bold',
-    marginVertical: 16,
+    marginTop: 16,
     textAlign: 'center',
     color: COLORS.mainTabExamRed,
     textTransform: 'uppercase',
   },
   titleLicense: {
-    fontSize: 22,
+    fontSize: 25,
     fontWeight: 'bold',
-    marginVertical: 16,
     textAlign: 'center',
     color: COLORS.mainTabExamRed,
     textTransform: 'uppercase',
+    marginBottom: 16, // Added some bottom margin
   },
   section: {
     marginTop: 24,
   },
   sectionTitle: {
-    color: 'gray',
-    fontSize: 14,
-    fontWeight: '500',
-    marginBottom: 8,
+    color: '#333333',
+    fontSize: 16,
+    fontWeight: 500,
+    marginBottom: 12,
   },
   infoBox: {
     backgroundColor: '#fff',
     borderRadius: 10,
-    padding: 16,
+    paddingHorizontal: 16,
   },
-  infoText: {
-    fontSize: 16,
-    marginBottom: 8,
-    lineHeight: 22,
+  infoRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between', // Label on left, value on right
+    alignItems: 'center',
+    paddingVertical: 14, // Vertical padding for each row
+  },
+  infoLabel: {
+    fontSize: 15, // Adjusted font size
+    color: '#626262', // Grey color for label
+  },
+  infoValue: {
+    fontSize: 15, // Adjusted font size
+    color: COLORS.mainTabExamRed, // Red color for value
+    fontWeight: 'bold', // Bolded value
+  },
+  divider: {
+    height: 1,
+    backgroundColor: '#EEEEEE', // Light grey color for divider
+  },
+  noteContainer: {
+    flexDirection: 'row',
+    alignItems: 'flex-start', // Align icon with the start of the text (for multi-line)
+    marginTop: 12, // Margin above the note section
+  },
+  noteIcon: {
+    marginRight: 6,
+    marginTop: 1, // Fine-tune vertical alignment with text
+  },
+  noteText: {
+    flex: 1, // Allow text to take available space and wrap
+    fontSize: 13,
+    color: 'red',
+    lineHeight: 18, // Adjusted line height for readability
   },
   button: {
-    marginTop: 45,
+    marginTop: 50,
     backgroundColor: COLORS.mainTabExamRed,
     paddingVertical: 14,
     borderRadius: 10,
     alignItems: 'center',
+    width: '80%',
+    alignSelf: 'center',
   },
   buttonText: {
     color: '#fff',
     fontWeight: 'bold',
-    fontSize: 16,
+    fontSize: 23,
   },
+  // Original styles.row and styles.infoText are no longer directly used for infoBox items
+  // but kept here if used elsewhere or for reference.
+  // row: {
+  //   flexDirection: 'row',
+  //   alignItems: 'center',
+  // },
+  // infoText: { // This style was too general, replaced by infoLabel and infoValue
+  //   fontSize: 16,
+  //   marginBottom: 8,
+  //   lineHeight: 22,
+  //   color: '#626262',
+  // },
 });
 
 export default PracticeTestScreen;

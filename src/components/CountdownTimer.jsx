@@ -49,7 +49,7 @@ const CountdownTimer = ({durationInMinutes = 5, onTimeUp}) => {
 
   return (
     <View>
-      <Text style={{fontSize: 26}}>
+      <Text style={{fontSize: 26, color: minutes < 1 ? 'red' : '#626262'}}>
         {minutes}:{seconds}
       </Text>
     </View>

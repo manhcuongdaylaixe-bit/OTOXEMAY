@@ -327,7 +327,7 @@ const styles = StyleSheet.create({
   questionContent: {
     fontSize: 16,
     fontWeight: 'bold',
-    marginBottom: 5,
+    // marginBottom: 5,
     color: COLORS.mainTabExamRed,
   },
   choice: {

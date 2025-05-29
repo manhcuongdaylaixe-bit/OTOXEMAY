@@ -17,7 +17,7 @@ const TabThiThu = () => {
   const navigation = useNavigation();
   const handleExam = (examId, nameExam) => {
     navigation.navigate('PracticeTestScreen', {
-      examId,
+      examId: examId,
       nameExam,
     });
   };

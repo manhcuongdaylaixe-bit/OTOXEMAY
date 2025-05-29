@@ -12,6 +12,7 @@ const ExamPager = forwardRef(
       itemVisiblePercentThreshold: 50,
     };
     if (!questions.length || !renderItem) return <></>;
+    console.log('questions.length', questions.length)
     return (
       <FlatList
         data={questions}
@@ -32,15 +33,16 @@ const ExamPager = forwardRef(
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
         showsHorizontalScrollIndicator={false}
+        // contentContainerStyle={styles.pagerStyle}
       />
     );
   },
 );
 
 const styles = StyleSheet.create({
-  //   pagerStyle: {
-  //     flex: 1,
-  //   },
+  pagerStyle: {
+    flex: 1,
+  },
 });
 
 export default ExamPager;
