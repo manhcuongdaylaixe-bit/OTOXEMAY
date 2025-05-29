@@ -10,8 +10,8 @@ const ConfirmExamRightModal = ({
 }) => {
   return (
     <Modal
-      animationIn="fadeIn"
-      animationOut="fadeOut"
+      animationIn="zoomInRight"
+      animationOut="zoomOutRight"
       customBackdrop={
         <View style={{flex: 1, backgroundColor: 'rgba(0,0,0,0.4)'}} />
       }

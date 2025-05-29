@@ -1,54 +1,73 @@
-import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {BackHandler, StatusBar, StyleSheet, Text, View} from 'react-native';
-import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
-import {COLORS} from '../../utils/constants';
-import {
-  ScrollView,
-  TouchableOpacity,
-  Button,
-  Image,
-  TouchableWithoutFeedback,
-} from 'react-native';
-import PagerView from 'react-native-pager-view';
-import Ionicons from 'react-native-vector-icons/Ionicons';
-import ExamHeader from '@components/ExamHeader';
+import IMAGE_DEFAULT from '@assets/questions/36.webp';
+import ConfirmExamLeftModal from '@components/ConfirmExamLeftModal';
 import ConfirmExamRightModal from '@components/ConfirmExamRightModal';
 import CountdownTimer from '@components/CountdownTimer';
-import {TYPE_FINISH_EXAM} from '@data/Exam';
-import {useFocusEffect, useNavigation} from '@react-navigation/native';
-import ConfirmExamLeftModal from '@components/ConfirmExamLeftModal';
+import ExamHeader from '@components/ExamHeader';
 import ExamNavigationBar from '@components/ExamNavigationBar';
-// import LinearGradient from 'react-native-linear-gradient';
-
-const questions = Array.from({length: 30}, (_, index) => {
-  const id = `q${index + 1}`;
-  const hasImage = index % 3 === 0; // Cứ 3 câu có 1 hình
-  const mustPass = index % 5 === 0; // Cứ 5 câu là bắt buộc
-  const bookMark = index % 3 === 0;
-  return {
-    id,
-    question: `Theo tín hiệu đèn, xe nào được quyền đi là đúng quy tắc giao thông?`,
-    ...(hasImage && {
-      image: 'https://your-image-url.jpg',
-    }),
-    choices: ['Xe khách, mô tô.', 'Xe con, xe tải.', 'Xe tải, mô tô.'],
-    ...(mustPass && {mustPass: true}),
-    ...(bookMark && {bookMark: true}),
-  };
-});
+import ExamPager from '@components/ExamPager';
+import QuestionPopup from '@components/QuestionPopup';
+import {useGeneratedRandomQuestions} from '@hooks/useGeneratedRandomQuestions';
+import {useLicense} from '@hooks/useLicense';
+import {ExamSetQuestion, UserAnswer} from '@myrealm/schema';
+import {
+  useFocusEffect,
+  useNavigation,
+  useRoute,
+} from '@react-navigation/native';
+import {useQuery} from '@realm/react';
+import React, {useCallback, useMemo, useRef, useState} from 'react';
+import {
+  BackHandler,
+  Image,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import {COLORS, RANDOM_ID} from '@utils/constants';
 
 const ExamScreen = () => {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const pagerRef = useRef(null);
   const [currentPage, setCurrentPage] = useState(0);
+  const licenseValue = useLicense();
   const [answers, setAnswers] = useState({});
+  const [bookmark, setBookmark] = useState({});
   const [showExitLeftModal, setShowExitLeftModal] = useState(false);
   const [showExitRightModal, setShowExitRightModal] = useState(false);
   const [showQuestionPopup, setShowQuestionPopup] = useState(false);
 
+  const route = useRoute();
+  const params = route.params;
+  const examId = params?.examId;
+  if (!examId) {
+    navigation.goBack();
+    return;
+  }
+
+  const questionCollection = useQuery({
+    type: ExamSetQuestion,
+    query: collection => collection.filtered('examSetId == $0', examId),
+  });
+
+  const randomQuestionsFromHook = useGeneratedRandomQuestions(
+    examId === RANDOM_ID,
+  );
+
+  const questions = useMemo(() => {
+    if (examId === RANDOM_ID) {
+      return randomQuestionsFromHook;
+    }
+    return questionCollection?.map(item => item.toJSON()) || [];
+  }, [examId, questionCollection, randomQuestionsFromHook]);
+
   const totalQuestions = useMemo(() => {
-    return questions.length;
+    return questions?.length || 0;
   }, [questions]);
 
   const handleAnswer = (questionId, answer) => {
@@ -58,7 +77,13 @@ const ExamScreen = () => {
       [questionId]: answer,
     }));
   };
-  console.log('currentPage', currentPage);
+  const handleSaveBookmark = questionId => {
+    if (!questionId) return;
+    setBookmark(prev => ({
+      ...prev,
+      [questionId]: true,
+    }));
+  };
 
   //Check hành động vuốt trở lại (Android)
   useFocusEffect(
@@ -75,8 +100,124 @@ const ExamScreen = () => {
 
   const goToPage = page => {
     if (pagerRef.current && page >= 0 && page < questions.length) {
-      pagerRef.current?.setPage(page);
+      pagerRef.current?.scrollToIndex({index: page, animated: true});
     }
+  };
+  const userStates = useQuery({type: UserAnswer});
+  const getQuestionStates = useCallback(
+    questionId => {
+      const questionStates = userStates.filtered(
+        'questionId == $0 AND licenseCode == $1',
+        questionId,
+        licenseValue,
+      );
+      return questionStates;
+    },
+    [userStates, licenseValue],
+  );
+
+  const renderQuestionNumber = ({item, index}) => {
+    const activeQuestion = currentPage === index;
+    const questionId = item._id;
+    return (
+      <TouchableOpacity
+        key={questionId}
+        style={[
+          styles.qNum,
+          activeQuestion && styles.qNumActive,
+          answers[questionId] && styles.qNumAnswered,
+        ]}
+        onPress={() => goToPage(index)}
+        hitSlop={{top: 3, bottom: 3, left: 3, right: 3}}>
+        {item.mustPass && <View style={styles.mussPassDot}></View>}
+        <Text
+          style={[
+            {fontSize: 10, color: '#000'},
+            (activeQuestion || answers[questionId]) && {color: '#fff'},
+          ]}>
+          {index + 1}
+        </Text>
+      </TouchableOpacity>
+    );
+  };
+
+  const renderItem = ({item, index}) => {
+    const choices = [item.option1, item.option2, item.option3, item.option4];
+    const questionId = item._id;
+
+    return (
+      <View
+        key={questionId}
+        style={[styles.page, {paddingBottom: insets.bottom + 30}]}>
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            paddingVertical: 5,
+          }}>
+          <View style={{flexDirection: 'row'}}>
+            <Text style={styles.questionText}>
+              Câu {index + 1}/{questions.length}{' '}
+              {item?.mustPass && (
+                <Ionicons name="flash-outline" size={13} color="#d4a700" />
+              )}
+            </Text>
+          </View>
+          <TouchableOpacity
+            onPress={() => handleSaveBookmark(questionId)}
+            hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
+            <Ionicons
+              name={!!bookmark[questionId] ? 'bookmark' : 'bookmark-outline'}
+              size={18}
+              color={!!bookmark[questionId] ? 'red' : 'black'}
+            />
+          </TouchableOpacity>
+        </View>
+
+        <ScrollView
+          bounces={false}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{paddingBottom: insets.bottom + 10}}>
+          <View
+            style={{
+              backgroundColor: '#F5F5F5',
+              borderRadius: 5,
+              padding: 10,
+              marginBottom: 20,
+            }}>
+            <Text style={styles.questionContent}>{item.content}</Text>
+          </View>
+          {item.img && (
+            <Image
+              source={QUESTION_MAP[item.img] || IMAGE_DEFAULT}
+              style={{width: '100%', height: 200, marginBottom: 20}}
+              resizeMode="contain"
+            />
+          )}
+          {choices?.map((choice, index) => {
+            if (!choice) return null;
+            const idx = index + 1;
+            return (
+              <View key={index} style={{marginBottom: 8}}>
+                <TouchableOpacity
+                  style={styles.choice}
+                  onPress={() => handleAnswer(questionId, idx)}>
+                  <View style={styles.choiceCircle}>
+                    <View style={styles.circle}>
+                      <Text style={styles.circleText}>{idx}</Text>
+                    </View>
+                  </View>
+                  <View
+                    style={{flex: 1, flexShrink: 1, justifyContent: 'center'}}>
+                    <Text style={styles.textChoice}>{choice}</Text>
+                  </View>
+                </TouchableOpacity>
+              </View>
+            );
+          })}
+        </ScrollView>
+      </View>
+    );
   };
 
   const handleLeftExam = () => {
@@ -131,9 +272,26 @@ const ExamScreen = () => {
     setShowQuestionPopup(!showQuestionPopup);
   };
 
+  const onViewableItemsChanged = useRef(({viewableItems}) => {
+    if (viewableItems.length > 0 && viewableItems[0].index != null) {
+      setCurrentPage(viewableItems[0].index);
+    }
+  }).current;
+  const initialScrollIndexForPager = params?.initialQuestionIndex || 0;
+
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.lightGray} />
+
+      {showQuestionPopup && (
+        <QuestionPopup
+          visible={showQuestionPopup}
+          onClose={handleShowQuestionPopup}
+          questions={questions}
+          scrollToQuestion={goToPage}
+          getQuestionStates={getQuestionStates}
+        />
+      )}
 
       {/* Modal khi thoát bên trái */}
       {showExitLeftModal && (
@@ -167,98 +325,28 @@ const ExamScreen = () => {
 
       {/* Danh sách câu */}
       <View style={styles.questionNumbers}>
-        {questions.map((_, idx) => (
-          <TouchableOpacity
-            key={idx}
-            style={[
-              styles.qNum,
-              currentPage === idx && styles.qNumActive,
-              answers[questions[idx].id] && styles.qNumAnswered,
-            ]}
-            onPress={() => goToPage(idx)}
-            hitSlop={{top: 3, bottom: 3, left: 3, right: 3}}>
-            {questions[idx].mustPass && (
-              <View style={styles.mussPassDot}></View>
-            )}
-            <Text
-              style={[
-                {fontSize: 10},
-                (currentPage === idx || answers[questions[idx].id]) && {
-                  color: '#fff',
-                },
-              ]}>
-              {idx + 1}
-            </Text>
-          </TouchableOpacity>
-        ))}
+        <FlatList
+          data={questions}
+          renderItem={renderQuestionNumber}
+          keyExtractor={(item, index) => item._id.toString()}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          // contentContainerStyle={styles.questionNumbersFlatlistContent} // Dùng nếu cần style cho content bên trong FlatList
+        />
       </View>
 
-      {/* Pager View */}
-      <PagerView
-        style={styles.pager}
-        initialPage={0}
+      <ExamPager
         ref={pagerRef}
-        onPageSelected={e => setCurrentPage(e.nativeEvent.position)}
-        offscreenPageLimit={3}>
-        {questions.map((q, idx) => (
-          <View key={q.id} style={styles.page}>
-            <View
-              style={{
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                paddingVertical: 5,
-              }}>
-              <Text style={styles.questionText}>
-                Câu {idx + 1}/{questions.length}{' '}
-                {q?.mustPass && (
-                  <Ionicons name="flash-outline" size={13} color="#d4a700" />
-                )}
-              </Text>
-              <TouchableOpacity
-                onPress={() => {}}
-                hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
-                <Ionicons
-                  name={q.bookMark ? 'bookmark' : 'bookmark-outline'}
-                  size={18}
-                  color={q.bookMark ? 'red' : 'black'}
-                />
-              </TouchableOpacity>
-            </View>
-
-            <ScrollView
-              bounces={false}
-              showsVerticalScrollIndicator={false}
-              contentContainerStyle={{paddingBottom: insets.bottom + 10}}>
-              <Text style={styles.questionContent}>{q.question}</Text>
-              {q.image && (
-                <Image
-                  source={{uri: q.image}}
-                  style={{width: '100%', height: 200, marginVertical: 10}}
-                  resizeMode="contain"
-                />
-              )}
-              {q.choices.map((choice, cIdx) => (
-                <TouchableOpacity
-                  key={cIdx}
-                  style={[
-                    styles.choice,
-                    answers[q.id] === choice && styles.choiceSelected,
-                  ]}
-                  onPress={() => handleAnswer(q.id, choice)}>
-                  <Text style={styles.textChoice}>{`${
-                    cIdx + 1
-                  }. ${choice}`}</Text>
-                </TouchableOpacity>
-              ))}
-            </ScrollView>
-          </View>
-        ))}
-      </PagerView>
+        questions={questions}
+        renderItem={renderItem}
+        onViewableItemsChanged={onViewableItemsChanged}
+        initialScrollIndex={initialScrollIndexForPager}
+      />
 
       {/* Thanh điều hướng */}
       <ExamNavigationBar
         currentPage={currentPage}
-        totalQuestions={questions?.length || 0}
+        totalQuestions={totalQuestions}
         onGoToPage={goToPage}
         onShowQuestionPopup={handleShowQuestionPopup}
       />
@@ -274,22 +362,20 @@ const styles = StyleSheet.create({
   },
   questionNumbers: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
+    // flexWrap: 'wrap',
+    // maxWidth: '100%',
     paddingVertical: 5,
     paddingHorizontal: 10,
-    maxWidth: '100%',
     rowGap: 4,
-    columnGap: 5.8,
   },
   qNum: {
     position: 'relative',
-    width: 20,
-    height: 20,
-    borderRadius: 5,
+    width: 38,
+    height: 40,
+    borderRadius: 10,
     justifyContent: 'center',
     alignItems: 'center',
-    borderWidth: 0.5,
-    borderColor: '#aaa',
+    backgroundColor: '#EAEAEA',
   },
   mussPassDot: {
     position: 'absolute',
@@ -300,31 +386,51 @@ const styles = StyleSheet.create({
     backgroundColor: '#d4a700',
   },
   qNumActive: {
-    backgroundColor: 'red',
+    backgroundColor: COLORS.mainTabExamRed,
   },
   qNumAnswered: {
-    backgroundColor: '#3399ff',
+    backgroundColor: '#626262',
   },
-
-  pager: {flex: 1},
 
   page: {paddingHorizontal: 10, paddingTop: 5},
   questionText: {fontSize: 14, color: 'grey'},
-  questionContent: {fontSize: 16, fontWeight: 'bold', marginBottom: 5},
+  questionContent: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    marginBottom: 5,
+    color: COLORS.mainTabExamRed,
+  },
   choice: {
     paddingVertical: 15,
     paddingHorizontal: 2,
   },
   choiceSelected: {
     backgroundColor: '#cce5ff',
-    // borderWidth: 0.2,
-    // borderColor: 'green',
     borderRadius: 5,
   },
   textChoice: {
-    // marginLeft: 5,
+    lineHeight: 22,
+  },
+  choiceCircle: {
+    marginRight: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 
+  circle: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#555',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  circleText: {
+    fontSize: 12,
+    color: '#555',
+  },
 });
 
 export default ExamScreen;

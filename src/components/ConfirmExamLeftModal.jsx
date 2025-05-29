@@ -5,8 +5,8 @@ import Modal from 'react-native-modal';
 const ConfirmExamLeftModal = ({visible, onCancel, onPending, onResume}) => {
   return (
     <Modal
-      animationIn="fadeIn"
-      animationOut="fadeOut"
+      animationIn="zoomInLeft"
+      animationOut="zoomOutLeft"
       customBackdrop={
         <View style={{flex: 1, backgroundColor: 'rgba(0,0,0,0.4)'}} />
       }

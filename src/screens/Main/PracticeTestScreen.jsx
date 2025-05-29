@@ -7,19 +7,17 @@ import {COLORS} from '@utils/constants';
 import React from 'react';
 import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+
 const PracticeTestScreen = () => {
   const navigation = useNavigation();
   const route = useRoute();
-  const {examId} = route.params;
+  const {examId, nameExam} = route.params;
   const handleTest = () => {
     navigation.navigate('ExamScreen', {
       examId,
     });
   };
   const licenseValue = useLicense();
-  const getNameExam = examId => {
-    return examId === 100 ? 'Đề ngẫu nhiên' : `Đề ${examId + 1}`;
-  };
   const licenseData = useQuery(
     {
       type: LicenseType,
@@ -32,15 +30,18 @@ const PracticeTestScreen = () => {
   const totalQuestions = useMemo(() => {
     return licenseData?.[0]?.totalQuestions || 0;
   }, [licenseValue]);
+
   const passingScore = useMemo(() => {
     return licenseData?.[0]?.passingScore || 0;
   }, [licenseValue]);
+
   const timeLimit = useMemo(() => {
     return licenseData?.[0]?.timeLimit || 0;
   }, [licenseValue]);
+
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>{getNameExam(examId)}</Text>
+      <Text style={styles.title}>{nameExam}</Text>
       <Text style={styles.titleLicense}>
         Hạng {licenseMapName[licenseValue]}
       </Text>

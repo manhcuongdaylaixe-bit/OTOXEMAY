@@ -2,48 +2,44 @@ import {useNavigation} from '@react-navigation/native';
 import React from 'react';
 import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import RandomIcon from '@assets/iconApp/Random.svg';
-import {COLORS} from '@utils/constants';
+import {COLORS, RANDOM_ID} from '@utils/constants';
+import {useQuery} from '@realm/react';
+import {ExamSet} from '@myrealm/schema';
+import {useLicense} from '@hooks/useLicense';
 
-const EXAMS = Array.from({length: 20}, (_, index) => {
-  const id = index;
-  const name = `Đề ${index + 1}`;
-  const status = index % 5 === 0 ? 'done' : 'pending';
-  return {
-    id,
-    name,
-    ...(status && {status}),
-  };
-});
-
-// Chọn ngẫu nhiên một đề từ EXAMS
-const randomIndex = Math.floor(Math.random() * EXAMS.length);
-const randomExam = EXAMS[randomIndex];
-
-// Gán đề đó là đề "ngẫu nhiên"
 const randomExamWithLabel = {
-  ...randomExam,
-  id: 100,
+  _id: RANDOM_ID,
   name: `Đề ngẫu nhiên`,
   randomExam: true,
 };
 
-// Thêm vào đầu danh sách
-EXAMS.unshift(randomExamWithLabel);
-
 const TabThiThu = () => {
   const navigation = useNavigation();
-  const handleExam = examId => {
+  const handleExam = (examId, nameExam) => {
     navigation.navigate('PracticeTestScreen', {
       examId,
+      nameExam,
     });
   };
+  const licenseValue = useLicense();
+  const examSetCollection = useQuery(
+    {
+      type: ExamSet,
+      query: collection =>
+        collection.filtered('$0 IN licenseTypeMap', licenseValue),
+    },
+    [licenseValue],
+  );
+
+  const examsFromDb = examSetCollection?.map(item => item.toJSON()) || [];
+  const examSet = [randomExamWithLabel, ...examsFromDb];
   return (
     <>
       <View style={styles.block}>
-        {EXAMS.map(item => (
+        {examSet.map(item => (
           <TouchableOpacity
-            onPress={() => handleExam(item.id)}
-            key={item.id}
+            onPress={() => handleExam(item._id, item.name)}
+            key={item._id}
             style={styles.button}>
             {item?.randomExam && <RandomIcon />}
             <Text
@@ -65,28 +61,18 @@ const styles = StyleSheet.create({
     rowGap: 17,
   },
   button: {
-    width: '30%',
+    flexGrow: 1,
+    flexBasis: '28%', // Kích thước cơ sở, ví dụ 28%.
+    height: 100,
     paddingHorizontal: 5,
-    // aspectRatio: 1,
     backgroundColor: 'rgb(250, 250, 250)',
     borderRadius: 10,
     justifyContent: 'center',
     alignItems: 'center',
-    height: 100,
-
-    // Thêm viền
     borderWidth: 1,
     borderColor: 'rgba(181, 30, 47, 0.2)',
-
-    // // Thêm bóng (iOS & Android)
-    // shadowColor: '#000',
-    // shadowOffset: {width: 0, height: 1},
-    // shadowOpacity: 0.08,
-    // shadowRadius: 4,
-    // elevation: 2, // Android
   },
   buttonText: {
-    // backgroundColor: 'red',
     textAlign: 'center',
     color: COLORS.mainTabExamRed,
     fontSize: 16,

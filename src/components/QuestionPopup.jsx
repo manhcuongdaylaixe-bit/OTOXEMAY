@@ -72,8 +72,8 @@ const QuestionPopup = ({
       isVisible={visible}
       onBackdropPress={onClose}
       onBackButtonPress={onClose}
-      animationIn="zoomIn"
-      animationOut="zoomOut"
+      animationIn="zoomInUp"
+      animationOut="zoomOutDown"
       backdropOpacity={0.4}
       onModalShow={handleModalShow}
       onModalHide={() => setCanRenderFlatList(false)}>

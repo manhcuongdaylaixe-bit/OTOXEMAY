@@ -1,12 +1,15 @@
 import IMAGE_DEFAULT from '@assets/questions/36.webp';
 import CommonHeader from '@components/CommonHeader';
 import ExamNavigationBar from '@components/ExamNavigationBar';
+import ExamPager from '@components/ExamPager';
 import QuestionPopup from '@components/QuestionPopup';
 import QUESTION_MAP from '@data/questionMap';
-import {useRoute} from '@react-navigation/native';
-import {useQuery, useRealm} from '@realm/react';
-import {COLORS} from '@utils/constants';
-import React, {useCallback, useRef, useState} from 'react';
+import { useLicense } from '@hooks/useLicense';
+import { useQuestionQuery } from '@hooks/useQuestionQuery';
+import { useRoute } from '@react-navigation/native';
+import { useQuery, useRealm } from '@realm/react';
+import { COLORS } from '@utils/constants';
+import React, { useCallback, useRef, useState } from 'react';
 import {
   Dimensions,
   Image,
@@ -16,14 +19,11 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import Realm from 'realm';
-import {useQuestionQuery} from '@hooks/useQuestionQuery';
-import {UserQuestionState} from '../../realm/schema';
-import {saveStudyBookmark, saveStudyResult} from '../../services/examService';
-import ExamPager from '@components/ExamPager';
-import {useLicense} from '@hooks/useLicense';
+import { UserQuestionState } from '../../realm/schema';
+import { saveStudyResult } from '../../services/examService';
 
 const {ObjectId} = Realm.BSON;
 const {width: screenWidth} = Dimensions.get('window');
@@ -39,10 +39,8 @@ const StudyDetail = () => {
   const [currentPage, setCurrentPage] = useState(0);
   const [showQuestionPopup, setShowQuestionPopup] = useState(false);
   const [answers, setAnswers] = useState({});
-  const [bookmark, setBookmark] = useState({});
 
   const questionType = params?.questionType || 1;
-  const initialScrollIndexForPager = params?.initialQuestionIndex || 0;
   const questions = useQuestionQuery(questionType);
   const userStates = useQuery({type: UserQuestionState});
 
@@ -125,11 +123,6 @@ const StudyDetail = () => {
         };
         await saveStudyResult(realm, dataToUpdate);
       }
-
-      setBookmark(prev => ({
-        ...prev,
-        [questionId]: newIsMarkedValue,
-      }));
     } catch (error) {
       console.error('Error saving bookmark:', error);
     }
@@ -285,6 +278,7 @@ const StudyDetail = () => {
       setCurrentPage(viewableItems[0].index);
     }
   }).current;
+  const initialScrollIndexForPager = params?.initialQuestionIndex || 0;
 
   const handleShowQuestionPopup = () => {
     setShowQuestionPopup(!showQuestionPopup);
@@ -338,12 +332,9 @@ const styles = StyleSheet.create({
   },
   choice: {
     flexDirection: 'row',
-    // alignItems: 'center',
     paddingVertical: 15,
     paddingHorizontal: 10,
     borderRadius: 12,
-
-    // border: '1px solid #D0D0D0',
     borderWidth: 1,
     borderColor: '#D0D0D0',
   },
