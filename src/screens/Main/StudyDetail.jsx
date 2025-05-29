@@ -51,24 +51,30 @@ const StudyDetail = () => {
       pagerRef.current?.scrollToIndex({index: page, animated: true});
     }
   };
-  const getQuestionStates = useCallback(questionId => {
-    const questionStates = userStates.filtered(
-      'questionId == $0 AND licenseCode == $1',
-      questionId,
-      licenseValue,
-    );
-    return questionStates;
-  }, []);
+  const getQuestionStates = useCallback(
+    questionId => {
+      const questionStates = userStates.filtered(
+        'questionId == $0 AND licenseCode == $1',
+        questionId,
+        licenseValue,
+      );
+      return questionStates;
+    },
+    [userStates, licenseValue],
+  );
 
   const handleAnswer = async (questionId, answerIndex, isCorrect) => {
-    if (!questionId || answerIndex == null) return;
+    if (!questionId || answerIndex == null || !licenseValue) return;
+
     setAnswers(prev => ({
       ...prev,
       [questionId]: answerIndex,
     }));
+
     try {
       const questionStates = getQuestionStates(questionId);
-      if (!questionStates) return;
+      const existingState = questionStates?.[0];
+
       const data = {
         licenseCode: licenseValue,
         isLearned: true,
@@ -76,36 +82,56 @@ const StudyDetail = () => {
         lastAnsweredIndex: answerIndex,
         updatedAt: new Date(),
       };
-      if (!questionStates[0]) {
+
+      if (!existingState) {
         data._id = new ObjectId();
         data.userId = 'local';
         data.questionId = questionId;
       } else {
-        data._id = questionStates[0]._id;
+        data._id = existingState._id;
       }
+
       await saveStudyResult(realm, data);
     } catch (error) {
-      console.error(error);
+      console.error('Failed to save answer:', error);
     }
   };
 
   const handleSaveBookmark = async questionId => {
-    if (!questionId) return;
+    if (!questionId || !licenseValue) return;
+
     try {
       const questionStates = getQuestionStates(questionId);
-      if (!questionStates) return;
-      const valueBookmark = !bookmark[questionId];
-      await saveStudyBookmark(realm, {
-        _id: questionStates[0]._id,
-        isMarked: valueBookmark,
-      });
+      const existingState = questionStates?.[0];
+
+      const newIsMarkedValue = existingState ? !existingState.isMarked : true;
+
+      if (!existingState) {
+        const dataToCreate = {
+          _id: new ObjectId(),
+          userId: 'local',
+          questionId: questionId,
+          licenseCode: licenseValue,
+          isMarked: newIsMarkedValue,
+          lastAnsweredIndex: null,
+          updatedAt: new Date(),
+        };
+        await saveStudyResult(realm, dataToCreate);
+      } else {
+        const dataToUpdate = {
+          _id: existingState._id,
+          isMarked: newIsMarkedValue,
+          updatedAt: new Date(),
+        };
+        await saveStudyResult(realm, dataToUpdate);
+      }
 
       setBookmark(prev => ({
         ...prev,
-        [questionId]: valueBookmark,
+        [questionId]: newIsMarkedValue,
       }));
     } catch (error) {
-      console.error(error);
+      console.error('Error saving bookmark:', error);
     }
   };
 
