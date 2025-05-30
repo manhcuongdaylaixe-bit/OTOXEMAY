@@ -1,6 +1,5 @@
 import { Question } from '@myrealm/schema';
 import { useQuery } from '@realm/react';
-import { useMemo } from 'react';
 import { useLicense } from './useLicense';
 
 export const useQuestionQuery = questionType => {
@@ -39,9 +38,5 @@ export const useQuestionQuery = questionType => {
     [questionType, licenseValue, queryString],
   );
 
-  const stats = useMemo(() => {
-    return questions.map(q => q);
-  }, [questions]);
-
-  return stats;
+  return questions;
 };

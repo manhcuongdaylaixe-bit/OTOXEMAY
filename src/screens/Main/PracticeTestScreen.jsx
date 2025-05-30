@@ -52,7 +52,6 @@ const PracticeTestScreen = () => {
     return currentLicenseInfo?.timeLimit || 0;
   }, [currentLicenseInfo]);
 
-  // Array for rendering info items, makes it easier to add dividers
   const infoDetails = [
     {label: 'Số lượng câu hỏi', value: totalQuestions, unit: 'CÂU'},
     {label: 'Điểm đạt tối thiểu', value: passingScore, unit: 'ĐIỂM'},
@@ -61,7 +60,7 @@ const PracticeTestScreen = () => {
 
   return (
     <ScrollView style={styles.container}>
-      {/* These titles are not in the provided image, styling retained from original code */}
+
       <Text style={styles.title}>{nameExam}</Text>
       <Text style={styles.titleLicense}>
         Hạng {licenseMapName[licenseValue]}
@@ -89,7 +88,7 @@ const PracticeTestScreen = () => {
         <View style={styles.noteContainer}>
           <Ionicons
             name="information-circle-outline"
-            size={16} // Adjusted icon size
+            size={16}
             color={COLORS.mainTabExamRed}
             style={styles.noteIcon}
           />
