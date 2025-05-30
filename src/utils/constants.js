@@ -18,3 +18,11 @@ export const COLORS = {
 export const BOTTOM_HEIGHT = 20;
 export const BOTTOM_HEIGHT_PADDING = 60;
 export const RANDOM_ID = 'random';
+
+export const TAB_NAME = {
+  COURSE: 'course',
+  LOOKUP: 'lookup',
+  EXAM: 'exam',
+  SCHEDULE: 'schedule',
+  SETTING: 'setting',
+};

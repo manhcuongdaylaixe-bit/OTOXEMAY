@@ -7,14 +7,13 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import {SafeAreaView} from 'react-native-safe-area-context';
 
 import LicenseList from '@components/LicenseList';
 import {hasOnboarded, setLicenseOnboading} from '@storage/index';
 
-import {COLORS} from '@utils/constants';
-import {commonStyles} from './style/commonStyles';
 import {useRoute} from '@react-navigation/native';
+import {COLORS, TAB_NAME} from '@utils/constants';
+import {commonStyles} from './style/commonStyles';
 
 const OnboardingScreen2 = ({navigation}) => {
   const route = useRoute();
@@ -35,7 +34,7 @@ const OnboardingScreen2 = ({navigation}) => {
       return;
     }
     if (hasOnboarded()) {
-      navigation.replace('Main', {screen: 'exam'});
+      navigation.replace('Main', {screen: TAB_NAME.EXAM});
     } else {
       Alert.alert('Thông báo', 'Vui lòng chọn đủ thông tin!');
     }

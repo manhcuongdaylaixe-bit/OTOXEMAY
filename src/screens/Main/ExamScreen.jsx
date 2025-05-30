@@ -30,7 +30,7 @@ import {
 } from 'react-native';
 import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import {COLORS, RANDOM_ID} from '@utils/constants';
+import {COLORS, RANDOM_ID, TAB_NAME} from '@utils/constants';
 import {useQuestionByExam} from '@hooks/useQuestionByExam';
 import QUESTION_MAP from '@data/questionMap';
 
@@ -246,7 +246,7 @@ const ExamScreen = () => {
   const onCancelLeft = () => {
     setShowExitLeftModal(false);
     navigation.replace('Main', {
-      screen: 'exam',
+      screen: TAB_NAME.EXAM,
     });
   };
 
@@ -256,7 +256,7 @@ const ExamScreen = () => {
     // Realm save user result
     // -> thay màn hình bằng màn bộ đề thi
     navigation.replace('Main', {
-      screen: 'exam',
+      screen: TAB_NAME.EXAM,
     });
   };
 

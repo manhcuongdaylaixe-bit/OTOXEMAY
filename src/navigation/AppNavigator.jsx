@@ -1,26 +1,28 @@
 import CustomTabBar from '@components/CustomTabBar';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import React from 'react';
-import CoursesScreen from '../screens/Main/CoursesScreen';
-import LookupScreen from '../screens/Main/LookupScreen';
-import NewsScreen from '../screens/Main/NewsScreen';
-import SettingsScreen from '../screens/Main/SettingsScreen';
+
+import CoursesScreen from '@screens/Main/CoursesScreen';
+import ScheduleScreen from '@screens/Main/ScheduleScreen';
+import SettingsScreen from '@screens/Main/SettingsScreen';
+import TrafficFineScreen from '@screens/Main/TrafficFineScreen';
 import ExamStackNavigator from './ExamStack/ExamStackNavigator';
+import {TAB_NAME} from '@utils/constants';
 const Tab = createBottomTabNavigator();
 
 export default function AppNavigator() {
   return (
     <Tab.Navigator
       tabBar={props => <CustomTabBar {...props} />}
-      initialRouteName="exam"
+      initialRouteName={TAB_NAME.EXAM}
       screenOptions={{
         headerShown: false,
       }}>
-      <Tab.Screen name="course" component={CoursesScreen} />
-      <Tab.Screen name="lookup" component={LookupScreen} />
-      <Tab.Screen name="exam" component={ExamStackNavigator} />
-      <Tab.Screen name="new" component={NewsScreen} />
-      <Tab.Screen name="profile" component={SettingsScreen} />
+      <Tab.Screen name={TAB_NAME.COURSE} component={CoursesScreen} />
+      <Tab.Screen name={TAB_NAME.LOOKUP} component={TrafficFineScreen} />
+      <Tab.Screen name={TAB_NAME.EXAM} component={ExamStackNavigator} />
+      <Tab.Screen name={TAB_NAME.SCHEDULE} component={ScheduleScreen} />
+      <Tab.Screen name={TAB_NAME.SETTING} component={SettingsScreen} />
     </Tab.Navigator>
   );
 }

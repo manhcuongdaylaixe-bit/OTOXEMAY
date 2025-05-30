@@ -20,7 +20,7 @@ import {
   signInWithEmailPassword,
   signInWithGoogle,
 } from '../../services/authService';
-import {COLORS} from '../../utils/constants';
+import {COLORS, TAB_NAME} from '../../utils/constants';
 
 import Ionicons from 'react-native-vector-icons/Ionicons';
 const placeholderTextColor = 'rgba(8, 41, 98, 0.50)';
@@ -85,7 +85,9 @@ const LoginScreen = ({navigation, route}) => {
       if (redirectTo) {
         navigation.reset({
           index: 0,
-          routes: [{name: 'Main', params: {screen: redirectTo || 'course'}}],
+          routes: [
+            {name: 'Main', params: {screen: redirectTo || TAB_NAME.EXAM}},
+          ],
         });
       } else {
         navigation.reset({

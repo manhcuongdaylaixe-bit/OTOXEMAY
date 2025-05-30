@@ -1,25 +1,22 @@
-import React from 'react';
-import {Dimensions, Pressable, StyleSheet, Text, View} from 'react-native';
-import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import Svg, {Path} from 'react-native-svg';
-import FontAwesomeIcon from 'react-native-vector-icons/FontAwesome';
-import Ionicons from 'react-native-vector-icons/Ionicons';
 import IconMainTabIcon from '@assets/iconApp/mainTab.svg';
-import ScheduleIcon from '@assets/iconApp/schedule.svg';
-import {COLORS} from '@utils/constants';
+import { COLORS, TAB_NAME } from '@utils/constants';
+import React from 'react';
+import { Dimensions, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 
 const {width} = Dimensions.get('window');
 const tabWidth = width / 5;
 
 const getTabIconName = (routeName, focused) => {
   switch (routeName) {
-    case 'course':
+    case TAB_NAME.COURSE:
       return focused ? 'book' : 'book-outline';
-    case 'lookup':
+    case TAB_NAME.LOOKUP:
       return focused ? 'search' : 'search-outline';
-    case 'new':
+    case TAB_NAME.SCHEDULE:
       return focused ? 'newspaper' : 'newspaper-outline';
-    case 'profile':
+    case TAB_NAME.SETTING:
       return focused ? 'person-circle' : 'person-circle-outline';
     default:
       return 'ellipse-outline';
