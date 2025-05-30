@@ -60,8 +60,8 @@ const TabThiThu = () => {
                 TRƯỢT
               </Text>
             )}
-            {item?.status === EXAM_STATUS.PASS ||
-              (item?.status === EXAM_STATUS.FAIL && (
+            {(item?.status === EXAM_STATUS.PASS ||
+              item?.status === EXAM_STATUS.FAIL) && (
                 <View style={[styles.row, {gap: 10}]}>
                   <View style={styles.row}>
                     <Ionicons
@@ -82,7 +82,7 @@ const TabThiThu = () => {
                     <Text style={styles.textRow}>{item?.totalWrong || 0}</Text>
                   </View>
                 </View>
-              ))}
+              )}
           </TouchableOpacity>
         ))}
       </View>
@@ -123,7 +123,7 @@ const styles = StyleSheet.create({
   textStatus: {
     fontSize: 18,
     fontWeight: 800,
-    lineHeight: 25,
+    lineHeight: 30,
   },
   textRow: {
     fontSize: 12,

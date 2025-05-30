@@ -32,7 +32,7 @@ const PracticeTestScreen = () => {
 
   const infoDetails = [
     {label: 'Số lượng câu hỏi', value: totalQuestions, unit: 'CÂU'},
-    {label: 'Điểm đạt tối thiểu', value: passingScore, unit: 'ĐIỂM'},
+    {label: 'Điểm đạt tối thiểu', value: passingScore, unit: 'CÂU'},
     {label: 'Thời gian làm bài', value: timeLimit, unit: 'PHÚT'},
   ];
 

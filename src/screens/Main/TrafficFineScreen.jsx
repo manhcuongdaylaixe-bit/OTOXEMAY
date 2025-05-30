@@ -9,6 +9,7 @@ import {
   ScrollView,
   Image, // Hoặc sử dụng thư viện icon như react-native-vector-icons
 } from 'react-native';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
 // Giả sử bạn có các icon này trong thư mục assets hoặc sử dụng thư viện
 // const TurnSignalIcon = require('./assets/turn_signal_icon.png');
@@ -20,55 +21,56 @@ import {
 // const ParkingCategoryIcon = require('./assets/category_parking.png');
 // const SearchIcon = require('./assets/search_icon.png');
 
+const commonViolations = [
+  {
+    id: '1',
+    icon: 'path_to_turn_signal_icon', // Thay thế bằng icon thực tế
+    title: 'Không bật xi-nhan',
+    description: 'Không báo rẽ khi chuyển hướng',
+    fine: '400.000-600.000đ',
+  },
+  {
+    id: '2',
+    icon: 'path_to_alcohol_icon', // Thay thế bằng icon thực tế
+    title: 'Nồng độ cồn vượt mức',
+    description: 'Có cồn trong hơi thở khi điều khiển',
+    fine: '6.000.000đ - thu bằng',
+  },
+  {
+    id: '3',
+    icon: 'path_to_red_light_icon', // Thay thế bằng icon thực tế
+    title: 'Vượt đèn đỏ',
+    description: 'Không chấp hành đèn tín hiệu giao thông',
+    fine: '4.000.000-6.000.000đ',
+  },
+  {
+    id: '4',
+    icon: 'path_to_parking_icon', // Thay thế bằng icon thực tế
+    title: 'Dừng/đỗ sai quy định',
+    description: 'Dừng ở nơi cấm hoặc không đúng vạch...',
+    fine: '800.000-1.000.000đ',
+  },
+];
+
+const violationCategories = [
+  {
+    id: '1',
+    icon: 'path_to_category_traffic_light_icon',
+    label: 'Hiệu lệnh, chỉ dẫn',
+  },
+  {
+    id: '2',
+    icon: 'path_to_category_lane_change_icon',
+    label: 'Chuyển hướng, phần đường',
+  },
+  {id: '3', icon: 'path_to_category_parking_icon', label: 'Dừng xe, đỗ xe'},
+  // Thêm các danh mục khác nếu có
+];
+
 const TrafficFineScreen = () => {
   const [activeTab, setActiveTab] = useState('XE Ô TÔ');
   const [searchText, setSearchText] = useState('');
-
-  const commonViolations = [
-    {
-      id: '1',
-      icon: 'path_to_turn_signal_icon', // Thay thế bằng icon thực tế
-      title: 'Không bật xi-nhan',
-      description: 'Không báo rẽ khi chuyển hướng',
-      fine: '400.000-600.000đ',
-    },
-    {
-      id: '2',
-      icon: 'path_to_alcohol_icon', // Thay thế bằng icon thực tế
-      title: 'Nồng độ cồn vượt mức',
-      description: 'Có cồn trong hơi thở khi điều khiển',
-      fine: '6.000.000đ - thu bằng',
-    },
-    {
-      id: '3',
-      icon: 'path_to_red_light_icon', // Thay thế bằng icon thực tế
-      title: 'Vượt đèn đỏ',
-      description: 'Không chấp hành đèn tín hiệu giao thông',
-      fine: '4.000.000-6.000.000đ',
-    },
-    {
-      id: '4',
-      icon: 'path_to_parking_icon', // Thay thế bằng icon thực tế
-      title: 'Dừng/đỗ sai quy định',
-      description: 'Dừng ở nơi cấm hoặc không đúng vạch...',
-      fine: '800.000-1.000.000đ',
-    },
-  ];
-
-  const violationCategories = [
-    {
-      id: '1',
-      icon: 'path_to_category_traffic_light_icon',
-      label: 'Hiệu lệnh, chỉ dẫn',
-    },
-    {
-      id: '2',
-      icon: 'path_to_category_lane_change_icon',
-      label: 'Chuyển hướng, phần đường',
-    },
-    {id: '3', icon: 'path_to_category_parking_icon', label: 'Dừng xe, đỗ xe'},
-    // Thêm các danh mục khác nếu có
-  ];
+  const insets = useSafeAreaInsets();
 
   const renderTabButton = title => (
     <TouchableOpacity
@@ -86,7 +88,7 @@ const TrafficFineScreen = () => {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+      <View style={{paddingHorizontal: 16}}>
         <Text style={styles.mainTitle}>TRA CỨU MỨC PHẠT GIAO THÔNG</Text>
 
         <View style={styles.tabContainer}>
@@ -104,18 +106,22 @@ const TrafficFineScreen = () => {
             onChangeText={setSearchText}
           />
           <TouchableOpacity style={styles.searchIconContainer}>
-            <Text style={styles.searchIconText}>🔍</Text>{' '}
-            {/* Hoặc dùng Icon component */}
+            <Text style={styles.searchIconText}>🔍</Text>
           </TouchableOpacity>
         </View>
+      </View>
 
+      <ScrollView
+        style={styles.container}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{paddingBottom: insets.bottom + 30}}>
         <Text style={styles.sectionTitle}>Các lỗi thường gặp</Text>
 
         {commonViolations.map(item => (
           <View key={item.id} style={styles.violationCard}>
             <View style={styles.violationIconContainer}>
               {/* <Image source={item.icon} style={styles.violationIcon} /> */}
-              <Text style={styles.violationIconPlaceholder}>⚠️</Text>{' '}
+              <Text style={styles.violationIconPlaceholder}>⚠️</Text>
               {/* Placeholder icon */}
             </View>
             <View style={styles.violationDetails}>
@@ -137,9 +143,7 @@ const TrafficFineScreen = () => {
           {violationCategories.map(category => (
             <TouchableOpacity key={category.id} style={styles.categoryItem}>
               <View style={styles.categoryIconCircle}>
-                {/* <Image source={category.icon} style={styles.categoryIcon} /> */}
-                <Text style={styles.categoryIconPlaceholder}>🚦</Text>{' '}
-                {/* Placeholder icon */}
+                <Text style={styles.categoryIconPlaceholder}>🚦</Text>
               </View>
               <Text style={styles.categoryLabel}>{category.label}</Text>
             </TouchableOpacity>
@@ -196,7 +200,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     borderRadius: 25,
     paddingHorizontal: 15,
-    marginBottom: 25,
+    marginBottom: 10,
     borderColor: '#FF6B6B',
     borderWidth: 1,
   },
