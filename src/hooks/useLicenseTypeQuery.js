@@ -1,7 +1,8 @@
-import { LicenseType } from '@myrealm/schema';
+
 import { useQuery } from '@realm/react';
 import { useMemo } from 'react';
 import { useLicense } from './useLicense';
+import { LicenseType } from '@myrealm/schema';
 
 export const useLicenseTypeQuery = () => {
   const licenseValue = useLicense();

@@ -14,8 +14,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
 
 import { licenseMapName } from '@data/Onboading';
-import { useLicense } from '@hooks/useLicense';
+
 import { useNavigation } from '@react-navigation/native';
+import { useLicense } from '@hooks/useLicense';
 
 export default function SettingsScreen() {
   const [backgroundPlay, setBackgroundPlay] = useState(true);

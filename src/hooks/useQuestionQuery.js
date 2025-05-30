@@ -1,6 +1,7 @@
-import { Question } from '@myrealm/schema';
+
 import { useQuery } from '@realm/react';
 import { useLicense } from './useLicense';
+import { Question } from '@myrealm/schema';
 
 export const useQuestionQuery = questionType => {
   const licenseValue = useLicense();

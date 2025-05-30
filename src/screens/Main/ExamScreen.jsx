@@ -6,16 +6,19 @@ import ExamHeader from '@components/ExamHeader';
 import ExamNavigationBar from '@components/ExamNavigationBar';
 import ExamPager from '@components/ExamPager';
 import QuestionPopup from '@components/QuestionPopup';
-import {useGeneratedRandomQuestions} from '@hooks/useGeneratedRandomQuestions';
-import {useLicense} from '@hooks/useLicense';
-import {ExamSetQuestion, UserAnswer} from '@myrealm/schema';
+import { useGeneratedRandomQuestions } from '@hooks/useGeneratedRandomQuestions';
+
+import QUESTION_MAP from '@data/questionMap';
+import { useQuestionByExam } from '@hooks/useQuestionByExam';
+import { UserAnswer } from '@myrealm/schema';
 import {
   useFocusEffect,
   useNavigation,
   useRoute,
 } from '@react-navigation/native';
-import {useQuery, useRealm} from '@realm/react';
-import React, {useCallback, useMemo, useRef, useState} from 'react';
+import { useQuery, useRealm } from '@realm/react';
+import { COLORS, EXAM_STATUS, RANDOM_ID, TAB_NAME } from '@utils/constants';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
   BackHandler,
   FlatList,
@@ -28,14 +31,13 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import {COLORS, EXAM_STATUS, RANDOM_ID, TAB_NAME} from '@utils/constants';
-import {useQuestionByExam} from '@hooks/useQuestionByExam';
-import QUESTION_MAP from '@data/questionMap';
 
-import {useLicenseTypeQuery} from '@hooks/useLicenseTypeQuery';
-import {saveExamResult, saveUserAnswerResult} from '@myservice/examService';
+import { useLicense } from '@hooks/useLicense';
+
+import { saveExamResult, saveUserAnswerResult } from '@myservice/examService';
+import { useLicenseTypeQuery } from '@hooks/useLicenseTypeQuery';
 
 const ExamScreen = () => {
   const realm = useRealm();

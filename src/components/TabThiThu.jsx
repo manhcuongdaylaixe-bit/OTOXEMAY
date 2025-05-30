@@ -1,5 +1,6 @@
 import RandomIcon from '@assets/iconApp/Random.svg';
-import {useExamQuery} from '@hooks/useExamQuery';
+import { useExamQuery } from '@hooks/useExamQuery';
+
 import {useNavigation} from '@react-navigation/native';
 import {COLORS, EXAM_STATUS, RANDOM_ID} from '@utils/constants';
 import React from 'react';

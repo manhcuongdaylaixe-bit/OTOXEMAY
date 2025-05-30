@@ -1,4 +1,5 @@
-import {useLicenseTypeQuery} from '@hooks/useLicenseTypeQuery';
+
+import { useLicenseTypeQuery } from '@hooks/useLicenseTypeQuery';
 import {useNavigation, useRoute} from '@react-navigation/native';
 import {COLORS} from '@utils/constants';
 import React, {useMemo} from 'react';

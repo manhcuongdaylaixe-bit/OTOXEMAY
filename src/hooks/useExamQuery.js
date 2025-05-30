@@ -1,8 +1,9 @@
-import {ExamAttempt, ExamSet} from '@myrealm/schema';
+
 import {useQuery} from '@realm/react';
 import {useLicense} from './useLicense';
 import Realm from 'realm';
 import { useMemo } from 'react';
+import { ExamAttempt, ExamSet } from '@myrealm/schema';
 export const useExamQuery = () => {
   const licenseValue = useLicense();
 

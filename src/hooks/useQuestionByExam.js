@@ -1,4 +1,5 @@
-import {ExamSetQuestion, Question} from '@myrealm/schema';
+
+import { ExamSetQuestion, Question } from '@myrealm/schema';
 import {useQuery} from '@realm/react';
 import {RANDOM_ID} from '@utils/constants';
 import Realm from 'realm';

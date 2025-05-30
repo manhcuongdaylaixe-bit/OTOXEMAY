@@ -4,7 +4,7 @@ import ExamNavigationBar from '@components/ExamNavigationBar';
 import ExamPager from '@components/ExamPager';
 import QuestionPopup from '@components/QuestionPopup';
 import QUESTION_MAP from '@data/questionMap';
-import { useLicense } from '@hooks/useLicense';
+
 import { useQuestionQuery } from '@hooks/useQuestionQuery';
 import { useRoute } from '@react-navigation/native';
 import { useQuery, useRealm } from '@realm/react';
@@ -24,6 +24,7 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import Realm from 'realm';
 import { UserQuestionState } from '../../realm/schema';
 import { saveStudyResult } from '../../services/examService';
+import { useLicense } from '@hooks/useLicense';
 
 const {ObjectId} = Realm.BSON;
 const {width: screenWidth} = Dimensions.get('window');

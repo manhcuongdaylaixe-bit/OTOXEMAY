@@ -1,12 +1,14 @@
 import {NavigationContainer} from '@react-navigation/native';
 import React, {useEffect, useState} from 'react';
-import {initializeRealm, realmPath} from '@myrealm/initializeRealm';
+
 import {RealmProvider} from '@realm/react';
-import schemas from '@myrealm/schema';
+
 import {ActivityIndicator} from 'react-native';
 import RootStackNavigator from './src/navigation/RootStackNavigator';
 import BootSplash from 'react-native-bootsplash';
 import {SafeAreaProvider} from 'react-native-safe-area-context';
+import schemas from '@myrealm/schema';
+import { initializeRealm, realmPath } from '@myrealm/initializeRealm';
 
 export default function App() {
   const [realmReady, setRealmReady] = useState(false);

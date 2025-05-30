@@ -1,7 +1,8 @@
 import {useQuery} from '@realm/react';
 import {useMemo} from 'react';
 import {useLicense} from './useLicense';
-import {Question, QuestionType, UserQuestionState} from '@myrealm/schema';
+import { Question, QuestionType, UserQuestionState } from '@myrealm/schema';
+
 
 /**
  * Hook tính thống kê câu hỏi theo từng loại câu hỏi (QuestionType)

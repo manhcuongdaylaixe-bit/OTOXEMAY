@@ -1,5 +1,6 @@
 import {licenseMapName} from '@data/Onboading';
-import {useLicense} from '@hooks/useLicense';
+import { useLicense } from '@hooks/useLicense';
+
 import {COLORS} from '@utils/constants';
 import React, {useEffect, useState} from 'react';
 import {StyleSheet, Text, View} from 'react-native';
