@@ -35,7 +35,7 @@ import {useQuestionByExam} from '@hooks/useQuestionByExam';
 import QUESTION_MAP from '@data/questionMap';
 
 import {useLicenseTypeQuery} from '@hooks/useLicenseTypeQuery';
-import { saveExamResult, saveUserAnswerResult } from '@myservice/examService';
+import {saveExamResult, saveUserAnswerResult} from '@myservice/examService';
 
 const ExamScreen = () => {
   const realm = useRealm();
@@ -331,11 +331,18 @@ const ExamScreen = () => {
   };
 
   //Hoàn thành bài thi
-  const onSubmitRight = () => {
+  const onSubmitRight = async () => {
     setShowExitRightModal(false);
     // -> lưu kết quả bài thi của user
+    try {
+      const userAnswerData = await getUserAnswerData();
+      await saveUserAnswerResult(realm, userAnswerData);
+      const examResultData = await genExamResultData();
+      await saveExamResult(realm, examResultData);
+    } catch (error) {
+      console.error(error);
+    }
     // -> thay màn hình bằng màn kết quả
-    // Realm save user result
     navigation.replace('ResultScreen');
   };
 

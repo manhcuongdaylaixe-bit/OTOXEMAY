@@ -12,6 +12,11 @@ const randomExamWithLabel = {
   randomExam: true,
 };
 
+const COLORS_EXAM = {
+  PASS: '#32D74B',
+  FAIL: 'red',
+};
+
 const TabThiThu = () => {
   const navigation = useNavigation();
 
@@ -38,24 +43,42 @@ const TabThiThu = () => {
               {item.name}
             </Text>
             {item?.status === EXAM_STATUS.PENDING && (
-              <Ionicons name="pause-circle-outline" size={30} color="rgba(255, 204, 0, 1)" />
+              <Ionicons
+                name="pause-circle-outline"
+                size={30}
+                color="rgba(255, 204, 0, 1)"
+              />
             )}
             {item?.status === EXAM_STATUS.PASS && (
-              <Text style={[styles.textStatus, {color: 'green'}]}>ĐẠT</Text>
+              <Text style={[styles.textStatus, {color: COLORS_EXAM.PASS}]}>
+                ĐẠT
+              </Text>
             )}
             {item?.status === EXAM_STATUS.FAIL && (
-              <Text style={[styles.textStatus, {color: 'red'}]}>TRƯỢT</Text>
+              <Text style={[styles.textStatus, {color: COLORS_EXAM.FAIL}]}>
+                TRƯỢT
+              </Text>
             )}
             {item?.status === EXAM_STATUS.PASS ||
               (item?.status === EXAM_STATUS.FAIL && (
-                <View style={[styles.row, {justifyContent: 'space-between'}]}>
+                <View style={[styles.row, {gap: 10}]}>
                   <View style={styles.row}>
-                    <Ionicons name="checkmark-circle" size={14} color="green" />
-                    <Text>{item?.totalCorrect || 0}</Text>
+                    <Ionicons
+                      name="checkmark-circle"
+                      size={14}
+                      color={COLORS_EXAM.PASS}
+                    />
+                    <Text style={styles.textRow}>
+                      {item?.totalCorrect || 0}
+                    </Text>
                   </View>
                   <View style={styles.row}>
-                    <Ionicons name="close-circle" size={14} color="red" />
-                    <Text>{item?.totalWrong || 0}</Text>
+                    <Ionicons
+                      name="close-circle"
+                      size={14}
+                      color={COLORS_EXAM.FAIL}
+                    />
+                    <Text style={styles.textRow}>{item?.totalWrong || 0}</Text>
                   </View>
                 </View>
               ))}
@@ -94,10 +117,16 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 2,
   },
   textStatus: {
     fontSize: 18,
-    fontWeight: 600,
+    fontWeight: 800,
+    lineHeight: 25,
+  },
+  textRow: {
+    fontSize: 12,
+    fontWeight: 400,
   },
 });
 
