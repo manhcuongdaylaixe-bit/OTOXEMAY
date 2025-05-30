@@ -1,13 +1,12 @@
-import {View, Text, TouchableOpacity, StyleSheet} from 'react-native';
-import React from 'react';
-import {useNavigation} from '@react-navigation/native';
-import Ionicons from 'react-native-vector-icons/Ionicons';
+import TabIcon6 from '@assets/iconApp/bookmark.svg';
+import TabIcon3 from '@assets/iconApp/document.svg';
+import TabIcon5 from '@assets/iconApp/false.svg';
 import TabIcon1 from '@assets/iconApp/idea.svg';
 import TabIcon2 from '@assets/iconApp/sign.svg';
-import TabIcon3 from '@assets/iconApp/document.svg';
 import TabIcon4 from '@assets/iconApp/star.svg';
-import TabIcon5 from '@assets/iconApp/false.svg';
-import TabIcon6 from '@assets/iconApp/bookmark.svg';
+import {useNavigation} from '@react-navigation/native';
+import React from 'react';
+import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 
 const TYPE = {
   MEO: 'meo',

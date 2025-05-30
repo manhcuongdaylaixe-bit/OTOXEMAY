@@ -1,6 +1,7 @@
 import {useQuery} from '@realm/react';
 import {useMemo} from 'react';
 import {useLicense} from './useLicense';
+import {Question, QuestionType, UserQuestionState} from '@myrealm/schema';
 
 /**
  * Hook tính thống kê câu hỏi theo từng loại câu hỏi (QuestionType)
@@ -8,9 +9,9 @@ import {useLicense} from './useLicense';
  */
 export const useQuestionTypeStats = () => {
   const licenseValue = useLicense();
-  const questionTypes = useQuery('QuestionType');
-  const questions = useQuery('Question');
-  const userStates = useQuery('UserQuestionState');
+  const questionTypes = useQuery(QuestionType);
+  const questions = useQuery(Question);
+  const userStates = useQuery(UserQuestionState);
 
   const stats = useMemo(() => {
     return questionTypes.map(qt => {

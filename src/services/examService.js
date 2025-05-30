@@ -2,8 +2,8 @@ import Realm from 'realm';
 
 const {ObjectId} = Realm.BSON;
 
-// Hàm để lưu kết quả thi
-export async function saveExamResult(realm, dataBatch = []) {
+// Hàm để lưu từng câu thi
+export async function saveUserAnswerResult(realm, dataBatch = []) {
   if (!dataBatch.length) return;
   try {
     realm.write(() => {
@@ -12,11 +12,33 @@ export async function saveExamResult(realm, dataBatch = []) {
           'UserAnswer',
           {
             _id: new ObjectId(),
+            userId: 'local',
             ...answer,
           },
-          Realm.UpdateMode.Never,
+          Realm.UpdateMode.Modified,
         );
       });
+    });
+    console.log('Kết quả thi đã được lưu.');
+  } catch (error) {
+    console.error('Lỗi khi lưu kết quả thi:', error);
+    throw error;
+  }
+}
+
+// Hàm để lưu kết quả thi
+export async function saveExamResult(realm, result = {}) {
+  if (!Object.keys(result).length) return;
+  try {
+    realm.write(() => {
+      realm.create(
+        'ExamAttempt',
+        {
+          _id: new ObjectId(),
+          ...result,
+        },
+        Realm.UpdateMode.Modified,
+      );
     });
     console.log('Kết quả thi đã được lưu.');
   } catch (error) {
@@ -29,7 +51,7 @@ export async function saveExamResult(realm, dataBatch = []) {
 export async function saveStudyResult(realm, studyResult = {}) {
   if (!Object.keys(studyResult).length) return;
   try {
-    console.log('studyResult', studyResult)
+    console.log('studyResult', studyResult);
     realm.write(() => {
       realm.create('UserQuestionState', studyResult, Realm.UpdateMode.Modified);
     });

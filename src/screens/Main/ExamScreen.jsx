@@ -14,7 +14,7 @@ import {
   useNavigation,
   useRoute,
 } from '@react-navigation/native';
-import {useQuery} from '@realm/react';
+import {useQuery, useRealm} from '@realm/react';
 import React, {useCallback, useMemo, useRef, useState} from 'react';
 import {
   BackHandler,
@@ -30,11 +30,14 @@ import {
 } from 'react-native';
 import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import {COLORS, RANDOM_ID, TAB_NAME} from '@utils/constants';
+import {COLORS, EXAM_STATUS, RANDOM_ID, TAB_NAME} from '@utils/constants';
 import {useQuestionByExam} from '@hooks/useQuestionByExam';
 import QUESTION_MAP from '@data/questionMap';
+import {saveExamResult} from 'src/services/examService';
+import {useLicenseTypeQuery} from '@hooks/useLicenseTypeQuery';
 
 const ExamScreen = () => {
+  const realm = useRealm();
   const {width: screenWidth} = useWindowDimensions();
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
@@ -51,16 +54,17 @@ const ExamScreen = () => {
   const route = useRoute();
   const params = route.params;
   const examId = params?.examId;
-  const timeLimit = params?.timeLimit || 10;
   if (!examId) {
     navigation.goBack();
     return;
   }
 
+  //HOOK
   const randomQuestionsFromHook = useGeneratedRandomQuestions(
     examId === RANDOM_ID,
   );
   const questionsFromHook = useQuestionByExam(examId);
+  const {totalQuestions, passingScore, timeLimit} = useLicenseTypeQuery();
 
   const questions = useMemo(() => {
     if (examId === RANDOM_ID) {
@@ -69,9 +73,9 @@ const ExamScreen = () => {
     return questionsFromHook;
   }, [examId, questionsFromHook, randomQuestionsFromHook]);
 
-  const totalQuestions = useMemo(() => {
-    return questions?.length || 0;
-  }, [questions]);
+  // const totalQuestions = useMemo(() => {
+  //   return questions?.length || 0;
+  // }, [questions]);
 
   const handleAnswer = (questionId, answer) => {
     if (!questionId || !answer) return;
@@ -250,10 +254,69 @@ const ExamScreen = () => {
     });
   };
 
+  const getUserAnswerData = async () => {
+    return [];
+  };
+
+  const genExamResultData = async status => {
+    let totalCorrect = 0;
+    let totalWrong = 0;
+    let totalUnanswered = 0;
+    let isWrongRequirePoint = false;
+
+    if (!status) {
+      questions.forEach(q => {
+        const userAnswer = answers[q._id];
+        //Nếu chưa trả lời
+        if (userAnswer === undefined || userAnswer === null) {
+          totalUnanswered++;
+          if (q.isImportant) {
+            isWrongRequirePoint = true;
+          }
+        } else {
+          //Nếu đã trả lời
+          if (userAnswer === q.answerIndex) {
+            totalCorrect++;
+          } else {
+            totalWrong++;
+            if (q.isImportant) {
+              isWrongRequirePoint = true;
+            }
+          }
+        }
+      });
+
+      status =
+        totalCorrect >= passingScore && !isWrongRequirePoint
+          ? EXAM_STATUS.PASS
+          : EXAM_STATUS.FAIL;
+    }
+
+    const result = {
+      userId: 'local',
+      examSetId: examId,
+      licenseCode: licenseValue,
+      status,
+      totalCorrect,
+      totalWrong,
+      totalUnanswered,
+      isWrongRequirePoint,
+    };
+
+    return result;
+  };
+
   //Tạm dừng bài thi
-  const onPendingLeft = () => {
+  const onPendingLeft = async () => {
     setShowExitLeftModal(false);
-    // Realm save user result
+    try {
+      const userAnswerData = await getUserAnswerData();
+      await saveUserAnswerResult(realm, userAnswerData);
+      const examResultData = await genExamResultData(EXAM_STATUS.PENDING);
+      await saveExamResult(realm, examResultData);
+    } catch (error) {
+      console.error(error);
+    }
     // -> thay màn hình bằng màn bộ đề thi
     navigation.replace('Main', {
       screen: TAB_NAME.EXAM,

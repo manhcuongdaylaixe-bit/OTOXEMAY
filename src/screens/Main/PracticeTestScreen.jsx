@@ -1,9 +1,6 @@
-import {licenseMapName} from '@data/Onboading';
-import {useLicense} from '@hooks/useLicense';
-import {LicenseType} from '@myrealm/schema';
+import {useLicenseTypeQuery} from '@hooks/useLicenseTypeQuery';
 import {useNavigation, useRoute} from '@react-navigation/native';
-import {useQuery} from '@realm/react';
-import {COLORS} from '@utils/constants'; // Assuming COLORS.mainTabExamRed and other necessary colors are here
+import {COLORS} from '@utils/constants';
 import React, {useMemo} from 'react';
 import {
   ScrollView,
@@ -22,35 +19,10 @@ const PracticeTestScreen = () => {
   const handleTest = () => {
     navigation.navigate('ExamScreen', {
       examId,
-      timeLimit,
     });
   };
 
-  const licenseValue = useLicense();
-  const licenseData = useQuery(
-    {
-      type: LicenseType,
-      query: collection => collection.filtered('code == $0', licenseValue),
-    },
-    [licenseValue],
-  );
-
-  // Memoized values derived from licenseData
-  const currentLicenseInfo = useMemo(() => {
-    return licenseData?.[0];
-  }, [licenseData]);
-
-  const totalQuestions = useMemo(() => {
-    return currentLicenseInfo?.totalQuestions || 0;
-  }, [currentLicenseInfo]);
-
-  const passingScore = useMemo(() => {
-    return currentLicenseInfo?.passingScore || 0;
-  }, [currentLicenseInfo]);
-
-  const timeLimit = useMemo(() => {
-    return currentLicenseInfo?.timeLimit || 0;
-  }, [currentLicenseInfo]);
+  const {totalQuestions, passingScore, timeLimit} = useLicenseTypeQuery();
 
   const infoDetails = [
     {label: 'Số lượng câu hỏi', value: totalQuestions, unit: 'CÂU'},
@@ -60,11 +32,8 @@ const PracticeTestScreen = () => {
 
   return (
     <ScrollView style={styles.container}>
-
       <Text style={styles.title}>{nameExam}</Text>
-      <Text style={styles.titleLicense}>
-        Hạng {licenseMapName[licenseValue]}
-      </Text>
+      <Text style={styles.titleLicense}>{licenseData?.name || ''}</Text>
 
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>THÔNG TIN BÀI THI</Text>

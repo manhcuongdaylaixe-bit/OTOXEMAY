@@ -1,11 +1,10 @@
+import RandomIcon from '@assets/iconApp/Random.svg';
+import {useExamQuery} from '@hooks/useExamQuery';
 import {useNavigation} from '@react-navigation/native';
+import {COLORS, EXAM_STATUS, RANDOM_ID} from '@utils/constants';
 import React from 'react';
 import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
-import RandomIcon from '@assets/iconApp/Random.svg';
-import {COLORS, RANDOM_ID} from '@utils/constants';
-import {useQuery} from '@realm/react';
-import {ExamSet} from '@myrealm/schema';
-import {useLicense} from '@hooks/useLicense';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 
 const randomExamWithLabel = {
   _id: RANDOM_ID,
@@ -15,24 +14,16 @@ const randomExamWithLabel = {
 
 const TabThiThu = () => {
   const navigation = useNavigation();
+
+  const examsFromDb = useExamQuery();
+  const examSet = [randomExamWithLabel, ...examsFromDb];
+
   const handleExam = (examId, nameExam) => {
     navigation.navigate('PracticeTestScreen', {
       examId: examId,
       nameExam,
     });
   };
-  const licenseValue = useLicense();
-  const examSetCollection = useQuery(
-    {
-      type: ExamSet,
-      query: collection =>
-        collection.filtered('$0 IN licenseTypeMap', licenseValue),
-    },
-    [licenseValue],
-  );
-
-  const examsFromDb = examSetCollection?.map(item => item.toJSON()) || [];
-  const examSet = [randomExamWithLabel, ...examsFromDb];
   return (
     <>
       <View style={styles.block}>
@@ -46,6 +37,28 @@ const TabThiThu = () => {
               style={[styles.buttonText, item?.randomExam && {fontSize: 14}]}>
               {item.name}
             </Text>
+            {item?.status === EXAM_STATUS.PENDING && (
+              <Ionicons name="pause-circle" size={18} color="yellow" />
+            )}
+            {item?.status === EXAM_STATUS.PASS && (
+              <Text style={[styles.textStatus, {color: 'green'}]}>ĐẠT</Text>
+            )}
+            {item?.status === EXAM_STATUS.FAIL && (
+              <Text style={[styles.textStatus, {color: 'red'}]}>TRƯỢT</Text>
+            )}
+            {item?.status === EXAM_STATUS.PASS ||
+              (item?.status === EXAM_STATUS.FAIL && (
+                <View style={[styles.row, {justifyContent: 'space-between'}]}>
+                  <View style={styles.row}>
+                    <Ionicons name="checkmark-circle" size={14} color="green" />
+                    <Text>{item?.totalCorrect || 0}</Text>
+                  </View>
+                  <View style={styles.row}>
+                    <Ionicons name="close-circle" size={14} color="red" />
+                    <Text>{item?.totalWrong || 0}</Text>
+                  </View>
+                </View>
+              ))}
           </TouchableOpacity>
         ))}
       </View>
@@ -62,7 +75,7 @@ const styles = StyleSheet.create({
   },
   button: {
     flexGrow: 1,
-    flexBasis: '28%', // Kích thước cơ sở, ví dụ 28%.
+    flexBasis: '28%',
     height: 100,
     paddingHorizontal: 5,
     backgroundColor: 'rgb(250, 250, 250)',
@@ -77,6 +90,14 @@ const styles = StyleSheet.create({
     color: COLORS.mainTabExamRed,
     fontSize: 16,
     fontWeight: 500,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  textStatus: {
+    fontSize: 18,
+    fontWeight: 600,
   },
 });
 

@@ -1,20 +1,19 @@
-import LicenseList from '@components/LicenseList';
+import CommonHeader from '@components/CommonHeader';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import ExamScreen from '@screens/Main/ExamScreen';
+import LessonScreen from '@screens/Main/LessonScreen';
+import PracticeTestScreen from '@screens/Main/PracticeTestScreen';
+import ResultScreen from '@screens/Main/ResultScreen';
+import StudyDetail from '@screens/Main/StudyDetail';
+import StudyScreen from '@screens/Main/StudyScreen';
+import OnboardingScreen2 from '@screens/Onboarding/OnboardingScreen2';
 import React, {useEffect, useState} from 'react';
 import {ActivityIndicator, Platform} from 'react-native';
 import {hasOnboarded} from '../storage';
 import AppNavigator from './AppNavigator';
 import AuthStackNavigator from './AuthStackNavigator';
 import OnboardingNavigator from './OnboardingNavigator';
-import CommonHeader from '@components/CommonHeader';
-import PracticeTestScreen from '@screens/Main/PracticeTestScreen';
-import ResultScreen from '@screens/Main/ResultScreen';
-import LessonScreen from '@screens/Main/LessonScreen';
-import StudyScreen from '@screens/Main/StudyScreen';
-import StudyDetail from '@screens/Main/StudyDetail';
 import TopTabNavigator from './TopTabNavigator';
-import OnboardingScreen2 from '@screens/Onboarding/OnboardingScreen2';
 
 const RootStack = createNativeStackNavigator();
 

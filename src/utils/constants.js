@@ -26,3 +26,11 @@ export const TAB_NAME = {
   SCHEDULE: 'schedule',
   SETTING: 'setting',
 };
+
+export const EXAM_STATUS = {
+  NONE: 'none',
+  PROGRESS: 'progress',
+  PENDING: 'pending',
+  PASS: 'pass',
+  FAIL: 'fail',
+};
