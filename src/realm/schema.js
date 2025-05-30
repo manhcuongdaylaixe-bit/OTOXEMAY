@@ -85,7 +85,7 @@ ExamAttempt.schema = {
     isWrongRequirePoint: {type: 'bool', default: false},
 
     // Người dùng đang ở câu nào nếu có thể tạm dừng và làm tiếp
-    questionPendingIndex: 'string?',
+    questionPendingIndex: 'int?',
   },
 };
 

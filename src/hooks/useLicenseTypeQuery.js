@@ -27,6 +27,7 @@ export const useLicenseTypeQuery = () => {
   }, [result]);
 
   return {
+    ...result,
     totalQuestions,
     passingScore,
     timeLimit,

@@ -29,16 +29,14 @@ export async function saveUserAnswerResult(realm, dataBatch = []) {
 // Hàm để lưu kết quả thi
 export async function saveExamResult(realm, result = {}) {
   if (!Object.keys(result).length) return;
+  const data = {
+    _id: new ObjectId(),
+    ...result,
+    examSetId: new ObjectId(result.examSetId),
+  };
   try {
     realm.write(() => {
-      realm.create(
-        'ExamAttempt',
-        {
-          _id: new ObjectId(),
-          ...result,
-        },
-        Realm.UpdateMode.Modified,
-      );
+      realm.create('ExamAttempt', data, Realm.UpdateMode.Modified);
     });
     console.log('Kết quả thi đã được lưu.');
   } catch (error) {

@@ -20,7 +20,7 @@ const TabThiThu = () => {
 
   const handleExam = (examId, nameExam) => {
     navigation.navigate('PracticeTestScreen', {
-      examId: examId,
+      examId: examId.toString(),
       nameExam,
     });
   };
@@ -38,7 +38,7 @@ const TabThiThu = () => {
               {item.name}
             </Text>
             {item?.status === EXAM_STATUS.PENDING && (
-              <Ionicons name="pause-circle" size={18} color="yellow" />
+              <Ionicons name="pause-circle-outline" size={30} color="rgba(255, 204, 0, 1)" />
             )}
             {item?.status === EXAM_STATUS.PASS && (
               <Text style={[styles.textStatus, {color: 'green'}]}>ĐẠT</Text>

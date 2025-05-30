@@ -22,7 +22,12 @@ const PracticeTestScreen = () => {
     });
   };
 
-  const {totalQuestions, passingScore, timeLimit} = useLicenseTypeQuery();
+  const {
+    totalQuestions,
+    passingScore,
+    timeLimit,
+    name: nameLicense,
+  } = useLicenseTypeQuery();
 
   const infoDetails = [
     {label: 'Số lượng câu hỏi', value: totalQuestions, unit: 'CÂU'},
@@ -33,7 +38,7 @@ const PracticeTestScreen = () => {
   return (
     <ScrollView style={styles.container}>
       <Text style={styles.title}>{nameExam}</Text>
-      <Text style={styles.titleLicense}>{licenseData?.name || ''}</Text>
+      <Text style={styles.titleLicense}>{nameLicense || ''}</Text>
 
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>THÔNG TIN BÀI THI</Text>

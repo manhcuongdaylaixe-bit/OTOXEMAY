@@ -14,8 +14,10 @@ module.exports = {
           '@storage': './src/storage',
           '@hooks': './src/hooks',
           '@myrealm': './src/realm',
+          '@myservice': './src/services',
         },
       },
+      
     ],
   ],
 };

@@ -33,8 +33,9 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import {COLORS, EXAM_STATUS, RANDOM_ID, TAB_NAME} from '@utils/constants';
 import {useQuestionByExam} from '@hooks/useQuestionByExam';
 import QUESTION_MAP from '@data/questionMap';
-import {saveExamResult} from 'src/services/examService';
+
 import {useLicenseTypeQuery} from '@hooks/useLicenseTypeQuery';
+import { saveExamResult, saveUserAnswerResult } from '@myservice/examService';
 
 const ExamScreen = () => {
   const realm = useRealm();
