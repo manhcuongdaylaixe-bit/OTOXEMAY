@@ -1,6 +1,6 @@
+import {COLORS} from '@utils/constants';
 import React, {useState} from 'react';
 import {
-  SafeAreaView,
   View,
   Text,
   TextInput,
@@ -9,7 +9,7 @@ import {
   ScrollView,
   Image, // Hoặc sử dụng thư viện icon như react-native-vector-icons
 } from 'react-native';
-import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 
 // Giả sử bạn có các icon này trong thư mục assets hoặc sử dụng thư viện
 // const TurnSignalIcon = require('./assets/turn_signal_icon.png');
@@ -167,7 +167,8 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: 'bold',
     textAlign: 'center',
-    marginVertical: 20,
+    marginBottom: 20,
+    marginTop: 10,
     color: '#333',
   },
   tabContainer: {
@@ -184,7 +185,7 @@ const styles = StyleSheet.create({
     borderRadius: 25,
   },
   activeTabButton: {
-    backgroundColor: '#FF6B6B', // Màu đỏ như trong ảnh
+    backgroundColor: COLORS.mainTabExamRed, // Màu đỏ như trong ảnh
   },
   tabButtonText: {
     fontSize: 14,

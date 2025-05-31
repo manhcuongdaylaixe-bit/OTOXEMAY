@@ -57,6 +57,7 @@ const ExamScreen = () => {
   const route = useRoute();
   const params = route.params;
   const examId = params?.examId;
+  const nameExam = params?.nameExam;
   if (!examId) {
     navigation.goBack();
     return;
@@ -67,6 +68,7 @@ const ExamScreen = () => {
     examId === RANDOM_ID,
   );
   const questionsFromHook = useQuestionByExam(examId);
+  console.log('questionsFromHook', questionsFromHook)
   const {totalQuestions, passingScore, timeLimit} = useLicenseTypeQuery();
 
   const questions = useMemo(() => {
@@ -344,8 +346,12 @@ const ExamScreen = () => {
     } catch (error) {
       console.error(error);
     }
+    console.log('examId ExamScreen', examId)
     // -> thay màn hình bằng màn kết quả
-    navigation.replace('ResultScreen');
+    navigation.replace('ResultScreen',{
+      examId,
+      nameExam
+    });
   };
 
   const handleTimeUp = () => {

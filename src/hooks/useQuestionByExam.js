@@ -1,5 +1,4 @@
-
-import { ExamSetQuestion, Question } from '@myrealm/schema';
+import {ExamSetQuestion, Question} from '@myrealm/schema';
 import {useQuery} from '@realm/react';
 import {RANDOM_ID} from '@utils/constants';
 import Realm from 'realm';
@@ -15,6 +14,11 @@ export const useQuestionByExam = examId => {
   } catch (error) {
     return [];
   }
+  console.log('examId', examId)
+
+  const examSetTest = useQuery({
+    type: ExamSetQuestion,
+  });
 
   const examSetQuestionCollection = useQuery(
     {
@@ -26,16 +30,7 @@ export const useQuestionByExam = examId => {
 
   const questionCollection = useQuery(Question);
 
-  if (
-    !examSetQuestionCollection ||
-    examSetQuestionCollection.length === 0 ||
-    !questionCollection
-  ) {
-    return [];
-  }
-
   const questions = examSetQuestionCollection.map(item => {
-   
     const questionIdToFilter =
       item.questionId instanceof Realm.BSON.ObjectId
         ? item.questionId

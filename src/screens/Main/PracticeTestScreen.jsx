@@ -1,7 +1,6 @@
-
-import { useLicenseTypeQuery } from '@hooks/useLicenseTypeQuery';
+import {useLicenseTypeQuery} from '@hooks/useLicenseTypeQuery';
 import {useNavigation, useRoute} from '@react-navigation/native';
-import {COLORS} from '@utils/constants';
+import {COLORS, COLORS_EXAM} from '@utils/constants';
 import React, {useMemo} from 'react';
 import {
   ScrollView,
@@ -15,11 +14,14 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 const PracticeTestScreen = () => {
   const navigation = useNavigation();
   const route = useRoute();
-  const {examId, nameExam} = route.params;
+  const {examId, nameExam, examPending} = route.params;
 
   const handleTest = () => {
+    console.log('examId PracticeTestScreen', examId)
     navigation.navigate('ExamScreen', {
       examId,
+      nameExam,
+      examPending,
     });
   };
 
@@ -76,9 +78,14 @@ const PracticeTestScreen = () => {
 
       <TouchableOpacity
         disabled={totalQuestions <= 0}
-        style={styles.button}
+        style={[
+          styles.button,
+          examPending && {backgroundColor: COLORS_EXAM.PENDING},
+        ]}
         onPress={handleTest}>
-        <Text style={styles.buttonText}>BẮT ĐẦU LÀM BÀI</Text>
+        <Text style={styles.buttonText}>
+          {examPending ? 'TIẾP TỤC LÀM BÀI' : 'BẮT ĐẦU LÀM BÀI'}
+        </Text>
       </TouchableOpacity>
     </ScrollView>
   );

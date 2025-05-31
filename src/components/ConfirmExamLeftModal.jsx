@@ -1,3 +1,4 @@
+import {COLORS_EXAM} from '@utils/constants';
 import React from 'react';
 import {View, Text, TouchableOpacity, StyleSheet} from 'react-native';
 import Modal from 'react-native-modal';
@@ -71,7 +72,7 @@ const styles = StyleSheet.create({
   },
   pendingButton: {
     padding: 10,
-    backgroundColor: 'yellow',
+    backgroundColor: COLORS_EXAM.PENDING,
     borderRadius: 6,
   },
   confirmButton: {
@@ -82,13 +83,16 @@ const styles = StyleSheet.create({
   cancelText: {
     textAlign: 'center',
     color: '#fff',
+    fontWeight: 500,
   },
   pendingText: {
     textAlign: 'center',
-    color: 'black',
+    color: '#fff',
+    fontWeight: 500,
   },
   confirmText: {
     textAlign: 'center',
     color: '#fff',
+    fontWeight: 500,
   },
 });

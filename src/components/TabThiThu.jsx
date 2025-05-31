@@ -1,11 +1,14 @@
 import RandomIcon from '@assets/iconApp/Random.svg';
-import { useExamQuery } from '@hooks/useExamQuery';
+import {useExamQuery} from '@hooks/useExamQuery';
+import {ExamAttempt} from '@myrealm/schema';
 
 import {useNavigation} from '@react-navigation/native';
-import {COLORS, EXAM_STATUS, RANDOM_ID} from '@utils/constants';
+import {useQuery} from '@realm/react';
+import {COLORS, COLORS_EXAM, EXAM_STATUS, RANDOM_ID} from '@utils/constants';
 import React from 'react';
 import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import Realm from 'realm';
 
 const randomExamWithLabel = {
   _id: RANDOM_ID,
@@ -13,22 +16,44 @@ const randomExamWithLabel = {
   randomExam: true,
 };
 
-const COLORS_EXAM = {
-  PASS: '#32D74B',
-  FAIL: 'red',
-};
-
 const TabThiThu = () => {
   const navigation = useNavigation();
+  const examAttemptCollection = useQuery({type: ExamAttempt});
 
   const examsFromDb = useExamQuery();
   const examSet = [randomExamWithLabel, ...examsFromDb];
 
   const handleExam = (examId, nameExam) => {
-    navigation.navigate('PracticeTestScreen', {
-      examId: examId.toString(),
-      nameExam,
-    });
+    const hasExamAttempt = examAttemptCollection.filtered(
+      'examSetId == $0',
+      new Realm.BSON.ObjectId(examId),
+    );
+    const examAttempt = hasExamAttempt?.[0] || null;
+
+    if (examAttempt) {
+      // Đã làm bài thi
+      if (examAttempt?.status === EXAM_STATUS.PENDING) {
+        //PENDING
+        navigation.navigate('PracticeTestScreen', {
+          examId: examId.toHexString(),
+          nameExam,
+          examPending: true,
+        });
+      } else {
+        //PASS OR FAIL
+        navigation.navigate('ResultScreen', {
+          examId: examId.toHexString(),
+          examAttempt: true,
+          nameExam,
+        });
+      }
+    } else {
+      // Chưa làm bài thi
+      navigation.navigate('PracticeTestScreen', {
+        examId: examId.toHexString(),
+        nameExam,
+      });
+    }
   };
   return (
     <>
@@ -47,7 +72,7 @@ const TabThiThu = () => {
               <Ionicons
                 name="pause-circle-outline"
                 size={30}
-                color="rgba(255, 204, 0, 1)"
+                color={COLORS_EXAM.PENDING}
               />
             )}
             {item?.status === EXAM_STATUS.PASS && (
@@ -62,27 +87,25 @@ const TabThiThu = () => {
             )}
             {(item?.status === EXAM_STATUS.PASS ||
               item?.status === EXAM_STATUS.FAIL) && (
-                <View style={[styles.row, {gap: 10}]}>
-                  <View style={styles.row}>
-                    <Ionicons
-                      name="checkmark-circle"
-                      size={14}
-                      color={COLORS_EXAM.PASS}
-                    />
-                    <Text style={styles.textRow}>
-                      {item?.totalCorrect || 0}
-                    </Text>
-                  </View>
-                  <View style={styles.row}>
-                    <Ionicons
-                      name="close-circle"
-                      size={14}
-                      color={COLORS_EXAM.FAIL}
-                    />
-                    <Text style={styles.textRow}>{item?.totalWrong || 0}</Text>
-                  </View>
+              <View style={[styles.row, {gap: 10}]}>
+                <View style={styles.row}>
+                  <Ionicons
+                    name="checkmark-circle"
+                    size={14}
+                    color={COLORS_EXAM.PASS}
+                  />
+                  <Text style={styles.textRow}>{item?.totalCorrect || 0}</Text>
                 </View>
-              )}
+                <View style={styles.row}>
+                  <Ionicons
+                    name="close-circle"
+                    size={14}
+                    color={COLORS_EXAM.FAIL}
+                  />
+                  <Text style={styles.textRow}>{item?.totalWrong || 0}</Text>
+                </View>
+              </View>
+            )}
           </TouchableOpacity>
         ))}
       </View>

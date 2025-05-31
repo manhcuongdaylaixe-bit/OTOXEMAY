@@ -15,6 +15,12 @@ export const COLORS = {
   mainTabExamRedBorderColor: 'rgba(181, 30, 47, 0.5)',
 };
 
+export const COLORS_EXAM = {
+  PASS: '#32D74B',
+  FAIL: 'red',
+  PENDING: 'rgb(223, 182, 22)',
+};
+
 export const BOTTOM_HEIGHT = 20;
 export const BOTTOM_HEIGHT_PADDING = 60;
 export const RANDOM_ID = 'random';
@@ -33,4 +39,9 @@ export const EXAM_STATUS = {
   PENDING: 'pending',
   PASS: 'pass',
   FAIL: 'fail',
+};
+
+export const EXAM_STATUS_MAP = {
+  pass: 'ĐỖ',
+  fail: 'TRƯỢT',
 };

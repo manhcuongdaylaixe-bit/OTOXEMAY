@@ -1,9 +1,8 @@
-
 import {useQuery} from '@realm/react';
 import {useLicense} from './useLicense';
 import Realm from 'realm';
-import { useMemo } from 'react';
-import { ExamAttempt, ExamSet } from '@myrealm/schema';
+import {useMemo} from 'react';
+import {ExamAttempt, ExamSet} from '@myrealm/schema';
 export const useExamQuery = () => {
   const licenseValue = useLicense();
 
@@ -15,6 +14,7 @@ export const useExamQuery = () => {
     },
     [licenseValue],
   );
+
   const examAttemptCollection = useQuery({type: ExamAttempt});
 
   const stats = useMemo(() => {
@@ -39,6 +39,7 @@ export const useExamQuery = () => {
       return {
         ...examSetObject,
         ...(attemptObjects?.[0] || {}),
+        _id: examSetObject._id,
       };
     });
     return results;
