@@ -77,7 +77,7 @@ ExamAttempt.schema = {
     licenseCode: {type: 'string', indexed: true},
 
     status: {type: 'string', default: 'none', indexed: true}, // "none", "progress", "pending", "done"
-    passed: {type: 'bool', default: false},
+    timeComplete: {type: 'string', default: '00:00'},
 
     totalCorrect: {type: 'int', default: 0},
     totalWrong: {type: 'int', default: 0},

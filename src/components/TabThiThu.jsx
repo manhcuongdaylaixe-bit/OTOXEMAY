@@ -29,21 +29,26 @@ const TabThiThu = () => {
       new Realm.BSON.ObjectId(examId),
     );
     const examAttempt = hasExamAttempt?.[0] || null;
-
+    console.log('examAttempt TabThiThu', examAttempt);
     if (examAttempt) {
       // Đã làm bài thi
       if (examAttempt?.status === EXAM_STATUS.PENDING) {
+        console.log(
+          'examAttempt?._id.toHexString()',
+          examAttempt?._id.toHexString(),
+        );
         //PENDING
         navigation.navigate('PracticeTestScreen', {
           examId: examId.toHexString(),
           nameExam,
           examPending: true,
+          examAttemptId: examAttempt?._id.toHexString(),
         });
       } else {
         //PASS OR FAIL
         navigation.navigate('ResultScreen', {
           examId: examId.toHexString(),
-          examAttempt: true,
+          examAttemptId: examAttempt?._id.toHexString(),
           nameExam,
         });
       }

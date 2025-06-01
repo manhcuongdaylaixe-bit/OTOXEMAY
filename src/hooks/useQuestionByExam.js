@@ -14,11 +14,6 @@ export const useQuestionByExam = examId => {
   } catch (error) {
     return [];
   }
-  console.log('examId', examId)
-
-  const examSetTest = useQuery({
-    type: ExamSetQuestion,
-  });
 
   const examSetQuestionCollection = useQuery(
     {

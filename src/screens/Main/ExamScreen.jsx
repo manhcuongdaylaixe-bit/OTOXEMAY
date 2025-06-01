@@ -6,19 +6,19 @@ import ExamHeader from '@components/ExamHeader';
 import ExamNavigationBar from '@components/ExamNavigationBar';
 import ExamPager from '@components/ExamPager';
 import QuestionPopup from '@components/QuestionPopup';
-import { useGeneratedRandomQuestions } from '@hooks/useGeneratedRandomQuestions';
+import {useGeneratedRandomQuestions} from '@hooks/useGeneratedRandomQuestions';
 
 import QUESTION_MAP from '@data/questionMap';
-import { useQuestionByExam } from '@hooks/useQuestionByExam';
-import { UserAnswer } from '@myrealm/schema';
+import {useQuestionByExam} from '@hooks/useQuestionByExam';
+import {ExamAttempt, UserAnswer} from '@myrealm/schema';
 import {
   useFocusEffect,
   useNavigation,
   useRoute,
 } from '@react-navigation/native';
-import { useQuery, useRealm } from '@realm/react';
-import { COLORS, EXAM_STATUS, RANDOM_ID, TAB_NAME } from '@utils/constants';
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import {useQuery, useRealm} from '@realm/react';
+import {COLORS, EXAM_STATUS, RANDOM_ID, TAB_NAME} from '@utils/constants';
+import React, {useCallback, useMemo, useRef, useState} from 'react';
 import {
   BackHandler,
   FlatList,
@@ -31,13 +31,17 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import Realm from 'realm';
+import {useLicense} from '@hooks/useLicense';
 
-import { useLicense } from '@hooks/useLicense';
-
-import { saveExamResult, saveUserAnswerResult } from '@myservice/examService';
-import { useLicenseTypeQuery } from '@hooks/useLicenseTypeQuery';
+import {
+  deleteAllUserAnswerByExamId,
+  saveExamResult,
+  saveUserAnswerResult,
+} from '@myservice/examService';
+import {useLicenseTypeQuery} from '@hooks/useLicenseTypeQuery';
 
 const ExamScreen = () => {
   const realm = useRealm();
@@ -46,13 +50,18 @@ const ExamScreen = () => {
   const insets = useSafeAreaInsets();
   const pagerRef = useRef(null);
   const questionPageRef = useRef(null);
-  const [currentPage, setCurrentPage] = useState(0);
   const licenseValue = useLicense();
+
+  const [currentPage, setCurrentPage] = useState(0);
   const [answers, setAnswers] = useState({});
   const [bookmark, setBookmark] = useState({});
   const [showExitLeftModal, setShowExitLeftModal] = useState(false);
   const [showExitRightModal, setShowExitRightModal] = useState(false);
   const [showQuestionPopup, setShowQuestionPopup] = useState(false);
+
+  //REALM Query
+  const examAttemptCollection = useQuery({type: ExamAttempt});
+  const userStates = useQuery({type: UserAnswer});
 
   const route = useRoute();
   const params = route.params;
@@ -68,8 +77,10 @@ const ExamScreen = () => {
     examId === RANDOM_ID,
   );
   const questionsFromHook = useQuestionByExam(examId);
-  console.log('questionsFromHook', questionsFromHook)
   const {totalQuestions, passingScore, timeLimit} = useLicenseTypeQuery();
+
+  const timeLimitSeconds = timeLimit * 60;
+  const remainingSecondsRef = useRef(timeLimitSeconds);
 
   const questions = useMemo(() => {
     if (examId === RANDOM_ID) {
@@ -77,10 +88,6 @@ const ExamScreen = () => {
     }
     return questionsFromHook;
   }, [examId, questionsFromHook, randomQuestionsFromHook]);
-
-  // const totalQuestions = useMemo(() => {
-  //   return questions?.length || 0;
-  // }, [questions]);
 
   const handleAnswer = (questionId, answer) => {
     if (!questionId || !answer) return;
@@ -119,7 +126,6 @@ const ExamScreen = () => {
     }
   };
 
-  const userStates = useQuery({type: UserAnswer});
   const getQuestionStates = useCallback(
     questionId => {
       const questionStates = userStates.filtered(
@@ -259,11 +265,26 @@ const ExamScreen = () => {
     });
   };
 
-  const getUserAnswerData = async () => {
-    return [];
+  const genUserAnswerData = async examAttemptId => {
+    const result = [];
+    questions.forEach(q => {
+      const userAnswer = answers[q._id];
+      result.push({
+        _id: new Realm.BSON.ObjectId(),
+        userId: 'local',
+        questionId: new Realm.BSON.ObjectId(q._id),
+        examAttemptId: examAttemptId,
+        licenseCode: licenseValue,
+        selectedIndex: userAnswer,
+        isMarked: bookmark[q._id],
+        isWrong: userAnswer != q.answerIndex,
+        answeredAt: new Date(),
+      });
+    });
+    return result;
   };
 
-  const genExamResultData = async status => {
+  const genExamAttemptResult = async status => {
     let totalCorrect = 0;
     let totalWrong = 0;
     let totalUnanswered = 0;
@@ -297,15 +318,30 @@ const ExamScreen = () => {
           : EXAM_STATUS.FAIL;
     }
 
+    const exitsExamAttemptId = examAttemptCollection.filtered(
+      'examSetId == $0',
+      new Realm.BSON.ObjectId(examId),
+    );
+
+    const elapsedTime = timeLimitSeconds - remainingSecondsRef?.current;
+    const minutes = String(Math.floor(elapsedTime / 60)).padStart(2, '0');
+    const seconds = String(elapsedTime % 60).padStart(2, '0');
+    const timeComplete = `${minutes}:${seconds}`;
+    console.log('timeComplete', timeComplete);
+
     const result = {
+      _id: exitsExamAttemptId?.[0]
+        ? exitsExamAttemptId?.[0]?._id
+        : new Realm.BSON.ObjectId(),
+      examSetId: new Realm.BSON.ObjectId(examId),
       userId: 'local',
-      examSetId: examId,
       licenseCode: licenseValue,
       status,
       totalCorrect,
       totalWrong,
       totalUnanswered,
       isWrongRequirePoint,
+      timeComplete: timeComplete,
     };
 
     return result;
@@ -315,17 +351,23 @@ const ExamScreen = () => {
   const onPendingLeft = async () => {
     setShowExitLeftModal(false);
     try {
-      const userAnswerData = await getUserAnswerData();
+      const examAttemptResult = await genExamAttemptResult(EXAM_STATUS.PENDING);
+      await saveExamResult(realm, examAttemptResult);
+
+      const examAttemptId = examAttemptResult?._id;
+
+      await deleteAllUserAnswerByExamId(realm, examAttemptId);
+
+      const userAnswerData = await genUserAnswerData(examAttemptId);
       await saveUserAnswerResult(realm, userAnswerData);
-      const examResultData = await genExamResultData(EXAM_STATUS.PENDING);
-      await saveExamResult(realm, examResultData);
+
+      // -> thay màn hình bằng màn bộ đề thi
+      navigation.replace('Main', {
+        screen: TAB_NAME.EXAM,
+      });
     } catch (error) {
       console.error(error);
     }
-    // -> thay màn hình bằng màn bộ đề thi
-    navigation.replace('Main', {
-      screen: TAB_NAME.EXAM,
-    });
   };
 
   //Tiếp tục bài thi
@@ -339,25 +381,35 @@ const ExamScreen = () => {
     setShowExitRightModal(false);
     // -> lưu kết quả bài thi của user
     try {
-      const userAnswerData = await getUserAnswerData();
+      const examAttemptResult = await genExamAttemptResult();
+      await saveExamResult(realm, examAttemptResult);
+
+      const examAttemptId = examAttemptResult?._id;
+
+      await deleteAllUserAnswerByExamId(realm, examAttemptId);
+
+      const userAnswerData = await genUserAnswerData(examAttemptId);
       await saveUserAnswerResult(realm, userAnswerData);
-      const examResultData = await genExamResultData();
-      await saveExamResult(realm, examResultData);
+
+      // -> thay màn hình bằng màn kết quả
+      navigation.replace('ResultScreen', {
+        examId: examId,
+        examAttemptId: examAttemptId.toHexString(),
+        nameExam,
+      });
     } catch (error) {
       console.error(error);
     }
-    console.log('examId ExamScreen', examId)
-    // -> thay màn hình bằng màn kết quả
-    navigation.replace('ResultScreen',{
-      examId,
-      nameExam
-    });
   };
 
   const handleTimeUp = () => {
     console.log('⏰ Hết giờ!');
     onSubmitRight();
   };
+
+  const handleTimeUpdate = useCallback(remainingSeconds => {
+    remainingSecondsRef.current = remainingSeconds;
+  }, []);
 
   const handleShowQuestionPopup = () => {
     setShowQuestionPopup(!showQuestionPopup);
@@ -411,6 +463,7 @@ const ExamScreen = () => {
           <CountdownTimer
             durationInMinutes={timeLimit}
             onTimeUp={handleTimeUp}
+            onTimeUpdate={handleTimeUpdate}
           />
         }
         rightText="NỘP BÀI"

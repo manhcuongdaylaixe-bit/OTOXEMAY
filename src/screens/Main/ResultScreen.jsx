@@ -1,5 +1,6 @@
 import {useLicense} from '@hooks/useLicense';
-import {ExamAttempt, LicenseType} from '@myrealm/schema';
+import useQuestionWithUserAnswer from '@hooks/useQuestionWithUserAnswer';
+import {ExamAttempt, LicenseType, Question, UserAnswer} from '@myrealm/schema';
 import {useNavigation, useRoute} from '@react-navigation/native';
 import {useQuery} from '@realm/react';
 import {
@@ -7,6 +8,7 @@ import {
   COLORS_EXAM,
   EXAM_STATUS,
   EXAM_STATUS_MAP,
+  STATUS_FILTER,
   TAB_NAME,
 } from '@utils/constants';
 import React, {useMemo, useState} from 'react';
@@ -29,12 +31,15 @@ const QuestionItem = ({question}) => {
   let iconName = 'help-circle-outline';
   let iconColor = '#FFA500';
 
-  if (question.status === 'correct') {
+  if (!question.isWrong) {
     iconName = 'check-circle';
     iconColor = '#4CAF50';
-  } else if (question.status === 'incorrect') {
+  } else if (question.isWrong && question.selectedIndex) {
     iconName = 'close-circle';
     iconColor = '#F44336';
+  } else if (!question.selectedIndex) {
+    iconName = 'alert-circle';
+    iconColor = '#FFC107';
   }
 
   return (
@@ -46,7 +51,7 @@ const QuestionItem = ({question}) => {
         style={styles.questionIcon}
       />
       <View style={styles.questionTextContainer}>
-        <Text style={styles.questionTitle}>{question.title}</Text>
+        <Text style={styles.questionTitle}>{question.content}</Text>
         <Text style={styles.questionDetail}>{question.detail}</Text>
       </View>
     </View>
@@ -59,25 +64,45 @@ const ResultScreen = () => {
   const navigation = useNavigation();
   const params = route.params;
   const examId = params?.examId || '';
+  const examAttemptId = params?.examAttemptId || '';
   const nameExam = params?.nameExam || '';
+  const [activeFilter, setActiveFilter] = useState(STATUS_FILTER.ALL);
 
   const examAttemptCollection = useQuery(
     {
       type: ExamAttempt,
       query: collection =>
-        collection.filtered('_id == $0', new Realm.BSON.ObjectId(examId)),
+        collection.filtered(
+          '_id == $0',
+          new Realm.BSON.ObjectId(examAttemptId),
+        ),
     },
-    [examId],
+    [examId, examAttemptId],
   );
   const licenseCollection = useQuery(
     {
       type: LicenseType,
       query: collection => collection.filtered('code == $0', licenseValue),
     },
-    [examId],
+    [examId, examAttemptId],
   );
 
-  const questions = [];
+  //GET Question
+  const questions = useQuestionWithUserAnswer(examId, examAttemptId);
+
+  const questionFilter = useMemo(() => {
+    if (activeFilter === STATUS_FILTER.ALL) return questions;
+    if (activeFilter === STATUS_FILTER.CORRECT) {
+      return questions.filter(item => !item.isWrong);
+    }
+    if (activeFilter === STATUS_FILTER.WRONG) {
+      return questions.filter(item => item.isWrong && item.selectedIndex);
+    }
+    if (activeFilter === STATUS_FILTER.UNANSWER) {
+      return questions.filter(item => !item.selectedIndex);
+    }
+  }, [activeFilter]);
+
   const examAttempt = useMemo(() => {
     return examAttemptCollection?.[0]?.toJSON() || {};
   }, [examId, examAttemptCollection]);
@@ -85,36 +110,33 @@ const ResultScreen = () => {
   const licenseData = useMemo(() => {
     return licenseCollection?.[0]?.toJSON() || {};
   }, [examId, licenseCollection]);
-  console.log('licenseData', licenseData);
-
-  const [activeFilter, setActiveFilter] = useState('all'); // 'all', 'correct', 'incorrect', 'warning'
 
   const TAB = useMemo(() => {
     return [
-      {id: 1, name: 'all'},
+      {id: 1, name: STATUS_FILTER.ALL},
       {
         id: 2,
-        name: 'correct',
-        number: 0,
+        name: STATUS_FILTER.CORRECT,
+        number: examAttempt?.totalCorrect,
         icon: 'check-circle',
         color: '#4CAF50',
       },
       {
         id: 3,
-        name: 'incorrect',
-        number: 0,
+        name: STATUS_FILTER.WRONG,
+        number: examAttempt?.totalWrong,
         icon: 'close-circle',
         color: '#F44336',
       },
       {
         id: 4,
-        name: 'warning',
-        number: 0,
+        name: STATUS_FILTER.UNANSWER,
+        number: examAttempt?.totalUnanswered,
         icon: 'alert-circle',
         color: '#FFC107',
       },
     ];
-  }, []);
+  }, [examAttempt]);
 
   const totalAnwser = useMemo(() => {
     return (examAttempt?.totalCorrect || 0) + (examAttempt?.totalWrong || 0);
@@ -125,7 +147,6 @@ const ResultScreen = () => {
   }, [examAttempt]);
 
   const handleRetryExam = () => {
-    console.log('examId ResultScreen', examId);
     navigation.replace('PracticeTestScreen', {
       examId,
       nameExam,
@@ -153,10 +174,13 @@ const ResultScreen = () => {
           ]}>
           {EXAM_STATUS_MAP[examStatus]}
         </Text>
+        {examAttempt?.isWrongRequirePoint && <Text>Sai câu điểm liệt</Text>}
         <View style={styles.statsContainer}>
           <View style={{flexDirection: 'row', alignItems: 'center'}}>
             <Icon name="clock-outline" size={20} color="#555" />
-            <Text style={styles.timerText}>29:38</Text>
+            <Text style={styles.timerText}>
+              {examAttempt?.timeComplete || '00:00'}
+            </Text>
           </View>
           <Text
             style={[
@@ -180,12 +204,12 @@ const ResultScreen = () => {
               key={item.id}
               style={[
                 styles.tabButtonBase,
-                item.name === 'all' && styles.allTabSpecific, // Kiểu riêng cho tab "Tất cả"
-                item.name != 'all' && styles.iconTabSpecific,
+                item.name === STATUS_FILTER.ALL && styles.allTabSpecific, // Kiểu riêng cho tab "Tất cả"
+                item.name != STATUS_FILTER.ALL && styles.iconTabSpecific,
                 activeFilter === item.name && styles.activeAllTabButton,
               ]}
               onPress={() => setActiveFilter(item.name)}>
-              {item.name != 'all' && (
+              {item.name != STATUS_FILTER.ALL && (
                 <Icon
                   name={item?.icon || 'check-circle'}
                   size={18}
@@ -200,7 +224,7 @@ const ResultScreen = () => {
                     ? styles.activeAllTabText
                     : styles.inactiveAllTabText,
                 ]}>
-                {item.name === 'all' ? 'Tất cả' : item.number}
+                {item.name === STATUS_FILTER.ALL ? 'Tất cả' : item.number}
               </Text>
             </TouchableOpacity>
           );
@@ -208,9 +232,9 @@ const ResultScreen = () => {
       </View>
 
       <FlatList
-        data={questions}
-        renderItem={({item}) => <QuestionItem key={item.id} question={item} />}
-        keyExtractor={item => item.id.toString()}
+        data={questionFilter}
+        renderItem={({item}) => <QuestionItem key={item._id} question={item} />}
+        keyExtractor={item => item._id.toString()}
         contentContainerStyle={{paddingHorizontal: 15}}
       />
 

@@ -8,15 +8,7 @@ export async function saveUserAnswerResult(realm, dataBatch = []) {
   try {
     realm.write(() => {
       dataBatch.forEach(answer => {
-        realm.create(
-          'UserAnswer',
-          {
-            _id: new ObjectId(),
-            userId: 'local',
-            ...answer,
-          },
-          Realm.UpdateMode.Modified,
-        );
+        realm.create('UserAnswer', answer, Realm.UpdateMode.Modified);
       });
     });
     console.log('Kết quả thi đã được lưu.');
@@ -29,14 +21,9 @@ export async function saveUserAnswerResult(realm, dataBatch = []) {
 // Hàm để lưu kết quả thi
 export async function saveExamResult(realm, result = {}) {
   if (!Object.keys(result).length) return;
-  const data = {
-    _id: new ObjectId(),
-    ...result,
-    examSetId: new ObjectId(result.examSetId),
-  };
   try {
     realm.write(() => {
-      realm.create('ExamAttempt', data, Realm.UpdateMode.Modified);
+      realm.create('ExamAttempt', result, Realm.UpdateMode.Modified);
     });
     console.log('Kết quả thi đã được lưu.');
   } catch (error) {
@@ -74,17 +61,33 @@ export async function saveStudyBookmark(realm, studyResult = {}) {
   }
 }
 
+// Hàm để xóa kết quả thi của từng bài thi
+export async function deleteAllUserAnswerByExamId(realm, examAttemptId) {
+  if (!examAttemptId) return;
+  try {
+    realm.write(() => {
+      const resultsToDelete1 = realm
+        .objects('UserAnswer')
+        .filtered('examAttemptId == $0', new ObjectId(examAttemptId));
+      realm.delete(resultsToDelete1);
+    });
+    console.log('Tất cả kết quả thi đã bị xóa.');
+  } catch (error) {
+    console.error('Lỗi khi xóa tất cả kết quả thi:', error);
+    throw error;
+  }
+}
+
 // Hàm để xóa tất cả kết quả thi
-export async function deleteAllExamResults(realm) {
+export async function deleteAllData(realm) {
   try {
     realm.write(() => {
       const resultsToDelete1 = realm.objects('UserAnswer');
-      // .filtered(
-      //   'userId == $0 AND examId == $1',
-      //   userIdToDelete,
-      //   examIdToDelete,
-      // );
+      const resultsToDelete2 = realm.objects('UserQuestionState');
+      const resultsToDelete3 = realm.objects('ExamAttempt');
       realm.delete(resultsToDelete1);
+      realm.delete(resultsToDelete2);
+      realm.delete(resultsToDelete3);
     });
     console.log('Tất cả kết quả thi đã bị xóa.');
   } catch (error) {

@@ -1,5 +1,5 @@
-import { COLORS } from '@utils/constants';
-import React, { useState } from 'react';
+import {COLORS} from '@utils/constants';
+import React, {useState} from 'react';
 import {
   Image,
   ScrollView,
@@ -10,21 +10,43 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import {SafeAreaView} from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
 
-import { licenseMapName } from '@data/Onboading';
+import {licenseMapName} from '@data/Onboading';
 
-import { useNavigation } from '@react-navigation/native';
-import { useLicense } from '@hooks/useLicense';
+import {useNavigation} from '@react-navigation/native';
+import {useLicense} from '@hooks/useLicense';
+import {deleteAllData} from '@myservice/examService';
+import {useRealm} from '@realm/react';
+import DeleteAllDataModal from '@components/DeleteAllDataModal';
 
 export default function SettingsScreen() {
-  const [backgroundPlay, setBackgroundPlay] = useState(true);
+  const realm = useRealm();
   const navigation = useNavigation();
   const licenseValue = useLicense();
 
+  const [backgroundPlay, setBackgroundPlay] = useState(true);
+  const [showDeleteAllData, setShowDeleteAllData] = useState(false);
+
+  const handleDeleteAllData = async () => {
+    try {
+      await deleteAllData(realm);
+      setShowDeleteAllData(false);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
   return (
     <SafeAreaView style={styles.container}>
+      {showDeleteAllData && (
+        <DeleteAllDataModal
+          visible={showDeleteAllData}
+          onCancel={() => setShowDeleteAllData(false)}
+          onSubmit={handleDeleteAllData}
+        />
+      )}
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.lightGray} />
       <ScrollView style={styles.container}>
         <View style={styles.header}>
@@ -53,7 +75,11 @@ export default function SettingsScreen() {
               });
             }}
           />
-          <SettingItem label="Xóa dữ liệu học" icon="trash-outline" />
+          <SettingItem
+            label="Xóa dữ liệu"
+            icon="trash-outline"
+            handlePress={() => setShowDeleteAllData(true)}
+          />
         </View>
 
         {/* Preferences Section */}
@@ -72,7 +98,7 @@ export default function SettingsScreen() {
             label="Cộng đồng học lái xe trên facebook"
             icon="people-outline"
           />
-          <SettingItem label="Đăng xuất" icon="log-out-outline" />
+          {/* <SettingItem label="Đăng xuất" icon="log-out-outline" /> */}
         </View>
       </ScrollView>
     </SafeAreaView>

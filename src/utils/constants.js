@@ -45,3 +45,10 @@ export const EXAM_STATUS_MAP = {
   pass: 'ĐỖ',
   fail: 'TRƯỢT',
 };
+
+export const STATUS_FILTER = {
+  ALL: 'all',
+  CORRECT: 'correct',
+  WRONG: 'wrong',
+  UNANSWER: 'unanswer',
+};

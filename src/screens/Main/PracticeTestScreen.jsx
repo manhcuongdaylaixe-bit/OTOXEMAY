@@ -14,14 +14,14 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 const PracticeTestScreen = () => {
   const navigation = useNavigation();
   const route = useRoute();
-  const {examId, nameExam, examPending} = route.params;
+  const {examId, nameExam, examPending, examAttemptId} = route.params;
 
   const handleTest = () => {
-    console.log('examId PracticeTestScreen', examId)
-    navigation.navigate('ExamScreen', {
+    navigation.replace('ExamScreen', {
       examId,
       nameExam,
       examPending,
+      examAttemptId,
     });
   };
 

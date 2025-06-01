@@ -1,7 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {AppState, Text, View} from 'react-native';
 
-const CountdownTimer = ({durationInMinutes = 5, onTimeUp}) => {
+const CountdownTimer = ({durationInMinutes = 5, onTimeUp, onTimeUpdate}) => {
   const durationInSeconds = durationInMinutes * 60;
 
   const [remainingTime, setRemainingTime] = useState(durationInSeconds);
@@ -38,14 +38,15 @@ const CountdownTimer = ({durationInMinutes = 5, onTimeUp}) => {
     };
   }, []);
 
+  const minutes = String(Math.floor(remainingTime / 60)).padStart(2, '0');
+  const seconds = String(remainingTime % 60).padStart(2, '0');
+
   useEffect(() => {
     if (remainingTime === 0) {
       onTimeUp?.();
     }
+    onTimeUpdate?.(remainingTime);
   }, [remainingTime]);
-
-  const minutes = String(Math.floor(remainingTime / 60)).padStart(2, '0');
-  const seconds = String(remainingTime % 60).padStart(2, '0');
 
   return (
     <View>
