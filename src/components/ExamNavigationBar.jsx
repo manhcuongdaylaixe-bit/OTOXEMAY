@@ -16,44 +16,48 @@ const ExamNavigationBar = ({
   const disabledNextPage = currentPage === (totalQuestions || 1) - 1;
 
   return (
-    <View
-      style={[
-        styles.navButtons,
-        {paddingBottom: insets.bottom, paddingTop: 10},
-      ]}>
-      <TouchableWithoutFeedback
-        disabled={disabledPrevPage}
-        onPress={() => onGoToPage(currentPage - 1)}
-        hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
-        <Ionicons
-          name={
-            disabledPrevPage ? 'arrow-back-circle-outline' : 'arrow-back-circle'
-          }
-          size={38}
-          color="#fff"
-        />
-      </TouchableWithoutFeedback>
+    <View style={styles.navButtons}>
+      <View
+        style={[
+          styles.navMain,
+          {marginBottom: insets.bottom, paddingVertical: 10},
+        ]}>
+        <TouchableWithoutFeedback
+          disabled={disabledPrevPage}
+          onPress={() => onGoToPage(currentPage - 1)}
+          hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
+          <Ionicons
+            name={
+              disabledPrevPage
+                ? 'arrow-back-circle-outline'
+                : 'arrow-back-circle'
+            }
+            size={38}
+            color="#fff"
+          />
+        </TouchableWithoutFeedback>
 
-      <TouchableWithoutFeedback
-        onPress={onShowQuestionPopup}
-        hitSlop={{top: 20, bottom: 20, left: 20, right: 20}}>
-        <Text style={styles.centerText}>Danh sách câu hỏi</Text>
-      </TouchableWithoutFeedback>
+        <TouchableWithoutFeedback
+          onPress={onShowQuestionPopup}
+          hitSlop={{top: 20, bottom: 20, left: 20, right: 20}}>
+          <Text style={styles.centerText}>Danh sách câu hỏi</Text>
+        </TouchableWithoutFeedback>
 
-      <TouchableWithoutFeedback
-        disabled={disabledNextPage}
-        onPress={() => onGoToPage(currentPage + 1)}
-        hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
-        <Ionicons
-          name={
-            disabledNextPage
-              ? 'arrow-forward-circle-outline'
-              : 'arrow-forward-circle'
-          }
-          size={38}
-          color="#fff"
-        />
-      </TouchableWithoutFeedback>
+        <TouchableWithoutFeedback
+          disabled={disabledNextPage}
+          onPress={() => onGoToPage(currentPage + 1)}
+          hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
+          <Ionicons
+            name={
+              disabledNextPage
+                ? 'arrow-forward-circle-outline'
+                : 'arrow-forward-circle'
+            }
+            size={38}
+            color="#fff"
+          />
+        </TouchableWithoutFeedback>
+      </View>
     </View>
   );
 };
@@ -64,10 +68,12 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
+    backgroundColor: COLORS.mainTabExamRed,
+  },
+  navMain: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingHorizontal: 30,
-    backgroundColor: COLORS.mainTabExamRed,
     alignItems: 'center',
   },
   centerText: {

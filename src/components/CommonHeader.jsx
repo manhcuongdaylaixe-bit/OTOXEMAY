@@ -13,77 +13,108 @@ import {useNavigation} from '@react-navigation/native';
 
 const CommonHeader = ({
   hideLeft = false,
-  centerContent = null, // có thể là chuỗi hoặc component
+  onLeftPress,
+  centerContent = null,
   rightText = '',
+  onRightPress,
 }) => {
-  const insert = useSafeAreaInsets();
+  const insets = useSafeAreaInsets();
   const navigation = useNavigation();
-  const paddingTop = insert.top + 5;
+  const paddingTop = insets.top;
+
+  const handleLeftPress = () => {
+    if (onLeftPress) {
+      onLeftPress();
+    } else if (navigation.canGoBack()) {
+      navigation.goBack();
+    }
+  };
+
   return (
-    <View style={[styles.header, {paddingTop}]}>
-      <StatusBar barStyle="dark-content" backgroundColor={COLORS.lightGray} />
-      <View style={styles.leftContainer}>
-        {!hideLeft && (
-          <TouchableOpacity
-            onPress={() => navigation.goBack()}
-            hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
-            <Ionicons
-              name="chevron-back-outline"
-              size={22}
-              color={COLORS.mainTabExamRed}
-            />
-          </TouchableOpacity>
-        )}
-      </View>
+    <View style={[styles.headerContainer, {paddingTop}]}>
+      <StatusBar
+        barStyle="dark-content"
+        backgroundColor={'rgba(245, 245, 245, 0.5)'}
+        translucent
+      />
+      <View style={styles.headerContent}>
+        <View style={styles.leftSection}>
+          {!hideLeft && (
+            <TouchableOpacity
+              onPress={handleLeftPress}
+              hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
+              <Ionicons
+                name="chevron-back-outline"
+                size={24}
+                color={COLORS.mainTabExamRed}
+              />
+            </TouchableOpacity>
+          )}
+        </View>
 
-      <View
-        style={{
-          position: 'absolute',
-          top: paddingTop,
-          right: 0,
-          left: 0,
-          alignItems: 'center',
-        }}>
-        <Text style={styles.centerText}>{centerContent}</Text>
-      </View>
+        <View style={styles.centerSection}>
+          {typeof centerContent === 'string' ? (
+            <Text style={styles.centerText} numberOfLines={1}>
+              {centerContent}
+            </Text>
+          ) : (
+            centerContent
+          )}
+        </View>
 
-      <View style={styles.rightContainer}>
-        <Text style={styles.sideText}>{rightText}</Text>
+        <View style={styles.rightSection}>
+          {rightText ? (
+            <TouchableOpacity onPress={onRightPress} disabled={!onRightPress} hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
+              <Text style={styles.rightText}>{rightText}</Text>
+            </TouchableOpacity>
+          ) : (
+            <View />
+          )}
+        </View>
       </View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  header: {
-    paddingHorizontal: 16,
-    paddingVertical: 20,
-    backgroundColor: 'rgba(245, 245, 245, 0.5)',
-    flexDirection: 'row',
-    alignItems: 'center',
+  headerContainer: {
+    backgroundColor: COLORS.lightGray,
     borderBottomColor: COLORS.mainTabExamRedBorderColor,
     borderBottomWidth: 0.2,
-    position: 'relative',
   },
-  sideText: {
-    fontSize: 16,
-    color: '#007aff',
+  headerContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    height: 56,
   },
-  leftContainer: {
-    // width: 30,
+  leftSection: {
+    width: 60,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingLeft: 8,
   },
-
-  centerContainer: {
-    position: 'absolute',
+  centerSection: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 5,
+  },
+  rightSection: {
+    width: 60,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingRight: 8,
   },
   centerText: {
     fontSize: 18,
-    fontWeight: 500,
+    fontWeight: '500',
     color: COLORS.mainTabExamRed,
+    textAlign: 'center',
   },
-  rightContainer: {
-    // width: 30,
-    alignItems: 'center',
+  rightText: {
+    fontSize: 16,
+    color: COLORS.mainTabExamRed,
+    fontWeight: '500',
   },
 });
 
