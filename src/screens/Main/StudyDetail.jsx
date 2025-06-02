@@ -5,11 +5,13 @@ import ExamPager from '@components/ExamPager';
 import QuestionPopup from '@components/QuestionPopup';
 import QUESTION_MAP from '@data/questionMap';
 
-import { useQuestionQuery } from '@hooks/useQuestionQuery';
-import { useRoute } from '@react-navigation/native';
-import { useQuery, useRealm } from '@realm/react';
-import { COLORS } from '@utils/constants';
-import React, { useCallback, useRef, useState } from 'react';
+import {useLicense} from '@hooks/useLicense';
+import {useQuestionQuery} from '@hooks/useQuestionQuery';
+import {useRoute} from '@react-navigation/native';
+import {useQuery, useRealm} from '@realm/react';
+import {COLORS} from '@utils/constants';
+import ToastService from '@utils/helper';
+import React, {useCallback, useRef, useState} from 'react';
 import {
   Dimensions,
   Image,
@@ -19,12 +21,11 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import Realm from 'realm';
-import { UserQuestionState } from '../../realm/schema';
-import { saveStudyResult } from '../../services/examService';
-import { useLicense } from '@hooks/useLicense';
+import {UserQuestionState} from '../../realm/schema';
+import {saveStudyResult} from '../../services/examService';
 
 const {ObjectId} = Realm.BSON;
 const {width: screenWidth} = Dimensions.get('window');
@@ -93,6 +94,7 @@ const StudyDetail = () => {
       await saveStudyResult(realm, data);
     } catch (error) {
       console.error('Failed to save answer:', error);
+      ToastService.showError('Lưu dữ liệu học thất bại!');
     }
   };
 
@@ -126,6 +128,7 @@ const StudyDetail = () => {
       }
     } catch (error) {
       console.error('Error saving bookmark:', error);
+      ToastService.showError('Đánh dấu câu hỏi thất bại!');
     }
   };
 

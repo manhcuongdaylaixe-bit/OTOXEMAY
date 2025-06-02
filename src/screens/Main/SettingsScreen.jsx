@@ -15,11 +15,12 @@ import Icon from 'react-native-vector-icons/Ionicons';
 
 import {licenseMapName} from '@data/Onboading';
 
-import {useNavigation} from '@react-navigation/native';
+import DeleteAllDataModal from '@components/DeleteAllDataModal';
 import {useLicense} from '@hooks/useLicense';
 import {deleteAllData} from '@myservice/examService';
+import {useNavigation} from '@react-navigation/native';
 import {useRealm} from '@realm/react';
-import DeleteAllDataModal from '@components/DeleteAllDataModal';
+import ToastService from '@utils/helper';
 
 export default function SettingsScreen() {
   const realm = useRealm();
@@ -33,8 +34,11 @@ export default function SettingsScreen() {
     try {
       await deleteAllData(realm);
       setShowDeleteAllData(false);
+      ToastService.showSuccess('Xóa dữ liệu thành công!');
     } catch (error) {
       console.error(error);
+      setShowDeleteAllData(false);
+      ToastService.showError('Xóa dữ liệu thất bại!');
     }
   };
 

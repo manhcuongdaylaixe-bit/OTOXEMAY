@@ -52,3 +52,9 @@ export const STATUS_FILTER = {
   WRONG: 'wrong',
   UNANSWER: 'unanswer',
 };
+
+export const TOAST_STATUS = {
+  SUCCESS: 'success',
+  ERROR: 'error',
+  INFO: 'info',
+};

@@ -6,19 +6,25 @@ import ExamHeader from '@components/ExamHeader';
 import ExamNavigationBar from '@components/ExamNavigationBar';
 import ExamPager from '@components/ExamPager';
 import QuestionPopup from '@components/QuestionPopup';
-import {useGeneratedRandomQuestions} from '@hooks/useGeneratedRandomQuestions';
+import { useGeneratedRandomQuestions } from '@hooks/useGeneratedRandomQuestions';
 
 import QUESTION_MAP from '@data/questionMap';
-import {useQuestionByExam} from '@hooks/useQuestionByExam';
-import {ExamAttempt, UserAnswer} from '@myrealm/schema';
+import { useLicense } from '@hooks/useLicense';
+import { useQuestionByExam } from '@hooks/useQuestionByExam';
+import { ExamAttempt, UserAnswer } from '@myrealm/schema';
 import {
   useFocusEffect,
   useNavigation,
   useRoute,
 } from '@react-navigation/native';
-import {useQuery, useRealm} from '@realm/react';
-import {COLORS, EXAM_STATUS, RANDOM_ID, TAB_NAME} from '@utils/constants';
-import React, {useCallback, useMemo, useRef, useState} from 'react';
+import { useQuery, useRealm } from '@realm/react';
+import {
+  COLORS,
+  EXAM_STATUS,
+  RANDOM_ID,
+  TAB_NAME
+} from '@utils/constants';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
   BackHandler,
   FlatList,
@@ -31,17 +37,17 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import Realm from 'realm';
-import {useLicense} from '@hooks/useLicense';
 
+import { useLicenseTypeQuery } from '@hooks/useLicenseTypeQuery';
 import {
   deleteAllUserAnswerByExamId,
   saveExamResult,
   saveUserAnswerResult,
 } from '@myservice/examService';
-import {useLicenseTypeQuery} from '@hooks/useLicenseTypeQuery';
+import ToastService from '@utils/helper';
 
 const ExamScreen = () => {
   const realm = useRealm();
@@ -327,7 +333,6 @@ const ExamScreen = () => {
     const minutes = String(Math.floor(elapsedTime / 60)).padStart(2, '0');
     const seconds = String(elapsedTime % 60).padStart(2, '0');
     const timeComplete = `${minutes}:${seconds}`;
-    console.log('timeComplete', timeComplete);
 
     const result = {
       _id: exitsExamAttemptId?.[0]
@@ -367,6 +372,7 @@ const ExamScreen = () => {
       });
     } catch (error) {
       console.error(error);
+      ToastService.showError('Tạm dừng bài thi thất bại!');
     }
   };
 
@@ -399,6 +405,7 @@ const ExamScreen = () => {
       });
     } catch (error) {
       console.error(error);
+      ToastService.showError('Hoàn thành bài thi thất bại!');
     }
   };
 

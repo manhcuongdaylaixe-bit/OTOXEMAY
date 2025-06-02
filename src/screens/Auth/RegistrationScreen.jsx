@@ -1,24 +1,24 @@
+import {zodResolver} from '@hookform/resolvers/zod';
 import React, {useMemo, useState} from 'react';
+import {Controller, useForm} from 'react-hook-form';
 import {
-  View,
+  Alert,
+  KeyboardAvoidingView, // Thêm KeyboardAvoidingView
+  Platform,
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
-  StyleSheet,
-  SafeAreaView,
-  ScrollView,
-  Alert,
-  KeyboardAvoidingView, // Thêm KeyboardAvoidingView
-  Platform, // Thêm Platform
-  Image, // Thêm Image (mặc dù không dùng ở đây nhưng để giống import)
+  View,
 } from 'react-native';
-import {useForm, Controller} from 'react-hook-form';
 import {z} from 'zod';
-import {zodResolver} from '@hookform/resolvers/zod';
 
-import {COLORS} from '../../utils/constants';
-import {signUpWithEmailPassword} from '../../services/authService';
+import ToastService from '@utils/helper';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import {signUpWithEmailPassword} from '../../services/authService';
+import {COLORS} from '../../utils/constants';
 const placeholderTextColor = 'rgba(8, 41, 98, 0.50)';
 // -------------------------------------------
 
@@ -85,8 +85,8 @@ const RegistrationScreen = ({navigation}) => {
       Alert.alert('Đăng ký thành công!', JSON.stringify(data));
       navigation.replace('Auth', {screen: 'Login'});
     } catch (error) {
-      // Alert.alert(error);
       console.error(error);
+      ToastService.showError('Đăng ký thất bại!');
     } finally {
       setIsLoading(false);
     }

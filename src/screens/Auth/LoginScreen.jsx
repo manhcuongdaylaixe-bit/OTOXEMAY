@@ -1,4 +1,4 @@
-import React, {useEffect, useMemo, useState} from 'react';
+import React, {useMemo, useState} from 'react';
 import {
   Alert,
   KeyboardAvoidingView,
@@ -22,6 +22,7 @@ import {
 } from '../../services/authService';
 import {COLORS, TAB_NAME} from '../../utils/constants';
 
+import ToastService from '@utils/helper';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 const placeholderTextColor = 'rgba(8, 41, 98, 0.50)';
 
@@ -98,7 +99,7 @@ const LoginScreen = ({navigation, route}) => {
       Alert.alert('Thông báo', `Đăng nhập với Email: ${data.email}`);
     } catch (error) {
       console.error('error', error);
-      // Alert.alert(error);
+      ToastService.showError('Đăng nhập thất bại!');
     } finally {
       setIsLoading(false);
     }
