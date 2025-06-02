@@ -15,6 +15,7 @@ const PracticeTestScreen = () => {
   const navigation = useNavigation();
   const route = useRoute();
   const {examId, nameExam, examPending, examAttemptId} = route.params;
+  console.log('examId', examId)
 
   const handleTest = () => {
     navigation.replace('ExamScreen', {

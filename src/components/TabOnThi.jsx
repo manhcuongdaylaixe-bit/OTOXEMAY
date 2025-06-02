@@ -42,8 +42,10 @@ const TabOnThi = () => {
       case TYPE.MEO:
         break;
       case TYPE.WRONG:
+        navigation.navigate('WrongScreen');
         break;
       case TYPE.BOOKMARK:
+        navigation.navigate('BookmarkScreen');
         break;
       default:
         break;

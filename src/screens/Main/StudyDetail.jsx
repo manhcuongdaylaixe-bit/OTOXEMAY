@@ -48,7 +48,7 @@ const StudyDetail = () => {
 
   const goToPage = page => {
     if (pagerRef.current && page >= 0 && page < questions.length) {
-      pagerRef.current?.scrollToIndex({index: page, animated: true});
+      pagerRef.current?.scrollToIndex({index: page, animated: false});
     }
   };
   const getQuestionStates = useCallback(
@@ -126,6 +126,7 @@ const StudyDetail = () => {
         };
         await saveStudyResult(realm, dataToUpdate);
       }
+      ToastService.showSuccess('Đã đánh dấu câu hỏi!');
     } catch (error) {
       console.error('Error saving bookmark:', error);
       ToastService.showError('Đánh dấu câu hỏi thất bại!');

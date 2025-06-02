@@ -6,25 +6,20 @@ import ExamHeader from '@components/ExamHeader';
 import ExamNavigationBar from '@components/ExamNavigationBar';
 import ExamPager from '@components/ExamPager';
 import QuestionPopup from '@components/QuestionPopup';
-import { useGeneratedRandomQuestions } from '@hooks/useGeneratedRandomQuestions';
+import {useGeneratedRandomQuestions} from '@hooks/useGeneratedRandomQuestions';
 
 import QUESTION_MAP from '@data/questionMap';
-import { useLicense } from '@hooks/useLicense';
-import { useQuestionByExam } from '@hooks/useQuestionByExam';
-import { ExamAttempt, UserAnswer } from '@myrealm/schema';
+import {useLicense} from '@hooks/useLicense';
+import {useQuestionByExam} from '@hooks/useQuestionByExam';
+import {ExamAttempt, UserAnswer} from '@myrealm/schema';
 import {
   useFocusEffect,
   useNavigation,
   useRoute,
 } from '@react-navigation/native';
-import { useQuery, useRealm } from '@realm/react';
-import {
-  COLORS,
-  EXAM_STATUS,
-  RANDOM_ID,
-  TAB_NAME
-} from '@utils/constants';
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import {useQuery, useRealm} from '@realm/react';
+import {COLORS, EXAM_STATUS, RANDOM_ID, TAB_NAME} from '@utils/constants';
+import React, {useCallback, useMemo, useRef, useState} from 'react';
 import {
   BackHandler,
   FlatList,
@@ -37,11 +32,11 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import Realm from 'realm';
 
-import { useLicenseTypeQuery } from '@hooks/useLicenseTypeQuery';
+import {useLicenseTypeQuery} from '@hooks/useLicenseTypeQuery';
 import {
   deleteAllUserAnswerByExamId,
   saveExamResult,
@@ -78,10 +73,12 @@ const ExamScreen = () => {
     return;
   }
 
+  const isRamdomExam = useMemo(() => {
+    return examId === RANDOM_ID;
+  }, [examId]);
+
   //HOOK
-  const randomQuestionsFromHook = useGeneratedRandomQuestions(
-    examId === RANDOM_ID,
-  );
+  const randomQuestionsFromHook = useGeneratedRandomQuestions(isRamdomExam);
   const questionsFromHook = useQuestionByExam(examId);
   const {totalQuestions, passingScore, timeLimit} = useLicenseTypeQuery();
 
@@ -89,8 +86,8 @@ const ExamScreen = () => {
   const remainingSecondsRef = useRef(timeLimitSeconds);
 
   const questions = useMemo(() => {
-    if (examId === RANDOM_ID) {
-      return randomQuestionsFromHook;
+    if (isRamdomExam) {
+      return randomQuestionsFromHook.questions;
     }
     return questionsFromHook;
   }, [examId, questionsFromHook, randomQuestionsFromHook]);
@@ -347,6 +344,7 @@ const ExamScreen = () => {
       totalUnanswered,
       isWrongRequirePoint,
       timeComplete: timeComplete,
+      questionPendingIndex: currentPage
     };
 
     return result;
@@ -442,6 +440,7 @@ const ExamScreen = () => {
           getQuestionStates={getQuestionStates}
         />
       )}
+      
 
       {/* Modal khi thoát bên trái */}
       {showExitLeftModal && (
@@ -450,6 +449,7 @@ const ExamScreen = () => {
           onCancel={onCancelLeft}
           onPending={onPendingLeft}
           onResume={onResume}
+          isRamdomExam={isRamdomExam}
         />
       )}
 

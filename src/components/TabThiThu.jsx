@@ -5,6 +5,7 @@ import {ExamAttempt} from '@myrealm/schema';
 import {useNavigation} from '@react-navigation/native';
 import {useQuery} from '@realm/react';
 import {COLORS, COLORS_EXAM, EXAM_STATUS, RANDOM_ID} from '@utils/constants';
+import ToastService from '@utils/helper';
 import React from 'react';
 import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
@@ -24,40 +25,47 @@ const TabThiThu = () => {
   const examSet = [randomExamWithLabel, ...examsFromDb];
 
   const handleExam = (examId, nameExam) => {
-    const hasExamAttempt = examAttemptCollection.filtered(
-      'examSetId == $0',
-      new Realm.BSON.ObjectId(examId),
-    );
-    const examAttempt = hasExamAttempt?.[0] || null;
-    console.log('examAttempt TabThiThu', examAttempt);
-    if (examAttempt) {
-      // Đã làm bài thi
-      if (examAttempt?.status === EXAM_STATUS.PENDING) {
-        console.log(
-          'examAttempt?._id.toHexString()',
-          examAttempt?._id.toHexString(),
-        );
-        //PENDING
+    try {
+      if (examId === RANDOM_ID) {
+        navigation.navigate('PracticeTestScreen', {
+          examId,
+          nameExam,
+        });
+        return;
+      }
+      const hasExamAttempt = examAttemptCollection.filtered(
+        'examSetId == $0',
+        new Realm.BSON.ObjectId(examId),
+      );
+      const examAttempt = hasExamAttempt?.[0] || null;
+      if (examAttempt) {
+        // Đã làm bài thi
+        if (examAttempt?.status === EXAM_STATUS.PENDING) {
+          //PENDING
+          navigation.navigate('PracticeTestScreen', {
+            examId: examId.toHexString(),
+            nameExam,
+            examPending: true,
+            examAttemptId: examAttempt?._id.toHexString(),
+          });
+        } else {
+          //PASS OR FAIL
+          navigation.navigate('ResultScreen', {
+            examId: examId.toHexString(),
+            examAttemptId: examAttempt?._id.toHexString(),
+            nameExam,
+          });
+        }
+      } else {
+        // Chưa làm bài thi
         navigation.navigate('PracticeTestScreen', {
           examId: examId.toHexString(),
           nameExam,
-          examPending: true,
-          examAttemptId: examAttempt?._id.toHexString(),
-        });
-      } else {
-        //PASS OR FAIL
-        navigation.navigate('ResultScreen', {
-          examId: examId.toHexString(),
-          examAttemptId: examAttempt?._id.toHexString(),
-          nameExam,
         });
       }
-    } else {
-      // Chưa làm bài thi
-      navigation.navigate('PracticeTestScreen', {
-        examId: examId.toHexString(),
-        nameExam,
-      });
+    } catch (error) {
+      console.error(error);
+      ToastService.showError('Lỗi khi mở đề thi');
     }
   };
   return (

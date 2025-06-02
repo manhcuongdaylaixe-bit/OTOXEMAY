@@ -3,7 +3,14 @@ import React from 'react';
 import {View, Text, TouchableOpacity, StyleSheet} from 'react-native';
 import Modal from 'react-native-modal';
 
-const ConfirmExamLeftModal = ({visible, onCancel, onPending, onResume}) => {
+const ConfirmExamLeftModal = ({
+  visible,
+  onCancel,
+  onPending,
+  onResume,
+  isRamdomExam,
+}) => {
+  console.log('isRamdomExam', isRamdomExam);
   return (
     <Modal
       animationIn="zoomInLeft"
@@ -22,9 +29,16 @@ const ConfirmExamLeftModal = ({visible, onCancel, onPending, onResume}) => {
             <TouchableOpacity style={styles.cancelButton} onPress={onResume}>
               <Text style={styles.cancelText}>Tiếp tục làm bài thi</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.pendingButton} onPress={onPending}>
-              <Text style={styles.pendingText}>Tạm dừng bài thi</Text>
-            </TouchableOpacity>
+            {!isRamdomExam && (
+              <>
+                <TouchableOpacity
+                  style={styles.pendingButton}
+                  onPress={onPending}>
+                  <Text style={styles.pendingText}>Tạm dừng bài thi</Text>
+                </TouchableOpacity>
+              </>
+            )}
+
             <TouchableOpacity style={styles.confirmButton} onPress={onCancel}>
               <Text style={styles.confirmText}>Bỏ bài thi</Text>
             </TouchableOpacity>

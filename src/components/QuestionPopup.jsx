@@ -1,7 +1,14 @@
 import {useQuery} from '@realm/react';
-import {COLORS} from '@utils/constants';
+import {COLORS, STATUS_FILTER} from '@utils/constants';
 import React, {useCallback, useState} from 'react';
-import {FlatList, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {
+  ActivityIndicator,
+  FlatList,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import Modal from 'react-native-modal';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
@@ -50,6 +57,7 @@ const QuestionPopup = ({
   getQuestionStates,
 }) => {
   const [canRenderFlatList, setCanRenderFlatList] = useState(false);
+  const [questionFilter, setQuestionFilter] = useState(questions || []);
 
   const handleModalShow = () => {
     setCanRenderFlatList(true); // chỉ render FlatList sau khi modal mở xong
@@ -66,6 +74,18 @@ const QuestionPopup = ({
     );
   }, []);
   console.log('questions.length', questions.length);
+
+  const handleFilter = status => {
+    // let itemFilter = [];
+    // if (status === STATUS_FILTER.CORRECT) {
+    //   itemFilter = questions.filter(item => item.isLearned);
+    // } else if (status === STATUS_FILTER.WRONG) {
+    //   itemFilter = questions.filter(item => item.isWrong && item.selectedIndex);
+    // } else {
+    //   itemFilter = questions.filter(item => !item.selectedIndex);
+    // }
+    // setQuestionFilter(itemFilter);
+  };
 
   return (
     <Modal
@@ -93,7 +113,7 @@ const QuestionPopup = ({
 
         {canRenderFlatList ? (
           <FlatList
-            data={questions}
+            data={questionFilter}
             keyExtractor={item => item._id.toString()}
             renderItem={renderItem}
             numColumns={6}
@@ -108,28 +128,42 @@ const QuestionPopup = ({
             updateCellsBatchingPeriod={50}
           />
         ) : (
-          <Text>Loading...</Text>
+          <ActivityIndicator
+            size="small"
+            style={{flex: 1, paddingVertical: 10}}
+          />
         )}
 
         <View style={styles.legend}>
-          <View style={styles.legendItem}>
+          <TouchableOpacity
+            onPress={() => handleFilter(STATUS_FILTER.CORRECT)}
+            style={styles.legendItem}
+            hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
             <View
               style={[styles.dot, {backgroundColor: COLORS_STATUS.CORRECT}]}
             />
             <Text style={styles.legendText}>Câu đúng</Text>
-          </View>
-          <View style={styles.legendItem}>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() => handleFilter(STATUS_FILTER.WRONG)}
+            style={styles.legendItem}
+            hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
             <View
               style={[styles.dot, {backgroundColor: COLORS_STATUS.INCORRECT}]}
             />
             <Text style={styles.legendText}>Câu sai</Text>
-          </View>
-          <View style={styles.legendItem}>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() => handleFilter(STATUS_FILTER.UNANSWER)}
+            style={styles.legendItem}
+            hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
             <View
               style={[styles.dot, {backgroundColor: COLORS_STATUS.UNANSWERED}]}
             />
             <Text style={styles.legendText}>Câu chưa làm</Text>
-          </View>
+          </TouchableOpacity>
         </View>
       </View>
     </Modal>
