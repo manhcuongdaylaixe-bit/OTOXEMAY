@@ -9,7 +9,7 @@ import BootSplash from 'react-native-bootsplash';
 import {SafeAreaProvider} from 'react-native-safe-area-context';
 import schemas from '@myrealm/schema';
 import {initializeRealm, realmPath} from '@myrealm/initializeRealm';
-import Toast from 'react-native-toast-message';
+import Toast, { BaseToast, ErrorToast } from 'react-native-toast-message';
 
 const toastConfig = {
   success: props => (
