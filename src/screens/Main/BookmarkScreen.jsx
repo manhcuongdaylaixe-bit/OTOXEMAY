@@ -43,7 +43,7 @@ const BookmarkScreen = () => {
   const userStates = useQuery({type: UserQuestionState});
 
   const goToPage = page => {
-    if (pagerRef.current && page >= 0 && page < questions.length) {
+    if (pagerRef.current && page >= 0 && page < questions?.length) {
       pagerRef.current?.scrollToIndex({index: page, animated: true});
     }
   };
@@ -149,7 +149,7 @@ const BookmarkScreen = () => {
           }}>
           <View style={{flexDirection: 'row'}}>
             <Text style={styles.questionText}>
-              Câu {index + 1}/{questions.length}{' '}
+              Câu {index + 1}/{questions?.length}{' '}
               {item?.mustPass && (
                 <Ionicons name="flash-outline" size={13} color="#d4a700" />
               )}
@@ -282,6 +282,16 @@ const BookmarkScreen = () => {
   const handleShowQuestionPopup = () => {
     setShowQuestionPopup(!showQuestionPopup);
   };
+
+  if (!questions?.length)
+    return (
+      <View style={styles.container}>
+        <CommonHeader centerContent={'Câu đánh dấu'} />
+        <View style={{flex: 1, alignItems: 'center', justifyContent: 'center'}}>
+          <Text>Chưa có câu nào được đánh dấu.</Text>
+        </View>
+      </View>
+    );
 
   return (
     <>

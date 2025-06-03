@@ -100,7 +100,7 @@ const QuestionPopup = ({
       <View style={styles.container}>
         <Text style={styles.title}>DANH SÁCH CÂU HỎI</Text>
 
-        <View style={styles.buttonGroup}>
+        {/* <View style={styles.buttonGroup}>
           <TouchableOpacity style={styles.retryWrongButton}>
             <Ionicons name="sync-outline" size={20} color="red" />
             <Text style={styles.buttonText}>LÀM LẠI CÂU SAI</Text>
@@ -109,7 +109,7 @@ const QuestionPopup = ({
             <Ionicons name="sync-outline" size={20} color="red" />
             <Text style={styles.buttonText}>LÀM LẠI TOÀN BỘ</Text>
           </TouchableOpacity>
-        </View>
+        </View> */}
 
         {canRenderFlatList ? (
           <FlatList
@@ -181,7 +181,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: COLORS.mainTabExamRed,
     textAlign: 'center',
-    marginBottom: 5,
+    marginBottom: 10,
   },
   buttonGroup: {
     flexDirection: 'row',

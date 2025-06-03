@@ -9,6 +9,7 @@ const ExamNavigationBar = ({
   totalQuestions,
   onGoToPage,
   onShowQuestionPopup,
+  hideQuestionPopUp,
 }) => {
   const insets = useSafeAreaInsets();
 
@@ -37,11 +38,13 @@ const ExamNavigationBar = ({
           />
         </TouchableWithoutFeedback>
 
-        <TouchableWithoutFeedback
-          onPress={onShowQuestionPopup}
-          hitSlop={{top: 20, bottom: 20, left: 20, right: 20}}>
-          <Text style={styles.centerText}>Danh sách câu hỏi</Text>
-        </TouchableWithoutFeedback>
+        {!hideQuestionPopUp && (
+          <TouchableWithoutFeedback
+            onPress={onShowQuestionPopup}
+            hitSlop={{top: 20, bottom: 20, left: 20, right: 20}}>
+            <Text style={styles.centerText}>Danh sách câu hỏi</Text>
+          </TouchableWithoutFeedback>
+        )}
 
         <TouchableWithoutFeedback
           disabled={disabledNextPage}

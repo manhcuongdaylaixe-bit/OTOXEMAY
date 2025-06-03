@@ -43,7 +43,7 @@ const WrongScreen = () => {
   const userStates = useQuery({type: UserQuestionState});
 
   const goToPage = page => {
-    if (pagerRef.current && page >= 0 && page < questions.length) {
+    if (pagerRef.current && page >= 0 && page < questions?.length) {
       pagerRef.current?.scrollToIndex({index: page, animated: true});
     }
   };
@@ -149,7 +149,7 @@ const WrongScreen = () => {
           }}>
           <View style={{flexDirection: 'row'}}>
             <Text style={styles.questionText}>
-              Câu {index + 1}/{questions.length}{' '}
+              Câu {index + 1}/{questions?.length}{' '}
               {item?.mustPass && (
                 <Ionicons name="flash-outline" size={13} color="#d4a700" />
               )}
@@ -283,6 +283,16 @@ const WrongScreen = () => {
     setShowQuestionPopup(!showQuestionPopup);
   };
 
+  if (!questions?.length)
+    return (
+      <View style={styles.container}>
+        <CommonHeader centerContent={'Câu sai'} />
+        <View style={{flex: 1, alignItems: 'center', justifyContent: 'center'}}>
+          <Text>Chưa có câu hỏi sai nào.</Text>
+        </View>
+      </View>
+    );
+
   return (
     <>
       {showQuestionPopup && (
@@ -310,6 +320,7 @@ const WrongScreen = () => {
           totalQuestions={questions?.length || 0}
           onGoToPage={goToPage}
           onShowQuestionPopup={handleShowQuestionPopup}
+          // hideQuestionPopUp={true}
         />
       </View>
     </>

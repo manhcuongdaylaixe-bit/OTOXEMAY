@@ -27,7 +27,7 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons'; // Hoặc m
 import Realm from 'realm';
 const {width} = Dimensions.get('window');
 
-const QuestionItem = ({question}) => {
+const QuestionItem = ({question, index}) => {
   let iconName = 'help-circle-outline';
   let iconColor = '#FFA500';
 
@@ -51,7 +51,10 @@ const QuestionItem = ({question}) => {
         style={styles.questionIcon}
       />
       <View style={styles.questionTextContainer}>
-        <Text style={styles.questionTitle}>{question.content}</Text>
+        <View>
+          <Text style={styles.questionTitle}>Câu số {index + 1}</Text>
+          <Text style={styles.questionContent}>{question.content}</Text>
+        </View>
         <Text style={styles.questionDetail}>{question.detail}</Text>
       </View>
     </View>
@@ -233,7 +236,9 @@ const ResultScreen = () => {
 
       <FlatList
         data={questionFilter}
-        renderItem={({item}) => <QuestionItem key={item._id} question={item} />}
+        renderItem={({item, index}) => (
+          <QuestionItem key={item._id} question={item} index={index} />
+        )}
         keyExtractor={item => item._id.toString()}
         contentContainerStyle={{paddingHorizontal: 15}}
       />
@@ -309,30 +314,30 @@ const styles = StyleSheet.create({
   },
   questionItemContainer: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     backgroundColor: '#FFF',
-    padding: 15,
     borderRadius: 8,
-    marginBottom: 10,
-    elevation: 2, // Android shadow
-    shadowColor: '#000', // iOS shadow
-    shadowOffset: {width: 0, height: 1},
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
+    borderBottomWidth: 1,
+    borderBottomColor: '#e0e0e0', 
+    paddingVertical: 10,
   },
   questionIcon: {
     marginRight: 10,
-    marginTop: 2, // Align icon nicely with text
   },
   questionTextContainer: {
     flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   questionTitle: {
     fontSize: 16,
     fontWeight: 'bold',
     color: '#333',
-    marginBottom: 4,
   },
+  questionContent: {
+    fontWeight: 400,
+  },
+
   questionDetail: {
     fontSize: 14,
     color: '#666',
