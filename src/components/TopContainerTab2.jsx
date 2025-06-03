@@ -1,5 +1,6 @@
 import {licenseMapName} from '@data/Onboading';
-import { useLicense } from '@hooks/useLicense';
+import {useCaculateProgress} from '@hooks/useCaculateProgress';
+import {useLicense} from '@hooks/useLicense';
 
 import {COLORS} from '@utils/constants';
 import React, {useEffect, useState} from 'react';
@@ -12,12 +13,13 @@ const TopContainerTab2 = () => {
   const [progress, setProgress] = useState(0);
   const licenseValue = useLicense();
   const [containerWidth, setContainerWidth] = useState(0);
+  const progressData = useCaculateProgress();
   useEffect(() => {
-    const caculateProgress = 0.5;
-    setProgress(
-      caculateProgress < 0 || caculateProgress > 1 ? 0 : caculateProgress,
-    );
-  }, []);
+    const caculateProgress = (
+      progressData?.exam?.totalCorrectExam / progressData?.exam?.totalQuestionExam
+    ).toFixed(2);
+    setProgress(caculateProgress);
+  }, [progressData?.exam?.totalExamDid]);
   return (
     <View style={[styles.container, {paddingTop: insets.top + 5}]}>
       <View style={styles.header}>
@@ -67,28 +69,42 @@ const TopContainerTab2 = () => {
             <View>
               <View style={[styles.progressStudy, {marginTop: 5}]}>
                 <View style={styles.checkProgress}>
-                  <Text style={styles.textProgess}>360/600 câu</Text>
+                  <Text style={styles.textProgess}>
+                    {progressData?.learn?.totalLearn || 0}/
+                    {progressData?.learn?.totalQuestionLearn || 0} câu
+                  </Text>
                 </View>
                 <View
                   style={[
                     styles.checkProgress,
                     {flexDirection: 'row', columnGap: 20},
                   ]}>
-                  <Text style={styles.textProgess}>312 đúng</Text>
-                  <Text style={styles.textProgess}>48 sai</Text>
+                  <Text style={styles.textProgess}>
+                    {progressData?.learn?.totalCorrectLearn || 0} đúng
+                  </Text>
+                  <Text style={styles.textProgess}>
+                    {progressData?.learn?.totalWrongLearn || 0} sai
+                  </Text>
                 </View>
               </View>
               <View style={[styles.progressStudy]}>
                 <View style={styles.checkProgress}>
-                  <Text style={styles.textProgess}>02/32 đề thi</Text>
+                  <Text style={styles.textProgess}>
+                    {progressData?.exam?.totalExamDid || 0}/
+                    {progressData?.exam?.totalQuestionExam || 0} đề thi
+                  </Text>
                 </View>
                 <View
                   style={[
                     styles.checkProgress,
                     {flexDirection: 'row', columnGap: 20},
                   ]}>
-                  <Text style={styles.textProgess}>312 đạt</Text>
-                  <Text style={styles.textProgess}>48 trượt</Text>
+                  <Text style={styles.textProgess}>
+                    {progressData?.exam?.totalCorrectExam || 0} đạt
+                  </Text>
+                  <Text style={styles.textProgess}>
+                    {progressData?.exam?.totalWrongExam || 0} trượt
+                  </Text>
                 </View>
               </View>
             </View>
