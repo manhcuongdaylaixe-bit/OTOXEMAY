@@ -44,131 +44,46 @@ import {
 } from '@myservice/examService';
 import ToastService from '@utils/helper';
 
-const ExamScreen = () => {
-  const realm = useRealm();
-  const {width: screenWidth} = useWindowDimensions();
-  const navigation = useNavigation();
-  const insets = useSafeAreaInsets();
-  const pagerRef = useRef(null);
-  const questionPageRef = useRef(null);
-  const licenseValue = useLicense();
+const ChoiceItem = React.memo(
+  ({choice, questionId, answerIndex, currentAnswer, handleAnswer}) => {
+    const isSelected = currentAnswer === answerIndex;
 
-  const [currentPage, setCurrentPage] = useState(0);
-  const [answers, setAnswers] = useState({});
-  const [bookmark, setBookmark] = useState({});
-  const [showExitLeftModal, setShowExitLeftModal] = useState(false);
-  const [showExitRightModal, setShowExitRightModal] = useState(false);
-  const [showQuestionPopup, setShowQuestionPopup] = useState(false);
-
-  //REALM Query
-  const examAttemptCollection = useQuery({type: ExamAttempt});
-  const userStates = useQuery({type: UserAnswer});
-
-  const route = useRoute();
-  const params = route.params;
-  const examId = params?.examId;
-  const nameExam = params?.nameExam;
-  if (!examId) {
-    navigation.goBack();
-    return;
-  }
-
-  const isRamdomExam = useMemo(() => {
-    return examId === RANDOM_ID;
-  }, [examId]);
-
-  //HOOK
-  const randomQuestionsFromHook = useGeneratedRandomQuestions(isRamdomExam);
-  const questionsFromHook = useQuestionByExam(examId);
-  const {totalQuestions, passingScore, timeLimit} = useLicenseTypeQuery();
-
-  const timeLimitSeconds = timeLimit * 60;
-  const remainingSecondsRef = useRef(timeLimitSeconds);
-
-  const questions = useMemo(() => {
-    if (isRamdomExam) {
-      return randomQuestionsFromHook.questions;
-    }
-    return questionsFromHook;
-  }, [examId, questionsFromHook, randomQuestionsFromHook]);
-
-  const handleAnswer = (questionId, answer) => {
-    if (!questionId || !answer) return;
-    setAnswers(prev => ({
-      ...prev,
-      [questionId]: answer,
-    }));
-  };
-  const handleSaveBookmark = questionId => {
-    if (!questionId) return;
-    setBookmark(prev => ({
-      ...prev,
-      [questionId]: !bookmark[questionId],
-    }));
-  };
-
-  //Check hành động vuốt trở lại (Android)
-  useFocusEffect(
-    useCallback(() => {
-      const subcribe = BackHandler.addEventListener(
-        'hardwareBackPress',
-        handleLeftExam,
-      );
-      return () => {
-        subcribe.remove();
-      };
-    }, []),
-  );
-
-  const goToPage = page => {
-    if (pagerRef.current && page >= 0 && page < questions.length) {
-      pagerRef.current?.scrollToIndex({
-        index: page,
-        animated: true,
-      });
-    }
-  };
-
-  const getQuestionStates = useCallback(
-    questionId => {
-      const questionStates = userStates.filtered(
-        'questionId == $0 AND licenseCode == $1',
-        questionId,
-        licenseValue,
-      );
-      return questionStates;
-    },
-    [userStates, licenseValue],
-  );
-
-  const renderQuestionNumber = ({item, index}) => {
-    const activeQuestion = currentPage === index;
-    const questionId = item._id;
     return (
-      <TouchableOpacity
-        key={questionId}
-        style={[
-          styles.qNum,
-          activeQuestion && styles.qNumActive,
-          answers[questionId] && styles.qNumAnswered,
-        ]}
-        onPress={() => goToPage(index)}
-        hitSlop={{top: 3, bottom: 3, left: 3, right: 3}}>
-        {item.mustPass && <View style={styles.mussPassDot}></View>}
-        <Text
-          style={[
-            {fontSize: 15, color: '#000'},
-            (activeQuestion || answers[questionId]) && {color: '#fff'},
-          ]}>
-          {index + 1}
-        </Text>
-      </TouchableOpacity>
+      <View style={{marginBottom: 8}}>
+        <TouchableOpacity
+          style={[styles.choice, isSelected && styles.choiceSelected]}
+          onPress={() => handleAnswer(questionId, answerIndex)}>
+          <View style={styles.choiceCircle}>
+            <View style={styles.circle}>
+              <Text style={styles.circleText}>{answerIndex}</Text>
+            </View>
+          </View>
+          <View style={{flex: 1, flexShrink: 1, justifyContent: 'center'}}>
+            <Text style={styles.textChoice}>{choice}</Text>
+          </View>
+        </TouchableOpacity>
+      </View>
     );
-  };
+  },
+);
 
-  const renderItem = ({item, index}) => {
-    const choices = [item.option1, item.option2, item.option3, item.option4];
+const QuestionItem = React.memo(
+  ({
+    item,
+    index,
+    screenWidth,
+    insets,
+    answers,
+    bookmark,
+    handleAnswer,
+    handleSaveBookmark,
+    questions,
+  }) => {
+    const choices = useMemo(() => {
+      return [item.option1, item.option2, item.option3, item.option4];
+    }, [item]);
     const questionId = item._id;
+
     return (
       <View
         key={questionId}
@@ -185,10 +100,12 @@ const ExamScreen = () => {
           <View style={{flexDirection: 'row'}}>
             <Text style={styles.questionText}>
               Câu {index + 1}/{questions.length}{' '}
-              {item?.mustPass && (
-                <Ionicons name="flash-outline" size={13} color="#d4a700" />
-              )}
             </Text>
+            {item?.requirePoint && (
+              <Text style={[styles.questionText, {marginLeft: 5}]}>
+                (Câu điểm liệt)
+              </Text>
+            )}
           </View>
           <TouchableOpacity
             onPress={() => handleSaveBookmark(questionId)}
@@ -225,28 +142,195 @@ const ExamScreen = () => {
             if (!choice) return null;
             const idx = index + 1;
             return (
-              <View key={index} style={{marginBottom: 8}}>
-                <TouchableOpacity
-                  style={[
-                    styles.choice,
-                    answers[questionId] === idx && styles.choiceSelected,
-                  ]}
-                  onPress={() => handleAnswer(questionId, idx)}>
-                  <View style={styles.choiceCircle}>
-                    <View style={styles.circle}>
-                      <Text style={styles.circleText}>{idx}</Text>
-                    </View>
-                  </View>
-                  <View
-                    style={{flex: 1, flexShrink: 1, justifyContent: 'center'}}>
-                    <Text style={styles.textChoice}>{choice}</Text>
-                  </View>
-                </TouchableOpacity>
-              </View>
+              <ChoiceItem
+                key={idx}
+                choice={choice}
+                questionId={questionId}
+                answerIndex={idx}
+                currentAnswer={answers[questionId]}
+                handleAnswer={handleAnswer}
+              />
             );
           })}
         </ScrollView>
       </View>
+    );
+  },
+);
+
+const ExamScreen = () => {
+  const realm = useRealm();
+  const {width: screenWidth} = useWindowDimensions();
+  const navigation = useNavigation();
+  const insets = useSafeAreaInsets();
+  const pagerRef = useRef(null);
+  const questionPageRef = useRef(null);
+  const licenseValue = useLicense();
+
+  const [currentPage, setCurrentPage] = useState(0);
+  const [answers, setAnswers] = useState({});
+  const [bookmark, setBookmark] = useState({});
+  const [showExitLeftModal, setShowExitLeftModal] = useState(false);
+  const [showExitRightModal, setShowExitRightModal] = useState(false);
+  const [showQuestionPopup, setShowQuestionPopup] = useState(false);
+
+  const route = useRoute();
+  const params = route.params;
+  const examId = params?.examId;
+  const nameExam = params?.nameExam;
+  if (!examId) {
+    navigation.goBack();
+    return;
+  }
+
+  //REALM Query
+  const examAttemptCollection = useQuery(
+    {
+      type: ExamAttempt,
+      query: collection =>
+        collection.filtered('examSetId == $0', new Realm.BSON.ObjectId(examId)),
+    },
+    [examId],
+  );
+  const userAnswerCollection = useQuery({type: UserAnswer});
+
+  //Check PENDING exam
+  useEffect(() => {
+    if (!examId || !examAttemptCollection) return;
+
+    const pendingExam = examAttemptCollection.find(
+      attempt => attempt.status === EXAM_STATUS.PENDING,
+    );
+    if (!pendingExam) return;
+
+    const userAnswerPending = userAnswerCollection.filtered(
+      'examAttemptId == $0 AND licenseCode == $1',
+      pendingExam?._id,
+      licenseValue,
+    );
+    if (!userAnswerPending.length) return;
+
+    const newAnswers = {};
+    userAnswerPending.forEach(item => {
+      newAnswers[item._id.toHexString()] = item?.selectedIndex ?? null;
+    });
+    setAnswers(newAnswers);
+
+  }, [examId, examAttemptCollection, licenseValue]);
+
+  //HOOK
+  const randomQuestionsFromHook = useGeneratedRandomQuestions(
+    examId === RANDOM_ID,
+  );
+  const questionsFromHook = useQuestionByExam(examId);
+  const {totalQuestions, passingScore, timeLimit} = useLicenseTypeQuery();
+
+  const timeLimitSeconds = timeLimit * 60;
+  const remainingSecondsRef = useRef(timeLimitSeconds);
+
+  const questions = useMemo(() => {
+    if (examId === RANDOM_ID) {
+      return randomQuestionsFromHook;
+    }
+    return questionsFromHook;
+  }, [examId, questionsFromHook, randomQuestionsFromHook]);
+
+  const handleAnswer = useCallback((questionId, answer) => {
+    if (!questionId || answer === undefined || answer === null) return;
+    setAnswers(prev => ({
+      ...prev,
+      [questionId]: answer,
+    }));
+  }, []);
+
+  const handleSaveBookmark = useCallback(questionId => {
+    if (!questionId) return;
+    setBookmark(prev => ({
+      ...prev,
+      [questionId]: !prev[questionId],
+    }));
+  }, []);
+
+  //Check hành động vuốt trở lại (Android)
+  useFocusEffect(
+    useCallback(() => {
+      const subcribe = BackHandler.addEventListener(
+        'hardwareBackPress',
+        handleLeftExam,
+      );
+      return () => {
+        subcribe.remove();
+      };
+    }, []),
+  );
+
+  const goToPage = page => {
+    if (page < 0 || page >= questions.length) return;
+    if (pagerRef.current) {
+      pagerRef.current?.scrollToIndex({
+        index: page,
+        animated: false,
+      });
+    }
+    if (questionPageRef.current) {
+      questionPageRef.current?.scrollToIndex({
+        animated: false,
+        index: page,
+        viewPosition: 0.5,
+      });
+    }
+  };
+
+  const getQuestionStates = useCallback(
+    questionId => {
+      const questionStates = userAnswerCollection.filtered(
+        'questionId == $0 AND licenseCode == $1',
+        questionId,
+        licenseValue,
+      );
+      return questionStates;
+    },
+    [userAnswerCollection, licenseValue],
+  );
+
+  const renderQuestionNumber = ({item, index}) => {
+    const activeQuestion = currentPage === index;
+    const questionId = item._id;
+    return (
+      <TouchableOpacity
+        key={questionId}
+        style={[
+          styles.qNum,
+          activeQuestion && styles.qNumActive,
+          answers[questionId] && styles.qNumAnswered,
+        ]}
+        onPress={() => goToPage(index)}
+        hitSlop={{top: 3, bottom: 3, left: 3, right: 3}}>
+        {item?.requirePoint && <View style={styles.mussPassDot}></View>}
+        <Text
+          style={[
+            {fontSize: 15, color: '#000'},
+            (activeQuestion || answers[questionId]) && {color: '#fff'},
+          ]}>
+          {index + 1}
+        </Text>
+      </TouchableOpacity>
+    );
+  };
+
+  const renderItem = ({item, index}) => {
+    return (
+      <QuestionItem
+        item={item}
+        index={index}
+        screenWidth={screenWidth}
+        insets={insets}
+        answers={answers}
+        bookmark={bookmark}
+        handleAnswer={handleAnswer}
+        handleSaveBookmark={handleSaveBookmark}
+        questions={questions}
+      />
     );
   };
 
@@ -321,19 +405,14 @@ const ExamScreen = () => {
           : EXAM_STATUS.FAIL;
     }
 
-    const exitsExamAttemptId = examAttemptCollection.filtered(
-      'examSetId == $0',
-      new Realm.BSON.ObjectId(examId),
-    );
-
     const elapsedTime = timeLimitSeconds - remainingSecondsRef?.current;
     const minutes = String(Math.floor(elapsedTime / 60)).padStart(2, '0');
     const seconds = String(elapsedTime % 60).padStart(2, '0');
     const timeComplete = `${minutes}:${seconds}`;
 
     const result = {
-      _id: exitsExamAttemptId?.[0]
-        ? exitsExamAttemptId?.[0]?._id
+      _id: examAttemptCollection?.[0]
+        ? examAttemptCollection?.[0]?._id
         : new Realm.BSON.ObjectId(),
       examSetId: new Realm.BSON.ObjectId(examId),
       userId: 'local',
@@ -480,6 +559,7 @@ const ExamScreen = () => {
       {/* Danh sách câu */}
       <View style={styles.questionNumbers}>
         <FlatList
+          ref={questionPageRef}
           data={questions}
           renderItem={renderQuestionNumber}
           keyExtractor={(item, index) => item._id.toString()}
