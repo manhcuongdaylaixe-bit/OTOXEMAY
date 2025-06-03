@@ -76,8 +76,9 @@ const ResultScreen = () => {
       type: ExamAttempt,
       query: collection =>
         collection.filtered(
-          '_id == $0',
+          '_id == $0 AND licenseCode == $1',
           new Realm.BSON.ObjectId(examAttemptId),
+          licenseValue
         ),
     },
     [examId, examAttemptId],

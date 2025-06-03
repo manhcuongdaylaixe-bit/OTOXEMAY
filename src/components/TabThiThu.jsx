@@ -1,5 +1,6 @@
 import RandomIcon from '@assets/iconApp/Random.svg';
 import {useExamQuery} from '@hooks/useExamQuery';
+import {useLicense} from '@hooks/useLicense';
 import {ExamAttempt} from '@myrealm/schema';
 
 import {useNavigation} from '@react-navigation/native';
@@ -20,6 +21,7 @@ const randomExamWithLabel = {
 const TabThiThu = () => {
   const navigation = useNavigation();
   const examAttemptCollection = useQuery({type: ExamAttempt});
+  const licenseCode = useLicense();
 
   const examsFromDb = useExamQuery();
   const examSet = [randomExamWithLabel, ...examsFromDb];
@@ -34,8 +36,9 @@ const TabThiThu = () => {
         return;
       }
       const hasExamAttempt = examAttemptCollection.filtered(
-        'examSetId == $0',
+        'examSetId == $0 AND licenseCode == $1',
         new Realm.BSON.ObjectId(examId),
+        licenseCode,
       );
       const examAttempt = hasExamAttempt?.[0] || null;
       if (examAttempt) {

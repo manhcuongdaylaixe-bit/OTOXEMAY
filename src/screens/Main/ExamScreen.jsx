@@ -188,7 +188,11 @@ const ExamScreen = () => {
     {
       type: ExamAttempt,
       query: collection =>
-        collection.filtered('examSetId == $0', new Realm.BSON.ObjectId(examId)),
+        collection.filtered(
+          'examSetId == $0 AND licenseCode == $1',
+          new Realm.BSON.ObjectId(examId),
+          licenseValue,
+        ),
     },
     [examId],
   );
@@ -215,7 +219,6 @@ const ExamScreen = () => {
       newAnswers[item._id.toHexString()] = item?.selectedIndex ?? null;
     });
     setAnswers(newAnswers);
-
   }, [examId, examAttemptCollection, licenseValue]);
 
   //HOOK
@@ -423,7 +426,7 @@ const ExamScreen = () => {
       totalUnanswered,
       isWrongRequirePoint,
       timeComplete: timeComplete,
-      questionPendingIndex: currentPage
+      questionPendingIndex: currentPage,
     };
 
     return result;
@@ -519,7 +522,6 @@ const ExamScreen = () => {
           getQuestionStates={getQuestionStates}
         />
       )}
-      
 
       {/* Modal khi thoát bên trái */}
       {showExitLeftModal && (
