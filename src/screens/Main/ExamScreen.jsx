@@ -215,10 +215,13 @@ const ExamScreen = () => {
     if (!userAnswerPending.length) return;
 
     const newAnswers = {};
+    const newBookmark = {};
     userAnswerPending.forEach(item => {
       newAnswers[item._id.toHexString()] = item?.selectedIndex ?? null;
+      newBookmark[item._id.toHexString()] = item?.isMarked ?? false;
     });
     setAnswers(newAnswers);
+    setBookmark(newBookmark);
   }, [examId, examAttemptCollection, licenseValue]);
 
   //HOOK

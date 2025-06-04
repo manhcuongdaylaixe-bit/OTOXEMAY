@@ -1,12 +1,16 @@
 import IconMainTabIcon from '@assets/iconApp/mainTab.svg';
-import { COLORS, TAB_NAME } from '@utils/constants';
-import React from 'react';
-import { Dimensions, Pressable, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {COLORS, TAB_NAME} from '@utils/constants';
+import React, {useRef} from 'react';
+import {
+  Animated,
+  Dimensions,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-
-const {width} = Dimensions.get('window');
-const tabWidth = width / 5;
 
 const getTabIconName = (routeName, focused) => {
   switch (routeName) {
@@ -25,43 +29,34 @@ const getTabIconName = (routeName, focused) => {
 
 const labels = ['Khóa học', 'Tra cứu', 'Ôn-Thi', 'Đặt lịch', 'Cá nhân'];
 
-const SIDE_CURVE = 35; //do cong cua 2 ben tren cung
-const CURVE = 35; // chieu sau khi cong xuong 2 ben
-
 const COLOR_GRAY = 'rgba(125, 123, 123, 1)';
 
 const CustomTabBar = ({state, descriptors, navigation}) => {
   const insets = useSafeAreaInsets();
-  const HEIGHT_TAB = 60 + insets.bottom;
+  const scaleValue = useRef(new Animated.Value(1)).current;
+
+  const onPressIn = () => {
+    Animated.spring(scaleValue, {
+      toValue: 0.8, // Icon sẽ thu nhỏ lại một chút khi nhấn xuống
+      useNativeDriver: true,
+    }).start();
+  };
+
+  const onPressOut = () => {
+    Animated.spring(scaleValue, {
+      toValue: 1, // Trở về kích thước ban đầu
+      friction: 3, // Độ "nảy" của animation (giá trị càng thấp càng nảy nhiều)
+      tension: 40, // Độ căng của animation
+      useNativeDriver: true,
+    }).start();
+  };
+
+  const animatedStyle = {
+    transform: [{scale: scaleValue}],
+  };
+
   return (
     <View style={[styles.container, {bottom: insets.bottom + 5}]}>
-      {/* <View style={styles.svgContainer}>
-        <Svg
-          width={width}
-          height={HEIGHT_TAB}
-          viewBox={`0 0 ${width} ${HEIGHT_TAB}`}>
-          <Path
-            fill="white"
-            stroke="rgb(224, 224, 224)"
-            strokeWidth={1}
-            d={`
-              M0,0
-              H${width / 2 - tabWidth / 2 - SIDE_CURVE}
-              C${width / 2 - CURVE},0 ${width / 2 - CURVE},${CURVE} ${
-              width / 2
-            },${CURVE}
-              C${width / 2 + CURVE},${CURVE} ${width / 2 + CURVE},0 ${
-              width / 2 + tabWidth / 2 + SIDE_CURVE
-            },0
-              H${width}
-              V${HEIGHT_TAB}
-              H0
-              Z
-            `}
-          />
-        </Svg>
-      </View> */}
-
       <View style={[styles.tabBar, {height: 60}]}>
         {state.routes.map((route, index) => {
           const isFocused = state.index === index;
@@ -74,16 +69,18 @@ const CustomTabBar = ({state, descriptors, navigation}) => {
           const isMiddle = index === 2;
 
           return (
-            <Pressable
-              key={route.key}
-              accessibilityRole="button"
-              onPress={onPress}
-              style={styles.tabButton}>
+            <>
               {isMiddle ? (
-                <>
-                  <View style={[styles.middleIcon]}>
+                <Pressable
+                  key={route.key}
+                  accessibilityRole="button"
+                  onPress={onPress}
+                  onPressIn={onPressIn}
+                  onPressOut={onPressOut}
+                  style={styles.tabButton}>
+                  <Animated.View style={[styles.middleIcon, animatedStyle]}>
                     <IconMainTabIcon />
-                  </View>
+                  </Animated.View>
                   <Text
                     style={{
                       color: isFocused ? COLORS.mainTabExamRed : COLOR_GRAY,
@@ -93,9 +90,13 @@ const CustomTabBar = ({state, descriptors, navigation}) => {
                     }}>
                     {labels[index]}
                   </Text>
-                </>
+                </Pressable>
               ) : (
-                <>
+                <Pressable
+                  key={route.key}
+                  accessibilityRole="button"
+                  onPress={onPress}
+                  style={styles.tabButton}>
                   <View style={styles.iconWrapper}>
                     <Ionicons
                       name={getTabIconName(route.name, isFocused)}
@@ -112,9 +113,9 @@ const CustomTabBar = ({state, descriptors, navigation}) => {
                     }}>
                     {labels[index]}
                   </Text>
-                </>
+                </Pressable>
               )}
-            </Pressable>
+            </>
           );
         })}
       </View>
