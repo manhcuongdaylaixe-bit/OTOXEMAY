@@ -5,7 +5,6 @@ import CountdownTimer from '@components/CountdownTimer';
 import ExamHeader from '@components/ExamHeader';
 import ExamNavigationBar from '@components/ExamNavigationBar';
 import ExamPager from '@components/ExamPager';
-import QuestionPopup from '@components/QuestionPopup';
 import {useGeneratedRandomQuestions} from '@hooks/useGeneratedRandomQuestions';
 
 import QUESTION_MAP from '@data/questionMap';
@@ -36,6 +35,7 @@ import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import Realm from 'realm';
 
+import QuestionExamPopup from '@components/QuestionExamPopup';
 import {useLicenseTypeQuery} from '@hooks/useLicenseTypeQuery';
 import {
   deleteAllUserAnswerByExamId,
@@ -510,14 +510,17 @@ const ExamScreen = () => {
       setCurrentPage(viewableItems[0].index);
     }
   }).current;
-  const initialScrollIndexForPager = params?.initialQuestionIndex || 0;
+  
+  const initialScrollIndexForPager = useMemo(() => {
+    return examAttemptCollection?.[0]?.questionPendingIndex || 0;
+  }, [examAttemptCollection]);
 
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.lightGray} />
 
       {showQuestionPopup && (
-        <QuestionPopup
+        <QuestionExamPopup
           visible={showQuestionPopup}
           onClose={handleShowQuestionPopup}
           questions={questions}
@@ -571,6 +574,7 @@ const ExamScreen = () => {
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={{gap: 5, marginTop: 5}}
+          initialScrollIndex={initialScrollIndexForPager}
         />
       </View>
 
