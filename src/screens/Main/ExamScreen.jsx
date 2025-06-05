@@ -632,6 +632,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.lightGray,
     position: 'relative',
+    paddingBottom: 30,
   },
   questionNumbers: {
     flexDirection: 'row',

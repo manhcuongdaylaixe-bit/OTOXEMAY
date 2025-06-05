@@ -118,7 +118,7 @@ const useQuestionWithUserAnswer = (examId, examAttemptId) => {
   }, [examId]);
 
   const result = useMemo(() => {
-    return questionIds.map(q => {
+    return questionIds.map((q, index) => {
       const userAnswerByQuestionId = userAnswerCollection.filtered(
         'examAttemptId == $0 AND questionId == $1',
         oidExamAttemptId,
@@ -131,6 +131,7 @@ const useQuestionWithUserAnswer = (examId, examAttemptId) => {
       return {
         ...(userAnswerByQuestionId?.[0]?.toJSON() || {}),
         ...(questions?.[0]?.toJSON() || {}),
+        position: index,
       };
     });
   }, [examId]);

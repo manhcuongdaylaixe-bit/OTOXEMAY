@@ -23,17 +23,18 @@ import {
   View,
   Dimensions,
   FlatList,
+  Pressable,
 } from 'react-native';
-import Icon from 'react-native-vector-icons/MaterialCommunityIcons'; // Hoặc một bộ icon khác
+import Ionicons from 'react-native-vector-icons/Ionicons';
 import Realm from 'realm';
 const {width} = Dimensions.get('window');
 
-const QuestionItem = ({question, index}) => {
+const QuestionItem = ({question, index, handleReview}) => {
   let iconName = 'help-circle-outline';
   let iconColor = '#FFA500';
 
   if (!question.isWrong) {
-    iconName = 'check-circle';
+    iconName = 'checkmark-circle';
     iconColor = '#4CAF50';
   } else if (question.isWrong && question.selectedIndex) {
     iconName = 'close-circle';
@@ -44,21 +45,29 @@ const QuestionItem = ({question, index}) => {
   }
 
   return (
-    <View style={styles.questionItemContainer}>
-      <Icon
+    <Pressable
+      style={styles.questionItemContainer}
+      onPress={() => handleReview(question?.position)}>
+      <Ionicons
         name={iconName}
         size={24}
         color={iconColor}
         style={styles.questionIcon}
       />
       <View style={styles.questionTextContainer}>
-        <View>
-          <Text style={styles.questionTitle}>Câu số {index + 1}</Text>
+        <View style={{width: '95%'}}>
+          <Text style={styles.questionTitle}>
+            Câu số {(question?.position || 0) + 1}
+          </Text>
           <Text style={styles.questionContent}>{question.content}</Text>
         </View>
-        <Text style={styles.questionDetail}>{question.detail}</Text>
+        <Ionicons
+          name="chevron-forward-outline"
+          size={24}
+          color={COLORS.mainTabExamRed}
+        />
       </View>
-    </View>
+    </Pressable>
   );
 };
 
@@ -127,7 +136,7 @@ const ResultScreen = () => {
         id: 2,
         name: STATUS_FILTER.CORRECT,
         number: examAttempt?.totalCorrect,
-        icon: 'check-circle',
+        icon: 'checkmark-circle',
         color: '#4CAF50',
       },
       {
@@ -168,6 +177,13 @@ const ResultScreen = () => {
     });
   };
 
+  const handleReview = position => {
+    navigation.navigate('ReviewExam', {
+      position: position,
+      questions: questions,
+    });
+  };
+
   return (
     <SafeAreaView style={styles.safeArea}>
       <StatusBar barStyle="dark-content" backgroundColor="#f0f0f0" />
@@ -187,7 +203,7 @@ const ResultScreen = () => {
         {examAttempt?.isWrongRequirePoint && <Text>Sai câu điểm liệt</Text>}
         <View style={styles.statsContainer}>
           <View style={{flexDirection: 'row', alignItems: 'center'}}>
-            <Icon name="clock-outline" size={20} color="#555" />
+            <Ionicons name="time-outline" size={20} color="#555" />
             <Text style={styles.timerText}>
               {examAttempt?.timeComplete || '00:00'}
             </Text>
@@ -220,9 +236,9 @@ const ResultScreen = () => {
               ]}
               onPress={() => setActiveFilter(item.name)}>
               {item.name != STATUS_FILTER.ALL && (
-                <Icon
+                <Ionicons
                   name={item?.icon || 'check-circle'}
-                  size={18}
+                  size={22}
                   color={item?.color || '#4CAF50'}
                   style={styles.tabIconStyle}
                 />
@@ -244,7 +260,12 @@ const ResultScreen = () => {
       <FlatList
         data={questionFilter}
         renderItem={({item, index}) => (
-          <QuestionItem key={item._id} question={item} index={index} />
+          <QuestionItem
+            key={item._id}
+            question={item}
+            index={index}
+            handleReview={handleReview}
+          />
         )}
         keyExtractor={item => item._id.toString()}
         contentContainerStyle={{paddingHorizontal: 15}}
@@ -341,12 +362,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   questionTitle: {
-    fontSize: 16,
+    fontSize: 17,
     fontWeight: 'bold',
     color: '#333',
   },
   questionContent: {
     fontWeight: 400,
+    color: '#7D7B7B',
   },
 
   questionDetail: {

@@ -12,7 +12,6 @@ const ExamPager = forwardRef(
       itemVisiblePercentThreshold: 50,
     };
     if (!questions.length || !renderItem) return <></>;
-    console.log('questions.length', questions.length);
     return (
       <FlatList
         data={questions}
