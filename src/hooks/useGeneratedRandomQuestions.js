@@ -14,7 +14,7 @@ function shuffleArray(array) {
 }
 
 const getNumberQuestionPerPart = licenseCode => {
-  const data = {};
+  let data = {};
 
   switch (licenseCode) {
     case 'a1':
@@ -160,138 +160,143 @@ const getNumberQuestionPerPart = licenseCode => {
 // };
 
 export const useGeneratedRandomQuestions = isRandomActive => {
-  // 1. Gọi tất cả các hook ở cấp cao nhất
-  const licenseCode = useLicense();
+  try {
+    // 1. Gọi tất cả các hook ở cấp cao nhất
+    const licenseCode = useLicense();
 
-  const allQuestionsForLicenseType = useQuery(
-    {
-      type: Question,
-      query: collection =>
-        collection.filtered('$0 IN typeLicense', licenseCode),
-    },
-    [licenseCode],
-  );
+    const allQuestionsForLicenseType = useQuery(
+      {
+        type: Question,
+        query: collection =>
+          collection.filtered('$0 IN typeLicense', licenseCode),
+      },
+      [licenseCode],
+    );
 
-  // 2. Toàn bộ logic tính toán được bọc trong useMemo
-  const generatedQuestions = useMemo(() => {
-    if (
-      isRandomActive === RANDOM_ID ||
-      !licenseCode ||
-      !allQuestionsForLicenseType ||
-      allQuestionsForLicenseType.length === 0
-    ) {
-      return [];
-    }
+    // 2. Toàn bộ logic tính toán được bọc trong useMemo
+    const generatedQuestions = useMemo(() => {
+      if (
+        isRandomActive === RANDOM_ID ||
+        !licenseCode ||
+        !allQuestionsForLicenseType ||
+        allQuestionsForLicenseType.length === 0
+      ) {
+        return [];
+      }
 
-    const questionCollection = allQuestionsForLicenseType;
+      const questionCollection = allQuestionsForLicenseType;
 
-    // Phân loại câu hỏi vào từng chương và đánh dấu điểm liệt
-    const questionObjectsByChapter = {
-      chapter1: [],
-      chapter2: [],
-      chapter3: [],
-      chapter4: [],
-      chapter5: [],
-      chapter6: [],
-    };
-    const allCriticalQuestionObjects = [];
-
-    questionCollection.forEach(item => {
-      const chapterKey = `chapter${item.questionType}`;
-      const questionObj = {
-        id: item._id.toJSON(),
-        chapter: chapterKey,
-        isCritical: !!item.isCritical,
+      // Phân loại câu hỏi vào từng chương và đánh dấu điểm liệt
+      const questionObjectsByChapter = {
+        chapter1: [],
+        chapter2: [],
+        chapter3: [],
+        chapter4: [],
+        chapter5: [],
+        chapter6: [],
       };
+      const allCriticalQuestionObjects = [];
 
-      if (questionObjectsByChapter[chapterKey]) {
-        questionObjectsByChapter[chapterKey].push(questionObj);
-      }
-      if (questionObj.isCritical) {
-        allCriticalQuestionObjects.push(questionObj);
-      }
-    });
+      questionCollection.forEach(item => {
+        const chapterKey = `chapter${item.questionType}`;
+        const questionObj = {
+          id: item._id.toJSON(),
+          chapter: chapterKey,
+          isCritical: !!item.isCritical,
+        };
 
-    const examStructure = getNumberQuestionPerPart(licenseCode);
-    const totalCriticalNeeded = examStructure.criticalCount || 0;
-
-    const finalSelectedQuestionObjects = [];
-    const usedQuestionIds = new Set();
-
-    // --- Xử lý Câu hỏi Điểm liệt (TODO cần hoàn thiện) ---
-    // shuffleArray(allCriticalQuestionObjects);
-    // let criticalSelectedCount = 0;
-    // for (const criticalQ of allCriticalQuestionObjects) {
-    //   if (criticalSelectedCount >= totalCriticalNeeded) break;
-    //   if (!usedQuestionIds.has(criticalQ.id)) {
-    //     finalSelectedQuestionObjects.push(criticalQ);
-    //     usedQuestionIds.add(criticalQ.id);
-    //     criticalSelectedCount++;
-    //   }
-    // }
-    // --- Kết thúc xử lý Câu hỏi Điểm liệt ---
-
-    // Chọn câu hỏi thường cho từng chương
-    for (const chapterKey in examStructure) {
-      if (
-        chapterKey === 'criticalCount' ||
-        !examStructure.hasOwnProperty(chapterKey)
-      )
-        continue;
-
-      let numTotalQuestionsForChapter = examStructure[chapterKey];
-      if (
-        !questionObjectsByChapter[chapterKey] ||
-        numTotalQuestionsForChapter === 0
-      )
-        continue;
-
-      let criticalsAlreadySelectedInThisChapter = 0;
-      finalSelectedQuestionObjects.forEach(sq => {
-        if (sq.isCritical && sq.chapter === chapterKey) {
-          criticalsAlreadySelectedInThisChapter++;
+        if (questionObjectsByChapter[chapterKey]) {
+          questionObjectsByChapter[chapterKey].push(questionObj);
+        }
+        if (questionObj.isCritical) {
+          allCriticalQuestionObjects.push(questionObj);
         }
       });
 
-      let numNormalToSelect =
-        numTotalQuestionsForChapter - criticalsAlreadySelectedInThisChapter;
-      if (numNormalToSelect <= 0) continue;
+      const examStructure = getNumberQuestionPerPart(licenseCode);
+      const totalCriticalNeeded = examStructure.criticalCount || 0;
 
-      let availableNormalInChapter = questionObjectsByChapter[
-        chapterKey
-      ].filter(q => !q.isCritical && !usedQuestionIds.has(q.id));
+      const finalSelectedQuestionObjects = [];
+      const usedQuestionIds = new Set();
 
-      shuffleArray(availableNormalInChapter);
+      // --- Xử lý Câu hỏi Điểm liệt (TODO cần hoàn thiện) ---
+      // shuffleArray(allCriticalQuestionObjects);
+      // let criticalSelectedCount = 0;
+      // for (const criticalQ of allCriticalQuestionObjects) {
+      //   if (criticalSelectedCount >= totalCriticalNeeded) break;
+      //   if (!usedQuestionIds.has(criticalQ.id)) {
+      //     finalSelectedQuestionObjects.push(criticalQ);
+      //     usedQuestionIds.add(criticalQ.id);
+      //     criticalSelectedCount++;
+      //   }
+      // }
+      // --- Kết thúc xử lý Câu hỏi Điểm liệt ---
 
-      const selectedFromThisChapter = availableNormalInChapter.slice(
-        0,
-        numNormalToSelect,
+      // Chọn câu hỏi thường cho từng chương
+      for (const chapterKey in examStructure) {
+        if (
+          chapterKey === 'criticalCount' ||
+          !examStructure.hasOwnProperty(chapterKey)
+        )
+          continue;
+
+        let numTotalQuestionsForChapter = examStructure[chapterKey];
+        if (
+          !questionObjectsByChapter[chapterKey] ||
+          numTotalQuestionsForChapter === 0
+        )
+          continue;
+
+        let criticalsAlreadySelectedInThisChapter = 0;
+        finalSelectedQuestionObjects.forEach(sq => {
+          if (sq.isCritical && sq.chapter === chapterKey) {
+            criticalsAlreadySelectedInThisChapter++;
+          }
+        });
+
+        let numNormalToSelect =
+          numTotalQuestionsForChapter - criticalsAlreadySelectedInThisChapter;
+        if (numNormalToSelect <= 0) continue;
+
+        let availableNormalInChapter = questionObjectsByChapter[
+          chapterKey
+        ].filter(q => !q.isCritical && !usedQuestionIds.has(q.id));
+
+        shuffleArray(availableNormalInChapter);
+
+        const selectedFromThisChapter = availableNormalInChapter.slice(
+          0,
+          numNormalToSelect,
+        );
+        selectedFromThisChapter.forEach(qObj => {
+          finalSelectedQuestionObjects.push(qObj);
+          usedQuestionIds.add(qObj.id);
+        });
+      }
+
+      if (finalSelectedQuestionObjects.length === 0) {
+        return [];
+      }
+      const oids = finalSelectedQuestionObjects.map(
+        item => new Realm.BSON.ObjectId(item.id),
       );
-      selectedFromThisChapter.forEach(qObj => {
-        finalSelectedQuestionObjects.push(qObj);
-        usedQuestionIds.add(qObj.id);
-      });
-    }
+      const realmResult = questionCollection.filtered('_id IN $0', oids);
 
-    if (finalSelectedQuestionObjects.length === 0) {
-      return [];
-    }
-    const oids = finalSelectedQuestionObjects.map(
-      item => new Realm.BSON.ObjectId(item.id),
-    );
-    const realmResult = questionCollection.filtered('_id IN $0', oids);
+      // Sắp xếp lại kết quả từ Realm theo thứ tự đã xáo trộn của finalSelectedQuestionObjects
+      // vì query 'IN' không đảm bảo thứ tự.
+      const questionMap = new Map();
+      realmResult.forEach(q => questionMap.set(q._id.toJSON(), q));
 
-    // Sắp xếp lại kết quả từ Realm theo thứ tự đã xáo trộn của finalSelectedQuestionObjects
-    // vì query 'IN' không đảm bảo thứ tự.
-    const questionMap = new Map();
-    realmResult.forEach(q => questionMap.set(q._id.toJSON(), q));
+      const finalOrderedResult = finalSelectedQuestionObjects
+        .map(item => questionMap.get(item.id))
+        .filter(Boolean); // Lọc bỏ các item có thể là undefined nếu có lỗi không khớp ID
+      console.log('finalOrderedResult', finalOrderedResult);
+      return finalOrderedResult;
+    }, [isRandomActive, licenseCode, allQuestionsForLicenseType]);
 
-    const finalOrderedResult = finalSelectedQuestionObjects
-      .map(item => questionMap.get(item.id))
-      .filter(Boolean); // Lọc bỏ các item có thể là undefined nếu có lỗi không khớp ID
-
-    return finalOrderedResult;
-  }, [isRandomActive, licenseCode, allQuestionsForLicenseType]);
-
-  return generatedQuestions;
+    return generatedQuestions;
+  } catch (error) {
+    console.error('useGeneratedRandomQuestions error', error);
+    return [];
+  }
 };

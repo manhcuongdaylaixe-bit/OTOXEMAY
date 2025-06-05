@@ -18,7 +18,7 @@ import {
 } from '@react-navigation/native';
 import {useQuery, useRealm} from '@realm/react';
 import {COLORS, EXAM_STATUS, RANDOM_ID, TAB_NAME} from '@utils/constants';
-import React, {useCallback, useMemo, useRef, useState} from 'react';
+import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {
   BackHandler,
   FlatList,
@@ -43,6 +43,9 @@ import {
   saveUserAnswerResult,
 } from '@myservice/examService';
 import ToastService from '@utils/helper';
+
+const ITEM_QUESTION_WIDTH = 38;
+const ITEM_QUESTION_GAP = 5;
 
 const ChoiceItem = React.memo(
   ({choice, questionId, answerIndex, currentAnswer, handleAnswer}) => {
@@ -184,44 +187,52 @@ const ExamScreen = () => {
   }
 
   //REALM Query
-  const examAttemptCollection = useQuery(
-    {
-      type: ExamAttempt,
-      query: collection =>
-        collection.filtered(
-          'examSetId == $0 AND licenseCode == $1',
-          new Realm.BSON.ObjectId(examId),
-          licenseValue,
-        ),
-    },
-    [examId],
-  );
+  let examAttemptCollection = [];
+  if (examId !== RANDOM_ID) {
+    examAttemptCollection = useQuery(
+      {
+        type: ExamAttempt,
+        query: collection =>
+          collection.filtered(
+            'examSetId == $0 AND licenseCode == $1',
+            new Realm.BSON.ObjectId(examId),
+            licenseValue,
+          ),
+      },
+      [examId],
+    );
+  }
   const userAnswerCollection = useQuery({type: UserAnswer});
 
   //Check PENDING exam
   useEffect(() => {
-    if (!examId || !examAttemptCollection) return;
+    try {
+      if (!examId || !examAttemptCollection.length) return;
 
-    const pendingExam = examAttemptCollection.find(
-      attempt => attempt.status === EXAM_STATUS.PENDING,
-    );
-    if (!pendingExam) return;
+      const pendingExam = examAttemptCollection.find(
+        attempt => attempt.status === EXAM_STATUS.PENDING,
+      );
+      if (!pendingExam) return;
 
-    const userAnswerPending = userAnswerCollection.filtered(
-      'examAttemptId == $0 AND licenseCode == $1',
-      pendingExam?._id,
-      licenseValue,
-    );
-    if (!userAnswerPending.length) return;
+      const userAnswerPending = userAnswerCollection.filtered(
+        'examAttemptId == $0 AND licenseCode == $1',
+        pendingExam?._id,
+        licenseValue,
+      );
+      if (!userAnswerPending.length) return;
 
-    const newAnswers = {};
-    const newBookmark = {};
-    userAnswerPending.forEach(item => {
-      newAnswers[item._id.toHexString()] = item?.selectedIndex ?? null;
-      newBookmark[item._id.toHexString()] = item?.isMarked ?? false;
-    });
-    setAnswers(newAnswers);
-    setBookmark(newBookmark);
+      const newAnswers = {};
+      const newBookmark = {};
+      userAnswerPending.forEach(item => {
+        newAnswers[item.questionId] = item?.selectedIndex ?? null;
+        newBookmark[item.questionId] = item?.isMarked ?? false;
+      });
+      setAnswers(newAnswers);
+      setBookmark(newBookmark);
+      goToPage(pendingExam?.questionPendingIndex || 0);
+    } catch (error) {
+      console.error('Check pending exam error', error);
+    }
   }, [examId, examAttemptCollection, licenseValue]);
 
   //HOOK
@@ -240,6 +251,10 @@ const ExamScreen = () => {
     }
     return questionsFromHook;
   }, [examId, questionsFromHook, randomQuestionsFromHook]);
+
+  const isRamdomExam = useMemo(() => {
+    return examId === RANDOM_ID;
+  }, [examId]);
 
   const handleAnswer = useCallback((questionId, answer) => {
     if (!questionId || answer === undefined || answer === null) return;
@@ -275,17 +290,19 @@ const ExamScreen = () => {
     if (pagerRef.current) {
       pagerRef.current?.scrollToIndex({
         index: page,
-        animated: false,
-      });
-    }
-    if (questionPageRef.current) {
-      questionPageRef.current?.scrollToIndex({
-        animated: false,
-        index: page,
-        viewPosition: 0.5,
+        animated: true,
       });
     }
   };
+  useEffect(() => {
+    if (questionPageRef.current) {
+      questionPageRef.current?.scrollToIndex({
+        index: currentPage,
+        animated: true,
+        viewPosition: 0, // Đây là mấu chốt để căn giữa
+      });
+    }
+  }, [currentPage]);
 
   const getQuestionStates = useCallback(
     questionId => {
@@ -302,6 +319,7 @@ const ExamScreen = () => {
   const renderQuestionNumber = ({item, index}) => {
     const activeQuestion = currentPage === index;
     const questionId = item._id;
+
     return (
       <TouchableOpacity
         key={questionId}
@@ -420,7 +438,7 @@ const ExamScreen = () => {
       _id: examAttemptCollection?.[0]
         ? examAttemptCollection?.[0]?._id
         : new Realm.BSON.ObjectId(),
-      examSetId: new Realm.BSON.ObjectId(examId),
+      // examSetId: new Realm.BSON.ObjectId(examId),
       userId: 'local',
       licenseCode: licenseValue,
       status,
@@ -431,6 +449,12 @@ const ExamScreen = () => {
       timeComplete: timeComplete,
       questionPendingIndex: currentPage,
     };
+    if (examId != RANDOM_ID) {
+      result.examSetId = new Realm.BSON.ObjectId(examId);
+    } else {
+      result.examSetId = null;
+      result.questionIds = questions?.map(q => q._id.toJSON()) || []; //TODO: cần lưu db
+    }
 
     return result;
   };
@@ -474,6 +498,7 @@ const ExamScreen = () => {
       await saveExamResult(realm, examAttemptResult);
 
       const examAttemptId = examAttemptResult?._id;
+      console.log('examAttemptId', examAttemptId);
 
       await deleteAllUserAnswerByExamId(realm, examAttemptId);
 
@@ -510,10 +535,14 @@ const ExamScreen = () => {
       setCurrentPage(viewableItems[0].index);
     }
   }).current;
-  
-  const initialScrollIndexForPager = useMemo(() => {
-    return examAttemptCollection?.[0]?.questionPendingIndex || 0;
-  }, [examAttemptCollection]);
+
+  const initialScrollIndexForPager = 0;
+
+  const getItemLayout = (data, index) => ({
+    length: ITEM_QUESTION_WIDTH + ITEM_QUESTION_GAP,
+    offset: (ITEM_QUESTION_WIDTH + ITEM_QUESTION_GAP) * index,
+    index,
+  });
 
   return (
     <SafeAreaView style={styles.container}>
@@ -573,8 +602,9 @@ const ExamScreen = () => {
           keyExtractor={(item, index) => item._id.toString()}
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{gap: 5, marginTop: 5}}
+          contentContainerStyle={{gap: ITEM_QUESTION_GAP, marginTop: 5}}
           initialScrollIndex={initialScrollIndexForPager}
+          getItemLayout={getItemLayout}
         />
       </View>
 
@@ -610,7 +640,7 @@ const styles = StyleSheet.create({
   },
   qNum: {
     position: 'relative',
-    width: 38,
+    width: ITEM_QUESTION_WIDTH,
     height: 40,
     borderRadius: 10,
     justifyContent: 'center',

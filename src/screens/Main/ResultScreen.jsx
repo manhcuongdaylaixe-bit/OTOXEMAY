@@ -8,6 +8,7 @@ import {
   COLORS_EXAM,
   EXAM_STATUS,
   EXAM_STATUS_MAP,
+  RANDOM_ID,
   STATUS_FILTER,
   TAB_NAME,
 } from '@utils/constants';
@@ -71,6 +72,10 @@ const ResultScreen = () => {
   const nameExam = params?.nameExam || '';
   const [activeFilter, setActiveFilter] = useState(STATUS_FILTER.ALL);
 
+  const isRandomExam = useMemo(() => {
+    return examId === RANDOM_ID;
+  }, [examId]);
+
   const examAttemptCollection = useQuery(
     {
       type: ExamAttempt,
@@ -78,7 +83,7 @@ const ResultScreen = () => {
         collection.filtered(
           '_id == $0 AND licenseCode == $1',
           new Realm.BSON.ObjectId(examAttemptId),
-          licenseValue
+          licenseValue,
         ),
     },
     [examId, examAttemptId],
@@ -151,6 +156,7 @@ const ResultScreen = () => {
   }, [examAttempt]);
 
   const handleRetryExam = () => {
+    if (isRandomExam) return;
     navigation.replace('PracticeTestScreen', {
       examId,
       nameExam,
@@ -245,9 +251,13 @@ const ResultScreen = () => {
       />
 
       <View style={styles.footerButtonsContainer}>
-        <TouchableOpacity style={styles.retryButton} onPress={handleRetryExam}>
-          <Text style={styles.retryButtonText}>THI LẠI</Text>
-        </TouchableOpacity>
+        {!isRandomExam && (
+          <TouchableOpacity
+            style={styles.retryButton}
+            onPress={handleRetryExam}>
+            <Text style={styles.retryButtonText}>THI LẠI</Text>
+          </TouchableOpacity>
+        )}
         <TouchableOpacity style={styles.closeButton} onPress={handleClose}>
           <Text style={styles.closeButtonText}>ĐÓNG</Text>
         </TouchableOpacity>
@@ -319,7 +329,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFF',
     borderRadius: 8,
     borderBottomWidth: 1,
-    borderBottomColor: '#e0e0e0', 
+    borderBottomColor: '#e0e0e0',
     paddingVertical: 10,
   },
   questionIcon: {

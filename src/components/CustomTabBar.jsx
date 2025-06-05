@@ -69,10 +69,9 @@ const CustomTabBar = ({state, descriptors, navigation}) => {
           const isMiddle = index === 2;
 
           return (
-            <>
+            <React.Fragment key={route.key}>
               {isMiddle ? (
                 <Pressable
-                  key={route.key}
                   accessibilityRole="button"
                   onPress={onPress}
                   onPressIn={onPressIn}
@@ -93,7 +92,6 @@ const CustomTabBar = ({state, descriptors, navigation}) => {
                 </Pressable>
               ) : (
                 <Pressable
-                  key={route.key}
                   accessibilityRole="button"
                   onPress={onPress}
                   style={styles.tabButton}>
@@ -115,7 +113,7 @@ const CustomTabBar = ({state, descriptors, navigation}) => {
                   </Text>
                 </Pressable>
               )}
-            </>
+            </React.Fragment>
           );
         })}
       </View>

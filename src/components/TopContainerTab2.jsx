@@ -11,15 +11,22 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 const TopContainerTab2 = () => {
   const insets = useSafeAreaInsets();
   const [progress, setProgress] = useState(0);
+  const [progressExam, setProgressExam] = useState(0);
   const licenseValue = useLicense();
   const [containerWidth, setContainerWidth] = useState(0);
   const progressData = useCaculateProgress();
+  
   useEffect(() => {
     const caculateProgress = (
-      progressData?.exam?.totalCorrectExam / progressData?.exam?.totalQuestionExam
+      progressData?.learn?.totalLearn / progressData?.learn?.totalQuestionLearn
     ).toFixed(2);
+    const caculateProgressExam = (
+      progressData?.exam?.totalCorrectExam / progressData?.exam?.totalExamDid
+    ).toFixed(2);
+
     setProgress(caculateProgress);
-  }, [progressData?.exam?.totalExamDid]);
+    setProgressExam(caculateProgressExam);
+  }, [progressData?.exam?.totalExamDid, progressData?.learn?.totalLearn]);
   return (
     <View style={[styles.container, {paddingTop: insets.top + 5}]}>
       <View style={styles.header}>
@@ -126,7 +133,7 @@ const TopContainerTab2 = () => {
                 fontWeight: 600,
                 marginBottom: 2,
                 color: COLORS.mainTabExamRed,
-              }}>{`${progress * 100}%`}</Text>
+              }}>{`${progressExam * 100}%`}</Text>
           </View>
         </View>
       </View>

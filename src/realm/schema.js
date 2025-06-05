@@ -73,7 +73,7 @@ ExamAttempt.schema = {
   properties: {
     _id: 'objectId',
     userId: {type: 'string'}, // Ai làm
-    examSetId: {type: 'objectId', indexed: true}, // Làm bộ đề nào
+    examSetId: {type: 'objectId', indexed: true, optional: true}, // Làm bộ đề nào
     licenseCode: {type: 'string', indexed: true},
 
     status: {type: 'string', default: 'none', indexed: true}, // "none", "progress", "pending", "done"
@@ -86,6 +86,8 @@ ExamAttempt.schema = {
 
     // Người dùng đang ở câu nào nếu có thể tạm dừng và làm tiếp
     questionPendingIndex: 'int?',
+    //Danh sách câu hỏi đề random
+    questionIds: {type: 'list', objectType: 'string'},
   },
 };
 

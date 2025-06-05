@@ -20,7 +20,7 @@ const CommonHeader = ({
   const navigation = useNavigation();
   const paddingTop = insert.top;
   return (
-    <View style={{paddingTop}}>
+    <View style={{paddingTop, backgroundColor: COLORS.lightGray}}>
       <View style={styles.headerMain}>
         <StatusBar barStyle="dark-content" backgroundColor={COLORS.lightGray} />
         <View style={styles.leftContainer}>

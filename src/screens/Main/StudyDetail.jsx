@@ -48,7 +48,7 @@ const StudyDetail = () => {
 
   const goToPage = page => {
     if (pagerRef.current && page >= 0 && page < questions.length) {
-      pagerRef.current?.scrollToIndex({index: page, animated: false});
+      pagerRef.current?.scrollToIndex({index: page, animated: true});
     }
   };
   const getQuestionStates = useCallback(

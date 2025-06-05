@@ -11,9 +11,9 @@ export async function saveUserAnswerResult(realm, dataBatch = []) {
         realm.create('UserAnswer', answer, Realm.UpdateMode.Modified);
       });
     });
-    console.log('Kết quả thi đã được lưu.');
+    console.log('Kết quả từng câu thi đã được lưu.');
   } catch (error) {
-    console.error('Lỗi khi lưu kết quả thi:', error);
+    console.error('Lỗi khi lưu kết quả từng câu thi:', error);
     throw error;
   }
 }
