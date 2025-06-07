@@ -7,29 +7,29 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		0C80B921A6F3F58F76C31292 /* libPods-OnThiGPLX.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 5DCACB8F33CDC322A6C60F78 /* libPods-OnThiGPLX.a */; };
+		0C80B921A6F3F58F76C31292 /* libPods-OTOXEMAY.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 5DCACB8F33CDC322A6C60F78 /* libPods-OTOXEMAY.a */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		3CF5BBE23C954A33AD837947 /* BootSplash.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 4873A5543C304D1291FF2B16 /* BootSplash.storyboard */; };
 		629F4104910BEF4A315A4453 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */; };
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
-		AE63B4002DE9DA8600896F2B /* data.realm in Resources */ = {isa = PBXBuildFile; fileRef = AE63B3FF2DE9DA8600896F2B /* data.realm */; };
+		AEFAE7ED2DF402FF00BE97DC /* data.realm in Resources */ = {isa = PBXBuildFile; fileRef = AEFAE7EC2DF402FF00BE97DC /* data.realm */; };
 		B37AF90718834BEF95F8C2D1 /* Colors.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 24450CA7568849FCB72121FE /* Colors.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		13B07F961A680F5B00A75B9A /* OnThiGPLX.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OnThiGPLX.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = OnThiGPLX/Images.xcassets; sourceTree = "<group>"; };
-		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = OnThiGPLX/Info.plist; sourceTree = "<group>"; };
-		13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = PrivacyInfo.xcprivacy; path = OnThiGPLX/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
-		24450CA7568849FCB72121FE /* Colors.xcassets */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = folder.assetcatalog; name = Colors.xcassets; path = OnThiGPLX/Colors.xcassets; sourceTree = "<group>"; };
-		3B4392A12AC88292D35C810B /* Pods-OnThiGPLX.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-OnThiGPLX.debug.xcconfig"; path = "Target Support Files/Pods-OnThiGPLX/Pods-OnThiGPLX.debug.xcconfig"; sourceTree = "<group>"; };
-		4873A5543C304D1291FF2B16 /* BootSplash.storyboard */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = file.storyboard; name = BootSplash.storyboard; path = OnThiGPLX/BootSplash.storyboard; sourceTree = "<group>"; };
-		5709B34CF0A7D63546082F79 /* Pods-OnThiGPLX.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-OnThiGPLX.release.xcconfig"; path = "Target Support Files/Pods-OnThiGPLX/Pods-OnThiGPLX.release.xcconfig"; sourceTree = "<group>"; };
-		5DCACB8F33CDC322A6C60F78 /* libPods-OnThiGPLX.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-OnThiGPLX.a"; sourceTree = BUILT_PRODUCTS_DIR; };
-		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = OnThiGPLX/AppDelegate.swift; sourceTree = "<group>"; };
-		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = OnThiGPLX/LaunchScreen.storyboard; sourceTree = "<group>"; };
-		AE63B3FF2DE9DA8600896F2B /* data.realm */ = {isa = PBXFileReference; lastKnownFileType = file; path = data.realm; sourceTree = "<group>"; };
+		13B07F961A680F5B00A75B9A /* OTOXEMAY.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OTOXEMAY.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = OTOXEMAY/Images.xcassets; sourceTree = "<group>"; };
+		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = OTOXEMAY/Info.plist; sourceTree = "<group>"; };
+		13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = PrivacyInfo.xcprivacy; path = OTOXEMAY/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		24450CA7568849FCB72121FE /* Colors.xcassets */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = folder.assetcatalog; name = Colors.xcassets; path = OTOXEMAY/Colors.xcassets; sourceTree = "<group>"; };
+		3B4392A12AC88292D35C810B /* Pods-OTOXEMAY.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-OTOXEMAY.debug.xcconfig"; path = "Target Support Files/Pods-OTOXEMAY/Pods-OTOXEMAY.debug.xcconfig"; sourceTree = "<group>"; };
+		4873A5543C304D1291FF2B16 /* BootSplash.storyboard */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = file.storyboard; name = BootSplash.storyboard; path = OTOXEMAY/BootSplash.storyboard; sourceTree = "<group>"; };
+		5709B34CF0A7D63546082F79 /* Pods-OTOXEMAY.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-OTOXEMAY.release.xcconfig"; path = "Target Support Files/Pods-OTOXEMAY/Pods-OTOXEMAY.release.xcconfig"; sourceTree = "<group>"; };
+		5DCACB8F33CDC322A6C60F78 /* libPods-OTOXEMAY.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-OTOXEMAY.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = OTOXEMAY/AppDelegate.swift; sourceTree = "<group>"; };
+		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = OTOXEMAY/LaunchScreen.storyboard; sourceTree = "<group>"; };
+		AEFAE7EC2DF402FF00BE97DC /* data.realm */ = {isa = PBXFileReference; lastKnownFileType = file; path = data.realm; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
@@ -38,14 +38,14 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				0C80B921A6F3F58F76C31292 /* libPods-OnThiGPLX.a in Frameworks */,
+				0C80B921A6F3F58F76C31292 /* libPods-OTOXEMAY.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		13B07FAE1A68108700A75B9A /* OnThiGPLX */ = {
+		13B07FAE1A68108700A75B9A /* OTOXEMAY */ = {
 			isa = PBXGroup;
 			children = (
 				13B07FB51A68108700A75B9A /* Images.xcassets */,
@@ -56,14 +56,14 @@
 				24450CA7568849FCB72121FE /* Colors.xcassets */,
 				4873A5543C304D1291FF2B16 /* BootSplash.storyboard */,
 			);
-			name = OnThiGPLX;
+			name = OTOXEMAY;
 			sourceTree = "<group>";
 		};
 		2D16E6871FA4F8E400B85C8A /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
 				ED297162215061F000B7C4FE /* JavaScriptCore.framework */,
-				5DCACB8F33CDC322A6C60F78 /* libPods-OnThiGPLX.a */,
+				5DCACB8F33CDC322A6C60F78 /* libPods-OTOXEMAY.a */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -78,12 +78,12 @@
 		83CBB9F61A601CBA00E9B192 = {
 			isa = PBXGroup;
 			children = (
-				13B07FAE1A68108700A75B9A /* OnThiGPLX */,
+				13B07FAE1A68108700A75B9A /* OTOXEMAY */,
 				832341AE1AAA6A7D00B99B32 /* Libraries */,
 				83CBBA001A601CBA00E9B192 /* Products */,
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
 				BBD78D7AC51CEA395F1C20DB /* Pods */,
-				AE63B3FF2DE9DA8600896F2B /* data.realm */,
+				AEFAE7EC2DF402FF00BE97DC /* data.realm */,
 			);
 			indentWidth = 2;
 			sourceTree = "<group>";
@@ -93,7 +93,7 @@
 		83CBBA001A601CBA00E9B192 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				13B07F961A680F5B00A75B9A /* OnThiGPLX.app */,
+				13B07F961A680F5B00A75B9A /* OTOXEMAY.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -101,8 +101,8 @@
 		BBD78D7AC51CEA395F1C20DB /* Pods */ = {
 			isa = PBXGroup;
 			children = (
-				3B4392A12AC88292D35C810B /* Pods-OnThiGPLX.debug.xcconfig */,
-				5709B34CF0A7D63546082F79 /* Pods-OnThiGPLX.release.xcconfig */,
+				3B4392A12AC88292D35C810B /* Pods-OTOXEMAY.debug.xcconfig */,
+				5709B34CF0A7D63546082F79 /* Pods-OTOXEMAY.release.xcconfig */,
 			);
 			path = Pods;
 			sourceTree = "<group>";
@@ -110,9 +110,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		13B07F861A680F5B00A75B9A /* OnThiGPLX */ = {
+		13B07F861A680F5B00A75B9A /* OTOXEMAY */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "OnThiGPLX" */;
+			buildConfigurationList = 13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "OTOXEMAY" */;
 			buildPhases = (
 				C38B50BA6285516D6DCD4F65 /* [CP] Check Pods Manifest.lock */,
 				13B07F871A680F5B00A75B9A /* Sources */,
@@ -126,9 +126,9 @@
 			);
 			dependencies = (
 			);
-			name = OnThiGPLX;
-			productName = OnThiGPLX;
-			productReference = 13B07F961A680F5B00A75B9A /* OnThiGPLX.app */;
+			name = OTOXEMAY;
+			productName = OTOXEMAY;
+			productReference = 13B07F961A680F5B00A75B9A /* OTOXEMAY.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -144,7 +144,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "OnThiGPLX" */;
+			buildConfigurationList = 83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "OTOXEMAY" */;
 			compatibilityVersion = "Xcode 12.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -157,7 +157,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				13B07F861A680F5B00A75B9A /* OnThiGPLX */,
+				13B07F861A680F5B00A75B9A /* OTOXEMAY */,
 			);
 		};
 /* End PBXProject section */
@@ -172,7 +172,7 @@
 				629F4104910BEF4A315A4453 /* PrivacyInfo.xcprivacy in Resources */,
 				3CF5BBE23C954A33AD837947 /* BootSplash.storyboard in Resources */,
 				B37AF90718834BEF95F8C2D1 /* Colors.xcassets in Resources */,
-				AE63B4002DE9DA8600896F2B /* data.realm in Resources */,
+				AEFAE7ED2DF402FF00BE97DC /* data.realm in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -201,15 +201,15 @@
 			files = (
 			);
 			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-OnThiGPLX/Pods-OnThiGPLX-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-OTOXEMAY/Pods-OTOXEMAY-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-OnThiGPLX/Pods-OnThiGPLX-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-OTOXEMAY/Pods-OTOXEMAY-frameworks-${CONFIGURATION}-output-files.xcfilelist",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-OnThiGPLX/Pods-OnThiGPLX-frameworks.sh\"\n";
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-OTOXEMAY/Pods-OTOXEMAY-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 		C38B50BA6285516D6DCD4F65 /* [CP] Check Pods Manifest.lock */ = {
@@ -227,7 +227,7 @@
 			outputFileListPaths = (
 			);
 			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-OnThiGPLX-checkManifestLockResult.txt",
+				"$(DERIVED_FILE_DIR)/Pods-OTOXEMAY-checkManifestLockResult.txt",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -240,15 +240,15 @@
 			files = (
 			);
 			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-OnThiGPLX/Pods-OnThiGPLX-resources-${CONFIGURATION}-input-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-OTOXEMAY/Pods-OTOXEMAY-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-OnThiGPLX/Pods-OnThiGPLX-resources-${CONFIGURATION}-output-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-OTOXEMAY/Pods-OTOXEMAY-resources-${CONFIGURATION}-output-files.xcfilelist",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-OnThiGPLX/Pods-OnThiGPLX-resources.sh\"\n";
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-OTOXEMAY/Pods-OTOXEMAY-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 /* End PBXShellScriptBuildPhase section */
@@ -267,13 +267,14 @@
 /* Begin XCBuildConfiguration section */
 		13B07F941A680F5B00A75B9A /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 3B4392A12AC88292D35C810B /* Pods-OnThiGPLX.debug.xcconfig */;
+			baseConfigurationReference = 3B4392A12AC88292D35C810B /* Pods-OTOXEMAY.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_BITCODE = NO;
-				INFOPLIST_FILE = OnThiGPLX/Info.plist;
+				INFOPLIST_FILE = OTOXEMAY/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = OTOXEMAY;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -285,8 +286,8 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "org.reactjs.native.example.$(PRODUCT_NAME:rfc1034identifier)";
-				PRODUCT_NAME = OnThiGPLX;
+				PRODUCT_BUNDLE_IDENTIFIER = com.otoxemay;
+				PRODUCT_NAME = OTOXEMAY;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
@@ -295,12 +296,13 @@
 		};
 		13B07F951A680F5B00A75B9A /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 5709B34CF0A7D63546082F79 /* Pods-OnThiGPLX.release.xcconfig */;
+			baseConfigurationReference = 5709B34CF0A7D63546082F79 /* Pods-OTOXEMAY.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = 1;
-				INFOPLIST_FILE = OnThiGPLX/Info.plist;
+				INFOPLIST_FILE = OTOXEMAY/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = OTOXEMAY;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -312,8 +314,8 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "org.reactjs.native.example.$(PRODUCT_NAME:rfc1034identifier)";
-				PRODUCT_NAME = OnThiGPLX;
+				PRODUCT_BUNDLE_IDENTIFIER = com.otoxemay;
+				PRODUCT_NAME = OTOXEMAY;
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
 			};
@@ -474,7 +476,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "OnThiGPLX" */ = {
+		13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "OTOXEMAY" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				13B07F941A680F5B00A75B9A /* Debug */,
@@ -483,7 +485,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "OnThiGPLX" */ = {
+		83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "OTOXEMAY" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				83CBBA201A601CBA00E9B192 /* Debug */,

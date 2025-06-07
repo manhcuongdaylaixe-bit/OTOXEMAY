@@ -1,5 +1,5 @@
 {
-  "name": "OnThiGPLX",
+  "name": "otoxemay",
   "version": "0.0.1",
   "private": true,
   "scripts": {
@@ -58,6 +58,7 @@
     "eslint": "^8.19.0",
     "jest": "^29.6.3",
     "prettier": "2.8.8",
+    "react-native-rename": "^3.2.16",
     "react-native-svg-transformer": "^1.5.1",
     "react-test-renderer": "19.0.0",
     "typescript": "5.0.4"
