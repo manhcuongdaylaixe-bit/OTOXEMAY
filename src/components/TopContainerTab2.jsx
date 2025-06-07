@@ -3,7 +3,7 @@ import {useCaculateProgress} from '@hooks/useCaculateProgress';
 import {useLicense} from '@hooks/useLicense';
 
 import {COLORS} from '@utils/constants';
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useMemo, useState} from 'react';
 import {StyleSheet, Text, View} from 'react-native';
 import ProgressBar from 'react-native-progress/Bar';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -15,18 +15,28 @@ const TopContainerTab2 = () => {
   const licenseValue = useLicense();
   const [containerWidth, setContainerWidth] = useState(0);
   const progressData = useCaculateProgress();
-  
+
   useEffect(() => {
     const caculateProgress = (
       progressData?.learn?.totalLearn / progressData?.learn?.totalQuestionLearn
     ).toFixed(2);
     const caculateProgressExam = (
-      progressData?.exam?.totalCorrectExam / progressData?.exam?.totalExamDid
+      progressData?.exam?.totalExamDid
+        ? progressData?.exam?.totalCorrectExam /
+          progressData?.exam?.totalExamDid
+        : 0
     ).toFixed(2);
 
     setProgress(caculateProgress);
     setProgressExam(caculateProgressExam);
   }, [progressData?.exam?.totalExamDid, progressData?.learn?.totalLearn]);
+
+  const progressExamConvert = useMemo(() => {
+    if (progressExam) {
+      return progressExam * 100;
+    }
+    return 0;
+  }, [progressExam]);
   return (
     <View style={[styles.container, {paddingTop: insets.top + 5}]}>
       <View style={styles.header}>
@@ -133,7 +143,7 @@ const TopContainerTab2 = () => {
                 fontWeight: 600,
                 marginBottom: 2,
                 color: COLORS.mainTabExamRed,
-              }}>{`${progressExam * 100}%`}</Text>
+              }}>{`${progressExamConvert}%`}</Text>
           </View>
         </View>
       </View>

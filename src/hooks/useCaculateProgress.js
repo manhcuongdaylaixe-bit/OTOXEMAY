@@ -44,6 +44,7 @@ export const useCaculateProgress = () => {
     licenseCode,
     idExamSetArray,
   );
+  console.log('totalCorrectExam', totalCorrectExam)
   const totalWrongExam = examAttemptCollection.filtered(
     `status == '${EXAM_STATUS.FAIL}' AND licenseCode == $0 AND examSetId IN $1`,
     licenseCode,

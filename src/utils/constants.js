@@ -42,7 +42,7 @@ export const EXAM_STATUS = {
 };
 
 export const EXAM_STATUS_MAP = {
-  pass: 'ĐỖ',
+  pass: 'ĐẠT',
   fail: 'TRƯỢT',
 };
 
