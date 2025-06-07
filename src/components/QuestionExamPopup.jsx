@@ -1,14 +1,6 @@
-import {useQuery} from '@realm/react';
-import {COLORS, STATUS_FILTER} from '@utils/constants';
-import React, {useCallback, useState} from 'react';
-import {
-  ActivityIndicator,
-  FlatList,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import {COLORS} from '@utils/constants';
+import React, {useCallback} from 'react';
+import {FlatList, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import Modal from 'react-native-modal';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
@@ -18,124 +10,121 @@ const COLORS_STATUS = {
   UNANSWERED: '#E0E0E0',
 };
 
-const QuestionItem = React.memo(({item, index, onPress, getQuestionStates}) => {
-  const questionStates = getQuestionStates(item._id);
-  const isAnswer = questionStates?.[0]?.selectedIndex !== null;
-  const isMarked = questionStates?.[0]?.isMarked || false;
+const QuestionItem = React.memo(
+  ({item, index, onPress, answers, bookmark, currentPage}) => {
+    const isAnswer = answers[item._id] != null;
+    const isMarked = bookmark[item._id] === true;
+    const isActive = currentPage === index;
 
-  const getColor = () => {
-    return isAnswer ? COLORS_STATUS.ANSWERED : COLORS_STATUS.UNANSWERED;
-  };
+    const getColor = () => {
+      return isActive
+        ? COLORS.mainTabExamRed
+        : isAnswer
+        ? COLORS_STATUS.ANSWERED
+        : COLORS_STATUS.UNANSWERED;
+    };
 
-  return (
-    <View style={styles.questionBox}>
-      <TouchableOpacity
-        style={[styles.questionItem, {backgroundColor: getColor()}]}
-        onPress={() => onPress(index)}>
-        <Text style={[styles.questionText, !isAnswer && {color: '#626262'}]}>
-          {index + 1}
-        </Text>
-        {isMarked && (
-          <View style={styles.iconBookmark}>
-            <Ionicons name="bookmark" color="yellow" />
-          </View>
-        )}
-      </TouchableOpacity>
-    </View>
-  );
-});
+    return (
+      <View style={styles.questionBox}>
+        <TouchableOpacity
+          style={[styles.questionItem, {backgroundColor: getColor()}]}
+          onPress={() => onPress(index)}>
+          <Text
+            style={[
+              styles.questionText,
+              !isAnswer && !isActive && {color: '#626262'},
+            ]}>
+            {index + 1}
+          </Text>
+          {isMarked && (
+            <View style={styles.iconBookmark}>
+              <Ionicons name="bookmark" color="yellow" />
+            </View>
+          )}
+        </TouchableOpacity>
+      </View>
+    );
+  },
+);
 
 const QuestionExamPopup = ({
   questions,
   visible,
   onClose,
   scrollToQuestion,
-  getQuestionStates,
+  answers,
+  bookmark,
+  currentPage,
 }) => {
-  const [canRenderFlatList, setCanRenderFlatList] = useState(false);
-
-  const handleModalShow = () => {
-    setCanRenderFlatList(true); // chỉ render FlatList sau khi modal mở xong
-  };
-
-  const renderItem = useCallback(({item, index}) => {
-    return (
-      <QuestionItem
-        item={item}
-        index={index}
-        onPress={scrollToQuestion}
-        getQuestionStates={getQuestionStates}
-      />
-    );
-  }, []);
-  console.log('questions.length', questions.length);
-
+  const renderItem = useCallback(
+    ({item, index}) => {
+      return (
+        <QuestionItem
+          item={item}
+          index={index}
+          onPress={scrollToQuestion}
+          answers={answers}
+          bookmark={bookmark}
+          currentPage={currentPage}
+        />
+      );
+    },
+    [currentPage, answers, bookmark],
+  );
 
   return (
     <Modal
       isVisible={visible}
       onBackdropPress={onClose}
       onBackButtonPress={onClose}
-      animationIn="zoomInUp"
-      animationOut="zoomOutDown"
-      backdropOpacity={0.4}
-      onModalShow={handleModalShow}
-      onModalHide={() => setCanRenderFlatList(false)}>
+      animationIn="fadeIn"
+      animationOut="fadeOut"
+      backdropOpacity={0.4}>
       <View style={styles.container}>
         <Text style={styles.title}>DANH SÁCH CÂU HỎI</Text>
 
-        {canRenderFlatList ? (
-          <FlatList
-            data={questions}
-            keyExtractor={item => item._id.toString()}
-            renderItem={renderItem}
-            numColumns={6}
-            scrollEnabled={true}
-            contentContainerStyle={styles.grid}
-            style={{maxHeight: 300}}
-            initialNumToRender={18}
-            maxToRenderPerBatch={18}
-            windowSize={21}
-            removeClippedSubviews={true}
-            updateCellsBatchingPeriod={50}
-          />
-        ) : (
-          <ActivityIndicator
-            size="small"
-            style={{flex: 1, paddingVertical: 10}}
-          />
-        )}
+        <FlatList
+          data={questions}
+          keyExtractor={item => item._id.toString()}
+          renderItem={renderItem}
+          numColumns={6}
+          scrollEnabled={true}
+          contentContainerStyle={styles.grid}
+          style={{maxHeight: 300}}
+          initialNumToRender={18}
+          maxToRenderPerBatch={18}
+          windowSize={21}
+          removeClippedSubviews={true}
+          updateCellsBatchingPeriod={50}
+        />
 
         <View style={styles.legend}>
-          <TouchableOpacity
-            onPress={() => handleFilter(STATUS_FILTER.ANSWERED)}
+          <View
             style={styles.legendItem}
             hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
             <View
               style={[styles.dot, {backgroundColor: COLORS_STATUS.ANSWERED}]}
             />
             <Text style={styles.legendText}>Đã làm</Text>
-          </TouchableOpacity>
+          </View>
 
-          <TouchableOpacity
-            onPress={() => handleFilter(STATUS_FILTER.WRONG)}
+          <View
             style={styles.legendItem}
             hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
             <View
               style={[styles.dot, {backgroundColor: COLORS_STATUS.ACTIVE}]}
             />
             <Text style={styles.legendText}>Đang làm</Text>
-          </TouchableOpacity>
+          </View>
 
-          <TouchableOpacity
-            onPress={() => handleFilter(STATUS_FILTER.UNANSWER)}
+          <View
             style={styles.legendItem}
             hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
             <View
               style={[styles.dot, {backgroundColor: COLORS_STATUS.UNANSWERED}]}
             />
             <Text style={styles.legendText}>Chưa làm</Text>
-          </TouchableOpacity>
+          </View>
         </View>
       </View>
     </Modal>

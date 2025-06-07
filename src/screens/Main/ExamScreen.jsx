@@ -17,7 +17,13 @@ import {
   useRoute,
 } from '@react-navigation/native';
 import {useQuery, useRealm} from '@realm/react';
-import {COLORS, EXAM_STATUS, RANDOM_ID, TAB_NAME} from '@utils/constants';
+import {
+  COLORS,
+  EXAM_STATUS,
+  RANDOM_ID,
+  TAB_NAME,
+  COLORS_EXAM,
+} from '@utils/constants';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {
   BackHandler,
@@ -168,6 +174,7 @@ const ExamScreen = () => {
   const insets = useSafeAreaInsets();
   const pagerRef = useRef(null);
   const questionPageRef = useRef(null);
+  const isFirstRender = useRef(true);
   const licenseValue = useLicense();
 
   const [currentPage, setCurrentPage] = useState(0);
@@ -295,26 +302,18 @@ const ExamScreen = () => {
     }
   };
   useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
     if (questionPageRef.current) {
       questionPageRef.current?.scrollToIndex({
         index: currentPage,
         animated: true,
-        viewPosition: 0, // Đây là mấu chốt để căn giữa
+        viewPosition: 0.5,
       });
     }
   }, [currentPage]);
-
-  const getQuestionStates = useCallback(
-    questionId => {
-      const questionStates = userAnswerCollection.filtered(
-        'questionId == $0 AND licenseCode == $1',
-        questionId,
-        licenseValue,
-      );
-      return questionStates;
-    },
-    [userAnswerCollection, licenseValue],
-  );
 
   const renderQuestionNumber = ({item, index}) => {
     const activeQuestion = currentPage === index;
@@ -544,40 +543,44 @@ const ExamScreen = () => {
     index,
   });
 
+  const unansweredCount = useMemo(() => {
+    let totalAnswered = 0;
+    (Object.values(answers) || [])?.forEach(item => {
+      if (item != null) {
+        totalAnswered++;
+      }
+    });
+    return totalQuestions - totalAnswered;
+  }, [showExitRightModal]);
+
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.lightGray} />
 
-      {showQuestionPopup && (
-        <QuestionExamPopup
-          visible={showQuestionPopup}
-          onClose={handleShowQuestionPopup}
-          questions={questions}
-          scrollToQuestion={goToPage}
-          getQuestionStates={getQuestionStates}
-        />
-      )}
+      <QuestionExamPopup
+        visible={showQuestionPopup}
+        onClose={handleShowQuestionPopup}
+        questions={questions}
+        scrollToQuestion={goToPage}
+        answers={answers}
+        bookmark={bookmark}
+        currentPage={currentPage}
+      />
 
-      {/* Modal khi thoát bên trái */}
-      {showExitLeftModal && (
-        <ConfirmExamLeftModal
-          visible={showExitLeftModal}
-          onCancel={onCancelLeft}
-          onPending={onPendingLeft}
-          onResume={onResume}
-          isRamdomExam={isRamdomExam}
-        />
-      )}
+      <ConfirmExamLeftModal
+        visible={showExitLeftModal}
+        onCancel={onCancelLeft}
+        onPending={onPendingLeft}
+        onResume={onResume}
+        isRamdomExam={isRamdomExam}
+      />
 
-      {/* Modal khi thoát bên phải */}
-      {showExitRightModal && (
-        <ConfirmExamRightModal
-          visible={showExitRightModal}
-          onSubmit={onSubmitRight}
-          onResume={onResume}
-          unansweredCount={totalQuestions - Object.keys(answers).length}
-        />
-      )}
+      <ConfirmExamRightModal
+        visible={showExitRightModal}
+        onSubmit={onSubmitRight}
+        onResume={onResume}
+        unansweredCount={unansweredCount}
+      />
 
       {/* Header */}
       <ExamHeader
@@ -650,11 +653,11 @@ const styles = StyleSheet.create({
   },
   mussPassDot: {
     position: 'absolute',
-    top: 1,
-    width: 3,
-    height: 3,
+    top: 3,
+    width: 5,
+    height: 5,
     borderRadius: 3,
-    backgroundColor: '#d4a700',
+    backgroundColor: COLORS_EXAM.PENDING,
   },
   qNumActive: {
     backgroundColor: COLORS.mainTabExamRed,

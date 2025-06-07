@@ -10,7 +10,6 @@ const ConfirmExamLeftModal = ({
   onResume,
   isRamdomExam,
 }) => {
-  console.log('isRamdomExam', isRamdomExam);
   return (
     <Modal
       animationIn="zoomInLeft"

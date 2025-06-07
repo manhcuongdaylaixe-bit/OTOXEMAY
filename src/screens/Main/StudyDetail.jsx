@@ -11,7 +11,7 @@ import {useRoute} from '@react-navigation/native';
 import {useQuery, useRealm} from '@realm/react';
 import {COLORS} from '@utils/constants';
 import ToastService from '@utils/helper';
-import React, {useCallback, useRef, useState} from 'react';
+import React, {useCallback, useMemo, useRef, useState} from 'react';
 import {
   Dimensions,
   Image,
@@ -30,117 +30,11 @@ import {saveStudyResult} from '../../services/examService';
 const {ObjectId} = Realm.BSON;
 const {width: screenWidth} = Dimensions.get('window');
 
-const StudyDetail = () => {
-  const realm = useRealm();
-  const insets = useSafeAreaInsets();
-  const route = useRoute();
-  const params = route.params;
-  const licenseValue = useLicense();
-
-  const pagerRef = useRef(null);
-  const [currentPage, setCurrentPage] = useState(0);
-  const [showQuestionPopup, setShowQuestionPopup] = useState(false);
-  const [answers, setAnswers] = useState({});
-
-  const questionType = params?.questionType || 1;
-  const questions = useQuestionQuery(questionType);
-  const userStates = useQuery({type: UserQuestionState});
-
-  const goToPage = page => {
-    if (pagerRef.current && page >= 0 && page < questions.length) {
-      pagerRef.current?.scrollToIndex({index: page, animated: true});
-    }
-  };
-  const getQuestionStates = useCallback(
-    questionId => {
-      const questionStates = userStates.filtered(
-        'questionId == $0 AND licenseCode == $1',
-        questionId,
-        licenseValue,
-      );
-      return questionStates;
-    },
-    [userStates, licenseValue],
-  );
-
-  const handleAnswer = async (questionId, answerIndex, isCorrect) => {
-    if (!questionId || answerIndex == null || !licenseValue) return;
-
-    setAnswers(prev => ({
-      ...prev,
-      [questionId]: answerIndex,
-    }));
-
-    try {
-      const questionStates = getQuestionStates(questionId);
-      const existingState = questionStates?.[0];
-
-      const data = {
-        licenseCode: licenseValue,
-        isLearned: true,
-        isWrong: !isCorrect,
-        lastAnsweredIndex: answerIndex,
-        updatedAt: new Date(),
-      };
-
-      if (!existingState) {
-        data._id = new ObjectId();
-        data.userId = 'local';
-        data.questionId = questionId;
-      } else {
-        data._id = existingState._id;
-      }
-
-      await saveStudyResult(realm, data);
-    } catch (error) {
-      console.error('Failed to save answer:', error);
-      ToastService.showError('Lưu dữ liệu học thất bại!');
-    }
-  };
-
-  const handleSaveBookmark = async questionId => {
-    if (!questionId || !licenseValue) return;
-
-    try {
-      const questionStates = getQuestionStates(questionId);
-      const existingState = questionStates?.[0];
-
-      const newIsMarkedValue = existingState ? !existingState.isMarked : true;
-
-      if (!existingState) {
-        const dataToCreate = {
-          _id: new ObjectId(),
-          userId: 'local',
-          questionId: questionId,
-          licenseCode: licenseValue,
-          isMarked: newIsMarkedValue,
-          lastAnsweredIndex: null,
-          updatedAt: new Date(),
-        };
-        await saveStudyResult(realm, dataToCreate);
-      } else {
-        const dataToUpdate = {
-          _id: existingState._id,
-          isMarked: newIsMarkedValue,
-          updatedAt: new Date(),
-        };
-        await saveStudyResult(realm, dataToUpdate);
-      }
-      ToastService.showSuccess('Đã đánh dấu câu hỏi!');
-    } catch (error) {
-      console.error('Error saving bookmark:', error);
-      ToastService.showError('Đánh dấu câu hỏi thất bại!');
-    }
-  };
-
-  const renderItem = ({item, index}) => {
+const QuestionPageItem = React.memo(
+  ({item, index, total, insets, handleAnswer, handleSaveBookmark}) => {
+    const {isLearned, isWrong, isMarked, userAnswer, _id: questionId} = item;
     const choices = [item.option1, item.option2, item.option3, item.option4];
-    const questionStates = getQuestionStates(item._id);
-    const isLearned = questionStates?.[0]?.isLearned || false;
-    const isWrong = questionStates?.[0]?.isWrong || false;
-    const isMarked = questionStates?.[0]?.isMarked || false;
-    const questionId = item._id;
-    const isCorrectAnwser = answers[questionId] === item.answerIndex;
+    const isCorrectAnwser = userAnswer === item.answerIndex;
 
     return (
       <View
@@ -154,7 +48,7 @@ const StudyDetail = () => {
           }}>
           <View style={{flexDirection: 'row'}}>
             <Text style={styles.questionText}>
-              Câu {index + 1}/{questions.length}{' '}
+              Câu {index + 1}/{total}{' '}
               {item?.mustPass && (
                 <Ionicons name="flash-outline" size={13} color="#d4a700" />
               )}
@@ -211,7 +105,6 @@ const StudyDetail = () => {
           {choices?.map((choice, index) => {
             if (!choice) return null;
             const idx = index + 1;
-            const userAnswer = answers[questionId];
             const isSelected = userAnswer === idx;
             const isCorrect = item.answerIndex === idx;
 
@@ -252,7 +145,7 @@ const StudyDetail = () => {
             );
           })}
 
-          {answers[questionId] != null && (
+          {userAnswer != null && (
             <View style={styles.answerExplanationBox}>
               <View style={{flexDirection: 'row', alignItems: 'center'}}>
                 <Ionicons
@@ -276,7 +169,144 @@ const StudyDetail = () => {
         </ScrollView>
       </View>
     );
+  },
+);
+
+const StudyDetail = () => {
+  const realm = useRealm();
+  const insets = useSafeAreaInsets();
+  const route = useRoute();
+  const params = route.params;
+  const licenseValue = useLicense();
+
+  const pagerRef = useRef(null);
+  const [currentPage, setCurrentPage] = useState(0);
+  const [showQuestionPopup, setShowQuestionPopup] = useState(false);
+  const [answers, setAnswers] = useState({});
+
+  const questionType = params?.questionType || 1;
+  const questions = useQuestionQuery(questionType);
+  const userStates = useQuery({
+    type: UserQuestionState,
+    query: collection => collection.filtered('licenseCode == $0', licenseValue),
+  });
+
+  const userStateMap = useMemo(() => {
+    const data = {};
+    userStates.forEach(state => {
+      data[state.questionId] = state;
+    });
+    return data;
+  }, [userStates]);
+
+
+  const questionsForPagers = useMemo(() => {
+    return questions.map(q => {
+      const state = userStateMap[q._id];
+      return {
+        ...q, // Dữ liệu gốc từ DB
+        userAnswer: answers[q._id],
+        isLearned: state?.isLearned || false,
+        isWrong: state?.isWrong || false,
+        isMarked: state?.isMarked || false,
+        lastAnsweredIndex: state?.lastAnsweredIndex,
+      };
+    });
+  }, [questions, handleAnswer, handleSaveBookmark, userStateMap]);
+
+  const goToPage = page => {
+    if (pagerRef.current && page >= 0 && page < questions.length) {
+      pagerRef.current?.scrollToIndex({index: page, animated: true});
+    }
   };
+
+  const handleAnswer = useCallback(
+    async (questionId, answerIndex, isCorrect) => {
+      if (!questionId || answerIndex == null || !licenseValue) return;
+
+      setAnswers(prev => ({
+        ...prev,
+        [questionId]: answerIndex,
+      }));
+
+      try {
+        const existingState = userStateMap[questionId];
+        const data = {
+          licenseCode: licenseValue,
+          isLearned: true,
+          isWrong: !isCorrect,
+          lastAnsweredIndex: answerIndex,
+          updatedAt: new Date(),
+        };
+
+        if (!existingState) {
+          data._id = new ObjectId();
+          data.userId = 'local';
+          data.questionId = questionId;
+        } else {
+          data._id = existingState._id;
+        }
+
+        await saveStudyResult(realm, data);
+      } catch (error) {
+        console.error('Failed to save answer:', error);
+        ToastService.showError('Lưu dữ liệu học thất bại!');
+      }
+    },
+    [userStateMap],
+  );
+  const handleSaveBookmark = useCallback(
+    async questionId => {
+      if (!questionId || !licenseValue) return;
+      try {
+        const existingState = userStateMap[questionId];
+
+        const newIsMarkedValue = existingState ? !existingState.isMarked : true;
+        if (!existingState) {
+          const dataToCreate = {
+            _id: new ObjectId(),
+            userId: 'local',
+            questionId: questionId,
+            licenseCode: licenseValue,
+            isMarked: newIsMarkedValue,
+            lastAnsweredIndex: null,
+            updatedAt: new Date(),
+          };
+          await saveStudyResult(realm, dataToCreate);
+        } else {
+          const dataToUpdate = {
+            _id: existingState._id,
+            isMarked: newIsMarkedValue,
+            updatedAt: new Date(),
+          };
+          await saveStudyResult(realm, dataToUpdate);
+        }
+        const message =
+          newIsMarkedValue === true
+            ? 'Đã đánh dấu câu hỏi!'
+            : 'Đã bỏ đánh dấu câu hỏi!';
+        ToastService.showSuccess(message);
+      } catch (error) {
+        console.error('Error saving bookmark:', error);
+        ToastService.showError('Đánh dấu câu hỏi thất bại!');
+      }
+    },
+    [userStateMap],
+  );
+
+  const renderPagerItem = useCallback(
+    ({item, index}) => (
+      <QuestionPageItem
+        item={item}
+        index={index}
+        total={questionsForPagers.length}
+        insets={insets}
+        handleAnswer={handleAnswer}
+        handleSaveBookmark={handleSaveBookmark}
+      />
+    ),
+    [insets, questionsForPagers.length, answers, userStateMap],
+  );
 
   const onViewableItemsChanged = useRef(({viewableItems}) => {
     if (viewableItems.length > 0 && viewableItems[0].index != null) {
@@ -291,29 +321,26 @@ const StudyDetail = () => {
 
   return (
     <>
-      {showQuestionPopup && (
-        <QuestionPopup
-          visible={showQuestionPopup}
-          onClose={handleShowQuestionPopup}
-          questions={questions}
-          scrollToQuestion={goToPage}
-          getQuestionStates={getQuestionStates}
-        />
-      )}
+      <QuestionPopup
+        visible={showQuestionPopup}
+        onClose={handleShowQuestionPopup}
+        questions={questionsForPagers}
+        scrollToQuestion={goToPage}
+      />
 
       <View style={styles.container}>
         <CommonHeader centerContent={params?.header || 'Lý thuyết'} />
         <ExamPager
           ref={pagerRef}
-          questions={questions}
-          renderItem={renderItem}
+          questions={questionsForPagers}
+          renderItem={renderPagerItem}
           onViewableItemsChanged={onViewableItemsChanged}
           initialScrollIndex={initialScrollIndexForPager}
         />
         {/* Thanh điều hướng */}
         <ExamNavigationBar
           currentPage={currentPage}
-          totalQuestions={questions?.length || 0}
+          totalQuestions={questionsForPagers?.length || 0}
           onGoToPage={goToPage}
           onShowQuestionPopup={handleShowQuestionPopup}
         />

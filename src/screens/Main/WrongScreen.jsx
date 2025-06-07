@@ -295,15 +295,13 @@ const WrongScreen = () => {
 
   return (
     <>
-      {showQuestionPopup && (
-        <QuestionPopup
-          visible={showQuestionPopup}
-          onClose={handleShowQuestionPopup}
-          questions={questions}
-          scrollToQuestion={goToPage}
-          getQuestionStates={getQuestionStates}
-        />
-      )}
+      <QuestionPopup
+        visible={showQuestionPopup}
+        onClose={handleShowQuestionPopup}
+        questions={questions}
+        scrollToQuestion={goToPage}
+        getQuestionStates={getQuestionStates}
+      />
 
       <View style={styles.container}>
         <CommonHeader centerContent={'Câu sai'} />

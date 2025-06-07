@@ -1,5 +1,12 @@
 import React from 'react';
-import {View, Text, TouchableWithoutFeedback, StyleSheet} from 'react-native';
+import {
+  View,
+  Text,
+  TouchableWithoutFeedback,
+  StyleSheet,
+  TouchableOpacity,
+  Pressable,
+} from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {COLORS} from '@utils/constants'; // Đảm bảo đường dẫn này đúng
@@ -39,11 +46,17 @@ const ExamNavigationBar = ({
         </TouchableWithoutFeedback>
 
         {!hideQuestionPopUp && (
-          <TouchableWithoutFeedback
+          <Pressable
             onPress={onShowQuestionPopup}
-            hitSlop={{top: 20, bottom: 20, left: 20, right: 20}}>
+            hitSlop={{top: 20, bottom: 20, left: 20, right: 20}}
+            style={{
+              alignItems: 'center',
+              height: '100%',
+              paddingHorizontal: 20,
+              justifyContent: 'center',
+            }}>
             <Text style={styles.centerText}>Danh sách câu hỏi</Text>
-          </TouchableWithoutFeedback>
+          </Pressable>
         )}
 
         <TouchableWithoutFeedback

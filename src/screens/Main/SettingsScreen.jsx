@@ -44,13 +44,11 @@ export default function SettingsScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      {showDeleteAllData && (
-        <DeleteAllDataModal
-          visible={showDeleteAllData}
-          onCancel={() => setShowDeleteAllData(false)}
-          onSubmit={handleDeleteAllData}
-        />
-      )}
+      <DeleteAllDataModal
+        visible={showDeleteAllData}
+        onCancel={() => setShowDeleteAllData(false)}
+        onSubmit={handleDeleteAllData}
+      />
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.lightGray} />
       <ScrollView style={styles.container}>
         <View style={styles.header}>

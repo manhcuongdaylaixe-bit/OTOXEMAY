@@ -21,8 +21,8 @@ const getNumberQuestionPerPart = licenseCode => {
       data = {
         chapter1: 8,
         chapter2: 1,
-        chapter3: 0,
-        chapter4: 1,
+        chapter3: 1,
+        chapter4: 0,
         chapter5: 8,
         chapter6: 6,
         criticalCount: 1,
@@ -43,8 +43,8 @@ const getNumberQuestionPerPart = licenseCode => {
       data = {
         chapter1: 8,
         chapter2: 1,
-        chapter3: 0,
-        chapter4: 1,
+        chapter3: 1,
+        chapter4: 0,
         chapter5: 8,
         chapter6: 6,
         criticalCount: 1,
@@ -99,66 +99,6 @@ const getNumberQuestionPerPart = licenseCode => {
   return data;
 };
 
-// export const useGeneratedRandomQuestions = isRandomActive => {
-//   if (isRandomActive === RANDOM_ID) return [];
-
-//   const licenseCode = useLicense();
-//   const questionCollection = useQuery(
-//     {
-//       type: Question,
-//       query: collection =>
-//         collection.filtered('$0 IN typeLicense', licenseCode),
-//     },
-//     [licenseCode],
-//   );
-
-//   const questionIdsByChapter = {};
-//   for (let i = 1; i <= 6; i++) {
-//     questionIdsByChapter[`chapter${i}`] = questionCollection
-//       .filtered(`questionType == '${i}'`)
-//       .map(item => {
-//         return {id: item._id.toJSON()};
-//       });
-//   }
-//   const examStructure = getNumberQuestionPerPart(licenseCode);
-
-//   const finalSelectedIds = [];
-//   let allUsedIds = new Set();
-//   //TODO: thêm id câu điểm liệt
-
-//   for (const chapterName in examStructure) {
-//     const numQuestionsToSelect = examStructure[chapterName];
-//     if (!questionIdsByChapter[chapterName]) continue;
-
-//     //Kiểm tra xem ID câu điểm liệt đã tồn tại chưa
-//     let availableIdsInChapter = questionIdsByChapter[chapterName].filter(
-//       id => !allUsedIds.has(id),
-//     );
-
-//     // Xáo trộn mảng ID của chương hiện tại
-//     shuffleArray(availableIdsInChapter);
-
-//     const selectedIdsFromChapter = availableIdsInChapter.slice(
-//       0,
-//       numQuestionsToSelect,
-//     );
-//     selectedIdsFromChapter.forEach(id => {
-//       finalSelectedIds.push(id);
-//       allUsedIds.add(id);
-//     });
-//     console.log(
-//       `Đã chọn ${selectedIdsFromChapter.length} câu từ ${chapterName}:`,
-//       selectedIdsFromChapter,
-//     );
-//   }
-//   const oidQuestions = finalSelectedIds.map(
-//     item => new Realm.BSON.ObjectId(item.id),
-//   );
-//   const questionResult = questionCollection.filtered('_id IN $0', oidQuestions);
-
-//   return questionResult;
-// };
-
 export const useGeneratedRandomQuestions = isRandomActive => {
   try {
     // 1. Gọi tất cả các hook ở cấp cao nhất
@@ -202,7 +142,7 @@ export const useGeneratedRandomQuestions = isRandomActive => {
         const questionObj = {
           id: item._id.toJSON(),
           chapter: chapterKey,
-          isCritical: !!item.isCritical,
+          isCritical: !!item.requirePoint,
         };
 
         if (questionObjectsByChapter[chapterKey]) {
@@ -220,16 +160,16 @@ export const useGeneratedRandomQuestions = isRandomActive => {
       const usedQuestionIds = new Set();
 
       // --- Xử lý Câu hỏi Điểm liệt (TODO cần hoàn thiện) ---
-      // shuffleArray(allCriticalQuestionObjects);
-      // let criticalSelectedCount = 0;
-      // for (const criticalQ of allCriticalQuestionObjects) {
-      //   if (criticalSelectedCount >= totalCriticalNeeded) break;
-      //   if (!usedQuestionIds.has(criticalQ.id)) {
-      //     finalSelectedQuestionObjects.push(criticalQ);
-      //     usedQuestionIds.add(criticalQ.id);
-      //     criticalSelectedCount++;
-      //   }
-      // }
+      shuffleArray(allCriticalQuestionObjects);
+      let criticalSelectedCount = 0;
+      for (const criticalQ of allCriticalQuestionObjects) {
+        if (criticalSelectedCount >= totalCriticalNeeded) break;
+        if (!usedQuestionIds.has(criticalQ.id)) {
+          finalSelectedQuestionObjects.push(criticalQ);
+          usedQuestionIds.add(criticalQ.id);
+          criticalSelectedCount++;
+        }
+      }
       // --- Kết thúc xử lý Câu hỏi Điểm liệt ---
 
       // Chọn câu hỏi thường cho từng chương
@@ -247,17 +187,6 @@ export const useGeneratedRandomQuestions = isRandomActive => {
         )
           continue;
 
-        let criticalsAlreadySelectedInThisChapter = 0;
-        finalSelectedQuestionObjects.forEach(sq => {
-          if (sq.isCritical && sq.chapter === chapterKey) {
-            criticalsAlreadySelectedInThisChapter++;
-          }
-        });
-
-        let numNormalToSelect =
-          numTotalQuestionsForChapter - criticalsAlreadySelectedInThisChapter;
-        if (numNormalToSelect <= 0) continue;
-
         let availableNormalInChapter = questionObjectsByChapter[
           chapterKey
         ].filter(q => !q.isCritical && !usedQuestionIds.has(q.id));
@@ -266,7 +195,7 @@ export const useGeneratedRandomQuestions = isRandomActive => {
 
         const selectedFromThisChapter = availableNormalInChapter.slice(
           0,
-          numNormalToSelect,
+          numTotalQuestionsForChapter,
         );
         selectedFromThisChapter.forEach(qObj => {
           finalSelectedQuestionObjects.push(qObj);
@@ -289,8 +218,8 @@ export const useGeneratedRandomQuestions = isRandomActive => {
 
       const finalOrderedResult = finalSelectedQuestionObjects
         .map(item => questionMap.get(item.id))
-        .filter(Boolean); // Lọc bỏ các item có thể là undefined nếu có lỗi không khớp ID
-      console.log('finalOrderedResult', finalOrderedResult);
+        .filter(Boolean);
+
       return finalOrderedResult;
     }, [isRandomActive, licenseCode, allQuestionsForLicenseType]);
 
