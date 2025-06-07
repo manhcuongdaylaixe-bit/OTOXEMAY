@@ -15,9 +15,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-               BuildableName = "OnThiGPLX.app"
-               BlueprintName = "OnThiGPLX"
-               ReferencedContainer = "container:OnThiGPLX.xcodeproj">
+               BuildableName = "OTOXEMAY.app"
+               BlueprintName = "OTOXEMAY"
+               ReferencedContainer = "container:OTOXEMAY.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -33,9 +33,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "00E356ED1AD99517003FC87E"
-               BuildableName = "OnThiGPLXTests.xctest"
-               BlueprintName = "OnThiGPLXTests"
-               ReferencedContainer = "container:OnThiGPLX.xcodeproj">
+               BuildableName = "OTOXEMAYTests.xctest"
+               BlueprintName = "OTOXEMAYTests"
+               ReferencedContainer = "container:OTOXEMAY.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -55,9 +55,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-            BuildableName = "OnThiGPLX.app"
-            BlueprintName = "OnThiGPLX"
-            ReferencedContainer = "container:OnThiGPLX.xcodeproj">
+            BuildableName = "OTOXEMAY.app"
+            BlueprintName = "OTOXEMAY"
+            ReferencedContainer = "container:OTOXEMAY.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -72,9 +72,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-            BuildableName = "OnThiGPLX.app"
-            BlueprintName = "OnThiGPLX"
-            ReferencedContainer = "container:OnThiGPLX.xcodeproj">
+            BuildableName = "OTOXEMAY.app"
+            BlueprintName = "OTOXEMAY"
+            ReferencedContainer = "container:OTOXEMAY.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>
