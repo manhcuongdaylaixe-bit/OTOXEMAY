@@ -1,6 +1,7 @@
 import {licenseMapName} from '@data/Onboading';
 import {useCaculateProgress} from '@hooks/useCaculateProgress';
 import {useLicense} from '@hooks/useLicense';
+import IconOtoXemay from '@assets/iconApp/IconLogo.svg'
 
 import {COLORS} from '@utils/constants';
 import React, {useEffect, useMemo, useState} from 'react';
@@ -41,6 +42,7 @@ const TopContainerTab2 = () => {
     <View style={[styles.container, {paddingTop: insets.top + 5}]}>
       <View style={styles.header}>
         <Text style={styles.textHeader}>OTOXEMAY</Text>
+        {/* <IconOtoXemay /> */}
       </View>
       <View style={styles.centerTop}>
         <View

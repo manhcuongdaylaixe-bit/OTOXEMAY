@@ -231,6 +231,7 @@ const ReviewExam = () => {
           totalQuestions={questions?.length || 0}
           onGoToPage={goToPage}
           onShowQuestionPopup={handleShowQuestionPopup}
+          hideQuestionPopUp={true}
         />
       </View>
     </>

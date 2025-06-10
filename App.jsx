@@ -3,40 +3,51 @@ import React, {useEffect, useState} from 'react';
 
 import {RealmProvider} from '@realm/react';
 
-import {ActivityIndicator} from 'react-native';
+import {ActivityIndicator, Text, View} from 'react-native';
 import RootStackNavigator from './src/navigation/RootStackNavigator';
 import BootSplash from 'react-native-bootsplash';
-import {SafeAreaProvider} from 'react-native-safe-area-context';
+import {
+  SafeAreaProvider,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 import schemas from '@myrealm/schema';
 import {initializeRealm, realmPath} from '@myrealm/initializeRealm';
-import Toast, { BaseToast, ErrorToast } from 'react-native-toast-message';
+import Toast, {BaseToast, ErrorToast} from 'react-native-toast-message';
+import {COLORS, COLORS_EXAM} from '@utils/constants';
 
 const toastConfig = {
-  success: props => (
-    <BaseToast
-      {...props}
-      style={{borderLeftColor: 'green'}}
-      contentContainerStyle={{paddingHorizontal: 15}}
-      text1Style={{
-        fontSize: 15,
-        fontWeight: '400',
-      }}
-      text2Style={{
-        fontSize: 13,
-      }}
-    />
-  ),
-  error: props => (
-    <ErrorToast
-      {...props}
-      style={{borderLeftColor: 'red'}}
-      text1Style={{
-        fontSize: 15,
-      }}
-      text2Style={{
-        fontSize: 13,
-      }}
-    />
+  success: ({text1, text2, props}) => {
+    return (
+      <View
+        style={{
+          padding: 20,
+          marginTop: 20,
+          backgroundColor: COLORS.lightGray,
+          borderColor: COLORS.mainTabExamRedBorderColor,
+          borderWidth: 1,
+          borderRadius: 20,
+        }}>
+        <Text
+          style={{color: COLORS_EXAM.PASS, fontWeight: 'bold', fontSize: 16}}>
+          {text1}
+        </Text>
+      </View>
+    );
+  },
+  error: ({text1, text2, props}) => (
+    <View
+      style={{
+        padding: 20,
+        marginTop: 20,
+        backgroundColor: COLORS.lightGray,
+        borderColor: COLORS.mainTabExamRedBorderColor,
+        borderWidth: 1,
+        borderRadius: 20,
+      }}>
+      <Text style={{color: COLORS_EXAM.FAIL, fontWeight: 'bold', fontSize: 16}}>
+        {text1}
+      </Text>
+    </View>
   ),
   customToast: ({text1, text2, props}) => (
     <View
@@ -80,7 +91,7 @@ export default function App() {
           <RootStackNavigator />
         </SafeAreaProvider>
       </NavigationContainer>
-      <Toast config={toastConfig}/>
+      <Toast config={toastConfig} />
     </RealmProvider>
   );
 }

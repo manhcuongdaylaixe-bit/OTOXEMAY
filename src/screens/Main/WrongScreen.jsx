@@ -40,12 +40,12 @@ const WrongScreen = () => {
   const [answers, setAnswers] = useState({});
 
   const questions = useQuestionWrong();
-  const userStates = useQuery({type: UserQuestionState});
+  const userStates = useQuery({type: UserQuestionState}, [answers]);
 
   const goToPage = page => {
-    if (pagerRef.current && page >= 0 && page < questions?.length) {
-      pagerRef.current?.scrollToIndex({index: page, animated: true});
-    }
+    // if (pagerRef.current && page >= 0 && page < questions?.length) {
+    //   pagerRef.current?.scrollToIndex({index: page, animated: true});
+    // }
   };
   const getQuestionStates = useCallback(
     questionId => {
@@ -295,13 +295,13 @@ const WrongScreen = () => {
 
   return (
     <>
-      <QuestionPopup
+      {/* <QuestionPopup
         visible={showQuestionPopup}
         onClose={handleShowQuestionPopup}
         questions={questions}
         scrollToQuestion={goToPage}
         getQuestionStates={getQuestionStates}
-      />
+      /> */}
 
       <View style={styles.container}>
         <CommonHeader centerContent={'Câu sai'} />

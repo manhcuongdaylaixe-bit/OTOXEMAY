@@ -47,6 +47,6 @@ export const useQuestionBookmark = () => {
     [licenseCode],
   );
 
-  if (questionCollection.length === 0) return [];
+  if (!questionCollection?.length) return [];
   return questionCollection;
 };
