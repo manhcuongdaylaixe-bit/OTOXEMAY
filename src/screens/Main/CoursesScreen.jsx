@@ -1,5 +1,5 @@
-import { useNavigation } from '@react-navigation/native';
-import {BOTTOM_HEIGHT, BOTTOM_HEIGHT_PADDING} from '@utils/constants';
+import {useNavigation} from '@react-navigation/native';
+import {BOTTOM_HEIGHT, BOTTOM_HEIGHT_PADDING, COLORS} from '@utils/constants';
 import React from 'react';
 import {
   View,
@@ -8,7 +8,7 @@ import {
   StyleSheet,
   TouchableOpacity,
 } from 'react-native';
-import {SafeAreaView} from 'react-native-safe-area-context';
+import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 // Assuming you might use a library for icons, e.g., react-native-vector-icons
 import Icon from 'react-native-vector-icons/Ionicons';
 
@@ -27,12 +27,16 @@ const CourseItem = ({text, onPress, iconName}) => (
 
 const CoursesScreen = () => {
   const navigation = useNavigation();
+  const insets = useSafeAreaInsets();
   const handlePress = () => {
-    navigation.navigate('LessonScreen')
-  }
+    navigation.navigate('LessonScreen');
+  };
   return (
-    <SafeAreaView style={styles.container}>
-      <ScrollView showsVerticalScrollIndicator={false}>
+    <SafeAreaView
+      style={[styles.container, {paddingBottom: insets.bottom + 40}]}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{paddingBottom: 30}}>
         <SectionHeader title="Tổng quan khoá học lái xe ô tô (xe máy)" />
         <CourseItem
           text="Luật trật tự an toàn giao thông đường bộ"
@@ -80,8 +84,6 @@ const CoursesScreen = () => {
           onPress={handlePress}
           iconName="road-outline"
         />
-        <View style={{paddingBottom: 60}}></View>
-        {/* Add more items as needed */}
       </ScrollView>
     </SafeAreaView>
   );
@@ -91,10 +93,10 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f0f2f5', // Soft background color
-    paddingTop: 20,
+    // paddingTop: 20,
   },
   sectionHeader: {
-    backgroundColor: '#e0d8f3', // Softer header background
+    backgroundColor: COLORS.mainTabExamRed, // Softer header background
     paddingVertical: 12,
     paddingHorizontal: 15,
     marginVertical: 10,
@@ -105,7 +107,7 @@ const styles = StyleSheet.create({
   sectionHeaderText: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#4a3a7d', // Darker text for contrast
+    color: COLORS.lightGray, // Darker text for contrast
     textAlign: 'center', // Center text
   },
   courseItem: {

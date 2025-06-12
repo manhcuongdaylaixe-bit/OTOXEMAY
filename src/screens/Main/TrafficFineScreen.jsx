@@ -64,6 +64,12 @@ const violationCategories = [
     label: 'Chuyển hướng, phần đường',
   },
   {id: '3', icon: 'path_to_category_parking_icon', label: 'Dừng xe, đỗ xe'},
+  {id: '4', icon: 'path_to_category_parking_icon', label: 'Dừng xe, đỗ xe'},
+  {id: '5', icon: 'path_to_category_parking_icon', label: 'Dừng xe, đỗ xe'},
+  {id: '6', icon: 'path_to_category_parking_icon', label: 'Dừng xe, đỗ xe'},
+  {id: '7', icon: 'path_to_category_parking_icon', label: 'Dừng xe, đỗ xe'},
+  {id: '8', icon: 'path_to_category_parking_icon', label: 'Dừng xe, đỗ xe'},
+  {id: '9', icon: 'path_to_category_parking_icon', label: 'Dừng xe, đỗ xe'},
   // Thêm các danh mục khác nếu có
 ];
 
@@ -87,7 +93,8 @@ const TrafficFineScreen = () => {
   );
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView
+      style={[styles.safeArea, {paddingBottom: insets.bottom + 40}]}>
       <View style={{paddingHorizontal: 16}}>
         <Text style={styles.mainTitle}>TRA CỨU MỨC PHẠT GIAO THÔNG</Text>
 
@@ -111,10 +118,7 @@ const TrafficFineScreen = () => {
         </View>
       </View>
 
-      <ScrollView
-        style={styles.container}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{paddingBottom: insets.bottom + 30}}>
+      <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
         <Text style={styles.sectionTitle}>Các lỗi thường gặp</Text>
 
         {commonViolations.map(item => (

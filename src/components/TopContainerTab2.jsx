@@ -1,11 +1,12 @@
 import {licenseMapName} from '@data/Onboading';
 import {useCaculateProgress} from '@hooks/useCaculateProgress';
 import {useLicense} from '@hooks/useLicense';
-import IconOtoXemay from '@assets/iconApp/IconLogo.svg'
+import IconLogo from '@assets/iconApp/IconLogo.svg';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 
 import {COLORS} from '@utils/constants';
 import React, {useEffect, useMemo, useState} from 'react';
-import {StyleSheet, Text, View} from 'react-native';
+import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import ProgressBar from 'react-native-progress/Bar';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
@@ -38,11 +39,42 @@ const TopContainerTab2 = () => {
     }
     return 0;
   }, [progressExam]);
+
+  const badgeNotification = useMemo(() => {
+    const noti = 100;
+    return noti >= 100 ? '99+' : `${noti}`;
+  }, []);
+
   return (
     <View style={[styles.container, {paddingTop: insets.top + 5}]}>
       <View style={styles.header}>
-        <Text style={styles.textHeader}>OTOXEMAY</Text>
-        {/* <IconOtoXemay /> */}
+        <View></View>
+        <View style={styles.mainHeader}>
+          <Text style={styles.textHeader}>OTOXEMAY</Text>
+        </View>
+        {/* <IconLogo /> */}
+        <TouchableOpacity
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            position: 'relative',
+          }}>
+          <Ionicons
+            name="notifications"
+            size="26"
+            color={COLORS.mainTabExamRed}
+          />
+          {/* <Text
+            style={{
+              position: 'absolute',
+              top: -5,
+              right: 1,
+              color: 'black',
+              fontSize: 10,
+            }}>
+            {badgeNotification}
+          </Text> */}
+        </TouchableOpacity>
       </View>
       <View style={styles.centerTop}>
         <View
@@ -158,12 +190,21 @@ const styles = StyleSheet.create({
 
   header: {
     marginBottom: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    position: 'relative',
+  },
+  mainHeader: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    alignItems: 'center',
   },
   textHeader: {
     color: COLORS.mainTabExamRed,
     fontSize: 22,
     fontWeight: 600,
-    textAlign: 'center',
   },
   progress: {
     position: 'relative',

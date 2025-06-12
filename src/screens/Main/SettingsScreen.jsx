@@ -58,8 +58,8 @@ export default function SettingsScreen() {
               style={styles.avatar}
             />
             <View style={{marginLeft: 12}}>
-              <Text style={styles.name}>Ryan Schnetzer</Text>
-              <Text style={styles.email}>ryansc@acme.co</Text>
+              <Text style={styles.name}>Mạnh Cường</Text>
+              <Text style={styles.email}>manhcuongdaylaixe@gmail.com</Text>
             </View>
           </View>
         </View>
@@ -82,16 +82,6 @@ export default function SettingsScreen() {
             icon="trash-outline"
             handlePress={() => setShowDeleteAllData(true)}
           />
-        </View>
-
-        {/* Preferences Section */}
-        <View style={styles.section}>
-          <SettingItemSwitch
-            label="Test"
-            icon="play-circle-outline"
-            value={backgroundPlay}
-            onValueChange={setBackgroundPlay}
-          />
           <SettingItem
             label="Chia sẻ link tải ứng dụng"
             icon="share-social-outline"
@@ -100,6 +90,17 @@ export default function SettingsScreen() {
             label="Cộng đồng học lái xe trên facebook"
             icon="people-outline"
           />
+        </View>
+
+        {/* Preferences Section */}
+        <View style={styles.section}>
+          {/* <SettingItemSwitch
+            label="Test"
+            icon="play-circle-outline"
+            value={backgroundPlay}
+            onValueChange={setBackgroundPlay}
+          /> */}
+
           {/* <SettingItem label="Đăng xuất" icon="log-out-outline" /> */}
         </View>
       </ScrollView>
