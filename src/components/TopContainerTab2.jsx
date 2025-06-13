@@ -61,7 +61,7 @@ const TopContainerTab2 = () => {
           }}>
           <Ionicons
             name="notifications"
-            size="26"
+            size={26}
             color={COLORS.mainTabExamRed}
           />
           {/* <Text

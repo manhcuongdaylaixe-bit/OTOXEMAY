@@ -27,16 +27,20 @@ const OnboardingScreen2 = ({navigation}) => {
     setSelectedLicense(value);
   });
   const handleNext = () => {
-    if (!isButtonEnabled) return;
-    setLicenseOnboading(selectedLicense);
-    if (params?.save) {
-      navigation.goBack();
-      return;
-    }
-    if (hasOnboarded()) {
-      navigation.replace('Main', {screen: TAB_NAME.EXAM});
-    } else {
-      Alert.alert('Thông báo', 'Vui lòng chọn đủ thông tin!');
+    try {
+      if (!isButtonEnabled) return;
+      setLicenseOnboading(selectedLicense);
+      if (params?.save) {
+        navigation.goBack();
+        return;
+      }
+      if (hasOnboarded()) {
+        navigation.replace('Main', {screen: TAB_NAME.EXAM});
+      } else {
+        Alert.alert('Thông báo', 'Vui lòng chọn đủ thông tin!');
+      }
+    } catch (error) {
+      console.log('error', error);
     }
   };
   return (
