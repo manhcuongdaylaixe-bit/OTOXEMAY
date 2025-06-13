@@ -27,7 +27,6 @@ export default function SettingsScreen() {
   const navigation = useNavigation();
   const licenseValue = useLicense();
 
-  const [backgroundPlay, setBackgroundPlay] = useState(true);
   const [showDeleteAllData, setShowDeleteAllData] = useState(false);
 
   const handleDeleteAllData = async () => {

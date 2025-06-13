@@ -29,6 +29,9 @@ export const setLicenseOnboading = value => {
 export const getLicense = () => {
   return storage.getString(LICENSE_KEY);
 };
+export const getTypeHe = () => {
+  return storage.getString(HE_KEY);
+};
 export const getMainTabIndex = () => {
   return storage.getNumber(MAIN_TAB_KEY);
 };
