@@ -1,10 +1,12 @@
 import {Question, UserAnswer, UserQuestionState} from '@myrealm/schema';
 import {useQuery} from '@realm/react';
 import {useLicense} from './useLicense';
+import {useTypeHe} from './useTypeHe';
 
 export const useQuestionBookmark = () => {
   const questionSet = new Set();
   const licenseCode = useLicense();
+  const heValue = useTypeHe();
 
   const userQuestionStateCollection = useQuery(
     {
@@ -42,7 +44,8 @@ export const useQuestionBookmark = () => {
   const questionCollection = useQuery(
     {
       type: Question,
-      query: collection => collection.filtered('_id IN $0', idsAsArray),
+      query: collection =>
+        collection.filtered('_id IN $0 AND typeHe == $1', idsAsArray, heValue),
     },
     [licenseCode],
   );

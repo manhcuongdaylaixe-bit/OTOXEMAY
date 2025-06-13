@@ -4,6 +4,7 @@ import {RANDOM_ID} from '@utils/constants';
 import {useMemo} from 'react';
 import Realm from 'realm';
 import {useLicense} from './useLicense';
+import {useTypeHe} from './useTypeHe';
 
 function shuffleArray(array) {
   for (let i = array.length - 1; i > 0; i--) {
@@ -103,12 +104,17 @@ export const useGeneratedRandomQuestions = isRandomActive => {
   try {
     // 1. Gọi tất cả các hook ở cấp cao nhất
     const licenseCode = useLicense();
+    const heValue = useTypeHe();
 
     const allQuestionsForLicenseType = useQuery(
       {
         type: Question,
         query: collection =>
-          collection.filtered('$0 IN typeLicense', licenseCode),
+          collection.filtered(
+            '$0 IN typeLicense AND typeHe == $1',
+            licenseCode,
+            heValue,
+          ),
       },
       [licenseCode],
     );

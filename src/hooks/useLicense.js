@@ -1,5 +1,5 @@
 import {useState, useEffect} from 'react';
-import {storage, LICENSE_KEY, getLicense} from '@storage/index'; // Giả sử bạn export storage và LICENSE_KEY từ @storage/index
+import {storage, LICENSE_KEY, getLicense} from '@storage/index';
 
 
 export const useLicense = () => {

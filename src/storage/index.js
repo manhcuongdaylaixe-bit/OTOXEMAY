@@ -9,14 +9,14 @@ export const MAIN_TAB_KEY = 'mainTabKey';
 //const INITIALIZE_DB = 'initializeDB';
 
 export const hasOnboarded = () => {
-  const he = storage.getString(HE_KEY);
-  const license = storage.getString(LICENSE_KEY);
+  const he = getTypeHe();
+  const license = getLicense();
   return !!he && !!license;
 };
 
 //SET
 export const setHeOnboading = value => {
-  storage.set(HE_KEY, value);
+  storage.set(HE_KEY, Number(value));
 };
 export const setMainTabIndex = value => {
   storage.set(MAIN_TAB_KEY, Number(value));
@@ -30,7 +30,7 @@ export const getLicense = () => {
   return storage.getString(LICENSE_KEY);
 };
 export const getTypeHe = () => {
-  return storage.getString(HE_KEY);
+  return storage.getNumber(HE_KEY);
 };
 export const getMainTabIndex = () => {
   return storage.getNumber(MAIN_TAB_KEY);

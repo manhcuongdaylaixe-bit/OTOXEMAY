@@ -7,9 +7,11 @@ import {
   UserQuestionState,
 } from '@myrealm/schema';
 import {EXAM_STATUS} from '@utils/constants';
+import {useTypeHe} from './useTypeHe';
 
 export const useCaculateProgress = () => {
   const licenseCode = useLicense();
+  const heValue = useTypeHe();
   const userQuestionStateCollection = useQuery({type: UserQuestionState});
   const questionCollection = useQuery({type: Question});
 
@@ -18,8 +20,9 @@ export const useCaculateProgress = () => {
 
   //Tiến độ học
   const totalQuestionLearn = questionCollection.filtered(
-    '$0 IN typeLicense',
+    '$0 IN typeLicense AND typeHe == $1',
     licenseCode,
+    heValue,
   );
   const idQuestionArray = totalQuestionLearn.map(item => item._id);
   const totalCorrectLearn = userQuestionStateCollection.filtered(

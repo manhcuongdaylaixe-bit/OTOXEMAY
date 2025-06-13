@@ -2,9 +2,11 @@
 import { useQuery } from '@realm/react';
 import { useLicense } from './useLicense';
 import { Question } from '@myrealm/schema';
+import { useTypeHe } from './useTypeHe';
 
 export const useQuestionQuery = questionType => {
   const licenseValue = useLicense();
+  const heValue = useTypeHe();
 
   const filterClauses = [];
   const queryArgs = [];
@@ -17,6 +19,11 @@ export const useQuestionQuery = questionType => {
   if (licenseValue) {
     filterClauses.push(`$${queryArgs.length} IN typeLicense`);
     queryArgs.push(licenseValue);
+  }
+
+  if (heValue) {
+    filterClauses.push(`typeHe == $${queryArgs.length}`);
+    queryArgs.push(heValue);
   }
 
   let queryString;

@@ -19,6 +19,7 @@ Question.schema = {
     _id: 'objectId',
     questionType: {type: 'int', indexed: true},
     questionIndex: 'int?',
+    typeHe: 'int',
     content: 'string',
     img: 'string?',
     option1: 'string?',
@@ -29,7 +30,7 @@ Question.schema = {
     explanation: 'string?',
     typeLicense: {type: 'list', objectType: 'string', indexed: true},
     isHard: {type: 'bool', default: false},
-    requirePoint: {type: 'bool', default: false},
+    isImportant: {type: 'bool', default: false},
   },
 };
 
@@ -40,9 +41,9 @@ QuestionType.schema = {
   properties: {
     _id: 'objectId',
     type: 'int',
+    typeHe: 'int',
     name: 'string',
     des: 'string',
-    total: 'int',
   },
 };
 
@@ -118,6 +119,7 @@ LicenseType.schema = {
   primaryKey: '_id',
   properties: {
     _id: 'objectId',
+    typeHe: 'int', // 1:Dân sự, 2:Công An
     code: 'string', // A1, B2, C,...
     name: 'string', // "Hạng A1", "Hạng B2"
     totalQuestions: 'int',
