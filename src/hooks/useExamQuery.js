@@ -3,14 +3,20 @@ import {useLicense} from './useLicense';
 import Realm from 'realm';
 import {useMemo} from 'react';
 import {ExamAttempt, ExamSet} from '@myrealm/schema';
+import {useTypeHe} from './useTypeHe';
 export const useExamQuery = () => {
   const licenseValue = useLicense();
+  const heValue = useTypeHe();
 
   const examSetCollection = useQuery(
     {
       type: ExamSet,
       query: collection =>
-        collection.filtered('$0 IN licenseTypeMap', licenseValue),
+        collection.filtered(
+          '$0 IN licenseTypeMap AND typeHe == $1',
+          licenseValue,
+          heValue,
+        ),
     },
     [licenseValue],
   );

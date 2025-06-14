@@ -38,8 +38,9 @@ export const useCaculateProgress = () => {
 
   //Tiến độ thi
   const totalQuestionExam = examSetCollection.filtered(
-    '$0 IN licenseTypeMap',
+    '$0 IN licenseTypeMap AND typeHe == $1',
     licenseCode,
+    heValue,
   );
   const idExamSetArray = totalQuestionExam.map(item => item._id);
   const totalCorrectExam = examAttemptCollection.filtered(

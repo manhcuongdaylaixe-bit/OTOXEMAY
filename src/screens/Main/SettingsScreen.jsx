@@ -20,7 +20,7 @@ import {useLicense} from '@hooks/useLicense';
 import {deleteAllData} from '@myservice/examService';
 import {useNavigation} from '@react-navigation/native';
 import {useRealm} from '@realm/react';
-import ToastService from '@utils/helper';
+import ToastService from '@utils/toast';
 
 export default function SettingsScreen() {
   const realm = useRealm();

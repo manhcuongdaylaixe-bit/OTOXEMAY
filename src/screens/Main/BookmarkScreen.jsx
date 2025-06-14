@@ -1,14 +1,14 @@
-import IMAGE_DEFAULT from '@assets/questions/36.webp';
 import CommonHeader from '@components/CommonHeader';
 import ExamNavigationBar from '@components/ExamNavigationBar';
 import ExamPager from '@components/ExamPager';
 import QuestionPopup from '@components/QuestionPopup';
-import QUESTION_MAP from '@data/questionMap';
 
 import {useLicense} from '@hooks/useLicense';
+import {useQuestionBookmark} from '@hooks/useQuestionBookmark';
 import {useQuery, useRealm} from '@realm/react';
 import {COLORS} from '@utils/constants';
-import ToastService from '@utils/helper';
+import {getImageMap} from '@utils/helper';
+import ToastService from '@utils/toast';
 import React, {useCallback, useMemo, useRef, useState} from 'react';
 import {
   Dimensions,
@@ -24,7 +24,6 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import Realm from 'realm';
 import {UserQuestionState} from '../../realm/schema';
 import {saveStudyResult} from '../../services/examService';
-import {useQuestionBookmark} from '@hooks/useQuestionBookmark';
 
 const {ObjectId} = Realm.BSON;
 const {width: screenWidth} = Dimensions.get('window');
@@ -97,7 +96,7 @@ const QuestionPageItem = React.memo(
           </View>
           {item.img && (
             <Image
-              source={QUESTION_MAP[item.img] || IMAGE_DEFAULT}
+              source={getImageMap(item.img)}
               style={{width: '100%', height: 200, marginBottom: 20}}
               resizeMode="contain"
             />
@@ -188,22 +187,25 @@ const BookmarkScreen = () => {
     {
       type: UserQuestionState,
       query: collection =>
-        collection.filtered('licenseCode == $0 AND isMarked == true', licenseValue),
+        collection.filtered(
+          'licenseCode == $0 AND isMarked == true',
+          licenseValue,
+        ),
     },
     [questions],
   );
 
   const userStateMap = useMemo(() => {
     const data = {};
-    console.log('userStates change', userStates.length)
-    console.log('!userStates', !userStates)
+    console.log('userStates change', userStates.length);
+    console.log('!userStates', !userStates);
     if (!userStates) return data;
     userStates.forEach(state => {
       data[state.questionId] = state;
     });
     return data;
   }, [userStates]);
-  console.log('userStateMap', userStateMap)
+  console.log('userStateMap', userStateMap);
 
   const questionsForPagers = useMemo(() => {
     return (questions || [])?.map(q => {

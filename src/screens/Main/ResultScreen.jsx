@@ -1,5 +1,6 @@
 import {useLicense} from '@hooks/useLicense';
 import useQuestionWithUserAnswer from '@hooks/useQuestionWithUserAnswer';
+import {useTypeHe} from '@hooks/useTypeHe';
 import {ExamAttempt, LicenseType, Question, UserAnswer} from '@myrealm/schema';
 import {useNavigation, useRoute} from '@react-navigation/native';
 import {useQuery} from '@realm/react';
@@ -73,6 +74,7 @@ const QuestionItem = ({question, index, handleReview}) => {
 
 const ResultScreen = () => {
   const licenseValue = useLicense();
+  const heValue = useTypeHe();
   const route = useRoute();
   const navigation = useNavigation();
   const params = route.params;
@@ -100,7 +102,12 @@ const ResultScreen = () => {
   const licenseCollection = useQuery(
     {
       type: LicenseType,
-      query: collection => collection.filtered('code == $0', licenseValue),
+      query: collection =>
+        collection.filtered(
+          'code == $0 AND typeHe == $1',
+          licenseValue,
+          heValue,
+        ),
     },
     [examId, examAttemptId],
   );

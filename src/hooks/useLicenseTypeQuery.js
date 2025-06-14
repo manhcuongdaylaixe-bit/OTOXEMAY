@@ -1,15 +1,21 @@
-
-import { useQuery } from '@realm/react';
-import { useMemo } from 'react';
-import { useLicense } from './useLicense';
-import { LicenseType } from '@myrealm/schema';
+import {useQuery} from '@realm/react';
+import {useMemo} from 'react';
+import {useLicense} from './useLicense';
+import {LicenseType} from '@myrealm/schema';
+import {useTypeHe} from './useTypeHe';
 
 export const useLicenseTypeQuery = () => {
   const licenseValue = useLicense();
+  const heValue = useTypeHe();
   const licenseTypeData = useQuery(
     {
       type: LicenseType,
-      query: collection => collection.filtered('code == $0', licenseValue),
+      query: collection =>
+        collection.filtered(
+          'code == $0 AND typeHe == $1',
+          licenseValue,
+          heValue,
+        ),
     },
     [licenseValue],
   );

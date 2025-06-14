@@ -6,7 +6,7 @@ import {ExamAttempt} from '@myrealm/schema';
 import {useNavigation} from '@react-navigation/native';
 import {useQuery} from '@realm/react';
 import {COLORS, COLORS_EXAM, EXAM_STATUS, RANDOM_ID} from '@utils/constants';
-import ToastService from '@utils/helper';
+import ToastService from '@utils/toast';
 import React from 'react';
 import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';

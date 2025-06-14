@@ -1,17 +1,11 @@
-import IMAGE_DEFAULT from '@assets/questions/36.webp';
 import CommonHeader from '@components/CommonHeader';
 import ExamNavigationBar from '@components/ExamNavigationBar';
 import ExamPager from '@components/ExamPager';
-import QuestionPopup from '@components/QuestionPopup';
-import QUESTION_MAP from '@data/questionMap';
 
-import {useLicense} from '@hooks/useLicense';
-import {useQuestionQuery} from '@hooks/useQuestionQuery';
 import {useRoute} from '@react-navigation/native';
-import {useQuery, useRealm} from '@realm/react';
 import {COLORS, COLORS_EXAM} from '@utils/constants';
-import ToastService from '@utils/helper';
-import React, {useCallback, useEffect, useRef, useState} from 'react';
+import {getImageMap} from '@utils/helper';
+import React, {useEffect, useRef, useState} from 'react';
 import {
   Dimensions,
   Image,
@@ -24,8 +18,6 @@ import {
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import Realm from 'realm';
-import {UserQuestionState} from '../../realm/schema';
-import {saveStudyResult} from '../../services/examService';
 
 const {ObjectId} = Realm.BSON;
 const {width: screenWidth} = Dimensions.get('window');
@@ -107,7 +99,7 @@ const ReviewExam = () => {
           </View>
           {item.img && (
             <Image
-              source={QUESTION_MAP[item.img] || IMAGE_DEFAULT}
+              source={getImageMap(item.img)}
               style={{width: '100%', height: 200, marginBottom: 20}}
               resizeMode="contain"
             />

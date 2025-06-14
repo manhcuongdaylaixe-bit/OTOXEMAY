@@ -1,4 +1,3 @@
-import IMAGE_DEFAULT from '@assets/questions/36.webp';
 import ConfirmExamLeftModal from '@components/ConfirmExamLeftModal';
 import ConfirmExamRightModal from '@components/ConfirmExamRightModal';
 import CountdownTimer from '@components/CountdownTimer';
@@ -7,7 +6,6 @@ import ExamNavigationBar from '@components/ExamNavigationBar';
 import ExamPager from '@components/ExamPager';
 import {useGeneratedRandomQuestions} from '@hooks/useGeneratedRandomQuestions';
 
-import QUESTION_MAP from '@data/questionMap';
 import {useLicense} from '@hooks/useLicense';
 import {useQuestionByExam} from '@hooks/useQuestionByExam';
 import {ExamAttempt, UserAnswer} from '@myrealm/schema';
@@ -19,10 +17,10 @@ import {
 import {useQuery, useRealm} from '@realm/react';
 import {
   COLORS,
+  COLORS_EXAM,
   EXAM_STATUS,
   RANDOM_ID,
   TAB_NAME,
-  COLORS_EXAM,
 } from '@utils/constants';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {
@@ -48,7 +46,8 @@ import {
   saveExamResult,
   saveUserAnswerResult,
 } from '@myservice/examService';
-import ToastService from '@utils/helper';
+import {getImageMap} from '@utils/helper';
+import ToastService from '@utils/toast';
 
 const ITEM_QUESTION_WIDTH = 38;
 const ITEM_QUESTION_GAP = 5;
@@ -142,7 +141,7 @@ const QuestionItem = React.memo(
           </View>
           {item.img && (
             <Image
-              source={QUESTION_MAP[item.img] || IMAGE_DEFAULT}
+              source={getImageMap(item.img)}
               style={{width: '100%', height: 200, marginBottom: 20}}
               resizeMode="contain"
             />

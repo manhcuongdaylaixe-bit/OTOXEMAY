@@ -15,7 +15,7 @@ import {
 } from 'react-native';
 import {z} from 'zod';
 
-import ToastService from '@utils/helper';
+import ToastService from '@utils/toast';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import {signUpWithEmailPassword} from '../../services/authService';
 import {COLORS} from '../../utils/constants';

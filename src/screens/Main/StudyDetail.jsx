@@ -1,16 +1,15 @@
-import IMAGE_DEFAULT from '@assets/questions/36.webp';
 import CommonHeader from '@components/CommonHeader';
 import ExamNavigationBar from '@components/ExamNavigationBar';
 import ExamPager from '@components/ExamPager';
 import QuestionPopup from '@components/QuestionPopup';
-import QUESTION_MAP from '@data/questionMap';
 
 import {useLicense} from '@hooks/useLicense';
 import {useQuestionQuery} from '@hooks/useQuestionQuery';
 import {useRoute} from '@react-navigation/native';
 import {useQuery, useRealm} from '@realm/react';
 import {COLORS} from '@utils/constants';
-import ToastService from '@utils/helper';
+import {getImageMap} from '@utils/helper';
+import ToastService from '@utils/toast';
 import React, {useCallback, useMemo, useRef, useState} from 'react';
 import {
   Dimensions,
@@ -97,7 +96,7 @@ const QuestionPageItem = React.memo(
           </View>
           {item.img && (
             <Image
-              source={QUESTION_MAP[item.img] || IMAGE_DEFAULT}
+              source={getImageMap(item.img)}
               style={{width: '100%', height: 200, marginBottom: 20}}
               resizeMode="contain"
             />
@@ -198,7 +197,6 @@ const StudyDetail = () => {
     });
     return data;
   }, [userStates]);
-
 
   const questionsForPagers = useMemo(() => {
     return questions.map(q => {

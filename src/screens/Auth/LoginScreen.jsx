@@ -22,7 +22,7 @@ import {
 } from '../../services/authService';
 import {COLORS, TAB_NAME} from '../../utils/constants';
 
-import ToastService from '@utils/helper';
+import ToastService from '@utils/toast';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 const placeholderTextColor = 'rgba(8, 41, 98, 0.50)';
 
