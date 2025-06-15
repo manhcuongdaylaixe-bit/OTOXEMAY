@@ -70,8 +70,8 @@ const PracticeTestScreen = () => {
             style={styles.noteIcon}
           />
           <Text style={styles.noteText}>
-            Lưu ý: Trong {totalQuestions} câu hỏi sẽ có 1 câu điểm liệt, nếu trả
-            lời sai câu này bạn sẽ bị đánh trượt.
+            Lưu ý: Trong {totalQuestions} câu hỏi sẽ có những câu điểm liệt, nếu trả
+            lời sai những câu này bạn sẽ bị đánh trượt.
           </Text>
         </View>
       </View>

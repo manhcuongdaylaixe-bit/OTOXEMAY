@@ -109,7 +109,7 @@ const QuestionItem = React.memo(
             <Text style={styles.questionText}>
               Câu {index + 1}/{questions.length}{' '}
             </Text>
-            {item?.requirePoint && (
+            {item?.isImportant && (
               <Text style={[styles.questionText, {marginLeft: 5}]}>
                 (Câu điểm liệt)
               </Text>
@@ -328,7 +328,7 @@ const ExamScreen = () => {
         ]}
         onPress={() => goToPage(index)}
         hitSlop={{top: 3, bottom: 3, left: 3, right: 3}}>
-        {item?.requirePoint && <View style={styles.mussPassDot}></View>}
+        {item?.isImportant && <View style={styles.mussPassDot}></View>}
         <Text
           style={[
             {fontSize: 15, color: '#000'},

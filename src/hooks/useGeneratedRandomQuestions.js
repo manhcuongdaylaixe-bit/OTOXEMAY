@@ -148,7 +148,7 @@ export const useGeneratedRandomQuestions = isRandomActive => {
         const questionObj = {
           id: item._id.toJSON(),
           chapter: chapterKey,
-          isCritical: !!item.requirePoint,
+          isCritical: !!item.isImportant,
         };
 
         if (questionObjectsByChapter[chapterKey]) {

@@ -45,7 +45,7 @@ export const useQuestionByExam = examId => {
 
     return {
       ...questionObject,
-      requirePoint: item.isImportant,
+      isImportant: questionObject.isImportant,
     };
   });
 

@@ -57,9 +57,14 @@ const QuestionItem = ({question, index, handleReview}) => {
       />
       <View style={styles.questionTextContainer}>
         <View style={{width: '95%'}}>
-          <Text style={styles.questionTitle}>
-            Câu số {(question?.position || 0) + 1}
-          </Text>
+          <View style={{flexDirection: 'row', alignItems: 'center'}}>
+            <Text style={styles.questionTitle}>
+              Câu số {(question?.position || 0) + 1}
+            </Text>
+            {question?.isImportant && (
+              <Text style={{marginLeft: 5, fontSize: 14}}>(Câu điểm liệt)</Text>
+            )}
+          </View>
           <Text style={styles.questionContent}>{question.content}</Text>
         </View>
         <Ionicons
@@ -127,6 +132,7 @@ const ResultScreen = () => {
       return questions.filter(item => !item.selectedIndex);
     }
   }, [activeFilter]);
+  console.log('questionFilter', questionFilter);
 
   const examAttempt = useMemo(() => {
     return examAttemptCollection?.[0]?.toJSON() || {};
@@ -207,7 +213,9 @@ const ResultScreen = () => {
           ]}>
           {EXAM_STATUS_MAP[examStatus]}
         </Text>
-        {examAttempt?.isWrongRequirePoint && <Text>Sai câu điểm liệt</Text>}
+        {examAttempt?.isWrongRequirePoint && (
+          <Text style={{color: COLORS.mainTabExamRed}}>Sai câu điểm liệt</Text>
+        )}
         <View style={styles.statsContainer}>
           <View style={{flexDirection: 'row', alignItems: 'center'}}>
             <Ionicons name="time-outline" size={20} color="#555" />
