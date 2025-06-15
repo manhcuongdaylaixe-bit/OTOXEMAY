@@ -14,8 +14,9 @@ function shuffleArray(array) {
   return array;
 }
 
-const getNumberQuestionPerPart = licenseCode => {
+const getNumberQuestionPerPart = (licenseCode, heValue) => {
   let data = {};
+  const criticalCount = heValue === 2 ? 0 : 1; //Công An không có câu điểm liệt
 
   switch (licenseCode) {
     case 'a1':
@@ -26,7 +27,7 @@ const getNumberQuestionPerPart = licenseCode => {
         chapter4: 0,
         chapter5: 8,
         chapter6: 6,
-        criticalCount: 1,
+        criticalCount: criticalCount,
       };
       break;
     case 'a':
@@ -37,7 +38,7 @@ const getNumberQuestionPerPart = licenseCode => {
         chapter4: 0,
         chapter5: 8,
         chapter6: 6,
-        criticalCount: 1,
+        criticalCount: criticalCount,
       };
       break;
     case 'b1':
@@ -48,7 +49,7 @@ const getNumberQuestionPerPart = licenseCode => {
         chapter4: 0,
         chapter5: 8,
         chapter6: 6,
-        criticalCount: 1,
+        criticalCount: criticalCount,
       };
       break;
     case 'b':
@@ -59,7 +60,7 @@ const getNumberQuestionPerPart = licenseCode => {
         chapter4: 1,
         chapter5: 9,
         chapter6: 9,
-        criticalCount: 1,
+        criticalCount: criticalCount,
       };
       break;
     case 'c1':
@@ -70,7 +71,7 @@ const getNumberQuestionPerPart = licenseCode => {
         chapter4: 1,
         chapter5: 10,
         chapter6: 10,
-        criticalCount: 1,
+        criticalCount: criticalCount,
       };
       break;
     case 'c':
@@ -81,7 +82,7 @@ const getNumberQuestionPerPart = licenseCode => {
         chapter4: 1,
         chapter5: 14,
         chapter6: 11,
-        criticalCount: 1,
+        criticalCount: criticalCount,
       };
       break;
 
@@ -93,7 +94,7 @@ const getNumberQuestionPerPart = licenseCode => {
         chapter4: 1,
         chapter5: 16,
         chapter6: 14,
-        criticalCount: 1,
+        criticalCount: criticalCount,
       };
       break;
   }
@@ -141,6 +142,9 @@ export const useGeneratedRandomQuestions = isRandomActive => {
         chapter5: [],
         chapter6: [],
       };
+      const finalSelectedQuestionObjects = [];
+      const usedQuestionIds = new Set();
+
       const allCriticalQuestionObjects = [];
 
       questionCollection.forEach(item => {
@@ -159,29 +163,29 @@ export const useGeneratedRandomQuestions = isRandomActive => {
         }
       });
 
-      const examStructure = getNumberQuestionPerPart(licenseCode);
-      const totalCriticalNeeded = examStructure.criticalCount || 0;
+      const examStructure = getNumberQuestionPerPart(licenseCode, heValue);
 
-      const finalSelectedQuestionObjects = [];
-      const usedQuestionIds = new Set();
-
-      // --- Xử lý Câu hỏi Điểm liệt (TODO cần hoàn thiện) ---
-      shuffleArray(allCriticalQuestionObjects);
-      let criticalSelectedCount = 0;
-      for (const criticalQ of allCriticalQuestionObjects) {
-        if (criticalSelectedCount >= totalCriticalNeeded) break;
-        if (!usedQuestionIds.has(criticalQ.id)) {
-          finalSelectedQuestionObjects.push(criticalQ);
-          usedQuestionIds.add(criticalQ.id);
-          criticalSelectedCount++;
+      // Hệ Dân sự mới có câu điểm liệt, Công An không có
+      if (heValue === 1) {
+        const totalCriticalNeeded = examStructure.criticalCount || 0;
+        // --- Xử lý Câu hỏi Điểm liệt ---
+        shuffleArray(allCriticalQuestionObjects);
+        let criticalSelectedCount = 0;
+        for (const criticalQ of allCriticalQuestionObjects) {
+          if (criticalSelectedCount >= totalCriticalNeeded) break;
+          if (!usedQuestionIds.has(criticalQ.id)) {
+            finalSelectedQuestionObjects.push(criticalQ);
+            usedQuestionIds.add(criticalQ.id);
+            criticalSelectedCount++;
+          }
         }
+        // --- Kết thúc xử lý Câu hỏi Điểm liệt ---
       }
-      // --- Kết thúc xử lý Câu hỏi Điểm liệt ---
 
       // Chọn câu hỏi thường cho từng chương
       for (const chapterKey in examStructure) {
         if (
-          chapterKey === 'criticalCount' ||
+          (chapterKey === 'criticalCount' && heValue === 1) ||
           !examStructure.hasOwnProperty(chapterKey)
         )
           continue;
@@ -208,6 +212,7 @@ export const useGeneratedRandomQuestions = isRandomActive => {
           usedQuestionIds.add(qObj.id);
         });
       }
+      console.log('finalSelectedQuestionObjects', finalSelectedQuestionObjects);
 
       if (finalSelectedQuestionObjects.length === 0) {
         return [];
