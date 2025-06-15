@@ -17,87 +17,118 @@ function shuffleArray(array) {
 const getNumberQuestionPerPart = (licenseCode, heValue) => {
   let data = {};
   const criticalCount = heValue === 2 ? 0 : 1; //Công An không có câu điểm liệt
+  if (heValue === 1) {
+    switch (licenseCode) {
+      case 'a1':
+        data = {
+          chapter1: 8,
+          chapter2: 1,
+          chapter3: 1,
+          chapter4: 0,
+          chapter5: 8,
+          chapter6: 6,
+          criticalCount: criticalCount,
+        };
+        break;
+      case 'a':
+        data = {
+          chapter1: 8,
+          chapter2: 1,
+          chapter3: 1,
+          chapter4: 0,
+          chapter5: 8,
+          chapter6: 6,
+          criticalCount: criticalCount,
+        };
+        break;
+      case 'b1':
+        data = {
+          chapter1: 8,
+          chapter2: 1,
+          chapter3: 1,
+          chapter4: 0,
+          chapter5: 8,
+          chapter6: 6,
+          criticalCount: criticalCount,
+        };
+        break;
+      case 'b':
+        data = {
+          chapter1: 8,
+          chapter2: 1,
+          chapter3: 1,
+          chapter4: 1,
+          chapter5: 9,
+          chapter6: 9,
+          criticalCount: criticalCount,
+        };
+        break;
+      case 'c1':
+        data = {
+          chapter1: 10,
+          chapter2: 1,
+          chapter3: 2,
+          chapter4: 1,
+          chapter5: 10,
+          chapter6: 10,
+          criticalCount: criticalCount,
+        };
+        break;
+      case 'c':
+        data = {
+          chapter1: 10,
+          chapter2: 1,
+          chapter3: 2,
+          chapter4: 1,
+          chapter5: 14,
+          chapter6: 11,
+          criticalCount: criticalCount,
+        };
+        break;
 
-  switch (licenseCode) {
-    case 'a1':
-      data = {
-        chapter1: 8,
-        chapter2: 1,
-        chapter3: 1,
-        chapter4: 0,
-        chapter5: 8,
-        chapter6: 6,
-        criticalCount: criticalCount,
-      };
-      break;
-    case 'a':
-      data = {
-        chapter1: 8,
-        chapter2: 1,
-        chapter3: 1,
-        chapter4: 0,
-        chapter5: 8,
-        chapter6: 6,
-        criticalCount: criticalCount,
-      };
-      break;
-    case 'b1':
-      data = {
-        chapter1: 8,
-        chapter2: 1,
-        chapter3: 1,
-        chapter4: 0,
-        chapter5: 8,
-        chapter6: 6,
-        criticalCount: criticalCount,
-      };
-      break;
-    case 'b':
-      data = {
-        chapter1: 8,
-        chapter2: 1,
-        chapter3: 1,
-        chapter4: 1,
-        chapter5: 9,
-        chapter6: 9,
-        criticalCount: criticalCount,
-      };
-      break;
-    case 'c1':
-      data = {
-        chapter1: 10,
-        chapter2: 1,
-        chapter3: 2,
-        chapter4: 1,
-        chapter5: 10,
-        chapter6: 10,
-        criticalCount: criticalCount,
-      };
-      break;
-    case 'c':
-      data = {
-        chapter1: 10,
-        chapter2: 1,
-        chapter3: 2,
-        chapter4: 1,
-        chapter5: 14,
-        chapter6: 11,
-        criticalCount: criticalCount,
-      };
-      break;
-
-    default:
-      data = {
-        chapter1: 10,
-        chapter2: 1,
-        chapter3: 2,
-        chapter4: 1,
-        chapter5: 16,
-        chapter6: 14,
-        criticalCount: criticalCount,
-      };
-      break;
+      default:
+        data = {
+          chapter1: 10,
+          chapter2: 1,
+          chapter3: 2,
+          chapter4: 1,
+          chapter5: 16,
+          chapter6: 14,
+          criticalCount: criticalCount,
+        };
+        break;
+    }
+  } else {
+    switch (licenseCode) {
+      case 'a1':
+      case 'a':
+      case 'b1':
+        data = {
+          chapter1: 7,
+          chapter2: 4,
+          chapter3: 0,
+          chapter4: 3,
+          chapter5: 3,
+          chapter6: 2,
+          chapter7: 1,
+          criticalCount: criticalCount,
+        };
+        break;
+      default:
+        data = {
+          chapter1: 8,
+          chapter2: 7,
+          chapter3: 1,
+          chapter4: 4,
+          chapter5: 7,
+          chapter6: 2,
+          chapter7: 1,
+          criticalCount: criticalCount,
+        };
+        break;
+    }
   }
+
   return data;
 };
 
@@ -142,6 +173,9 @@ export const useGeneratedRandomQuestions = isRandomActive => {
         chapter5: [],
         chapter6: [],
       };
+      if (heValue === 2) {
+        questionObjectsByChapter['chapter7'] = [];
+      }
       const finalSelectedQuestionObjects = [];
       const usedQuestionIds = new Set();
 
