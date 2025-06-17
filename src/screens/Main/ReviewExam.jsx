@@ -1,6 +1,7 @@
 import CommonHeader from '@components/CommonHeader';
 import ExamNavigationBar from '@components/ExamNavigationBar';
 import ExamPager from '@components/ExamPager';
+import { useTypeHe } from '@hooks/useTypeHe';
 
 import {useRoute} from '@react-navigation/native';
 import {COLORS, COLORS_EXAM} from '@utils/constants';
@@ -25,7 +26,8 @@ const {width: screenWidth} = Dimensions.get('window');
 const ReviewExam = () => {
   const insets = useSafeAreaInsets();
   const route = useRoute();
-
+  const heValue = useTypeHe();
+  
   const pagerRef = useRef(null);
   const [currentPage, setCurrentPage] = useState(0);
   const [showQuestionPopup, setShowQuestionPopup] = useState(false);
@@ -99,7 +101,7 @@ const ReviewExam = () => {
           </View>
           {item.img && (
             <Image
-              source={getImageMap(item.img)}
+              source={getImageMap(item.img, heValue)}
               style={{width: '100%', height: 200, marginBottom: 20}}
               resizeMode="contain"
             />

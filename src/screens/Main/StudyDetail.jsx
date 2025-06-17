@@ -25,12 +25,13 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import Realm from 'realm';
 import {UserQuestionState} from '../../realm/schema';
 import {saveStudyResult} from '../../services/examService';
+import {useTypeHe} from '@hooks/useTypeHe';
 
 const {ObjectId} = Realm.BSON;
 const {width: screenWidth} = Dimensions.get('window');
 
 const QuestionPageItem = React.memo(
-  ({item, index, total, insets, handleAnswer, handleSaveBookmark}) => {
+  ({item, index, total, insets, handleAnswer, handleSaveBookmark, heValue}) => {
     const {isLearned, isWrong, isMarked, userAnswer, _id: questionId} = item;
     const choices = [item.option1, item.option2, item.option3, item.option4];
     const isCorrectAnwser = userAnswer === item.answerIndex;
@@ -96,7 +97,7 @@ const QuestionPageItem = React.memo(
           </View>
           {item.img && (
             <Image
-              source={getImageMap(item.img)}
+              source={getImageMap(item.img, heValue)}
               style={{width: '100%', height: 200, marginBottom: 20}}
               resizeMode="contain"
             />
@@ -177,6 +178,7 @@ const StudyDetail = () => {
   const route = useRoute();
   const params = route.params;
   const licenseValue = useLicense();
+  const heValue = useTypeHe();
 
   const pagerRef = useRef(null);
   const [currentPage, setCurrentPage] = useState(0);
@@ -301,6 +303,7 @@ const StudyDetail = () => {
         insets={insets}
         handleAnswer={handleAnswer}
         handleSaveBookmark={handleSaveBookmark}
+        heValue={heValue}
       />
     ),
     [insets, questionsForPagers.length, answers, userStateMap],

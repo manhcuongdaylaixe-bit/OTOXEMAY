@@ -48,6 +48,7 @@ import {
 } from '@myservice/examService';
 import {getImageMap} from '@utils/helper';
 import ToastService from '@utils/toast';
+import {useTypeHe} from '@hooks/useTypeHe';
 
 const ITEM_QUESTION_WIDTH = 38;
 const ITEM_QUESTION_GAP = 5;
@@ -86,6 +87,7 @@ const QuestionItem = React.memo(
     handleAnswer,
     handleSaveBookmark,
     questions,
+    heValue
   }) => {
     const choices = useMemo(() => {
       return [item.option1, item.option2, item.option3, item.option4];
@@ -141,7 +143,7 @@ const QuestionItem = React.memo(
           </View>
           {item.img && (
             <Image
-              source={getImageMap(item.img)}
+              source={getImageMap(item.img, heValue)}
               style={{width: '100%', height: 200, marginBottom: 20}}
               resizeMode="contain"
             />
@@ -168,6 +170,7 @@ const QuestionItem = React.memo(
 
 const ExamScreen = () => {
   const realm = useRealm();
+  const heValue = useTypeHe();
   const {width: screenWidth} = useWindowDimensions();
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
@@ -352,6 +355,7 @@ const ExamScreen = () => {
         handleAnswer={handleAnswer}
         handleSaveBookmark={handleSaveBookmark}
         questions={questions}
+        heValue={heValue}
       />
     );
   };
@@ -402,8 +406,8 @@ const ExamScreen = () => {
     if (!status) {
       questions.forEach(q => {
         const userAnswer = answers[q._id];
-        //Nếu chưa trả lời
         if (userAnswer === undefined || userAnswer === null) {
+          //Nếu chưa trả lời
           totalUnanswered++;
           if (q.isImportant) {
             isWrongRequirePoint = true;
@@ -436,7 +440,6 @@ const ExamScreen = () => {
       _id: examAttemptCollection?.[0]
         ? examAttemptCollection?.[0]?._id
         : new Realm.BSON.ObjectId(),
-      // examSetId: new Realm.BSON.ObjectId(examId),
       userId: 'local',
       licenseCode: licenseValue,
       status,
@@ -451,7 +454,7 @@ const ExamScreen = () => {
       result.examSetId = new Realm.BSON.ObjectId(examId);
     } else {
       result.examSetId = null;
-      result.questionIds = questions?.map(q => q._id.toJSON()) || []; //TODO: cần lưu db
+      result.questionIds = questions?.map(q => q._id.toJSON()) || [];
     }
 
     return result;

@@ -104,10 +104,10 @@ const getNumberQuestionPerPart = (licenseCode, heValue) => {
       case 'a':
       case 'b1':
         data = {
-          chapter1: 7,
+          chapter1: 6,
           chapter2: 4,
           chapter3: 0,
-          chapter4: 3,
+          chapter4: 4,
           chapter5: 3,
           chapter6: 2,
           chapter7: 1,

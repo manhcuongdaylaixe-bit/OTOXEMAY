@@ -4,9 +4,9 @@ import ExamPager from '@components/ExamPager';
 
 import {useLicense} from '@hooks/useLicense';
 import {useQuestionWrong} from '@hooks/useQuestionWrong';
+import {useTypeHe} from '@hooks/useTypeHe';
 import {useQuery, useRealm} from '@realm/react';
 import {COLORS} from '@utils/constants';
-import {getImageMap} from '@utils/helper';
 import ToastService from '@utils/toast';
 import React, {useCallback, useRef, useState} from 'react';
 import {
@@ -31,6 +31,7 @@ const WrongScreen = () => {
   const realm = useRealm();
   const insets = useSafeAreaInsets();
   const licenseValue = useLicense();
+  const heValue = useTypeHe();
 
   const pagerRef = useRef(null);
   const [currentPage, setCurrentPage] = useState(0);
@@ -196,7 +197,7 @@ const WrongScreen = () => {
           </View>
           {item.img && (
             <Image
-              source={getImageMaps(item.img)}
+              source={getImageMaps(item.img, heValue)}
               style={{width: '100%', height: 200, marginBottom: 20}}
               resizeMode="contain"
             />
