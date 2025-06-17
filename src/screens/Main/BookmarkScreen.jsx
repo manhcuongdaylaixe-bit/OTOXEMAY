@@ -96,7 +96,7 @@ const QuestionPageItem = React.memo(
           </View>
           {item.img && (
             <Image
-              source={getImageMap(item.img)}
+              source={getImageMap(item.img, heValue)}
               style={{width: '100%', height: 200, marginBottom: 20}}
               resizeMode="contain"
             />
