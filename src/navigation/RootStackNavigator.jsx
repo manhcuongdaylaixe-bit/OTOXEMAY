@@ -17,6 +17,7 @@ import TopTabNavigator from './TopTabNavigator';
 import BookmarkScreen from '@screens/Main/BookmarkScreen';
 import WrongScreen from '@screens/Main/WrongScreen';
 import ReviewExam from '@screens/Main/ReviewExam';
+import OnboardingScreen from '@screens/Onboarding/OnboardingScreen';
 
 const RootStack = createNativeStackNavigator();
 
@@ -131,6 +132,13 @@ const RootStackNavigator = () => {
         component={OnboardingScreen2}
         options={{
           header: () => <CommonHeader centerContent={'Đổi hạng GPLX'} />,
+        }}
+      />
+      <RootStack.Screen
+        name="ChangeHE"
+        component={OnboardingScreen}
+        options={{
+          header: () => <CommonHeader centerContent={'Đổi hệ'} />,
         }}
       />
       <RootStack.Screen

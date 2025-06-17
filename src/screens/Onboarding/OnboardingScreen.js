@@ -11,20 +11,28 @@ import {
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import {COLORS} from '../../utils/constants';
 import {commonStyles} from './style/commonStyles';
-import { setHeOnboading } from '../../storage';
+import {setHeOnboading} from '../../storage';
+import {useNavigation, useRoute} from '@react-navigation/native';
 
 const heOptions = [
   {label: 'Dân sự', value: 1},
   {label: 'Nội bộ', value: 2},
 ];
 
-export default function OnboardingScreen({navigation}) {
-  const [selectedHe, setSelectedHe] = useState(null);
+export default function OnboardingScreen() {
+  const navigation = useNavigation();
+  const route = useRoute();
+  const params = route.params;
+  const [selectedHe, setSelectedHe] = useState(params?.heValue || null);
   const isButtonEnabled = selectedHe !== null;
-  
+
   const handleNext = () => {
     if (!isButtonEnabled) return;
     setHeOnboading(selectedHe);
+    if (params?.isSetting) {
+      if (navigation.canGoBack()) navigation.goBack();
+      return;
+    }
     navigation.navigate('OnboardingScreen2');
   };
 
@@ -34,17 +42,29 @@ export default function OnboardingScreen({navigation}) {
         barStyle="dark-content"
         backgroundColor={styles.safeArea.backgroundColor}
       />
-      <View style={styles.centeringWrapper}>
+      <View
+        style={[
+          !params?.isSetting
+            ? styles.centeringWrapper
+            : {flex: 1, paddingHorizontal: 20, paddingTop: 30},
+        ]}>
         <View style={styles.container}>
-          {/* Bỏ hộp chào mừng, đưa text trực tiếp */}
-          <Text style={styles.welcomeTitle}>Chào mừng bạn</Text>
-          <Text style={styles.welcomeSubtitle}>
-            Mời bạn chọn hệ và hạng để tiếp tục
-          </Text>
+          {!params?.isSetting && (
+            <>
+              <Text style={styles.welcomeTitle}>Chào mừng bạn</Text>
+              <Text style={styles.welcomeSubtitle}>
+                Mời bạn chọn hệ và hạng để tiếp tục
+              </Text>
+            </>
+          )}
 
           {/* Phần Chọn Hệ */}
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Chọn hệ đào tạo</Text>
+            {!params?.isSetting && (
+              <>
+                <Text style={styles.sectionTitle}>Chọn hệ đào tạo</Text>
+              </>
+            )}
             {heOptions.map(option => {
               const isSelected = selectedHe === option.value;
               return (
@@ -89,7 +109,9 @@ export default function OnboardingScreen({navigation}) {
             onPress={handleNext}
             disabled={!isButtonEnabled}
             activeOpacity={0.8}>
-            <Text style={commonStyles.startButtonText}>Tiếp tục</Text>
+            <Text style={commonStyles.startButtonText}>
+              {params?.isSetting ? 'Lưu' : 'Tiếp tục'}
+            </Text>
           </TouchableOpacity>
         </View>
       </View>

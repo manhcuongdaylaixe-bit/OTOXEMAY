@@ -21,11 +21,13 @@ import {deleteAllData} from '@myservice/examService';
 import {useNavigation} from '@react-navigation/native';
 import {useRealm} from '@realm/react';
 import ToastService from '@utils/toast';
+import {useTypeHe} from '@hooks/useTypeHe';
 
 export default function SettingsScreen() {
   const realm = useRealm();
   const navigation = useNavigation();
   const licenseValue = useLicense();
+  const heValue = useTypeHe();
 
   const [showDeleteAllData, setShowDeleteAllData] = useState(false);
 
@@ -65,6 +67,17 @@ export default function SettingsScreen() {
 
         {/* Content Section */}
         <View style={styles.section}>
+          <SettingItem
+            label="Đổi hệ"
+            icon="sync-outline"
+            value={heValue === 1 ? 'Dân Sự' : 'Nội Bộ'}
+            handlePress={() => {
+              navigation.navigate('ChangeHE', {
+                heValue: heValue,
+                isSetting: true,
+              });
+            }}
+          />
           <SettingItem
             label="Đổi hạng GPLX"
             icon="sync-outline"
