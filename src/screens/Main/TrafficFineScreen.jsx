@@ -93,8 +93,7 @@ const TrafficFineScreen = () => {
   );
 
   return (
-    <SafeAreaView
-      style={[styles.safeArea, {paddingBottom: insets.bottom + 40}]}>
+    <SafeAreaView style={[styles.safeArea]}>
       <View style={{paddingHorizontal: 16}}>
         <Text style={styles.mainTitle}>TRA CỨU MỨC PHẠT GIAO THÔNG</Text>
 
@@ -118,7 +117,10 @@ const TrafficFineScreen = () => {
         </View>
       </View>
 
-      <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        style={styles.container}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{paddingBottom: 70}}>
         <Text style={styles.sectionTitle}>Các lỗi thường gặp</Text>
 
         {commonViolations.map(item => (
@@ -161,7 +163,7 @@ const TrafficFineScreen = () => {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#f0f0f0', // Màu nền tổng thể
+    backgroundColor: COLORS.lightGray, // Màu nền tổng thể
   },
   container: {
     flex: 1,

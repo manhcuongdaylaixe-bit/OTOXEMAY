@@ -32,11 +32,10 @@ const CoursesScreen = () => {
     navigation.navigate('LessonScreen');
   };
   return (
-    <SafeAreaView
-      style={[styles.container, {paddingBottom: insets.bottom + 40}]}>
+    <SafeAreaView style={styles.container}>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{paddingBottom: 30}}>
+        contentContainerStyle={{paddingBottom: insets.bottom + 70}}>
         <SectionHeader title="Tổng quan khoá học lái xe ô tô (xe máy)" />
         <CourseItem
           text="Luật trật tự an toàn giao thông đường bộ"
