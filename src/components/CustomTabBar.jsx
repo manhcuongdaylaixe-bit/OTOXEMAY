@@ -177,11 +177,13 @@ const styles = StyleSheet.create({
   },
   middleIcon: {
     position: 'absolute',
-    top: -25,
+    top: -35,
     zIndex: 10,
 
-    width: 40,
-    height: 40,
+    width: 63,
+    height: 63,
+    borderRadius: 40,
+    backgroundColor: COLORS.lightGray,
     alignItems: 'center',
     justifyContent: 'center',
   },
