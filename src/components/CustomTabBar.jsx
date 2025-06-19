@@ -10,7 +10,11 @@ import {
   View,
 } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import Svg, {Path} from 'react-native-svg';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+
+const {width} = Dimensions.get('window');
+const tabWidth = width / 5;
 
 const getTabIconName = (routeName, focused) => {
   switch (routeName) {
@@ -30,9 +34,12 @@ const getTabIconName = (routeName, focused) => {
 const labels = ['Khóa học', 'Tra cứu', 'Ôn-Thi', 'Đặt lịch', 'Cá nhân'];
 
 const COLOR_GRAY = 'rgba(125, 123, 123, 1)';
+const SIDE_CURVE = 35; //do cong cua 2 ben tren cung
+const CURVE = 35; // chieu sau khi cong xuong 2 ben
 
 const CustomTabBar = ({state, descriptors, navigation}) => {
   const insets = useSafeAreaInsets();
+  const HEIGHT_TAB = 60 + insets.bottom;
   const scaleValue = useRef(new Animated.Value(1)).current;
 
   const onPressIn = () => {
@@ -56,7 +63,34 @@ const CustomTabBar = ({state, descriptors, navigation}) => {
   };
 
   return (
-    <View style={[styles.container, {bottom: insets.bottom + 5}]}>
+    <View style={[styles.container, {bottom: 0, height: HEIGHT_TAB}]}>
+      <View style={styles.svgContainer}>
+        <Svg
+          width={width}
+          height={HEIGHT_TAB}
+          viewBox={`0 0 ${width} ${HEIGHT_TAB}`}>
+          <Path
+            fill="white"
+            stroke="rgb(224, 224, 224)"
+            strokeWidth={1}
+            d={`
+              M0,0
+              H${width / 2 - tabWidth / 2 - SIDE_CURVE}
+              C${width / 2 - CURVE},0 ${width / 2 - CURVE},${CURVE} ${
+              width / 2
+            },${CURVE}
+              C${width / 2 + CURVE},${CURVE} ${width / 2 + CURVE},0 ${
+              width / 2 + tabWidth / 2 + SIDE_CURVE
+            },0
+              H${width}
+              V${HEIGHT_TAB}
+              H0
+              Z
+            `}
+          />
+        </Svg>
+      </View>
+
       <View style={[styles.tabBar, {height: 60}]}>
         {state.routes.map((route, index) => {
           const isFocused = state.index === index;
@@ -82,10 +116,10 @@ const CustomTabBar = ({state, descriptors, navigation}) => {
                   </Animated.View>
                   <Text
                     style={{
-                      color: isFocused ? COLORS.mainTabExamRed : COLOR_GRAY,
-                      fontSize: 20,
-                      fontWeight: 700,
-                      marginTop: 30,
+                      color: isFocused ? COLORS.mainTabExamRed : 'gray',
+                      fontSize: 16,
+                      fontWeight: 600,
+                      marginTop: 35,
                     }}>
                     {labels[index]}
                   </Text>
@@ -98,16 +132,16 @@ const CustomTabBar = ({state, descriptors, navigation}) => {
                   <View style={styles.iconWrapper}>
                     <Ionicons
                       name={getTabIconName(route.name, isFocused)}
-                      size={25}
-                      color={isFocused ? COLORS.mainTabExamRed : COLOR_GRAY}
+                      size={24}
+                      color={isFocused ? COLORS.mainTabExamRed : 'gray'}
                     />
                   </View>
                   <Text
                     style={{
-                      color: isFocused ? COLORS.mainTabExamRed : COLOR_GRAY,
-                      marginTop: 3,
+                      color: isFocused ? COLORS.mainTabExamRed : 'gray',
+                      marginTop: 4,
                       fontSize: 12,
-                      fontWeight: 500,
+                      fontWeight: 600,
                     }}>
                     {labels[index]}
                   </Text>
@@ -124,18 +158,13 @@ const CustomTabBar = ({state, descriptors, navigation}) => {
 const styles = StyleSheet.create({
   container: {
     position: 'absolute',
-    width: '97%',
-    alignSelf: 'center',
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    borderColor: COLORS.mainTabExamRedBorderColor,
-    borderWidth: 1,
-    boxShadow: '0px 4px 4px 0px rgba(0, 0, 0, 0.2)',
+    width,
+    backgroundColor: 'transparent',
   },
-  // svgContainer: {
-  //   position: 'absolute',
-  //   top: 0,
-  // },
+  svgContainer: {
+    position: 'absolute',
+    top: 0,
+  },
   tabBar: {
     flexDirection: 'row',
     justifyContent: 'space-around',
@@ -148,15 +177,13 @@ const styles = StyleSheet.create({
   },
   middleIcon: {
     position: 'absolute',
-    top: -30,
+    top: -25,
     zIndex: 10,
 
-    width: 50,
-    height: 50,
-    borderRadius: 25,
+    width: 40,
+    height: 40,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#fff',
   },
   iconWrapper: {
     alignItems: 'center',
