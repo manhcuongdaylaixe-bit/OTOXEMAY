@@ -1,6 +1,6 @@
-import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
+import {createMaterialTopTabNavigator} from '@react-navigation/material-top-tabs';
 import DetailPage from '../components/DetailPage';
-import { PAGES_DATA } from '../data/Exam';
+import {PAGES_DATA} from '../data/Exam';
 
 const TopTab = createMaterialTopTabNavigator();
 

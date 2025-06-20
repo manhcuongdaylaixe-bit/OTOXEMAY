@@ -63,8 +63,14 @@ const ChoiceItem = React.memo(
           style={[styles.choice, isSelected && styles.choiceSelected]}
           onPress={() => handleAnswer(questionId, answerIndex)}>
           <View style={styles.choiceCircle}>
-            <View style={styles.circle}>
-              <Text style={styles.circleText}>{answerIndex}</Text>
+            <View
+              style={[
+                styles.circle,
+                isSelected && {backgroundColor: '#646464'},
+              ]}>
+              <Text style={[styles.circleText, isSelected && {color: '#fff'}]}>
+                {answerIndex}
+              </Text>
             </View>
           </View>
           <View style={{flex: 1, flexShrink: 1, justifyContent: 'center'}}>
@@ -87,7 +93,7 @@ const QuestionItem = React.memo(
     handleAnswer,
     handleSaveBookmark,
     questions,
-    heValue
+    heValue,
   }) => {
     const choices = useMemo(() => {
       return [item.option1, item.option2, item.option3, item.option4];
@@ -112,9 +118,7 @@ const QuestionItem = React.memo(
               Câu {index + 1}/{questions.length}{' '}
             </Text>
             {item?.isImportant && (
-              <Text style={[styles.questionText, {marginLeft: 5}]}>
-                (Câu điểm liệt)
-              </Text>
+              <Text style={[styles.questionText]}>(Câu điểm liệt)</Text>
             )}
           </View>
           <TouchableOpacity
@@ -555,6 +559,13 @@ const ExamScreen = () => {
     return totalQuestions - totalAnswered;
   }, [showExitRightModal]);
 
+  const handleQuestionShow = index => {
+    goToPage(index);
+    setTimeout(() => {
+      handleShowQuestionPopup();
+    }, 1000);
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.lightGray} />
@@ -563,7 +574,7 @@ const ExamScreen = () => {
         visible={showQuestionPopup}
         onClose={handleShowQuestionPopup}
         questions={questions}
-        scrollToQuestion={goToPage}
+        scrollToQuestion={handleQuestionShow}
         answers={answers}
         bookmark={bookmark}
         currentPage={currentPage}
