@@ -2,13 +2,13 @@ import CommonHeader from '@components/CommonHeader';
 import ExamNavigationBar from '@components/ExamNavigationBar';
 import ExamPager from '@components/ExamPager';
 
-import {useLicense} from '@hooks/useLicense';
-import {useQuestionWrong} from '@hooks/useQuestionWrong';
-import {useTypeHe} from '@hooks/useTypeHe';
-import {useQuery, useRealm} from '@realm/react';
-import {COLORS} from '@utils/constants';
+import { useLicense } from '@hooks/useLicense';
+import { useQuestionWrong } from '@hooks/useQuestionWrong';
+import { useTypeHe } from '@hooks/useTypeHe';
+import { useQuery, useRealm } from '@realm/react';
+import { COLORS } from '@utils/constants';
 import ToastService from '@utils/toast';
-import React, {useCallback, useRef, useState} from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import {
   Dimensions,
   Image,
@@ -18,11 +18,11 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import Realm from 'realm';
-import {UserQuestionState} from '../../realm/schema';
-import {saveStudyResult} from '../../services/examService';
+import { UserQuestionState } from '../../realm/schema';
+import { saveStudyResult } from '../../services/examService';
 
 const {ObjectId} = Realm.BSON;
 const {width: screenWidth} = Dimensions.get('window');
@@ -35,7 +35,6 @@ const WrongScreen = () => {
 
   const pagerRef = useRef(null);
   const [currentPage, setCurrentPage] = useState(0);
-  const [showQuestionPopup, setShowQuestionPopup] = useState(false);
   const [answers, setAnswers] = useState({});
 
   const questions = useQuestionWrong();
@@ -278,10 +277,6 @@ const WrongScreen = () => {
     }
   }).current;
 
-  const handleShowQuestionPopup = () => {
-    setShowQuestionPopup(!showQuestionPopup);
-  };
-
   if (!questions?.length)
     return (
       <View style={styles.container}>
@@ -294,14 +289,6 @@ const WrongScreen = () => {
 
   return (
     <>
-      {/* <QuestionPopup
-        visible={showQuestionPopup}
-        onClose={handleShowQuestionPopup}
-        questions={questions}
-        scrollToQuestion={goToPage}
-        getQuestionStates={getQuestionStates}
-      /> */}
-
       <View style={styles.container}>
         <CommonHeader centerContent={'Câu sai'} />
         <ExamPager
@@ -316,8 +303,8 @@ const WrongScreen = () => {
           currentPage={currentPage}
           totalQuestions={questions?.length || 0}
           onGoToPage={goToPage}
-          onShowQuestionPopup={handleShowQuestionPopup}
-          // hideQuestionPopUp={true}
+          onShowQuestionPopup={() => {}}
+          hideQuestionPopUp={true}
         />
       </View>
     </>

@@ -1,7 +1,7 @@
 import CommonHeader from '@components/CommonHeader';
 import ExamNavigationBar from '@components/ExamNavigationBar';
 import ExamPager from '@components/ExamPager';
-import { useTypeHe } from '@hooks/useTypeHe';
+import {useTypeHe} from '@hooks/useTypeHe';
 
 import {useRoute} from '@react-navigation/native';
 import {COLORS, COLORS_EXAM} from '@utils/constants';
@@ -18,19 +18,16 @@ import {
 } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import Realm from 'realm';
 
-const {ObjectId} = Realm.BSON;
 const {width: screenWidth} = Dimensions.get('window');
 
 const ReviewExam = () => {
   const insets = useSafeAreaInsets();
   const route = useRoute();
   const heValue = useTypeHe();
-  
+
   const pagerRef = useRef(null);
   const [currentPage, setCurrentPage] = useState(0);
-  const [showQuestionPopup, setShowQuestionPopup] = useState(false);
   const [answers, setAnswers] = useState({});
 
   const params = route.params;
@@ -204,10 +201,6 @@ const ReviewExam = () => {
   }).current;
   const initialScrollIndexForPager = position || 0;
 
-  const handleShowQuestionPopup = () => {
-    setShowQuestionPopup(!showQuestionPopup);
-  };
-
   return (
     <>
       <View style={styles.container}>
@@ -224,7 +217,7 @@ const ReviewExam = () => {
           currentPage={currentPage}
           totalQuestions={questions?.length || 0}
           onGoToPage={goToPage}
-          onShowQuestionPopup={handleShowQuestionPopup}
+          onShowQuestionPopup={() => {}}
           hideQuestionPopUp={true}
         />
       </View>

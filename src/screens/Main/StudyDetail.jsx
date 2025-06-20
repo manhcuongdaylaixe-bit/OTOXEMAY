@@ -1,10 +1,10 @@
 import CommonHeader from '@components/CommonHeader';
 import ExamNavigationBar from '@components/ExamNavigationBar';
 import ExamPager from '@components/ExamPager';
-import QuestionPopup from '@components/QuestionPopup';
 
 import {useLicense} from '@hooks/useLicense';
 import {useQuestionQuery} from '@hooks/useQuestionQuery';
+import {useTypeHe} from '@hooks/useTypeHe';
 import {useRoute} from '@react-navigation/native';
 import {useQuery, useRealm} from '@realm/react';
 import {COLORS} from '@utils/constants';
@@ -25,7 +25,6 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import Realm from 'realm';
 import {UserQuestionState} from '../../realm/schema';
 import {saveStudyResult} from '../../services/examService';
-import {useTypeHe} from '@hooks/useTypeHe';
 
 const {ObjectId} = Realm.BSON;
 const {width: screenWidth} = Dimensions.get('window');
@@ -182,7 +181,6 @@ const StudyDetail = () => {
 
   const pagerRef = useRef(null);
   const [currentPage, setCurrentPage] = useState(0);
-  const [showQuestionPopup, setShowQuestionPopup] = useState(false);
   const [answers, setAnswers] = useState({});
 
   const questionType = params?.questionType || 1;
@@ -316,21 +314,10 @@ const StudyDetail = () => {
   }).current;
   const initialScrollIndexForPager = params?.initialQuestionIndex || 0;
 
-  const handleShowQuestionPopup = () => {
-    setShowQuestionPopup(!showQuestionPopup);
-  };
-
   return (
     <>
-      <QuestionPopup
-        visible={showQuestionPopup}
-        onClose={handleShowQuestionPopup}
-        questions={questionsForPagers}
-        scrollToQuestion={goToPage}
-      />
-
       <View style={styles.container}>
-        <CommonHeader centerContent={params?.header || 'Lý thuyết'} />
+        <CommonHeader centerContent={params?.header || 'Ôn theo chủ đề'} />
         <ExamPager
           ref={pagerRef}
           questions={questionsForPagers}
@@ -343,7 +330,8 @@ const StudyDetail = () => {
           currentPage={currentPage}
           totalQuestions={questionsForPagers?.length || 0}
           onGoToPage={goToPage}
-          onShowQuestionPopup={handleShowQuestionPopup}
+          onShowQuestionPopup={() => {}}
+          hideQuestionPopUp={true}
         />
       </View>
     </>

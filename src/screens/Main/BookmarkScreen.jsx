@@ -1,7 +1,6 @@
 import CommonHeader from '@components/CommonHeader';
 import ExamNavigationBar from '@components/ExamNavigationBar';
 import ExamPager from '@components/ExamPager';
-import QuestionPopup from '@components/QuestionPopup';
 
 import {useLicense} from '@hooks/useLicense';
 import {useQuestionBookmark} from '@hooks/useQuestionBookmark';
@@ -178,7 +177,6 @@ const BookmarkScreen = () => {
 
   const pagerRef = useRef(null);
   const [currentPage, setCurrentPage] = useState(0);
-  const [showQuestionPopup, setShowQuestionPopup] = useState(false);
   const [answers, setAnswers] = useState({});
 
   const questions = useQuestionBookmark();
@@ -197,15 +195,12 @@ const BookmarkScreen = () => {
 
   const userStateMap = useMemo(() => {
     const data = {};
-    console.log('userStates change', userStates.length);
-    console.log('!userStates', !userStates);
     if (!userStates) return data;
     userStates.forEach(state => {
       data[state.questionId] = state;
     });
     return data;
   }, [userStates]);
-  console.log('userStateMap', userStateMap);
 
   const questionsForPagers = useMemo(() => {
     return (questions || [])?.map(q => {
@@ -314,10 +309,6 @@ const BookmarkScreen = () => {
     }
   }).current;
 
-  const handleShowQuestionPopup = () => {
-    setShowQuestionPopup(!showQuestionPopup);
-  };
-
   return (
     <>
       {!questionsForPagers?.length ? (
@@ -330,13 +321,6 @@ const BookmarkScreen = () => {
         </View>
       ) : (
         <>
-          <QuestionPopup
-            visible={showQuestionPopup}
-            onClose={handleShowQuestionPopup}
-            questions={questionsForPagers}
-            scrollToQuestion={goToPage}
-          />
-
           <View style={styles.container}>
             <CommonHeader centerContent={'Câu đánh dấu'} />
             <ExamPager
@@ -351,7 +335,8 @@ const BookmarkScreen = () => {
               currentPage={currentPage}
               totalQuestions={questionsForPagers?.length || 0}
               onGoToPage={goToPage}
-              onShowQuestionPopup={handleShowQuestionPopup}
+              onShowQuestionPopup={() => {}}
+              hideQuestionPopUp={true}
             />
           </View>
         </>
