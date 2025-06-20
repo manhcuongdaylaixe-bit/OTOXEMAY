@@ -92,7 +92,7 @@ const RootStackNavigator = () => {
         component={StudyScreen}
         options={{
           animation: animationScreen,
-          header: () => <CommonHeader centerContent={'Lý thuyết'} />,
+          header: () => <CommonHeader centerContent={'Ôn theo chủ đề'} />,
         }}
       />
       <RootStack.Screen

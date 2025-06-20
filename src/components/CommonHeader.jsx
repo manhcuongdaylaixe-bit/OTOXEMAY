@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     alignItems: 'center',
     borderBottomColor: COLORS.mainTabExamRedBorderColor,
-    borderBottomWidth: 0.2,
+    borderBottomWidth: 1,
     position: 'relative',
   },
   sideText: {

@@ -18,7 +18,7 @@ export const useExamQuery = () => {
           heValue,
         ),
     },
-    [licenseValue],
+    [licenseValue, heValue],
   );
 
   const examAttemptCollection = useQuery({type: ExamAttempt});

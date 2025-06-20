@@ -1,4 +1,5 @@
 import {useLicenseTypeQuery} from '@hooks/useLicenseTypeQuery';
+import {useTypeHe} from '@hooks/useTypeHe';
 import {useNavigation, useRoute} from '@react-navigation/native';
 import {COLORS, COLORS_EXAM} from '@utils/constants';
 import React, {useMemo} from 'react';
@@ -15,6 +16,7 @@ const PracticeTestScreen = () => {
   const navigation = useNavigation();
   const route = useRoute();
   const {examId, nameExam, examPending, examAttemptId} = route.params;
+  const heValue = useTypeHe();
 
   const handleTest = () => {
     navigation.replace('ExamScreen', {
@@ -61,19 +63,20 @@ const PracticeTestScreen = () => {
           ))}
         </View>
 
-        {/* Note Section */}
-        <View style={styles.noteContainer}>
-          <Ionicons
-            name="information-circle-outline"
-            size={16}
-            color={COLORS.mainTabExamRed}
-            style={styles.noteIcon}
-          />
-          <Text style={styles.noteText}>
-            Lưu ý: Trong {totalQuestions} câu hỏi sẽ có những câu điểm liệt, nếu trả
-            lời sai những câu này bạn sẽ bị đánh trượt.
-          </Text>
-        </View>
+        {heValue === 1 && (
+          <View style={styles.noteContainer}>
+            <Ionicons
+              name="information-circle-outline"
+              size={16}
+              color={COLORS.mainTabExamRed}
+              style={styles.noteIcon}
+            />
+            <Text style={styles.noteText}>
+              Lưu ý: Trong {totalQuestions} câu hỏi sẽ có những câu điểm liệt,
+              nếu trả lời sai những câu này bạn sẽ bị đánh trượt.
+            </Text>
+          </View>
+        )}
       </View>
 
       <TouchableOpacity
