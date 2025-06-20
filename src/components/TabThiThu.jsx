@@ -12,6 +12,9 @@ import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import Realm from 'realm';
 
+const GAP = 17;
+const ITEM_WIDTH_PERCENT = 30;
+
 const randomExamWithLabel = {
   _id: RANDOM_ID,
   name: `Đề ngẫu nhiên`,
@@ -133,12 +136,11 @@ const styles = StyleSheet.create({
   block: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    columnGap: 17,
-    rowGap: 17,
+    columnGap: GAP,
+    rowGap: GAP,
   },
   button: {
-    flexGrow: 1,
-    flexBasis: '28%',
+    width: `${ITEM_WIDTH_PERCENT}%`,
     height: 100,
     paddingHorizontal: 5,
     backgroundColor: 'rgb(250, 250, 250)',

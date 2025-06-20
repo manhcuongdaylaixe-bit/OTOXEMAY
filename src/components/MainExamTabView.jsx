@@ -70,10 +70,10 @@ const MainExamTabView = () => {
         })}
       </View>
       <View
-        style={[styles.contentContainer, {paddingBottom: insets.bottom + 70}]}>
+        style={[styles.contentContainer]}>
         <ScrollView
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{paddingBottom: 40}}>
+          contentContainerStyle={{paddingBottom: insets.bottom + 100}}>
           {renderContent()}
         </ScrollView>
       </View>
@@ -93,13 +93,13 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   tabButton: {
-    paddingVertical: 15,
+    paddingVertical: 12,
     width: '50%',
     alignItems: 'center',
   },
   tabButtonSelected: {
     backgroundColor: COLORS.mainTabExamRed,
-    borderRadius: 5,
+    borderRadius: 6,
   },
   tabButtonUnselected: {
     backgroundColor: '#fff', // Nền trong suốt
@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
   },
   tabContent: {
     paddingTop: 20,
-    paddingHorizontal: 10,
+    // paddingHorizontal: 10,
   },
   contentTextTitle: {
     fontSize: 18,

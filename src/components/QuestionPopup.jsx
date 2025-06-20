@@ -62,8 +62,8 @@ const QuestionPopup = ({questions, visible, onClose, scrollToQuestion}) => {
       isVisible={visible}
       onBackdropPress={onClose}
       onBackButtonPress={onClose}
-      animationIn="fadeIn"
-      animationOut="fadeOut"
+      animationIn="zoomIn"
+      animationOut="zoomOut"
       backdropOpacity={0.4}>
       <View style={styles.container}>
         <Text style={styles.title}>DANH SÁCH CÂU HỎI</Text>
