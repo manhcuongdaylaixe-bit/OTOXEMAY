@@ -27,6 +27,7 @@ import {
   BackHandler,
   FlatList,
   Image,
+  Pressable,
   ScrollView,
   StatusBar,
   StyleSheet,
@@ -326,7 +327,7 @@ const ExamScreen = () => {
     const questionId = item._id;
 
     return (
-      <TouchableOpacity
+      <Pressable
         key={questionId}
         style={[
           styles.qNum,
@@ -343,7 +344,7 @@ const ExamScreen = () => {
           ]}>
           {index + 1}
         </Text>
-      </TouchableOpacity>
+      </Pressable>
     );
   };
 
@@ -563,7 +564,7 @@ const ExamScreen = () => {
     goToPage(index);
     setTimeout(() => {
       handleShowQuestionPopup();
-    }, 1000);
+    }, 500);
   };
 
   return (

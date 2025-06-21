@@ -1,6 +1,6 @@
-import {COLORS} from '@utils/constants';
-import React, {useCallback} from 'react';
-import {FlatList, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import { COLORS } from '@utils/constants';
+import React, { useCallback } from 'react';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import Modal from 'react-native-modal';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
@@ -26,7 +26,7 @@ const QuestionItem = React.memo(
 
     return (
       <View style={styles.questionBox}>
-        <TouchableOpacity
+        <Pressable
           style={[styles.questionItem, {backgroundColor: getColor()}]}
           onPress={() => onPress(index)}>
           <Text
@@ -41,7 +41,7 @@ const QuestionItem = React.memo(
               <Ionicons name="bookmark" color="yellow" />
             </View>
           )}
-        </TouchableOpacity>
+        </Pressable>
       </View>
     );
   },
