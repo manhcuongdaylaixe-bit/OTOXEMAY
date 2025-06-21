@@ -23,12 +23,13 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import Realm from 'realm';
 import {UserQuestionState} from '../../realm/schema';
 import {saveStudyResult} from '../../services/examService';
+import {useTypeHe} from '@hooks/useTypeHe';
 
 const {ObjectId} = Realm.BSON;
 const {width: screenWidth} = Dimensions.get('window');
 
 const QuestionPageItem = React.memo(
-  ({item, index, total, insets, handleAnswer, handleSaveBookmark}) => {
+  ({item, index, total, insets, handleAnswer, handleSaveBookmark,heValue}) => {
     if (!total) return <></>;
     const {isLearned, isWrong, isMarked, userAnswer, _id: questionId} = item;
     const choices = [item.option1, item.option2, item.option3, item.option4];
@@ -174,13 +175,13 @@ const BookmarkScreen = () => {
   const realm = useRealm();
   const insets = useSafeAreaInsets();
   const licenseValue = useLicense();
+  const heValue = useTypeHe();
 
   const pagerRef = useRef(null);
   const [currentPage, setCurrentPage] = useState(0);
   const [answers, setAnswers] = useState({});
 
   const questions = useQuestionBookmark();
-
   const userStates = useQuery(
     {
       type: UserQuestionState,
@@ -190,7 +191,7 @@ const BookmarkScreen = () => {
           licenseValue,
         ),
     },
-    [questions],
+    [questions, licenseValue],
   );
 
   const userStateMap = useMemo(() => {
@@ -283,6 +284,11 @@ const BookmarkScreen = () => {
         };
         await saveStudyResult(realm, dataToUpdate);
       }
+      const message =
+        newIsMarkedValue === true
+          ? 'Đã đánh dấu câu hỏi!'
+          : 'Đã bỏ đánh dấu câu hỏi!';
+      ToastService.showSuccess(message);
     } catch (error) {
       console.error('Error saving bookmark:', error);
       ToastService.showError('Đánh dấu câu hỏi thất bại!');
@@ -298,6 +304,7 @@ const BookmarkScreen = () => {
         insets={insets}
         handleAnswer={handleAnswer}
         handleSaveBookmark={handleSaveBookmark}
+        heValue={heValue}
       />
     ),
     [insets, answers, userStateMap, handleAnswer, handleSaveBookmark],

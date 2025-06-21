@@ -2,13 +2,13 @@ import CommonHeader from '@components/CommonHeader';
 import ExamNavigationBar from '@components/ExamNavigationBar';
 import ExamPager from '@components/ExamPager';
 
-import { useLicense } from '@hooks/useLicense';
-import { useQuestionWrong } from '@hooks/useQuestionWrong';
-import { useTypeHe } from '@hooks/useTypeHe';
-import { useQuery, useRealm } from '@realm/react';
-import { COLORS } from '@utils/constants';
+import {useLicense} from '@hooks/useLicense';
+import {useQuestionWrong} from '@hooks/useQuestionWrong';
+import {useTypeHe} from '@hooks/useTypeHe';
+import {useQuery, useRealm} from '@realm/react';
+import {COLORS} from '@utils/constants';
 import ToastService from '@utils/toast';
-import React, { useCallback, useRef, useState } from 'react';
+import React, {useCallback, useMemo, useRef, useState} from 'react';
 import {
   Dimensions,
   Image,
@@ -18,11 +18,12 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import Realm from 'realm';
-import { UserQuestionState } from '../../realm/schema';
-import { saveStudyResult } from '../../services/examService';
+import {UserQuestionState} from '../../realm/schema';
+import {saveStudyResult} from '../../services/examService';
+import {getImageMap} from '@utils/helper';
 
 const {ObjectId} = Realm.BSON;
 const {width: screenWidth} = Dimensions.get('window');
@@ -38,12 +39,23 @@ const WrongScreen = () => {
   const [answers, setAnswers] = useState({});
 
   const questions = useQuestionWrong();
-  const userStates = useQuery({type: UserQuestionState}, [answers]);
+
+  const userStates = useQuery(
+    {
+      type: UserQuestionState,
+      query: collection =>
+        collection.filtered(
+          'licenseCode == $0 AND isWrong == true',
+          licenseValue,
+        ),
+    },
+    [questions, licenseValue],
+  );
 
   const goToPage = page => {
-    // if (pagerRef.current && page >= 0 && page < questions?.length) {
-    //   pagerRef.current?.scrollToIndex({index: page, animated: true});
-    // }
+    if (pagerRef.current && page >= 0 && page < questions?.length) {
+      pagerRef.current?.scrollToIndex({index: page, animated: true});
+    }
   };
   const getQuestionStates = useCallback(
     questionId => {
@@ -54,7 +66,7 @@ const WrongScreen = () => {
       );
       return questionStates;
     },
-    [userStates, licenseValue],
+    [],
   );
 
   const handleAnswer = async (questionId, answerIndex, isCorrect) => {
@@ -68,7 +80,6 @@ const WrongScreen = () => {
     try {
       const questionStates = getQuestionStates(questionId);
       const existingState = questionStates?.[0];
-
       const data = {
         licenseCode: licenseValue,
         isLearned: true,
@@ -84,7 +95,6 @@ const WrongScreen = () => {
       } else {
         data._id = existingState._id;
       }
-
       await saveStudyResult(realm, data);
     } catch (error) {
       console.error('Failed to save answer:', error);
@@ -120,6 +130,11 @@ const WrongScreen = () => {
         };
         await saveStudyResult(realm, dataToUpdate);
       }
+      const message =
+        newIsMarkedValue === true
+          ? 'Đã đánh dấu câu hỏi!'
+          : 'Đã bỏ đánh dấu câu hỏi!';
+      ToastService.showSuccess(message);
     } catch (error) {
       console.error('Error saving bookmark:', error);
       ToastService.showError('Đánh dấu câu hỏi thất bại!');
@@ -130,6 +145,7 @@ const WrongScreen = () => {
     const choices = [item.option1, item.option2, item.option3, item.option4];
     const questionStates = getQuestionStates(item._id);
     const isLearned = questionStates?.[0]?.isLearned || false;
+    console.log('isLearned', isLearned)
     const isWrong = questionStates?.[0]?.isWrong || false;
     const isMarked = questionStates?.[0]?.isMarked || false;
     const questionId = item._id;
@@ -196,7 +212,7 @@ const WrongScreen = () => {
           </View>
           {item.img && (
             <Image
-              source={getImageMaps(item.img, heValue)}
+              source={getImageMap(item.img, heValue)}
               style={{width: '100%', height: 200, marginBottom: 20}}
               resizeMode="contain"
             />
