@@ -19,37 +19,29 @@ export const useQuestionBookmark = () => {
     },
     [licenseCode],
   );
+  const questionCollection = useQuery({type: Question}, [licenseCode]);
+
   userQuestionStateCollection.forEach(item => {
     questionSet.add(item.questionId);
   });
 
-  const userAnswerCollection = useQuery(
-    {
-      type: UserAnswer,
-      query: collection =>
-        collection.filtered(
-          'isMarked == true AND licenseCode == $0',
-          licenseCode,
-        ),
-    },
-    [licenseCode],
-  );
-  userAnswerCollection.forEach(item => {
-    questionSet.add(item.questionId);
-  });
-  if (questionSet.size === 0) return [];
+  if (questionSet.size === 0) {
+    return {
+      userQuestionStateCollection: [],
+      questions: [],
+    };
+  }
 
   const idsAsArray = Array.from(questionSet);
 
-  const questionCollection = useQuery(
-    {
-      type: Question,
-      query: collection =>
-        collection.filtered('_id IN $0 AND typeHe == $1', idsAsArray, heValue),
-    },
-    [licenseCode],
+  const questionQuery = questionCollection.filtered(
+    '_id IN $0 AND typeHe == $1',
+    idsAsArray,
+    heValue,
   );
 
-  if (!questionCollection?.length) return [];
-  return questionCollection;
+  return {
+    userQuestionStateCollection,
+    questions: questionQuery?.length > 0 ? questionQuery : [],
+  };
 };

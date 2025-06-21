@@ -2,13 +2,14 @@ import CommonHeader from '@components/CommonHeader';
 import ExamNavigationBar from '@components/ExamNavigationBar';
 import ExamPager from '@components/ExamPager';
 
-import {useLicense} from '@hooks/useLicense';
-import {useQuestionBookmark} from '@hooks/useQuestionBookmark';
-import {useQuery, useRealm} from '@realm/react';
-import {COLORS} from '@utils/constants';
-import {getImageMap} from '@utils/helper';
+import { useLicense } from '@hooks/useLicense';
+import { useQuestionBookmark } from '@hooks/useQuestionBookmark';
+import { useTypeHe } from '@hooks/useTypeHe';
+import { useRealm } from '@realm/react';
+import { COLORS } from '@utils/constants';
+import { getImageMap } from '@utils/helper';
 import ToastService from '@utils/toast';
-import React, {useCallback, useMemo, useRef, useState} from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   Dimensions,
   Image,
@@ -18,18 +19,16 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import Realm from 'realm';
-import {UserQuestionState} from '../../realm/schema';
-import {saveStudyResult} from '../../services/examService';
-import {useTypeHe} from '@hooks/useTypeHe';
+import { saveStudyResult } from '../../services/examService';
 
 const {ObjectId} = Realm.BSON;
 const {width: screenWidth} = Dimensions.get('window');
 
 const QuestionPageItem = React.memo(
-  ({item, index, total, insets, handleAnswer, handleSaveBookmark,heValue}) => {
+  ({item, index, total, insets, handleAnswer, handleSaveBookmark, heValue}) => {
     if (!total) return <></>;
     const {isLearned, isWrong, isMarked, userAnswer, _id: questionId} = item;
     const choices = [item.option1, item.option2, item.option3, item.option4];
@@ -181,41 +180,27 @@ const BookmarkScreen = () => {
   const [currentPage, setCurrentPage] = useState(0);
   const [answers, setAnswers] = useState({});
 
-  const questions = useQuestionBookmark();
-  const userStates = useQuery(
-    {
-      type: UserQuestionState,
-      query: collection =>
-        collection.filtered(
-          'licenseCode == $0 AND isMarked == true',
-          licenseValue,
-        ),
-    },
-    [questions, licenseValue],
-  );
+  const {userQuestionStateCollection: userQuestions, questions} =
+    useQuestionBookmark();
 
   const userStateMap = useMemo(() => {
-    const data = {};
-    if (!userStates) return data;
-    userStates.forEach(state => {
-      data[state.questionId] = state;
-    });
-    return data;
-  }, [userStates]);
+    return userQuestions?.reduce((acc, state) => {
+      acc[state.questionId] = state;
+      return acc;
+    }, {});
+  }, [userQuestions]);
 
-  const questionsForPagers = useMemo(() => {
-    return (questions || [])?.map(q => {
-      const state = userStateMap[q._id];
-      return {
-        ...q, // Dữ liệu gốc từ DB
-        userAnswer: answers[q._id],
-        isLearned: state?.isLearned || false,
-        isWrong: state?.isWrong || false,
-        isMarked: state?.isMarked || false,
-        lastAnsweredIndex: state?.lastAnsweredIndex,
-      };
-    });
-  }, [questions, handleAnswer, handleSaveBookmark, userStateMap]);
+  const questionsForPagers = (questions || []).map(q => {
+    const state = userStateMap[q._id];
+    return {
+      ...q, // Dữ liệu gốc từ DB
+      userAnswer: answers[q._id],
+      isLearned: state?.isLearned || false,
+      isWrong: state?.isWrong || false,
+      isMarked: state?.isMarked || false,
+      lastAnsweredIndex: state?.lastAnsweredIndex,
+    };
+  });
 
   const goToPage = page => {
     if (pagerRef.current && page >= 0 && page < questionsForPagers?.length) {
@@ -295,19 +280,16 @@ const BookmarkScreen = () => {
     }
   };
 
-  const renderPagerItem = useCallback(
-    ({item, index}) => (
-      <QuestionPageItem
-        item={item}
-        index={index}
-        total={questionsForPagers?.length || 0}
-        insets={insets}
-        handleAnswer={handleAnswer}
-        handleSaveBookmark={handleSaveBookmark}
-        heValue={heValue}
-      />
-    ),
-    [insets, answers, userStateMap, handleAnswer, handleSaveBookmark],
+  const renderPagerItem = ({item, index}) => (
+    <QuestionPageItem
+      item={item}
+      index={index}
+      total={questionsForPagers?.length || 0}
+      insets={insets}
+      handleAnswer={handleAnswer}
+      handleSaveBookmark={handleSaveBookmark}
+      heValue={heValue}
+    />
   );
 
   const onViewableItemsChanged = useRef(({viewableItems}) => {
