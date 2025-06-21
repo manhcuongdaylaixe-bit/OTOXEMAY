@@ -63,14 +63,14 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   title: {
-    fontSize: 18,
-    fontWeight: '600',
+    fontSize: 20,
+    fontWeight: '700',
     marginBottom: 10,
     textAlign: 'center',
   },
   message: {
     fontSize: 16,
-    marginBottom: 20,
+    marginBottom: 10,
     textAlign: 'center',
   },
   buttons: {
@@ -79,17 +79,20 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   cancelButton: {
-    padding: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 15,
     backgroundColor: 'blue',
     borderRadius: 6,
   },
   pendingButton: {
-    padding: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 15,
     backgroundColor: COLORS_EXAM.PENDING,
     borderRadius: 6,
   },
   confirmButton: {
-    padding: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 15,
     backgroundColor: '#f44',
     borderRadius: 6,
   },

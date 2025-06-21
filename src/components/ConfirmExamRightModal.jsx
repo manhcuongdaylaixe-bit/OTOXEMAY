@@ -61,14 +61,14 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   title: {
-    fontSize: 18,
-    fontWeight: '600',
+    fontSize: 20,
+    fontWeight: '700',
     marginBottom: 10,
     textAlign: 'center',
   },
   message: {
     fontSize: 16,
-    marginBottom: 20,
+    marginBottom: 15,
     textAlign: 'center',
   },
   messageUN: {
@@ -78,21 +78,21 @@ const styles = StyleSheet.create({
   },
   buttons: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    gap: 10,
   },
   cancelButton: {
-    padding: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 15,
     backgroundColor: '#eee',
     borderRadius: 6,
-    flex: 1,
-    marginRight: 5,
+    flex: 0.5,
   },
   confirmButton: {
-    padding: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 15,
     backgroundColor: '#f44',
     borderRadius: 6,
-    flex: 1,
-    marginLeft: 5,
+    flex: 0.5,
   },
   cancelText: {
     textAlign: 'center',
