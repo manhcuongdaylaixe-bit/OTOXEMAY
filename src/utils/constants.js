@@ -13,6 +13,7 @@ export const COLORS = {
 
   mainTabExamRed: 'rgba(181, 30, 47, 1)',
   mainTabExamRedBorderColor: 'rgba(181, 30, 47, 0.5)',
+  mainTabExamGrayBorderColor: 'rgba(232, 232, 232, 1)',
 };
 
 export const COLORS_EXAM = {

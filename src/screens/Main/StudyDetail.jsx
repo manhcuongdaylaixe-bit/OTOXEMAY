@@ -184,7 +184,8 @@ const StudyDetail = () => {
   const [answers, setAnswers] = useState({});
 
   const questionType = params?.questionType || 1;
-  const questions = useQuestionQuery(questionType);
+  const isImportantQuestions = params?.isImportantQuestions || false;
+  const questions = useQuestionQuery(questionType, isImportantQuestions);
   const userStates = useQuery({
     type: UserQuestionState,
     query: collection => collection.filtered('licenseCode == $0', licenseValue),

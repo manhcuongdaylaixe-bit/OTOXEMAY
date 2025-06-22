@@ -1,10 +1,9 @@
+import {useQuery} from '@realm/react';
+import {useLicense} from './useLicense';
+import {Question} from '@myrealm/schema';
+import {useTypeHe} from './useTypeHe';
 
-import { useQuery } from '@realm/react';
-import { useLicense } from './useLicense';
-import { Question } from '@myrealm/schema';
-import { useTypeHe } from './useTypeHe';
-
-export const useQuestionQuery = questionType => {
+export const useQuestionQuery = (questionType, isImportantQuestions) => {
   const licenseValue = useLicense();
   const heValue = useTypeHe();
 
@@ -12,8 +11,12 @@ export const useQuestionQuery = questionType => {
   const queryArgs = [];
 
   if (questionType !== undefined && questionType !== null) {
-    filterClauses.push(`questionType == $${queryArgs.length}`);
-    queryArgs.push(questionType);
+    if (isImportantQuestions) {
+      filterClauses.push(`isImportant == true`);
+    } else {
+      filterClauses.push(`questionType == $${queryArgs.length}`);
+      queryArgs.push(questionType);
+    }
   }
 
   if (licenseValue) {
@@ -29,19 +32,12 @@ export const useQuestionQuery = questionType => {
   let queryString;
   if (filterClauses.length > 0) {
     queryString = filterClauses.join(' AND ');
-  } else {
-    queryString = 'FALSEPREDICATE';
   }
 
   const questions = useQuery(
     {
       type: Question,
-      query: collection => {
-        if (queryString === 'FALSEPREDICATE') {
-          return collection.filtered('FALSEPREDICATE');
-        }
-        return collection.filtered(queryString, ...queryArgs);
-      },
+      query: collection => collection.filtered(queryString, ...queryArgs),
     },
     [questionType, licenseValue, queryString],
   );

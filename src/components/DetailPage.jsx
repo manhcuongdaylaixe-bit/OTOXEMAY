@@ -59,8 +59,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     minHeight: 100, // Hoặc đặt chiều cao tối thiểu nếu muốn
     width: '100%', // Chiếm toàn bộ chiều rộng nếu dùng trong FlatList
-    borderBottomWidth: 0.2,
-    borderBottomColor: COLORS.darkGray,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.mainTabExamGrayBorderColor,
     paddingVertical: 10,
   },
   imageContainer: {

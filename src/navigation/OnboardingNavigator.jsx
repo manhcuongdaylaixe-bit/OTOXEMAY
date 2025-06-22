@@ -27,7 +27,7 @@ const OnboardingNavigator = () => {
           header: () => (
             <CommonHeader
               hideLeft={true}
-              centerContent={'Chọn hạng bằng lái'}
+              centerContent={'Chọn hạng GPLX'}
             />
           ),
         }}

@@ -1,5 +1,6 @@
 import {licenseData} from '@data/Onboading';
 import {useRoute} from '@react-navigation/native';
+import { COLORS } from '@utils/constants';
 import React, {useState} from 'react';
 import {
   Pressable,
@@ -25,7 +26,7 @@ const sections = [
     data: licenseData.passenger_bus,
   },
   {
-    title: 'Kéo rơ moóc',
+    title: 'Ô tô kéo rơ moóc có KLTB trên 750kg',
     data: licenseData.trailer,
   },
 ];
@@ -41,14 +42,16 @@ const LicenseList = ({onSelectItem}) => {
     }
   };
 
-  const renderItem = ({item}) => {
+  const renderItem = ({item,index, section}) => {
     const isSelected = item.value === selectedLicense;
+    const isLastItem = index === section.data.length - 1;
 
     return (
       <Pressable
         style={({pressed}) => [
           styles.item,
           {backgroundColor: pressed ? '#e0e0e0' : '#ffffff'},
+          !isLastItem && {borderBottomWidth: 1, borderBottomColor: COLORS.mainTabExamGrayBorderColor}
         ]}
         onPress={() => handlePressItem(item.value)}>
         <View style={styles.itemContent}>

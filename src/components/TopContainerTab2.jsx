@@ -76,6 +76,7 @@ const TopContainerTab2 = () => {
           </Text> */}
         </TouchableOpacity>
       </View>
+
       <View style={styles.centerTop}>
         <View
           style={{
@@ -116,6 +117,8 @@ const TopContainerTab2 = () => {
               height={15}
               borderRadius={10}
               color={COLORS.mainTabExamRed}
+              unfilledColor={'#D9D9D9'}
+              borderWidth={0}
             />
             <View>
               <View style={[styles.progressStudy, {marginTop: 5}]}>

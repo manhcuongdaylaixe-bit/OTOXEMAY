@@ -1,57 +1,60 @@
-import StudyIcon1 from '@assets/iconApp/Study1.svg';
-import StudyIcon2 from '@assets/iconApp/Study2.svg';
-import StudyIcon3 from '@assets/iconApp/Study3.svg';
-import StudyIcon4 from '@assets/iconApp/Study4.svg';
-import StudyIcon5 from '@assets/iconApp/Study5.svg';
-import StudyIcon6 from '@assets/iconApp/Study6.svg';
-import StudyIcon7 from '@assets/iconApp/Study7.svg';
+import {useGetDiemLietQuestion} from '@hooks/useGetDiemLietQuestion';
+import {useGetImageQuestionType} from '@hooks/useGetImageQuestionType';
+import {useTypeHe} from '@hooks/useTypeHe';
 import {useNavigation} from '@react-navigation/native';
 import {COLORS} from '@utils/constants';
-import React, {useState} from 'react';
+import React, {useMemo, useState} from 'react';
 import {FlatList, Pressable, StyleSheet, Text, View} from 'react-native';
 import ProgressBar from 'react-native-progress/Bar';
 import {useQuestionTypeStats} from '../../hooks/useQuestionTypeStats';
 
 const StudyScreen = () => {
   const navigation = useNavigation();
+  const heValue = useTypeHe();
   const [containerWidth, setContainerWidth] = useState(0);
-  const questionType = useQuestionTypeStats();
 
+  //HOOK
+  const IconMap = useGetImageQuestionType();
+  const questionType = useQuestionTypeStats();
+  const questionDiemLiet = useGetDiemLietQuestion();
+
+  const questionTypeAll = useMemo(() => {
+    if (heValue === 2) return questionType;
+    return [
+      ...questionType,
+      {
+        ...questionDiemLiet,
+        type: questionType?.length, //type là phần tử cuối danh sách để chọn đúng icon
+        isImportantQuestions: true, // Câu điểm liệt
+      },
+    ];
+  }, [questionType]);
+  console.log('questionTypeAll', questionTypeAll);
+
+  //FUNC
   const handlePress = item => {
-    navigation.navigate('StudyDetail', {
+    // navigation.navigate('StudyDetail', {
+    //   header: item.name,
+    //   questionType: item.type,
+    //   isImportantQuestions: item?.isImportantQuestions || false
+    // });
+    let data = [];
+    if (item.id === 'id_diem_liet') {
+      data = questionTypeAll?.find(q => q.id === item.id);
+    } else {
+      data = questionTypeAll?.find(q => q.type === item.type);
+    }
+    navigation.navigate('StudyScreenOnboard', {
       header: item.name,
       questionType: item.type,
+      isImportantQuestions: item?.isImportantQuestions || false,
+      questionsTypeData: data,
     });
   };
-  const iconMap = idx => {
-    let icon = '';
-    switch (idx) {
-      case 1:
-        icon = <StudyIcon1 />;
-        break;
-      case 2:
-        icon = <StudyIcon2 />;
-        break;
-      case 3:
-        icon = <StudyIcon3 />;
-        break;
-      case 4:
-        icon = <StudyIcon4 />;
-        break;
-      case 5:
-        icon = <StudyIcon5 />;
-        break;
-      case 6:
-        icon = <StudyIcon6 />;
-        break;
-      case 7:
-        icon = <StudyIcon7 />;
-        break;
-      default:
-        icon = <StudyIcon1 />;
-        break;
-    }
-    return icon;
+  const iconMap = type => {
+    if (type < 0 || type == undefined || type == null) return IconMap[0];
+    const iconType = (type || 1) - 1;
+    return IconMap[iconType];
   };
   const renderItem = ({item, index}) => {
     if ((item?.total || 0) === 0) return <></>;
@@ -63,7 +66,7 @@ const StudyScreen = () => {
     const progress = item?.learned / item.total;
     return (
       <Pressable style={styles.card} onPress={() => handlePress(item)}>
-        <View style={styles.leftCard}>{iconMap(index + 1)}</View>
+        <View style={styles.leftCard}>{iconMap(item.type)}</View>
         <View
           style={styles.rightCard}
           onLayout={event => {
@@ -76,15 +79,17 @@ const StudyScreen = () => {
             width={containerWidth}
             height={4}
             borderRadius={5}
-            color={'#0E2837'}
+            color={COLORS.mainTabExamRed}
+            unfilledColor={'#D9D9D9'}
+            borderWidth={0}
           />
           <View style={styles.bottomRightCard}>
             <Text style={styles.textBottom}>
               Đã học {item?.learned || 0}/{item.total}
             </Text>
-            <Text style={styles.textBottom}>
+            {/* <Text style={styles.textBottom}>
               {item?.correct || 0} đúng, {item?.incorrect || 0} sai
-            </Text>
+            </Text> */}
             <Text style={styles.textBottom}>
               Tỉ lệ đúng: {caculatePercent(item.correct, item.learned)}%
             </Text>
@@ -97,7 +102,7 @@ const StudyScreen = () => {
     <>
       <View style={styles.container}>
         <FlatList
-          data={questionType}
+          data={questionTypeAll}
           renderItem={renderItem}
           keyExtractor={item => item.id}
           contentContainerStyle={{
@@ -127,7 +132,7 @@ const styles = StyleSheet.create({
   textCard: {
     fontSize: 16,
     fontWeight: 500,
-    marginBottom: 5,
+    marginBottom: 7,
     color: COLORS.mainTabExamRed,
   },
   leftCard: {
@@ -146,7 +151,9 @@ const styles = StyleSheet.create({
   },
   textBottom: {
     fontSize: 12,
-    color: '#0E2837',
+    color: '#3F3F3F',
+    fontWeight: 600,
+    marginTop: 2,
   },
 });
 
