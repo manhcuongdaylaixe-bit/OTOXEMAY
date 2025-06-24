@@ -1,3 +1,4 @@
+import {COLORS} from '@utils/constants';
 import React from 'react';
 import {View, Text, TouchableOpacity, StyleSheet} from 'react-native';
 import Modal from 'react-native-modal';
@@ -63,12 +64,12 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 20,
     fontWeight: '700',
-    marginBottom: 10,
+    marginBottom: 15,
     textAlign: 'center',
   },
   message: {
     fontSize: 16,
-    marginBottom: 15,
+    marginBottom: 20,
     textAlign: 'center',
   },
   messageUN: {
@@ -90,16 +91,20 @@ const styles = StyleSheet.create({
   confirmButton: {
     paddingHorizontal: 10,
     paddingVertical: 15,
-    backgroundColor: '#f44',
+    backgroundColor: COLORS.mainTabExamRed,
     borderRadius: 6,
     flex: 0.5,
   },
   cancelText: {
     textAlign: 'center',
     color: '#333',
+    fontSize: 16,
+    fontWeight: 600,
   },
   confirmText: {
     textAlign: 'center',
     color: '#fff',
+    fontSize: 16,
+    fontWeight: 600,
   },
 });

@@ -88,9 +88,29 @@ export async function deleteAllData(realm) {
       realm.delete(resultsToDelete2);
       realm.delete(resultsToDelete3);
     });
-    console.log('Tất cả kết quả thi đã bị xóa.');
+    console.log('Tất cả kết quả học đã bị xóa.');
   } catch (error) {
-    console.error('Lỗi khi xóa tất cả kết quả thi:', error);
+    console.error('Lỗi khi xóa tất cả kết quả học:', error);
+    throw error;
+  }
+}
+
+// Hàm để xóa kết quả học của từng chương
+export async function deleteQuestionTypeData(realm, idQuestionsToDelete) {
+  if (!idQuestionsToDelete.length) throw 'idQuestionsToDelete trống';
+  try {
+    realm.write(() => {
+      idQuestionsToDelete.forEach(questionId => {
+        const resultsToDelete = realm
+          .objects('UserQuestionState')
+          .filtered('questionId == $0', questionId);
+        if (!resultsToDelete?.[0]) return;
+        realm.delete(resultsToDelete);
+      });
+    });
+    console.log('Tất cả kết quả học của chương này đã bị xóa.');
+  } catch (error) {
+    console.error('Lỗi khi xóa tất cả kết quả học của chương này:', error);
     throw error;
   }
 }

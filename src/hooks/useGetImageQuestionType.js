@@ -25,8 +25,8 @@ export const useGetImageQuestionType = () => {
     } else {
       data[0] = <StudyIcon1 />;
       data[1] = <StudyIcon5 />;
-      data[2] = <StudyIcon3 />;
-      data[3] = <StudyIcon4 />;
+      data[2] = <StudyIcon4 />;
+      data[3] = <StudyIcon3 />;
       data[4] = <StudyIcon6 />;
       data[5] = <StudyIcon2 />;
       data[6] = <Fire />;

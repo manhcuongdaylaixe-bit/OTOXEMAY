@@ -34,6 +34,7 @@ const QuestionPageItem = React.memo(
     const {isLearned, isWrong, isMarked, userAnswer, _id: questionId} = item;
     const choices = [item.option1, item.option2, item.option3, item.option4];
     const isCorrectAnwser = userAnswer === item.answerIndex;
+    console.log('item.answerIndex', item.answerIndex);
 
     return (
       <View
@@ -185,11 +186,17 @@ const StudyDetail = () => {
 
   const questionType = params?.questionType || 1;
   const isImportantQuestions = params?.isImportantQuestions || false;
+  const tab = params?.tab || 0;
+
   const questions = useQuestionQuery(questionType, isImportantQuestions);
-  const userStates = useQuery({
-    type: UserQuestionState,
-    query: collection => collection.filtered('licenseCode == $0', licenseValue),
-  });
+  const userStates = useQuery(
+    {
+      type: UserQuestionState,
+      query: collection =>
+        collection.filtered('licenseCode == $0', licenseValue),
+    },
+    [licenseValue],
+  );
 
   const userStateMap = useMemo(() => {
     const data = {};
@@ -199,9 +206,38 @@ const StudyDetail = () => {
     return data;
   }, [userStates]);
 
-  const questionsForPagers = useMemo(() => {
-    return questions.map(q => {
+  const questionsInit = useMemo(() => {
+    const data = questions.map(q => {
       const state = userStateMap[q._id];
+      return {
+        ...q, // Dữ liệu gốc từ DB
+        userAnswer: answers[q._id],
+        isLearned: state?.isLearned || false,
+        isWrong: state?.isWrong || false,
+        isMarked: state?.isMarked || false,
+        lastAnsweredIndex: state?.lastAnsweredIndex,
+      };
+    });
+    // 2. Bước lọc dữ liệu dựa trên `tab`
+    if (tab === 1) {
+      // Chưa học
+      return data.filter(item => item.lastAnsweredIndex == null);
+    } else if (tab === 2) {
+      // Câu sai
+      return data.filter(
+        item => item.lastAnsweredIndex != null && item.isWrong === true,
+      );
+    } else {
+      // tab === 0 (Tất cả)
+      return data;
+    }
+  }, [tab]);
+
+  const questionsForPagers = useMemo(() => {
+    // 1. Bước chuẩn bị dữ liệu gốc từ `questionsInit` và `userStateMap`
+    return questionsInit.map(q => {
+      const state = userStateMap[q._id];
+
       return {
         ...q, // Dữ liệu gốc từ DB
         userAnswer: answers[q._id],
@@ -214,7 +250,7 @@ const StudyDetail = () => {
   }, [questions, handleAnswer, handleSaveBookmark, userStateMap]);
 
   const goToPage = page => {
-    if (pagerRef.current && page >= 0 && page < questions.length) {
+    if (pagerRef.current && page >= 0 && page < questionsForPagers.length) {
       pagerRef.current?.scrollToIndex({index: page, animated: true});
     }
   };

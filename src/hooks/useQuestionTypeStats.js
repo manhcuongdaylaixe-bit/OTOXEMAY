@@ -11,11 +11,14 @@ import {useTypeHe} from './useTypeHe';
 export const useQuestionTypeStats = () => {
   const licenseValue = useLicense();
   const heValue = useTypeHe();
-  
-  const questionTypes = useQuery({
-    type: QuestionType,
-    query: collection => collection.filtered('typeHe == $0', heValue),
-  });
+
+  const questionTypes = useQuery(
+    {
+      type: QuestionType,
+      query: collection => collection.filtered('typeHe == $0', heValue),
+    },
+    [heValue],
+  );
   const questions = useQuery(Question);
   const userStates = useQuery(UserQuestionState);
 

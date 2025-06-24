@@ -29,26 +29,11 @@ const StudyScreen = () => {
       },
     ];
   }, [questionType]);
-  console.log('questionTypeAll', questionTypeAll);
 
   //FUNC
   const handlePress = item => {
-    // navigation.navigate('StudyDetail', {
-    //   header: item.name,
-    //   questionType: item.type,
-    //   isImportantQuestions: item?.isImportantQuestions || false
-    // });
-    let data = [];
-    if (item.id === 'id_diem_liet') {
-      data = questionTypeAll?.find(q => q.id === item.id);
-    } else {
-      data = questionTypeAll?.find(q => q.type === item.type);
-    }
     navigation.navigate('StudyScreenOnboard', {
-      header: item.name,
-      questionType: item.type,
-      isImportantQuestions: item?.isImportantQuestions || false,
-      questionsTypeData: data,
+      item,
     });
   };
   const iconMap = type => {
