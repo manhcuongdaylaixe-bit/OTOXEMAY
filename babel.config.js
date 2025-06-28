@@ -17,7 +17,7 @@ module.exports = {
           '@myservice': './src/services',
         },
       },
-      
     ],
+    'react-native-reanimated/plugin'
   ],
 };

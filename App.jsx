@@ -14,6 +14,8 @@ import schemas from '@myrealm/schema';
 import {initializeRealm, realmPath} from '@myrealm/initializeRealm';
 import Toast, {BaseToast, ErrorToast} from 'react-native-toast-message';
 import {COLORS, COLORS_EXAM} from '@utils/constants';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 
 const toastConfig = {
   success: ({text1, text2, props}) => {
@@ -82,16 +84,20 @@ export default function App() {
     return <ActivityIndicator size="large" style={{flex: 1}} />;
   }
   return (
-    <RealmProvider path={realmPath} schemaVersion={1} schema={schemas}>
-      <NavigationContainer
-        onReady={() => {
-          BootSplash.hide();
-        }}>
-        <SafeAreaProvider>
-          <RootStackNavigator />
-        </SafeAreaProvider>
-      </NavigationContainer>
-      <Toast config={toastConfig} />
-    </RealmProvider>
+    <GestureHandlerRootView style={{flex: 1}}>
+      <BottomSheetModalProvider>
+        <RealmProvider path={realmPath} schemaVersion={1} schema={schemas}>
+          <NavigationContainer
+            onReady={() => {
+              BootSplash.hide();
+            }}>
+            <SafeAreaProvider>
+              <RootStackNavigator />
+            </SafeAreaProvider>
+          </NavigationContainer>
+          <Toast config={toastConfig} />
+        </RealmProvider>
+      </BottomSheetModalProvider>
+    </GestureHandlerRootView>
   );
 }

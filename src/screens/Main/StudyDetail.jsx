@@ -2,6 +2,7 @@ import CommonHeader from '@components/CommonHeader';
 import ExamNavigationBar from '@components/ExamNavigationBar';
 import ExamPager from '@components/ExamPager';
 
+import QuestionBottomSheet from '@components/QuestionBottomSheet';
 import {useLicense} from '@hooks/useLicense';
 import {useQuestionQuery} from '@hooks/useQuestionQuery';
 import {useTypeHe} from '@hooks/useTypeHe';
@@ -12,6 +13,7 @@ import {getImageMap} from '@utils/helper';
 import ToastService from '@utils/toast';
 import React, {useCallback, useMemo, useRef, useState} from 'react';
 import {
+  Button,
   Dimensions,
   Image,
   ScrollView,
@@ -25,6 +27,7 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import Realm from 'realm';
 import {UserQuestionState} from '../../realm/schema';
 import {saveStudyResult} from '../../services/examService';
+import {BottomSheetModal, BottomSheetView} from '@gorhom/bottom-sheet';
 
 const {ObjectId} = Realm.BSON;
 const {width: screenWidth} = Dimensions.get('window');
@@ -183,6 +186,15 @@ const StudyDetail = () => {
   const pagerRef = useRef(null);
   const [currentPage, setCurrentPage] = useState(0);
   const [answers, setAnswers] = useState({});
+
+  const bottomSheetModalRef = useRef(null);
+
+  const handlePresentModalPress = useCallback(() => {
+    bottomSheetModalRef.current?.present();
+  }, []);
+  const handleSheetChanges = useCallback(index => {
+    console.log('handleSheetChanges', index);
+  }, []);
 
   const questionType = params?.questionType || 1;
   const isImportantQuestions = params?.isImportantQuestions || false;
@@ -351,10 +363,29 @@ const StudyDetail = () => {
   }).current;
   const initialScrollIndexForPager = params?.initialQuestionIndex || 0;
 
+  const handleDismiss = useCallback(() => {
+    bottomSheetModalRef.current = null;
+  }, []);
+
+  const handleClosePress = useCallback(() => {
+    bottomSheetModalRef.current?.close();
+  }, []);
+
   return (
     <>
+      <QuestionBottomSheet
+        ref={bottomSheetModalRef}
+        questions={questionsForPagers}
+        parentTab={tab}
+        onDismiss={handleDismiss}
+        handleSheetChanges={handleSheetChanges}
+        goToPage={goToPage}
+        currentPage={currentPage}
+        handleClosePress={handleClosePress}
+      />
       <View style={styles.container}>
         <CommonHeader centerContent={params?.header || 'Ôn theo chủ đề'} />
+        {/* <Button title="Mở Modal" onPress={openModal} /> */}
         <ExamPager
           ref={pagerRef}
           questions={questionsForPagers}
@@ -367,8 +398,7 @@ const StudyDetail = () => {
           currentPage={currentPage}
           totalQuestions={questionsForPagers?.length || 0}
           onGoToPage={goToPage}
-          onShowQuestionPopup={() => {}}
-          hideQuestionPopUp={true}
+          onShowQuestionPopup={handlePresentModalPress}
         />
       </View>
     </>

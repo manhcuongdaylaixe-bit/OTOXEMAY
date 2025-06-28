@@ -37,10 +37,12 @@ const QuestionItem = ({question, index, handleReview}) => {
   if (!question.isWrong) {
     iconName = 'checkmark-circle';
     iconColor = '#4CAF50';
-  } else if (question.isWrong && question.selectedIndex) {
+  }
+  if (question.isWrong && question.selectedIndex) {
     iconName = 'close-circle';
     iconColor = '#F44336';
-  } else if (!question.selectedIndex) {
+  }
+  if (!question.selectedIndex) {
     iconName = 'alert-circle';
     iconColor = '#FFC107';
   }
@@ -132,7 +134,6 @@ const ResultScreen = () => {
       return questions.filter(item => !item.selectedIndex);
     }
   }, [activeFilter]);
-  console.log('questionFilter', questionFilter);
 
   const examAttempt = useMemo(() => {
     return examAttemptCollection?.[0]?.toJSON() || {};

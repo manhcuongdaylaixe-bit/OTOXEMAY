@@ -42,5 +42,10 @@ export const useQuestionQuery = (questionType, isImportantQuestions) => {
     [questionType, licenseValue, queryString],
   );
 
-  return questions;
+  return questions.map((item, index) => {
+    return {
+      ...item,
+      position: index,
+    };
+  });
 };
