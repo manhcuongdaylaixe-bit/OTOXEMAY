@@ -1,7 +1,15 @@
-import React, {useRef, useState} from 'react';
-import {View, Text, FlatList, TouchableOpacity, StyleSheet} from 'react-native';
+import React, {useEffect, useRef, useState, useCallback} from 'react';
+import {
+  View,
+  Text,
+  FlatList,
+  TouchableOpacity,
+  StyleSheet,
+  ActivityIndicator,
+} from 'react-native';
 import YoutubePlayer from 'react-native-youtube-iframe';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import {useRoute} from '@react-navigation/native';
 
 const videos = [
   {
@@ -18,60 +26,106 @@ const videos = [
   },
 ];
 
+const HEIGHT_FRAME = 210;
+
 const LessonScreen = () => {
-  const [currentVideoId, setCurrentVideoId] = useState(videos[0].videoId);
+  const route = useRoute();
+  const params = route.params;
+  const id = params?.id || 'a1';
+
+  const [currentVideoId, setCurrentVideoId] = useState('mXCPVp_t0FE');
+  const [playing, setPlaying] = useState(true);
+  const [isReady, setIsReady] = useState(false);
   const playerRef = useRef(null);
+
+  useEffect(() => {
+    switch (id) {
+      case 'a1':
+        setCurrentVideoId('mXCPVp_t0FE');
+        break;
+      case 'a2':
+        setCurrentVideoId('5RNyFOv_rgM');
+        break;
+      case 'b_duong_truong':
+        setCurrentVideoId('alt5BLoji4A');
+        break;
+      case 'b_sa_hinh':
+        setCurrentVideoId('48-AHYCT7yg');
+        break;
+      default:
+        break;
+    }
+  }, []);
+  
+  // Toggle play/pause
+  const togglePlaying = useCallback(() => {
+    setPlaying(prev => !prev);
+  }, []);
 
   return (
     <View style={styles.container}>
       {/* YouTube Player */}
       <View style={styles.playerBox}>
+        {!isReady && (
+          <View style={styles.loadingBox}>
+            <ActivityIndicator size="large" color="#999" />
+          </View>
+        )}
         <YoutubePlayer
           ref={playerRef}
-          height={200}
-          play={true}
+          height={HEIGHT_FRAME}
+          play={playing}
           videoId={currentVideoId}
+          initialPlayerParams={{
+            // controls: false, // 0 = ẩn hết nút điều khiển YouTube
+            modestbranding: false, // Ẩn logo YouTube
+            showinfo: 0, // Ẩn thông tin video
+            rel: false, // Không hiện video liên quan
+            loop: false, // Không lặp lại video
+            // fs: 0, // Ẩn nút fullscreen
+            showClosedCaptions: false,
+            playerLang: 'vi',
+          }}
+          onReady={() => setIsReady(true)}
         />
-        {/* Fake Controls */}
+        {/* Controls with dynamic icon */}
         <View style={styles.controls}>
-          <Ionicons
-            name="play"
-            size={24}
-            color="#000"
-            style={styles.controlIcon}
-          />
-          <Ionicons
-            name="pause"
-            size={24}
-            color="#000"
-            style={styles.controlIcon}
-          />
-          <Ionicons
-            name="play-forward"
-            size={24}
-            color="#000"
-            style={styles.controlIcon}
-          />
+          <TouchableOpacity
+            onPress={() => {
+              playerRef.current?.getCurrentTime().then(currentTime => {
+                playerRef.current?.seekTo(currentTime - 10, true);
+              });
+            }}>
+            <Ionicons
+              name="play-back"
+              size={28}
+              color="#000"
+              style={styles.controlIcon}
+            />
+          </TouchableOpacity>
+          <TouchableOpacity onPress={togglePlaying}>
+            <Ionicons
+              name={playing ? 'pause' : 'play'}
+              size={28}
+              color="#000"
+              style={styles.controlIcon}
+            />
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => {
+              playerRef.current?.getCurrentTime().then(currentTime => {
+                playerRef.current?.seekTo(currentTime + 10, true);
+              });
+            }}>
+            <Ionicons
+              name="play-forward"
+              size={28}
+              color="#000"
+              style={styles.controlIcon}
+            />
+          </TouchableOpacity>
         </View>
       </View>
-
-      {/* Video List */}
-      <Text style={styles.heading}>All Videos</Text>
-      <FlatList
-        data={videos}
-        keyExtractor={item => item.id}
-        renderItem={({item}) => (
-          <TouchableOpacity
-            style={styles.videoItem}
-            onPress={() => setCurrentVideoId(item.videoId)}>
-            <View>
-              <Text style={styles.title}>{item.title}</Text>
-              <Text style={styles.desc}>Lorem Ipsum is simply dummy...</Text>
-            </View>
-            <Text style={styles.duration}>{item.duration}</Text>
-          </TouchableOpacity>
-        )}
-      />
     </View>
   );
 };
@@ -90,6 +144,16 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     marginBottom: 16,
     elevation: 3,
+    position: 'relative',
+  },
+  loadingBox: {
+    position: 'absolute',
+    zIndex: 2,
+    height: HEIGHT_FRAME,
+    width: '100%',
+    backgroundColor: '#000',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   controls: {
     flexDirection: 'row',
@@ -100,31 +164,11 @@ const styles = StyleSheet.create({
   controlIcon: {
     marginHorizontal: 10,
   },
-  heading: {
-    fontSize: 18,
-    fontWeight: '600',
-    marginVertical: 8,
-  },
-  videoItem: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    backgroundColor: '#fff',
-    borderRadius: 10,
-    padding: 12,
-    marginBottom: 10,
-    elevation: 1,
-  },
-  title: {
-    fontWeight: '600',
-    fontSize: 14,
-  },
-  desc: {
-    color: '#666',
-    fontSize: 12,
-  },
-  duration: {
-    fontSize: 12,
-    alignSelf: 'center',
-    color: '#333',
+  loadingOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#000', // nền tối khi loading
+    zIndex: 2,
   },
 });

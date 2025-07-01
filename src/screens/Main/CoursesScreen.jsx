@@ -28,60 +28,36 @@ const CourseItem = ({text, onPress, iconName}) => (
 const CoursesScreen = () => {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
-  const handlePress = () => {
-    navigation.navigate('LessonScreen');
+  const handlePress = id => {
+    navigation.navigate('LessonScreen', {id});
   };
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{paddingBottom: insets.bottom + 70}}>
-        <SectionHeader title="Tổng quan khoá học lái xe ô tô (xe máy)" />
+        <SectionHeader title="Khoá học lái xe máy" />
         <CourseItem
-          text="Luật trật tự an toàn giao thông đường bộ"
-          onPress={handlePress}
+          text="Bài thi bằng lái xe hạng A1"
+          onPress={() => handlePress('a1')}
+          iconName="book-outline"
+        />
+        <CourseItem
+          text="Bài thi bằng lái xe hạng A2"
+          onPress={() => handlePress('a2')}
           iconName="book-outline"
         />
 
-        <SectionHeader title="Luật trật tự an toàn giao thông đường bộ" />
+        <SectionHeader title="Khoá học lái ô tô hạng B" />
         <CourseItem
-          text="Chương 1: Khái niệm quy tắc"
-          onPress={handlePress}
-          iconName="bookmark-outline"
-        />
-        <CourseItem
-          text="Chương 2: Quy tắc giao thông đường bộ"
-          onPress={handlePress}
-          iconName="bookmark-outline"
-        />
-        <CourseItem
-          text="Chương 2: Phương tiện tham gia giao thông đường bộ"
-          onPress={handlePress}
-          iconName="bookmark-outline"
-        />
-
-        <SectionHeader title="Kỹ thuật lái xe" />
-        <CourseItem
-          text="Học vỡ"
-          onPress={handlePress}
+          text="Bài thi đường trường"
+          onPress={() => handlePress('b_duong_truong')}
           iconName="car-sport-outline"
         />
         <CourseItem
-          text="Ghéo chuồng dọc, ghép chuồng ngang"
-          onPress={handlePress}
-          iconName="car-outline"
-        />
-
-        <SectionHeader title="Bài thi thực hành" />
-        <CourseItem
           text="Bài thi sa hình"
-          onPress={handlePress}
-          iconName="clipboard-outline"
-        />
-        <CourseItem
-          text="Bài thi đường trường"
-          onPress={handlePress}
-          iconName="road-outline"
+          onPress={() => handlePress('b_sa_hinh')}
+          iconName="car-outline"
         />
       </ScrollView>
     </SafeAreaView>
