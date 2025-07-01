@@ -55,7 +55,7 @@ export default function SettingsScreen() {
         <View style={styles.header}>
           <View style={styles.avatarContainer}>
             <Image
-              source={{uri: 'https://i.pravatar.cc/100'}}
+              source={{uri: 'https://i.postimg.cc/kgwgDtws/Thay-Cuong.png'}}
               style={styles.avatar}
             />
             <View style={{marginLeft: 12}}>
