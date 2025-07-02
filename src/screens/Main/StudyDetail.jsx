@@ -28,16 +28,29 @@ import Realm from 'realm';
 import {UserQuestionState} from '../../realm/schema';
 import {saveStudyResult} from '../../services/examService';
 import {BottomSheetModal, BottomSheetView} from '@gorhom/bottom-sheet';
+import SignModal from '@components/SignModal';
+import IMAGE_MAP from '@data/imageMap';
+import IMAGE_DEFAULT from '@assets/logo.png';
+import signMap from '@data/signMap';
 
 const {ObjectId} = Realm.BSON;
 const {width: screenWidth} = Dimensions.get('window');
 
 const QuestionPageItem = React.memo(
-  ({item, index, total, insets, handleAnswer, handleSaveBookmark, heValue}) => {
+  ({
+    item,
+    index,
+    total,
+    insets,
+    handleAnswer,
+    handleSaveBookmark,
+    heValue,
+    handleShowSign,
+  }) => {
     const {isLearned, isWrong, isMarked, userAnswer, _id: questionId} = item;
     const choices = [item.option1, item.option2, item.option3, item.option4];
+    const signs = [item.sign1, item.sign2, item.sign3, item.sign4];
     const isCorrectAnwser = userAnswer === item.answerIndex;
-    console.log('item.answerIndex', item.answerIndex);
 
     return (
       <View
@@ -149,25 +162,74 @@ const QuestionPageItem = React.memo(
           })}
 
           {userAnswer != null && (
-            <View style={styles.answerExplanationBox}>
-              <View style={{flexDirection: 'row', alignItems: 'center'}}>
-                <Ionicons
-                  name={isCorrectAnwser ? 'checkmark-circle' : 'close-circle'}
-                  size={15}
-                  color={isCorrectAnwser ? 'green' : 'red'}
-                />
-                <Text
-                  style={
-                    isCorrectAnwser ? styles.correctText : styles.incorrectText
-                  }>
-                  {isCorrectAnwser ? 'ĐÚNG' : 'SAI'}
+            <>
+              <View style={styles.answerExplanationBox}>
+                <View style={{flexDirection: 'row', alignItems: 'center'}}>
+                  <Ionicons
+                    name={isCorrectAnwser ? 'checkmark-circle' : 'close-circle'}
+                    size={15}
+                    color={isCorrectAnwser ? 'green' : 'red'}
+                  />
+                  <Text
+                    style={
+                      isCorrectAnwser
+                        ? styles.correctText
+                        : styles.incorrectText
+                    }>
+                    {isCorrectAnwser ? 'ĐÚNG' : 'SAI'}
+                  </Text>
+                </View>
+                <Text style={styles.explanationTitle}>Giải thích đáp án:</Text>
+                <Text style={styles.explanationText}>
+                  {item?.explanation || 'Chưa có giải thích cho câu hỏi này.'}
                 </Text>
               </View>
-              <Text style={styles.explanationTitle}>Giải thích đáp án:</Text>
-              <Text style={styles.explanationText}>
-                {item?.explanation || 'Chưa có giải thích cho câu hỏi này.'}
-              </Text>
-            </View>
+              {signs?.length > 0 && (
+                <View style={{marginTop: 10}}>
+                  <Text style={{fontSize: 16, fontWeight: 600}}>
+                    Tra cứu thông tin biển báo
+                  </Text>
+                  {signs?.map(item => {
+                    if (!item) return;
+                    return (
+                      <TouchableOpacity
+                        key={item}
+                        style={[styles.containerSign]}
+                        onPress={() => handleShowSign(item)}
+                        activeOpacity={0.7}>
+                        <View style={styles.content}>
+                          {/* Icon */}
+                          <View style={styles.iconContainer}>
+                            <Image
+                              source={IMAGE_MAP[item] || IMAGE_DEFAULT}
+                              style={styles.imageStyle}
+                              resizeMode="contain"
+                            />
+                          </View>
+
+                          {/* Text Content */}
+                          <View style={styles.textContainer}>
+                            <Text style={styles.idText}>{item}</Text>
+                            <Text style={styles.messageText}>
+                              {signMap[item]?.name || ''}
+                            </Text>
+                          </View>
+
+                          {/* Arrow Icon */}
+                          <View style={styles.arrowContainer}>
+                            <Ionicons
+                              name="chevron-forward"
+                              size={20}
+                              color="#ccc"
+                            />
+                          </View>
+                        </View>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              )}
+            </>
           )}
         </ScrollView>
       </View>
@@ -186,6 +248,8 @@ const StudyDetail = () => {
   const pagerRef = useRef(null);
   const [currentPage, setCurrentPage] = useState(0);
   const [answers, setAnswers] = useState({});
+  const [showSignModal, setShowSignModal] = useState(false);
+  const [currentSign, setCurrentSign] = useState('');
 
   const bottomSheetModalRef = useRef(null);
 
@@ -195,6 +259,10 @@ const StudyDetail = () => {
   const handleSheetChanges = useCallback(index => {
     console.log('handleSheetChanges', index);
   }, []);
+  const handleShowSign = sign => {
+    setCurrentSign(sign);
+    setShowSignModal(true);
+  };
 
   const questionType = params?.questionType || 1;
   const isImportantQuestions = params?.isImportantQuestions || false;
@@ -351,6 +419,7 @@ const StudyDetail = () => {
         handleAnswer={handleAnswer}
         handleSaveBookmark={handleSaveBookmark}
         heValue={heValue}
+        handleShowSign={handleShowSign}
       />
     ),
     [insets, questionsForPagers.length, answers, userStateMap],
@@ -382,6 +451,11 @@ const StudyDetail = () => {
         goToPage={goToPage}
         currentPage={currentPage}
         handleClosePress={handleClosePress}
+      />
+      <SignModal
+        visible={showSignModal}
+        onClose={() => setShowSignModal(false)}
+        currentSign={currentSign}
       />
       <View style={styles.container}>
         <CommonHeader centerContent={params?.header || 'Ôn theo chủ đề'} />
@@ -498,6 +572,44 @@ const styles = StyleSheet.create({
   circleText: {
     fontSize: 12,
     color: '#555',
+  },
+
+  //sign
+  containerSign: {
+    marginVertical: 10,
+  },
+  content: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconContainer: {
+    marginRight: 6,
+    width: 50,
+    height: 50,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  textContainer: {
+    flex: 1,
+  },
+  idText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: COLORS.mainTabExamRed,
+  },
+  messageText: {
+    fontSize: 14,
+    color: 'black',
+    fontWeight: '400',
+  },
+  arrowContainer: {
+    marginLeft: 8,
+  },
+  imageStyle: {
+    flex: 1,
+    width: '100%', // Chiếm toàn bộ chiều rộng của cha
+    height: '100%', // Chiếm toàn bộ chiều cao của cha
   },
 });
 

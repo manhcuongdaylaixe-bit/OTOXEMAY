@@ -18,7 +18,10 @@ import {
 } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-
+import IMAGE_DEFAULT from '@assets/logo.png';
+import IMAGE_MAP from '@data/imageMap';
+import signMap from '@data/signMap';
+import SignModal from '@components/SignModal';
 const {width: screenWidth} = Dimensions.get('window');
 
 const ReviewExam = () => {
@@ -28,6 +31,8 @@ const ReviewExam = () => {
 
   const pagerRef = useRef(null);
   const [currentPage, setCurrentPage] = useState(0);
+  const [showSignModal, setShowSignModal] = useState(false);
+  const [currentSign, setCurrentSign] = useState('');
   const [answers, setAnswers] = useState({});
 
   const params = route.params;
@@ -50,11 +55,11 @@ const ReviewExam = () => {
 
   const renderItem = ({item, index}) => {
     const choices = [item.option1, item.option2, item.option3, item.option4];
+    const signs = [item.sign1, item.sign2, item.sign3, item.sign4];
     const isMarked = item?.isMarked || false;
     const questionId = item._id;
     const isCorrectAnwser = answers[questionId] === item.answerIndex;
     const isUnanswered = answers[questionId] === null || !answers[questionId];
-
     return (
       <View
         key={questionId}
@@ -189,6 +194,55 @@ const ReviewExam = () => {
               {item?.explanation || 'Chưa có giải thích cho câu hỏi này.'}
             </Text>
           </View>
+
+          {signs?.length > 0 && (
+            <View style={{marginTop: 10}}>
+              <Text style={{fontSize: 16, fontWeight: 600}}>
+                Tra cứu thông tin biển báo
+              </Text>
+              {signs?.map(item => {
+                if (!item) return;
+                return (
+                  <TouchableOpacity
+                    key={item}
+                    style={[styles.containerSign]}
+                    onPress={() => {
+                      setCurrentSign(item);
+                      setShowSignModal(true);
+                    }}
+                    activeOpacity={0.7}>
+                    <View style={styles.content}>
+                      {/* Icon */}
+                      <View style={styles.iconContainer}>
+                        <Image
+                          source={IMAGE_MAP[item] || IMAGE_DEFAULT}
+                          style={styles.imageStyle}
+                          resizeMode="contain"
+                        />
+                      </View>
+
+                      {/* Text Content */}
+                      <View style={styles.textContainer}>
+                        <Text style={styles.idText}>{item}</Text>
+                        <Text style={styles.messageText}>
+                          {signMap[item]?.name || ''}
+                        </Text>
+                      </View>
+
+                      {/* Arrow Icon */}
+                      <View style={styles.arrowContainer}>
+                        <Ionicons
+                          name="chevron-forward"
+                          size={20}
+                          color="#ccc"
+                        />
+                      </View>
+                    </View>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          )}
         </ScrollView>
       </View>
     );
@@ -203,6 +257,11 @@ const ReviewExam = () => {
 
   return (
     <>
+      <SignModal
+        visible={showSignModal}
+        onClose={() => setShowSignModal(false)}
+        currentSign={currentSign}
+      />
       <View style={styles.container}>
         <CommonHeader centerContent={params?.header || 'Kết quả thi'} />
         <ExamPager
@@ -324,6 +383,44 @@ const styles = StyleSheet.create({
   circleText: {
     fontSize: 12,
     color: '#555',
+  },
+
+  //sign
+  containerSign: {
+    marginVertical: 10,
+  },
+  content: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconContainer: {
+    marginRight: 6,
+    width: 50,
+    height: 50,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  textContainer: {
+    flex: 1,
+  },
+  idText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: COLORS.mainTabExamRed,
+  },
+  messageText: {
+    fontSize: 14,
+    color: 'black',
+    fontWeight: '400',
+  },
+  arrowContainer: {
+    marginLeft: 8,
+  },
+  imageStyle: {
+    flex: 1,
+    width: '100%', // Chiếm toàn bộ chiều rộng của cha
+    height: '100%', // Chiếm toàn bộ chiều cao của cha
   },
 });
 
