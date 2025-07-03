@@ -2,14 +2,14 @@ import CommonHeader from '@components/CommonHeader';
 import ExamNavigationBar from '@components/ExamNavigationBar';
 import ExamPager from '@components/ExamPager';
 
-import { useLicense } from '@hooks/useLicense';
-import { useQuestionBookmark } from '@hooks/useQuestionBookmark';
-import { useTypeHe } from '@hooks/useTypeHe';
-import { useRealm } from '@realm/react';
-import { COLORS } from '@utils/constants';
-import { getImageMap } from '@utils/helper';
+import {useLicense} from '@hooks/useLicense';
+import {useQuestionBookmark} from '@hooks/useQuestionBookmark';
+import {useTypeHe} from '@hooks/useTypeHe';
+import {useRealm} from '@realm/react';
+import {COLORS} from '@utils/constants';
+import {getImageMap} from '@utils/helper';
 import ToastService from '@utils/toast';
-import React, { useMemo, useRef, useState } from 'react';
+import React, {useMemo, useRef, useState} from 'react';
 import {
   Dimensions,
   Image,
@@ -19,156 +19,15 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import Realm from 'realm';
-import { saveStudyResult } from '../../services/examService';
+import {saveStudyResult} from '../../services/examService';
+import SignModal from '@components/SignModal';
+import { QuestionPageItem } from '@components/QuestionPageItem';
 
 const {ObjectId} = Realm.BSON;
 const {width: screenWidth} = Dimensions.get('window');
-
-const QuestionPageItem = React.memo(
-  ({item, index, total, insets, handleAnswer, handleSaveBookmark, heValue}) => {
-    if (!total) return <></>;
-    const {isLearned, isWrong, isMarked, userAnswer, _id: questionId} = item;
-    const choices = [item.option1, item.option2, item.option3, item.option4];
-    const isCorrectAnwser = userAnswer === item.answerIndex;
-
-    return (
-      <View
-        key={questionId}
-        style={[styles.page, {paddingBottom: insets.bottom + 30}]}>
-        <View
-          style={{
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            paddingVertical: 5,
-          }}>
-          <View style={{flexDirection: 'row'}}>
-            <Text style={styles.questionText}>
-              Câu {index + 1}/{total}{' '}
-              {item?.mustPass && (
-                <Ionicons name="flash-outline" size={13} color="#d4a700" />
-              )}
-            </Text>
-            {isLearned && (
-              <View
-                style={{
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  paddingHorizontal: 2,
-                }}>
-                <Ionicons
-                  name={!isWrong ? 'checkmark-circle' : 'close-circle'}
-                  size={15}
-                  color={!isWrong ? 'green' : 'red'}
-                  style={{paddingRight: 2}}
-                />
-                <Text style={styles.questionText}>Đã học</Text>
-              </View>
-            )}
-          </View>
-          <TouchableOpacity
-            onPress={() => handleSaveBookmark(questionId)}
-            hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
-            <Ionicons
-              name={isMarked ? 'bookmark' : 'bookmark-outline'}
-              size={18}
-              color={isMarked ? 'red' : 'black'}
-            />
-          </TouchableOpacity>
-        </View>
-
-        <ScrollView
-          bounces={false}
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{paddingBottom: insets.bottom + 10}}>
-          <View
-            style={{
-              backgroundColor: '#F5F5F5',
-              borderRadius: 5,
-              padding: 10,
-              marginBottom: 20,
-            }}>
-            <Text style={styles.questionContent}>{item.content}</Text>
-          </View>
-          {item.img && (
-            <Image
-              source={getImageMap(item.img, heValue)}
-              style={{width: '100%', height: 200, marginBottom: 20}}
-              resizeMode="contain"
-            />
-          )}
-          {choices?.map((choice, index) => {
-            if (!choice) return null;
-            const idx = index + 1;
-            const isSelected = userAnswer === idx;
-            const isCorrect = item.answerIndex === idx;
-
-            let choiceStyle = styles.choice;
-            if (userAnswer != null) {
-              if (isCorrect) {
-                choiceStyle = [styles.choice, styles.correctChoice];
-              } else if (isSelected) {
-                choiceStyle = [styles.choice, styles.incorrectChoice];
-              }
-            }
-
-            return (
-              <View key={index} style={{marginBottom: 8}}>
-                <TouchableOpacity
-                  style={choiceStyle}
-                  onPress={() => handleAnswer(questionId, idx, isCorrect)}
-                  disabled={userAnswer != null}>
-                  <View style={styles.choiceCircle}>
-                    {isSelected ? (
-                      <Ionicons
-                        name={isCorrect ? 'checkmark-outline' : 'close-outline'}
-                        size={24}
-                        color={isCorrect ? '#2e7d32' : 'red'}
-                      />
-                    ) : (
-                      <View style={styles.circle}>
-                        <Text style={styles.circleText}>{idx}</Text>
-                      </View>
-                    )}
-                  </View>
-                  <View
-                    style={{flex: 1, flexShrink: 1, justifyContent: 'center'}}>
-                    <Text style={styles.textChoice}>{choice}</Text>
-                  </View>
-                </TouchableOpacity>
-              </View>
-            );
-          })}
-
-          {userAnswer != null && (
-            <View style={styles.answerExplanationBox}>
-              <View style={{flexDirection: 'row', alignItems: 'center'}}>
-                <Ionicons
-                  name={isCorrectAnwser ? 'checkmark-circle' : 'close-circle'}
-                  size={15}
-                  color={isCorrectAnwser ? 'green' : 'red'}
-                />
-                <Text
-                  style={
-                    isCorrectAnwser ? styles.correctText : styles.incorrectText
-                  }>
-                  {isCorrectAnwser ? 'ĐÚNG' : 'SAI'}
-                </Text>
-              </View>
-              <Text style={styles.explanationTitle}>Giải thích đáp án:</Text>
-              <Text style={styles.explanationText}>
-                {item?.explanation || 'Chưa có giải thích cho câu hỏi này.'}
-              </Text>
-            </View>
-          )}
-        </ScrollView>
-      </View>
-    );
-  },
-);
 
 const BookmarkScreen = () => {
   const realm = useRealm();
@@ -179,6 +38,8 @@ const BookmarkScreen = () => {
   const pagerRef = useRef(null);
   const [currentPage, setCurrentPage] = useState(0);
   const [answers, setAnswers] = useState({});
+  const [showSignModal, setShowSignModal] = useState(false);
+  const [currentSign, setCurrentSign] = useState('');
 
   const {userQuestionStateCollection: userQuestions, questions} =
     useQuestionBookmark();
@@ -279,6 +140,10 @@ const BookmarkScreen = () => {
       ToastService.showError('Đánh dấu câu hỏi thất bại!');
     }
   };
+  const handleShowSign = sign => {
+    setCurrentSign(sign);
+    setShowSignModal(true);
+  };
 
   const renderPagerItem = ({item, index}) => (
     <QuestionPageItem
@@ -289,6 +154,7 @@ const BookmarkScreen = () => {
       handleAnswer={handleAnswer}
       handleSaveBookmark={handleSaveBookmark}
       heValue={heValue}
+      handleShowSign={handleShowSign}
     />
   );
 
@@ -300,6 +166,11 @@ const BookmarkScreen = () => {
 
   return (
     <>
+      <SignModal
+        visible={showSignModal}
+        onClose={() => setShowSignModal(false)}
+        currentSign={currentSign}
+      />
       {!questionsForPagers?.length ? (
         <View style={styles.container}>
           <CommonHeader centerContent={'Câu đánh dấu'} />

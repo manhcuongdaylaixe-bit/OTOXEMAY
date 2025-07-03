@@ -20,6 +20,7 @@ import ReviewExam from '@screens/Main/ReviewExam';
 import OnboardingScreen from '@screens/Onboarding/OnboardingScreen';
 import StudyScreenOnboard from '@screens/Main/StudyScreenOnboard';
 import ScheduleBookScreen from '@screens/Main/ScheduleBookScreen';
+import HardScreen from '@screens/Main/HardScreen';
 
 const RootStack = createNativeStackNavigator();
 
@@ -132,6 +133,14 @@ const RootStackNavigator = () => {
       <RootStack.Screen
         name="WrongScreen"
         component={WrongScreen}
+        options={{
+          animation: animationScreen,
+          headerShown: false,
+        }}
+      />
+      <RootStack.Screen
+        name="HardScreen"
+        component={HardScreen}
         options={{
           animation: animationScreen,
           headerShown: false,

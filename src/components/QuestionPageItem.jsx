@@ -1,0 +1,360 @@
+import IMAGE_DEFAULT from '@assets/logo.png';
+import IMAGE_MAP from '@data/imageMap';
+import signMap from '@data/signMap';
+import {COLORS} from '@utils/constants';
+import {getImageMap} from '@utils/helper';
+import React from 'react';
+import {
+  Dimensions,
+  Image,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+
+const {width: screenWidth} = Dimensions.get('window');
+
+export const QuestionPageItem = React.memo(
+  ({
+    item,
+    index,
+    total,
+    insets,
+    handleAnswer,
+    handleSaveBookmark,
+    heValue,
+    handleShowSign,
+  }) => {
+    const {isLearned, isWrong, isMarked, userAnswer, _id: questionId} = item;
+    const choices = [item.option1, item.option2, item.option3, item.option4];
+    const signs = [item.sign1, item.sign2, item.sign3, item.sign4].filter(
+      item => item !== null,
+    );
+    const isCorrectAnwser = userAnswer === item.answerIndex;
+
+    return (
+      <View
+        key={questionId}
+        style={[styles.page, {paddingBottom: insets.bottom + 30}]}>
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            paddingVertical: 5,
+          }}>
+          <View style={{flexDirection: 'row'}}>
+            <Text style={styles.questionText}>
+              Câu {index + 1}/{total}{' '}
+              {item?.mustPass && (
+                <Ionicons name="flash-outline" size={13} color="#d4a700" />
+              )}
+            </Text>
+            {isLearned && (
+              <View
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  paddingHorizontal: 2,
+                }}>
+                <Ionicons
+                  name={!isWrong ? 'checkmark-circle' : 'close-circle'}
+                  size={15}
+                  color={!isWrong ? 'green' : 'red'}
+                  style={{paddingRight: 2}}
+                />
+                <Text style={styles.questionText}>Đã học</Text>
+              </View>
+            )}
+          </View>
+          <TouchableOpacity
+            onPress={() => handleSaveBookmark(questionId)}
+            hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
+            <Ionicons
+              name={isMarked ? 'bookmark' : 'bookmark-outline'}
+              size={18}
+              color={isMarked ? 'red' : 'black'}
+            />
+          </TouchableOpacity>
+        </View>
+
+        <ScrollView
+          bounces={false}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{paddingBottom: insets.bottom + 10}}>
+          <View
+            style={{
+              backgroundColor: '#F5F5F5',
+              borderRadius: 5,
+              padding: 10,
+              marginBottom: 20,
+            }}>
+            <Text style={styles.questionContent}>{item.content}</Text>
+          </View>
+          {item.img && (
+            <Image
+              source={getImageMap(item.img, heValue)}
+              style={{width: '100%', height: 200, marginBottom: 20}}
+              resizeMode="contain"
+            />
+          )}
+          {choices?.map((choice, index) => {
+            if (!choice) return null;
+            const idx = index + 1;
+            const isSelected = userAnswer === idx;
+            const isCorrect = item.answerIndex === idx;
+
+            let choiceStyle = styles.choice;
+            if (userAnswer != null) {
+              if (isCorrect) {
+                choiceStyle = [styles.choice, styles.correctChoice];
+              } else if (isSelected) {
+                choiceStyle = [styles.choice, styles.incorrectChoice];
+              }
+            }
+
+            return (
+              <View key={index} style={{marginBottom: 8}}>
+                <TouchableOpacity
+                  style={choiceStyle}
+                  onPress={() => handleAnswer(questionId, idx, isCorrect)}
+                  disabled={userAnswer != null}>
+                  <View style={styles.choiceCircle}>
+                    {isSelected ? (
+                      <Ionicons
+                        name={isCorrect ? 'checkmark-outline' : 'close-outline'}
+                        size={24}
+                        color={isCorrect ? '#2e7d32' : 'red'}
+                      />
+                    ) : (
+                      <View style={styles.circle}>
+                        <Text style={styles.circleText}>{idx}</Text>
+                      </View>
+                    )}
+                  </View>
+                  <View
+                    style={{flex: 1, flexShrink: 1, justifyContent: 'center'}}>
+                    <Text style={styles.textChoice}>{choice}</Text>
+                  </View>
+                </TouchableOpacity>
+              </View>
+            );
+          })}
+
+          {userAnswer != null && (
+            <>
+              <View style={styles.answerExplanationBox}>
+                <View style={{flexDirection: 'row', alignItems: 'center'}}>
+                  <Ionicons
+                    name={isCorrectAnwser ? 'checkmark-circle' : 'close-circle'}
+                    size={15}
+                    color={isCorrectAnwser ? 'green' : 'red'}
+                  />
+                  <Text
+                    style={
+                      isCorrectAnwser
+                        ? styles.correctText
+                        : styles.incorrectText
+                    }>
+                    {isCorrectAnwser ? 'ĐÚNG' : 'SAI'}
+                  </Text>
+                </View>
+                <Text style={styles.explanationTitle}>Giải thích đáp án:</Text>
+                <Text style={styles.explanationText}>
+                  {item?.explanation || 'Chưa có giải thích cho câu hỏi này.'}
+                </Text>
+              </View>
+              {signs?.length > 0 && (
+                <View style={{marginTop: 10}}>
+                  <Text style={{fontSize: 16, fontWeight: 600}}>
+                    Tra cứu thông tin biển báo
+                  </Text>
+                  {signs?.map(item => {
+                    if (!item) return;
+                    return (
+                      <TouchableOpacity
+                        key={item}
+                        style={[styles.containerSign]}
+                        onPress={() => handleShowSign(item)}
+                        activeOpacity={0.7}>
+                        <View style={styles.content}>
+                          {/* Icon */}
+                          <View style={styles.iconContainer}>
+                            <Image
+                              source={IMAGE_MAP[item] || IMAGE_DEFAULT}
+                              style={styles.imageStyle}
+                              resizeMode="contain"
+                            />
+                          </View>
+
+                          {/* Text Content */}
+                          <View style={styles.textContainer}>
+                            <Text style={styles.idText}>{item}</Text>
+                            <Text style={styles.messageText}>
+                              {signMap[item]?.name || ''}
+                            </Text>
+                          </View>
+
+                          {/* Arrow Icon */}
+                          <View style={styles.arrowContainer}>
+                            <Ionicons
+                              name="chevron-forward"
+                              size={20}
+                              color="#ccc"
+                            />
+                          </View>
+                        </View>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              )}
+            </>
+          )}
+        </ScrollView>
+      </View>
+    );
+  },
+);
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    position: 'relative',
+    backgroundColor: COLORS.lightGray,
+  },
+  page: {
+    paddingHorizontal: 10,
+    paddingTop: 5,
+    width: screenWidth,
+    marginBottom: 20,
+  },
+  questionText: {fontSize: 14, color: 'grey'},
+  questionContent: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    // marginBottom: 5,
+    color: COLORS.mainTabExamRed,
+  },
+  choice: {
+    flexDirection: 'row',
+    paddingVertical: 15,
+    paddingHorizontal: 10,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#D0D0D0',
+  },
+  choiceSelected: {
+    backgroundColor: '#cce5ff',
+    // borderWidth: 0.2,
+    // borderColor: 'green',
+    borderRadius: 5,
+  },
+  textChoice: {
+    // marginLeft: 5,
+    lineHeight: 22,
+  },
+
+  correctChoice: {
+    backgroundColor: '#d4edda',
+    borderColor: '#28a745',
+  },
+
+  incorrectChoice: {
+    backgroundColor: '#f8d7da',
+    borderColor: '#dc3545',
+  },
+
+  answerExplanationBox: {
+    marginTop: 15,
+    padding: 10,
+    backgroundColor: '#f1f1f1',
+    borderRadius: 5,
+    borderWidth: 1,
+    borderColor: '#ccc',
+  },
+
+  correctText: {
+    color: '#28a745',
+    fontWeight: 'bold',
+    marginLeft: 1,
+  },
+
+  incorrectText: {
+    color: '#dc3545',
+    fontWeight: 'bold',
+    marginLeft: 1,
+  },
+
+  explanationTitle: {
+    fontWeight: 'bold',
+    marginVertical: 5,
+  },
+
+  explanationText: {
+    color: '#333',
+    lineHeight: 20,
+  },
+
+  choiceCircle: {
+    marginRight: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  circle: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#555',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  circleText: {
+    fontSize: 12,
+    color: '#555',
+  },
+
+  //sign
+  containerSign: {
+    marginVertical: 10,
+  },
+  content: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconContainer: {
+    marginRight: 6,
+    width: 50,
+    height: 50,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  textContainer: {
+    flex: 1,
+  },
+  idText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: COLORS.mainTabExamRed,
+  },
+  messageText: {
+    fontSize: 14,
+    color: 'black',
+    fontWeight: '400',
+  },
+  arrowContainer: {
+    marginLeft: 8,
+  },
+  imageStyle: {
+    flex: 1,
+    width: '100%', // Chiếm toàn bộ chiều rộng của cha
+    height: '100%', // Chiếm toàn bộ chiều cao của cha
+  },
+});

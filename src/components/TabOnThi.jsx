@@ -38,6 +38,7 @@ const TabOnThi = () => {
         navigation.navigate('SignTopTab');
         break;
       case TYPE.HARD:
+        navigation.navigate('HardScreen');
         break;
       case TYPE.MEO:
         break;
