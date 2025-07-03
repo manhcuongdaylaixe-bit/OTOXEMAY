@@ -1,8 +1,6 @@
 // File này được tạo tự động từ script generateDataAndImageMap.js
 // Không chỉnh sửa trực tiếp file này!
 
-//Check commit: 46ab789bb03a13c4dab73735d67065be3b7095df
-
 const IMAGE_MAP = {
   '1': require('../assets/signs/1.jpeg'),
   '10': require('../assets/signs/10.jpeg'),
@@ -129,7 +127,7 @@ const IMAGE_MAP = {
   'I.434b': require('../assets/signs/I.434b.png'),
   'I.435': require('../assets/signs/I.435.png'),
   'I.436': require('../assets/signs/I.436.png'),
-  // 'I.437': require('../assets/signs/I.437.png'),
+  'I.437': require('../assets/signs/I.437.png'),
   'I.439': require('../assets/signs/I.439.png'),
   'I.440': require('../assets/signs/I.440.png'),
   'I.441a': require('../assets/signs/I.441a.png'),
@@ -168,8 +166,9 @@ const IMAGE_MAP = {
   'IE.450a': require('../assets/signs/IE.450a.png'),
   'IE.450b': require('../assets/signs/IE.450b.png'),
   'IE.452': require('../assets/signs/IE.452.png'),
-  'IE.453': require('../assets/signs/IE.453.png'),
-  // 'IE.456a': require('../assets/signs/IE.456a.png'),
+  'IE.453b': require('../assets/signs/IE.453b.png'),
+  'IE.453c': require('../assets/signs/IE.453c.png'),
+  'IE.456a': require('../assets/signs/IE.456a.png'),
   'IE.467a': require('../assets/signs/IE.467a.png'),
   'IE.467b': require('../assets/signs/IE.467b.png'),
   'IE.468a': require('../assets/signs/IE.468a.png'),
@@ -197,7 +196,7 @@ const IMAGE_MAP = {
   'P.110b': require('../assets/signs/P.110b.png'),
   'P.111a': require('../assets/signs/P.111a.png'),
   'P.111b': require('../assets/signs/P.111b.png'),
-  // 'P.111c': require('../assets/signs/P.111c.png'),
+  'P.111c': require('../assets/signs/P.111c.png'),
   'P.111d': require('../assets/signs/P.111d.png'),
   'P.112': require('../assets/signs/P.112.png'),
   'P.113': require('../assets/signs/P.113.png'),
@@ -211,8 +210,8 @@ const IMAGE_MAP = {
   'P.121': require('../assets/signs/P.121.png'),
   'P.123a': require('../assets/signs/P.123a.png'),
   'P.123b': require('../assets/signs/P.123b.png'),
-  'P.124a1': require('../assets/signs/P.124a1.png'),
-  'P.124b': require('../assets/signs/P.124b1.png'),
+  'P.124a': require('../assets/signs/P.124a.png'),
+  'P.124b': require('../assets/signs/P.124b.png'),
   'P.124c': require('../assets/signs/P.124c.png'),
   'P.124d': require('../assets/signs/P.124d.png'),
   'P.124e': require('../assets/signs/P.124e.png'),
@@ -345,7 +344,7 @@ const IMAGE_MAP = {
   'V2.1': require('../assets/signs/V2.1.png'),
   'V2.2': require('../assets/signs/V2.2.png'),
   'V2.3': require('../assets/signs/V2.3.png'),
-  // 'V2.4': require('../assets/signs/V2.4.png'),
+  'V2.4': require('../assets/signs/V2.4.png'),
   'V7.1': require('../assets/signs/V7.1.png'),
   'V7.6': require('../assets/signs/V7.6.png'),
   'V7.8': require('../assets/signs/V7.8.png'),
