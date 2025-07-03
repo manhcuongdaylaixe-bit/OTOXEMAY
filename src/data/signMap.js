@@ -135,7 +135,7 @@ const signMap = {
     name: 'Cấm rẽ phải',
     des: 'Biển báo đường cấm các loại phương tiện giao thông đường bộ (xe cơ giới và xe thô sơ) rẽ phải, trừ các xe được ưu tiên theo Luật Giao thông đường bộ. Biển không có giá trị cấm quay đầu xe.',
   },
-  'P.124a1': {
+  'P.124a': {
     name: 'Cấm quay đầu xe',
     des: 'Biển báo đường cấm các loại phương tiện giao thông đường bộ quay đầu xe theo kiểu chữ U, trừ các xe được ưu tiên theo Luật Giao thông đường bộ. Biển không có giá trị cấm rẽ trái để sang hướng đường khác.',
   },
@@ -1379,7 +1379,11 @@ const signMap = {
     name: 'Bắt đầu đường cao tốc',
     des: 'Biển này được thể hiện trên nền xanh lá cây, chữ màu trắng, bao gồm các thông tin về tên và ký hiệu đường cao tốc, giá trị hạn chế tốc độ tối đa và tốc độ tối thiểu. ',
   },
-  'IE.453': {
+  'IE.453b': {
+    name: 'Kết thúc đường cao tốc',
+    des: 'Chỉ dẫn điểm kết thúc đường cao tốc.',
+  },
+  'IE.453c': {
     name: 'Kết thúc đường cao tốc',
     des: 'Chỉ dẫn điểm kết thúc đường cao tốc.',
   },
@@ -1441,7 +1445,7 @@ const signMap = {
   },
   'V2.3': {
     name: 'Vạch giới hạn làn đường dành riêng hoặc làn đường ưu tiên',
-    des: 'Vạch giới hạn làn đường dành riêng cho một loại xe cơ giới nhất định (vạch liền nét), các loại xe khác không được đi vào làn xe này trừ những trường hợp khẩn cấp .\r\nVạch giới hạn làn đường ưu tiên cho một loại xe cơ giới nhất định (vạch đứt nét), các xe khác có thể sử dụng làn đường này nhưng phải nhường đường cho xe được ưu tiên sử dụng làn khi xuất hiện loại xe này trên làn xe.\r\nXe trên làn đường dành riêng hoặc làn đường ưu tiên có thể cắt qua các vạch này khi làn đường hoặc phần đường xe chạy liền kề không cấm sử dụng loại xe này. Quy cách: Vạch màu trắng; có chiều rộng 30cm.',
+    des: 'Vạch giới hạn làn đường dành riêng cho một loại xe cơ giới nhất định (vạch liền nét), các loại xe khác không được đi vào làn xe này trừ những trường hợp khẩn cấp .\nVạch giới hạn làn đường ưu tiên cho một loại xe cơ giới nhất định (vạch đứt nét), các xe khác có thể sử dụng làn đường này nhưng phải nhường đường cho xe được ưu tiên sử dụng làn khi xuất hiện loại xe này trên làn xe.\nXe trên làn đường dành riêng hoặc làn đường ưu tiên có thể cắt qua các vạch này khi làn đường hoặc phần đường xe chạy liền kề không cấm sử dụng loại xe này. Quy cách: Vạch màu trắng; có chiều rộng 30cm.',
   },
   'V2.4': {
     name: 'Vạch phân chia các làn xe cùng chiều (Vạch kép: một vạch liền, một vạch đứt)',
@@ -1469,67 +1473,67 @@ const signMap = {
   },
   1: {
     name: 'Đèn cảnh báo phanh tay',
-    des: 'Ý nghĩa: Có thể cần phanh tay đang kéo lên trong khi Bạn đạp ga.\r\nXử lý: Kiểm tra ngay tình trạng phanh tay.',
+    des: 'Ý nghĩa: Có thể cần phanh tay đang kéo lên trong khi Bạn đạp ga.\nXử lý: Kiểm tra ngay tình trạng phanh tay.',
   },
   2: {
     name: 'Đèn cảnh báo nhiệt độ',
-    des: 'Ý nghĩa: Nhiệt độ động cơ cao hơn mức tiêu chuẩn (động cơ nóng quá mức). Có thể do các nguyên nhân:\r\n– Hết nước làm mát hoặc hệ thống nước làm mát gặp trục trặc.\r\n– Bộ ổn nhiệt hoặc quạt thông gió có thể đang bật liên tục, làm cho động cơ ngốn xăng nhiều hơn.',
+    des: 'Ý nghĩa: Nhiệt độ động cơ cao hơn mức tiêu chuẩn (động cơ nóng quá mức). Có thể do các nguyên nhân:\n– Hết nước làm mát hoặc hệ thống nước làm mát gặp trục trặc.\n– Bộ ổn nhiệt hoặc quạt thông gió có thể đang bật liên tục, làm cho động cơ ngốn xăng nhiều hơn.',
   },
   3: {
     name: 'Đèn cảnh báo áp dầu ở mức thấp',
-    des: '– Áp suất dầu trong động cơ có thể quá thấp (thiếu dầu).\r\n– Bơm dầu có thể bị hỏng hoặc đường vào bị tắc.\r\n– Dầu nhớt đang sử dụng có thể có độ nhớt sai so với khuyến cáo của hãng xe.',
+    des: '– Áp suất dầu trong động cơ có thể quá thấp (thiếu dầu).\n– Bơm dầu có thể bị hỏng hoặc đường vào bị tắc.\n– Dầu nhớt đang sử dụng có thể có độ nhớt sai so với khuyến cáo của hãng xe.',
   },
   4: {
     name: 'Đèn cảnh báo trợ lực lái điện',
-    des: 'Ý nghĩa:\r\n– Cảm biến (sensor) trợ lực có thể bị lỗi hoặc hỏng.\r\n– Hệ thống trợ lực lái điện EPS có thể bị trục trặc.',
+    des: 'Ý nghĩa:\n– Cảm biến (sensor) trợ lực có thể bị lỗi hoặc hỏng.\n– Hệ thống trợ lực lái điện EPS có thể bị trục trặc.',
   },
   5: {
     name: 'Đèn cảnh báo túi khí',
-    des: 'Ý nghĩa: Hệ thống túi khí bị trục trặc hoặc một hay nhiều túi khi bị vô hiệu hóa bằng tay.\r\nXử lý: Mang xe đi kiểm tra ở một trung tâm dịch vụ có giấy chứng nhận.',
+    des: 'Ý nghĩa: Hệ thống túi khí bị trục trặc hoặc một hay nhiều túi khi bị vô hiệu hóa bằng tay.\nXử lý: Mang xe đi kiểm tra ở một trung tâm dịch vụ có giấy chứng nhận.',
   },
   6: {
     name: 'Cảnh báo lỗi ắc-quy',
-    des: 'Ý nghĩa: Ắc quy chưa được sạc hoặc sạc không đúng cách. Tín hiệu này thường xuất hiện khi động cơ đang tắt.\r\nXử lý: Kiểm tra và sạc lại ắc quy đúng cách.',
+    des: 'Ý nghĩa: Ắc quy chưa được sạc hoặc sạc không đúng cách. Tín hiệu này thường xuất hiện khi động cơ đang tắt.\nXử lý: Kiểm tra và sạc lại ắc quy đúng cách.',
   },
   7: {
     name: 'Cảnh báo khóa vô lăng',
-    des: 'Ý nghĩa: Vô lăng bị khóa.\r\nXử lý: Kiểm tra khóa vô lăng.',
+    des: 'Ý nghĩa: Vô lăng bị khóa.\nXử lý: Kiểm tra khóa vô lăng.',
   },
   8: {
     name: 'Đèn báo bật công tắc khóa điện',
-    des: 'Ý nghĩa: Khóa điện đang ở trạng thái “khóa”.\r\nXử lý: Mở (bật) công tắc khóa điện.',
+    des: 'Ý nghĩa: Khóa điện đang ở trạng thái “khóa”.\nXử lý: Mở (bật) công tắc khóa điện.',
   },
   9: {
     name: 'Đèn báo chưa thắt dây an toàn',
-    des: 'Ý nghĩa: Một hoặc nhiều dây an toàn (seatbell) chưa được thắt lại.\r\nXử lý: Kiểm tra và thắt dây an toàn ở các ghế ngồi.',
+    des: 'Ý nghĩa: Một hoặc nhiều dây an toàn (seatbell) chưa được thắt lại.\nXử lý: Kiểm tra và thắt dây an toàn ở các ghế ngồi.',
   },
   10: {
     name: 'Đèn báo cửa xe chưa đóng',
-    des: 'Ý nghĩa: Một hoặc nhiều cửa xe chưa được đóng kín đúng cách.\r\nXử lý: Kiểm tra và đóng kín tất cả cửa xe.\r\n',
+    des: 'Ý nghĩa: Một hoặc nhiều cửa xe chưa được đóng kín đúng cách.\nXử lý: Kiểm tra và đóng kín tất cả cửa xe.\n',
   },
   11: {
     name: 'Đèn báo nắp capo xe bị mở',
-    des: 'Ý nghĩa: Nắp ca-pô chưa được đóng kín đúng cách.\r\nXử lý: Kiểm tra và đóng kín nắp ca-pô.',
+    des: 'Ý nghĩa: Nắp ca-pô chưa được đóng kín đúng cách.\nXử lý: Kiểm tra và đóng kín nắp ca-pô.',
   },
   12: {
     name: 'Đèn báo cốp xe đang mở',
-    des: 'Ý nghĩa: Cốp sau xe chưa được đóng kín đúng cách.\r\nXử lý: Kiểm tra và đóng kín cốp xe.',
+    des: 'Ý nghĩa: Cốp sau xe chưa được đóng kín đúng cách.\nXử lý: Kiểm tra và đóng kín cốp xe.',
   },
   13: {
     name: 'Đèn cảnh báo lỗi động cơ, khí thải',
-    des: 'Ý nghĩa: Động cơ gặp trục trặc khiến lượng khí thải cao hơn mức tiêu chuẩn. Điều này có thể do:\r\n– Động cơ bị hỏng.\r\n– Một cảm biến nào đó của động cơ bị lỗi hoặc bị hỏng.\r\nXử lý: Đưa xe đi kiểm tra.',
+    des: 'Ý nghĩa: Động cơ gặp trục trặc khiến lượng khí thải cao hơn mức tiêu chuẩn. Điều này có thể do:\n– Động cơ bị hỏng.\n– Một cảm biến nào đó của động cơ bị lỗi hoặc bị hỏng.\nXử lý: Đưa xe đi kiểm tra.',
   },
   14: {
     name: 'Đèn cảnh báo bộ lọc hạt diesel',
-    des: 'Đèn cảnh báo bộ lọc hạt diesel\r\nÝ nghĩa: Bộ lọc hạt diesel hoạt động không tốt khiến lượng khí thải cao hơn tiêu chuẩn.\r\nXử lý: Đưa xe đi kiểm tra.',
+    des: 'Đèn cảnh báo bộ lọc hạt diesel\nÝ nghĩa: Bộ lọc hạt diesel hoạt động không tốt khiến lượng khí thải cao hơn tiêu chuẩn.\nXử lý: Đưa xe đi kiểm tra.',
   },
   15: {
     name: 'Đèn cảnh báo cần gạt kính chắn gió tự động',
-    des: 'Ý nghĩa: Cần gạt tự động cho kính chắn gió có thể bị lỗi.\r\nXử lý: Kiểm tra tình trạng cần gạt.\r\n',
+    des: 'Ý nghĩa: Cần gạt tự động cho kính chắn gió có thể bị lỗi.\nXử lý: Kiểm tra tình trạng cần gạt.\n',
   },
   16: {
     name: 'Đèn báo sấy nóng bugi/ dầu diesel',
-    des: 'Ý nghĩa: Bugi đang sấy nóng dầu giúp xe dễ khởi động, đặc biệt trong điều kiện thời tiết lạnh.\r\nXử lý: Đợi cho đến khi đèn hết sáng mới khởi động xe. Nếu đèn sáng quá lâu thì có thể do trời quá lạnh hoặc bugi bị lỗi.',
+    des: 'Ý nghĩa: Bugi đang sấy nóng dầu giúp xe dễ khởi động, đặc biệt trong điều kiện thời tiết lạnh.\nXử lý: Đợi cho đến khi đèn hết sáng mới khởi động xe. Nếu đèn sáng quá lâu thì có thể do trời quá lạnh hoặc bugi bị lỗi.',
   },
   17: {
     name: 'Đèn báo áp suất dầu ở mức thấp',
@@ -1537,99 +1541,99 @@ const signMap = {
   },
   18: {
     name: 'Đèn cảnh báo phanh chống bó cứng ABS',
-    des: 'Ý nghĩa: Các cảm biến ở bánh xe phát hiện Hệ thống chống bó cứng phanh (ABS – Anti-Lock Brake System) không hoạt động tốt, một số nguyên nhân khác:\r\n– Một trong các cảm biến ABS quá bẩn hoặc bị hỏng.\r\n– Xe bị sa lầy trong bùn, tuyết hoặc bánh xe xoay tít một chỗ.\r\n– Người lái xe thực hiện một pha “đốt lốp” và dừng xe đủ nhanh để “đánh lừa” hệ thống ABS.\r\nXử lý: Nên mang xe đi kiểm tra.',
+    des: 'Ý nghĩa: Các cảm biến ở bánh xe phát hiện Hệ thống chống bó cứng phanh (ABS – Anti-Lock Brake System) không hoạt động tốt, một số nguyên nhân khác:\n– Một trong các cảm biến ABS quá bẩn hoặc bị hỏng.\n– Xe bị sa lầy trong bùn, tuyết hoặc bánh xe xoay tít một chỗ.\n– Người lái xe thực hiện một pha “đốt lốp” và dừng xe đủ nhanh để “đánh lừa” hệ thống ABS.\nXử lý: Nên mang xe đi kiểm tra.',
   },
   19: {
     name: 'Đèn cảnh báo tắt hệ thống cân bằng điện tử',
-    des: 'Ý nghĩa: Hệ thống cân bằng thân xe đang hoạt động. Khi đường trơn trượt, hệ thống này giúp xe cân bằng (chống bị trượt), tăng độ bám đường khi phải đánh lái nhiều.\r\nXử lý: Đa số xe có nút tắt hệ thống cân bằng điện tử (dành cho các tài xe không thích chức năng này hoặc những người thích “drift”). Đối với người lái xe thông thường, không nên tắt đèn này.\r\n',
+    des: 'Ý nghĩa: Hệ thống cân bằng thân xe đang hoạt động. Khi đường trơn trượt, hệ thống này giúp xe cân bằng (chống bị trượt), tăng độ bám đường khi phải đánh lái nhiều.\nXử lý: Đa số xe có nút tắt hệ thống cân bằng điện tử (dành cho các tài xe không thích chức năng này hoặc những người thích “drift”). Đối với người lái xe thông thường, không nên tắt đèn này.\n',
   },
   20: {
     name: 'Đèn cảnh báo áp suất lốp ở mức thấp',
-    des: 'Ý nghĩa: Một hoặc nhiều lốp xe đang bị thiếu hơi.\r\nXử lý: Kiểm tra các lốp xe và bơm hơi đúng tiêu chuẩn.',
+    des: 'Ý nghĩa: Một hoặc nhiều lốp xe đang bị thiếu hơi.\nXử lý: Kiểm tra các lốp xe và bơm hơi đúng tiêu chuẩn.',
   },
   21: {
     name: 'Đèn báo cảm ứng mưa',
-    des: 'Ý nghĩa: Cảm ứng mưa có thể bị lỗi.\r\nXử lý: Đưa xe đi kiểm tra nếu cần thiết.',
+    des: 'Ý nghĩa: Cảm ứng mưa có thể bị lỗi.\nXử lý: Đưa xe đi kiểm tra nếu cần thiết.',
   },
   22: {
     name: 'Đèn cảnh báo má phanh',
-    des: 'Ý nghĩa: Má phanh của một hoặc một số bánh xe bị mòn quá chuẩn.\r\nXử lý: Đưa xe đi kiểm tra để thay má phanh, đảm bảo an toàn.',
+    des: 'Ý nghĩa: Má phanh của một hoặc một số bánh xe bị mòn quá chuẩn.\nXử lý: Đưa xe đi kiểm tra để thay má phanh, đảm bảo an toàn.',
   },
   23: {
     name: 'Đèn cảnh báo tan băng cửa sổ sau',
-    des: 'Ý nghĩa: Ở các nước lạnh, đèn này báo rằng cần làm tăng ban ở cửa sổ sau xe.\r\nXử lý: Làm tan băng để đảm bảo lái xe an toàn.',
+    des: 'Ý nghĩa: Ở các nước lạnh, đèn này báo rằng cần làm tăng ban ở cửa sổ sau xe.\nXử lý: Làm tan băng để đảm bảo lái xe an toàn.',
   },
   24: {
     name: 'Đèn cảnh báo lỗi hộp số tự động',
-    des: 'Ý nghĩa: Hộp số tự động đang gặp lỗi.\r\nXử lý: Không nên lái xe khi đèn này báo sáng để đảm bảo an toàn. Nên gọi cứu hộ đưa xe đi kiểm tra ngay.',
+    des: 'Ý nghĩa: Hộp số tự động đang gặp lỗi.\nXử lý: Không nên lái xe khi đèn này báo sáng để đảm bảo an toàn. Nên gọi cứu hộ đưa xe đi kiểm tra ngay.',
   },
   25: {
     name: 'Đèn cảnh báo lỗi hệ thống treo',
-    des: 'Ý nghĩa: Hệ thống treo của xe đang gặp trục trặc.\r\nXử lý: Nên mang xe đi kiểm tra.',
+    des: 'Ý nghĩa: Hệ thống treo của xe đang gặp trục trặc.\nXử lý: Nên mang xe đi kiểm tra.',
   },
   26: {
     name: 'Đèn cảnh báo giảm sóc',
-    des: 'Ý nghĩa: Hệ thống giảm xóc có thể gặp lỗi hoặc xe đang chở quá tải.\r\nXử lý: Kiểm tra tải trọng của xe, mang xe đi kiểm tra nếu chở không quá tải trọng mà đèn vẫn sáng.',
+    des: 'Ý nghĩa: Hệ thống giảm xóc có thể gặp lỗi hoặc xe đang chở quá tải.\nXử lý: Kiểm tra tải trọng của xe, mang xe đi kiểm tra nếu chở không quá tải trọng mà đèn vẫn sáng.',
   },
   27: {
     name: 'Đèn cảnh báo cánh gió sau',
-    des: 'Ý nghĩa: Cánh gió sau có thể ở vị trí không đúng tiêu chuẩn, có thể làm mất cân bằng hoặc giảm tốc độ xe.\r\nXử lý: Kiểm tra và điều chỉnh vị trí cánh gió sau. Mang xe đi kiểm tra nếu không thể tự điều chỉnh được.',
+    des: 'Ý nghĩa: Cánh gió sau có thể ở vị trí không đúng tiêu chuẩn, có thể làm mất cân bằng hoặc giảm tốc độ xe.\nXử lý: Kiểm tra và điều chỉnh vị trí cánh gió sau. Mang xe đi kiểm tra nếu không thể tự điều chỉnh được.',
   },
   28: {
     name: 'Báo lỗi đèn ngoại thất',
-    des: 'Ý nghĩa: Một hoặc một số đèn ở ngoài thân xe đang bị lỗi.\r\nXử lý: Kiểm tra các đèn ngoài thân xe.',
+    des: 'Ý nghĩa: Một hoặc một số đèn ở ngoài thân xe đang bị lỗi.\nXử lý: Kiểm tra các đèn ngoài thân xe.',
   },
   29: {
     name: 'Cảnh báo đèn phanh',
-    des: 'Ý nghĩa: Đèn phanh xe bị lỗi (không sáng khi đạp phanh).\r\nXử lý: Kiểm tra và sửa chữa/thay thế ngay để đảm bảo an toàn',
+    des: 'Ý nghĩa: Đèn phanh xe bị lỗi (không sáng khi đạp phanh).\nXử lý: Kiểm tra và sửa chữa/thay thế ngay để đảm bảo an toàn',
   },
   30: {
     name: 'Đèn báo cảm ứng mưa và ánh sáng',
-    des: 'Ý nghĩa: Đèn cảm ứng mưa và ánh sáng có thể bị lỗi.\r\nXử lý: Mang xe đi kiểm tra nếu đèn này không tắt sau thời gian dài.\r\n',
+    des: 'Ý nghĩa: Đèn cảm ứng mưa và ánh sáng có thể bị lỗi.\nXử lý: Mang xe đi kiểm tra nếu đèn này không tắt sau thời gian dài.\n',
   },
   31: {
     name: 'Đèn báo điều chỉnh khoảng sáng đèn pha',
-    des: 'Ý nghĩa: Đèn pha đang bật, điều chỉnh khoảng sáng phù hợp để tránh làm chói mắt xe ngược chiều.\r\nXử lý: Điều chỉnh khoảng sáng phù hợp với điều kiện lái xe.',
+    des: 'Ý nghĩa: Đèn pha đang bật, điều chỉnh khoảng sáng phù hợp để tránh làm chói mắt xe ngược chiều.\nXử lý: Điều chỉnh khoảng sáng phù hợp với điều kiện lái xe.',
   },
   32: {
     name: 'Đèn báo hệ thống chiếu sáng thích ứng',
-    des: 'Ý nghĩa: Hệ thống tự động điều khiển chùm sáng hoạt động không tốt.\r\nXử lý: Kiểm tra và sửa chữa/thay thế.',
+    des: 'Ý nghĩa: Hệ thống tự động điều khiển chùm sáng hoạt động không tốt.\nXử lý: Kiểm tra và sửa chữa/thay thế.',
   },
   33: {
     name: 'Báo lỗi đèn móc kéo',
-    des: 'Ý nghĩa: Đèn móc kéo bị lỗi.\r\nXử lý: Kiểm tra và sửa chữa/thay thế.',
+    des: 'Ý nghĩa: Đèn móc kéo bị lỗi.\nXử lý: Kiểm tra và sửa chữa/thay thế.',
   },
   34: {
     name: 'Đèn cảnh báo mui của xe mui trần',
-    des: 'Ý nghĩa: Mui xe ở vị trí không đúng tiêu chuẩn.\r\nXử lý: Kiểm tra và điều chỉnh vị trí mui xe. Mang xe đi kiểm tra nếu không thể tự điều chỉnh.',
+    des: 'Ý nghĩa: Mui xe ở vị trí không đúng tiêu chuẩn.\nXử lý: Kiểm tra và điều chỉnh vị trí mui xe. Mang xe đi kiểm tra nếu không thể tự điều chỉnh.',
   },
   35: {
     name: 'Báo chìa khóa không nằm trong ổ',
-    des: 'Ý nghĩa: Không có chìa khóa trong ổ khóa xe.\r\nXử lý: Kiểm tra và gắn chìa khóa vào ổ.',
+    des: 'Ý nghĩa: Không có chìa khóa trong ổ khóa xe.\nXử lý: Kiểm tra và gắn chìa khóa vào ổ.',
   },
   36: {
     name: 'Đèn cảnh báo chuyển làn đường',
-    des: 'Ý nghĩa: Có thể xe đang chạy không đúng làn đường, chệch làn, có thể nguy hiểm.\r\nXử lý: Kiểm tra và điều khiển xe đi đúng làn đường để đảm bảo an toàn.',
+    des: 'Ý nghĩa: Có thể xe đang chạy không đúng làn đường, chệch làn, có thể nguy hiểm.\nXử lý: Kiểm tra và điều khiển xe đi đúng làn đường để đảm bảo an toàn.',
   },
   37: {
     name: 'Đèn báo nhấn chân côn',
-    des: 'Ý nghĩa: Người lái xe đạp chân côn chưa đúng cách, bị dính chân côn hoặc chân côn chưa sát.\r\nXử lý: Thả chân côn và đạp lại.',
+    des: 'Ý nghĩa: Người lái xe đạp chân côn chưa đúng cách, bị dính chân côn hoặc chân côn chưa sát.\nXử lý: Thả chân côn và đạp lại.',
   },
   38: {
     name: 'Đèn báo nước rửa kính ở mức thấp',
-    des: 'Ý nghĩa: Thiếu nước rửa kính.\r\nXử lý: Châm thêm nước rửa kính để đảm bảo an toàn khi lái xe.',
+    des: 'Ý nghĩa: Thiếu nước rửa kính.\nXử lý: Châm thêm nước rửa kính để đảm bảo an toàn khi lái xe.',
   },
   39: {
     name: 'Đèn sương mù sau',
-    des: 'Ý nghĩa: Đèn sương mù phía sau xe đang mở.\r\nXử lý: Tắt nếu trời không có sương mù.\r\n',
+    des: 'Ý nghĩa: Đèn sương mù phía sau xe đang mở.\nXử lý: Tắt nếu trời không có sương mù.\n',
   },
   40: {
     name: 'Đèn sương mù trước',
-    des: 'Ý nghĩa: Đèn sương mù phía trước xe đang mở.\r\nXử lý: Tắt nếu trời không có sương mù.',
+    des: 'Ý nghĩa: Đèn sương mù phía trước xe đang mở.\nXử lý: Tắt nếu trời không có sương mù.',
   },
   41: {
     name: 'Đèn báo bật hệ thống điều khiển hành trình',
-    des: 'Ý nghĩa: Hệ thống điều khiển hành trình đang mở.\r\nXử lý: Tắt hệ thống điều khiển hành trình nếu cần thiết.',
+    des: 'Ý nghĩa: Hệ thống điều khiển hành trình đang mở.\nXử lý: Tắt hệ thống điều khiển hành trình nếu cần thiết.',
   },
   42: {
     name: 'Đèn báo nhấn chân phanh',
@@ -1637,7 +1641,7 @@ const signMap = {
   },
   43: {
     name: 'Đèn báo sắp hết nhiên liệu',
-    des: 'Ý nghĩa: Xăng hoặc dầu sắp hết.\r\nXử lý: Tìm ngay cây xăng gần nhất để tiếp thêm nhiên liệu.',
+    des: 'Ý nghĩa: Xăng hoặc dầu sắp hết.\nXử lý: Tìm ngay cây xăng gần nhất để tiếp thêm nhiên liệu.',
   },
   44: {
     name: 'Đèn báo rẽ',
@@ -1645,27 +1649,27 @@ const signMap = {
   },
   45: {
     name: 'Đèn báo chế độ lái mùa đông',
-    des: 'Ý nghĩa: Xe đang ở trong chế độ lái mua đông (đường có băng tuyết và trơn trượt).\r\nXử lý: Nên sử dụng chế độ này khi lái xe vào mùa đông hoặc điều kiện thời tiết lạnh.',
+    des: 'Ý nghĩa: Xe đang ở trong chế độ lái mua đông (đường có băng tuyết và trơn trượt).\nXử lý: Nên sử dụng chế độ này khi lái xe vào mùa đông hoặc điều kiện thời tiết lạnh.',
   },
   46: {
     name: 'Đèn báo thông tin',
-    des: 'Ý nghĩa: Xe thông báo thông tin bằng tín hiệu hoặc hiển thị trên bảng điện tử.\r\nXử lý: Kiểm tra thông tin trên bảng điện tử.',
+    des: 'Ý nghĩa: Xe thông báo thông tin bằng tín hiệu hoặc hiển thị trên bảng điện tử.\nXử lý: Kiểm tra thông tin trên bảng điện tử.',
   },
   47: {
     name: 'Đèn báo trời sương giá',
-    des: 'Ý nghĩa: Cảm biến thời tiết của xe phát hiện thời tiết bên ngoài đang có sương giá.\r\nXử lý: Nên quan sát kỹ và hạn chế tốc độ để lái xe an toàn.',
+    des: 'Ý nghĩa: Cảm biến thời tiết của xe phát hiện thời tiết bên ngoài đang có sương giá.\nXử lý: Nên quan sát kỹ và hạn chế tốc độ để lái xe an toàn.',
   },
   48: {
     name: 'Đèn báo khóa điều khiển từ xa sắp hết pin',
-    des: 'Ý nghĩa: Khóa điều khiển từ xa sắp hết pin.\r\nXử lý: Kiểm tra và sạc lại khóa.',
+    des: 'Ý nghĩa: Khóa điều khiển từ xa sắp hết pin.\nXử lý: Kiểm tra và sạc lại khóa.',
   },
   49: {
     name: 'Đèn cảnh báo khoảng cách',
-    des: 'Ý nghĩa: Khoảng cách của xe so với xe khác đang quá gần, có thể nguy hiểm.\r\nXử lý: Điều khiển xe đảm bảo khoảng cách an toàn nhất.',
+    des: 'Ý nghĩa: Khoảng cách của xe so với xe khác đang quá gần, có thể nguy hiểm.\nXử lý: Điều khiển xe đảm bảo khoảng cách an toàn nhất.',
   },
   50: {
     name: 'Đèn cảnh báo bật đèn pha',
-    des: 'Ý nghĩa: Đèn pha đang bật, điều này có thể gây mất tầm nhìn của xe ngược chiều hoặc vi phạm luật giao thông nếu đang đi trong đô thị/khu vực dân cư.\r\nXử lý: Điều chỉnh khoảng sáng của đèn pha hoặc tắt đèn pha nếu không cần thiết.',
+    des: 'Ý nghĩa: Đèn pha đang bật, điều này có thể gây mất tầm nhìn của xe ngược chiều hoặc vi phạm luật giao thông nếu đang đi trong đô thị/khu vực dân cư.\nXử lý: Điều chỉnh khoảng sáng của đèn pha hoặc tắt đèn pha nếu không cần thiết.',
   },
   51: {
     name: 'Đèn báo thông tin đèn xi nhan',
@@ -1673,11 +1677,11 @@ const signMap = {
   },
   52: {
     name: 'Cảnh báo lỗi bộ chuyển đổi xúc tác',
-    des: 'Ý nghĩa: Bộ chuyển đối xúc tác gặp trực trặc, nguyên nhân thường gặp nhất là do hệ thống đánh lửa bị yếu khiến nhiên liệu không được đốt cháy hết.\r\n(Bộ chuyển đổi xúc tác có hình dạng giống như ống pô, bên trong chứa các kim loại quý – chất xúc tác cho phản ứng hóa học đốt cháy xăng dư và CO thành hơi nước và CO2 ít độc hại cho môi trường.)\r\nXử lý: Mang xe đi kiểm tra.\r\n',
+    des: 'Ý nghĩa: Bộ chuyển đối xúc tác gặp trực trặc, nguyên nhân thường gặp nhất là do hệ thống đánh lửa bị yếu khiến nhiên liệu không được đốt cháy hết.\n(Bộ chuyển đổi xúc tác có hình dạng giống như ống pô, bên trong chứa các kim loại quý – chất xúc tác cho phản ứng hóa học đốt cháy xăng dư và CO thành hơi nước và CO2 ít độc hại cho môi trường.)\nXử lý: Mang xe đi kiểm tra.\n',
   },
   53: {
     name: 'Đèn báo phanh đỗ xe',
-    des: 'Ý nghĩa: Phanh tay đang được kéo lên.\r\nXử lý: Hạ phanh tay xuống trước khi muốn xe chạy',
+    des: 'Ý nghĩa: Phanh tay đang được kéo lên.\nXử lý: Hạ phanh tay xuống trước khi muốn xe chạy',
   },
   54: {
     name: 'Đèn báo hỗ trợ đỗ xe',
@@ -1685,11 +1689,11 @@ const signMap = {
   },
   55: {
     name: 'Đèn báo xe cần bảo dưỡng',
-    des: 'Ý nghĩa: Xe cần được bảo dưỡng: thay dầu, các bộ lọc theo định kỳ,…\r\nXử lý: Mang xe đi kiểm tra và tiến hành bảo dưỡng cần thiết.\r\n',
+    des: 'Ý nghĩa: Xe cần được bảo dưỡng: thay dầu, các bộ lọc theo định kỳ,…\nXử lý: Mang xe đi kiểm tra và tiến hành bảo dưỡng cần thiết.\n',
   },
   56: {
     name: 'Đèn báo nước vào bộ lọc nhiên liệu',
-    des: 'Ý nghĩa: Có nước trong bộ lọc nhiên liệu.\r\nXử lý: Để một thời gian cho nước tự bay hơi (nếu ít). Nếu nước nhiều cần mang xe đi kiểm tra.\r\n',
+    des: 'Ý nghĩa: Có nước trong bộ lọc nhiên liệu.\nXử lý: Để một thời gian cho nước tự bay hơi (nếu ít). Nếu nước nhiều cần mang xe đi kiểm tra.\n',
   },
   57: {
     name: 'Đèn báo tắt hệ thống túi khí',
@@ -1697,31 +1701,31 @@ const signMap = {
   },
   58: {
     name: 'Đèn báo lỗi xe',
-    des: 'Ý nghĩa: Một hoặc một số bộ phận của xe có thể gặp sự cố.\r\nXử lý: Mang xe đi kiểm tra.',
+    des: 'Ý nghĩa: Một hoặc một số bộ phận của xe có thể gặp sự cố.\nXử lý: Mang xe đi kiểm tra.',
   },
   59: {
     name: 'Đèn báo bật đèn cos',
-    des: 'Ý nghĩa: Đèn chiếu gần đang mở.\r\nXử lý: Tắt nếu quên không tắt đèn này.\r\n',
+    des: 'Ý nghĩa: Đèn chiếu gần đang mở.\nXử lý: Tắt nếu quên không tắt đèn này.\n',
   },
   60: {
     name: 'Đèn báo bộ lọc gió bị bẩn',
-    des: 'Ý nghĩa: Lọc gió bị bám nhiều bụi bẩn.\r\nXử lý: Kiểm tra và vệ sinh lọc gió.',
+    des: 'Ý nghĩa: Lọc gió bị bám nhiều bụi bẩn.\nXử lý: Kiểm tra và vệ sinh lọc gió.',
   },
   61: {
     name: 'Đèn báo chế độ lái tiết kiệm nhiên liệu',
-    des: 'Ý nghĩa: Xe đang ở trong chế độ lái tiết kiệm nhiện liệu.\r\nXử lý: Tắt chế độ này nếu không cần thiết.',
+    des: 'Ý nghĩa: Xe đang ở trong chế độ lái tiết kiệm nhiện liệu.\nXử lý: Tắt chế độ này nếu không cần thiết.',
   },
   62: {
     name: 'Đèn báo bật hệ thống hỗ trợ đổ đèo',
-    des: 'Ý nghĩa: Hệ thống hỗ trợ đổ đèo đang được bật.\r\nXử lý: Tắt chế độ này khi đã hoàn thành đổ đèo.',
+    des: 'Ý nghĩa: Hệ thống hỗ trợ đổ đèo đang được bật.\nXử lý: Tắt chế độ này khi đã hoàn thành đổ đèo.',
   },
   63: {
     name: 'Đèn cảnh báo lõi bộ lọc nhiên liệu',
-    des: 'Ý nghĩa: Có thể có nước hoặc cặn bẩn trong bộ lọc nhiên liệu.\r\nXử lý: Mang xe đi kiểm tra.\r\n',
+    des: 'Ý nghĩa: Có thể có nước hoặc cặn bẩn trong bộ lọc nhiên liệu.\nXử lý: Mang xe đi kiểm tra.\n',
   },
   64: {
     name: 'Đèn cảnh báo giới hạn tốc độ',
-    des: 'Ý nghĩa: Có thể xe đang chạy quá tốc độ giới hạn.\r\nXử lý: Điều khiển xe đúng tốc độ giới hạn.',
+    des: 'Ý nghĩa: Có thể xe đang chạy quá tốc độ giới hạn.\nXử lý: Điều khiển xe đúng tốc độ giới hạn.',
   },
 };
 
