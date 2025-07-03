@@ -28,15 +28,6 @@ export const useHardQuestion = () => {
     questionSet.add(item.questionId);
   });
 
-  if (questionSet.size === 0) {
-    return {
-      userQuestionStateCollection: [],
-      questions: [],
-    };
-  }
-
-  const idsAsArray = Array.from(questionSet);
-
   const questionQuery = questionCollection.filtered('typeHe == $0', heValue);
 
   return {

@@ -49,6 +49,7 @@ const HardScreen = () => {
   const questionInit = useMemo(() => {
     return questions;
   }, []);
+  console.log('questionInit', questionInit)
 
   const userStateMap = userQuestions?.reduce((acc, state) => {
     acc[state.questionId] = state;
@@ -183,7 +184,7 @@ const HardScreen = () => {
           <CommonHeader centerContent={'Câu hỏi khó'} />
           <View
             style={{flex: 1, alignItems: 'center', justifyContent: 'center'}}>
-            <Text>Chưa có câu hỏi sai nào.</Text>
+            <Text>Hiện tại không có câu hỏi khó nào.</Text>
           </View>
         </View>
       ) : (
