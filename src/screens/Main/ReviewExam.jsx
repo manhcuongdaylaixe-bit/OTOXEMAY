@@ -55,7 +55,9 @@ const ReviewExam = () => {
 
   const renderItem = ({item, index}) => {
     const choices = [item.option1, item.option2, item.option3, item.option4];
-    const signs = [item.sign1, item.sign2, item.sign3, item.sign4];
+    const signs = [item.sign1, item.sign2, item.sign3, item.sign4].filter(
+      item => item !== null,
+    );
     const isMarked = item?.isMarked || false;
     const questionId = item._id;
     const isCorrectAnwser = answers[questionId] === item.answerIndex;
@@ -78,14 +80,14 @@ const ReviewExam = () => {
               )}
             </Text>
           </View>
-          <TouchableOpacity
+          {/* <TouchableOpacity
             hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
             <Ionicons
               name={isMarked ? 'bookmark' : 'bookmark-outline'}
               size={18}
               color={isMarked ? 'red' : 'black'}
             />
-          </TouchableOpacity>
+          </TouchableOpacity> */}
         </View>
 
         <ScrollView

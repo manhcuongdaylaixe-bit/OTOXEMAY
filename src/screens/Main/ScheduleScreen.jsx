@@ -94,7 +94,7 @@ const ScheduleScreen = () => {
 
           {/* Action Buttons */}
           <View style={styles.actionButtons}>
-            <TouchableOpacity style={styles.actionButton} onPress={() => makePhoneCallWithPermission("0933986980")}>
+            <TouchableOpacity style={styles.actionButton} onPress={() => makePhoneCallWithPermission("0333986980")}>
               <View style={styles.actionButtonCircle}>
                 <Icon name="call" size={20} color="#FF6B9D" />
               </View>
