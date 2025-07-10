@@ -65,7 +65,7 @@ const SummaryStudyScreen = () => {
 
   const renderImageContent = img => {
     return (
-      <View style={{backgroundColor: 'green'}}>
+      <View>
         <Image source={img} style={{width: '100%'}} resizeMode="stretch" />
       </View>
     );
