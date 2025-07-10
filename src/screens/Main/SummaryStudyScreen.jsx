@@ -56,6 +56,16 @@ const SummaryStudyScreen = () => {
     );
   };
 
+  const renderSubItems = subItems => {
+    return subItems.map(sub => (
+      <View key={sub.id} style={styles.subItemContainer}>
+        <Text style={styles.subItemTitle}>{sub.title}</Text>
+        {sub.content?.bullets && renderBulletContent(sub.content.bullets)}
+        {sub.content?.table && renderTableContent(sub.content.table)}
+      </View>
+    ));
+  };
+
   const renderMenuItem = item => {
     const isExpanded = expandedSections[item.id];
 
@@ -66,32 +76,34 @@ const SummaryStudyScreen = () => {
           onPress={() => toggleSection(item.id)}>
           <View style={styles.menuItemLeft}>
             <View style={styles.iconContainer}>
-              {/* <CircleCheckIcon /> */}
               <WarningIcon />
             </View>
             <Text style={[styles.menuItemText]}>{item.title}</Text>
           </View>
-          <View style={styles.chevronContainer}>
-            {isExpanded ? (
-              <Ionicons
-                name="chevron-up-outline"
-                size={25}
-                color="rgba(175, 175, 175, 1)"
-              />
-            ) : (
-              <Ionicons
-                name="chevron-down-outline"
-                size={25}
-                color="rgba(175, 175, 175, 1)"
-              />
-            )}
-          </View>
+          {item.hasSubItems && (
+            <View style={styles.chevronContainer}>
+              {isExpanded ? (
+                <Ionicons
+                  name="chevron-up-outline"
+                  size={25}
+                  color="rgba(175, 175, 175, 1)"
+                />
+              ) : (
+                <Ionicons
+                  name="chevron-down-outline"
+                  size={25}
+                  color="rgba(175, 175, 175, 1)"
+                />
+              )}
+            </View>
+          )}
         </Pressable>
 
-        {isExpanded && item.content && (
+        {isExpanded && (
           <View style={styles.expandedContent}>
-            {item.content.bullets && renderBulletContent(item.content.bullets)}
-            {item.content.table && renderTableContent(item.content.table)}
+            {item.subItems ? renderSubItems(item.subItems) : null}
+            {item.content?.bullets && renderBulletContent(item.content.bullets)}
+            {item.content?.table && renderTableContent(item.content.table)}
           </View>
         )}
       </View>
@@ -145,7 +157,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     color: '#0E2837',
     flex: 1,
-    fontWeight: 500,
+    fontWeight: '500',
   },
   chevronContainer: {
     marginLeft: 8,
@@ -158,6 +170,7 @@ const styles = StyleSheet.create({
   bulletItem: {
     flexDirection: 'row',
     alignItems: 'flex-start',
+    marginBottom: 4,
   },
   bulletPoint: {
     fontSize: 16,
@@ -202,6 +215,15 @@ const styles = StyleSheet.create({
     color: '#333',
     paddingHorizontal: 4,
     textAlign: 'center',
+  },
+  subItemContainer: {
+    // marginBottom: 12,
+  },
+  subItemTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#0E2837',
+    marginBottom: 6,
   },
 });
 
