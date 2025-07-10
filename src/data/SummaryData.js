@@ -2,7 +2,7 @@ export const SummaryData = [
   {
     id: 'khai_niem',
     title: 'Khái niệm',
-    hasSubItems: true,
+    hasSubItems: false,
     content: {
       bullets: [
         'Làn đường: có đủ chiều rộng cho xe chạy an toàn.',
@@ -19,7 +19,7 @@ export const SummaryData = [
   {
     id: 'cac_hanh_vi_bi_nghiem_cam',
     title: 'Các hành vi bị nghiêm cấm',
-    hasSubItems: true,
+    hasSubItems: false,
     content: {
       bullets: [
         'Đưa xe không có chứng nhận kiểm định an toàn kỹ thuật bảo vệ môi trường + hết niên hạn sử dụng tham gia giao thông.',
@@ -34,25 +34,21 @@ export const SummaryData = [
     },
   },
   {
-    id: 'cac_quy_tac_quan_sat_toc_do',
-    title: 'Các quy tắc quan sát & tốc độ',
+    id: 'cac_quy_tac_phan_1',
+    title: 'Các quy tắc (phần 1)',
     hasSubItems: true,
     subItems: [
       {
-        id: 'giam_toc_do',
-        title:
-          'Người điều khiển xe phải quan sát, giảm tốc độ hoặc dừng lại để đảm bảo an toàn trong các trường hợp:',
+        id: 'giam_toc_nhuong_duong',
+        title: 'Giảm tốc nhường đường',
         content: {
           bullets: [
-            'Đường hẹp, đường quanh co, đèo dốc.',
-            'Nơi cầu, cống hẹp, đập tràn, đường ngầm, hầm chui, hầm đương bộ.',
-            'Trời mưa, gió, sương, khói, bụi…',
-            'Tại nơi có vạch kẻ đường cho người đi bộ sang đường.',
+            'Người điều khiển xe phải quan sát, giảm tốc độ hoặc dừng lại để đảm bảo an toàn trong các trường hợp: Đường hẹp, đường quanh co, đèo dốc; Nơi cầu, cống hẹp, đập tràn, đường ngầm, hầm chui, hầm đương bộ; Trời mưa, gió, sương, khói, bụi…; Tại nơi có vạch kẻ đường cho người đi bộ sang đường.',
           ],
         },
       },
       {
-        id: 'hieu_lenh_csgt',
+        id: 'hieu_lenh_cua_csgt',
         title: 'Hiệu lệnh của CSGT',
         content: {
           bullets: [
@@ -63,7 +59,7 @@ export const SummaryData = [
         },
       },
       {
-        id: 'su_dung_lan_duong_vuot_xe',
+        id: 'su_dung_lan_duong_va_vuot_xe',
         title: 'Sử dụng làn đường và vượt xe',
         content: {
           bullets: [
@@ -94,13 +90,6 @@ export const SummaryData = [
           ],
         },
       },
-    ],
-  },
-  {
-    id: 'chuyen_huong_quay_dau_do_lui',
-    title: 'Chuyển Hướng, Quay Đầu, Đỗ & Lùi',
-    hasSubItems: true,
-    subItems: [
       {
         id: 'chuyen_huong',
         title: 'Chuyển hướng',
@@ -135,12 +124,12 @@ export const SummaryData = [
     ],
   },
   {
-    id: 'quy_tac_nguoi_dieu_khien',
-    title: 'Quy Tắc Người Điều Khiển',
+    id: 'cac_quy_tac_phan_2',
+    title: 'Các quy tắc (phần 2)',
     hasSubItems: true,
     subItems: [
       {
-        id: 'nguoi_lai_xe_2_3_banh',
+        id: 'nguoi_lai_xe_nguoi_duoc_cho_tren_xe_2_hoac_3_banh',
         title: 'Người lái xe, người được chở trên xe 2 hoặc 3 bánh',
         content: {
           bullets: [
@@ -148,7 +137,7 @@ export const SummaryData = [
             'Được chở hai người: khi có một trẻ em dưới 12 tuổi, người già yếu bệnh tật, áp giải người có hành vi vi phạm pháp luật.',
             'Cấm chở, mang vác vật cồng kềnh; lôi, kéo, đẩy xe khác.',
             'Cấm Buông cả hai tay; đứng, nằm trên xe điều khiển xe mô tô.',
-            'sử dụng chân chống hoặc vật khác quệt xuống đường khi xe đang chạy.',
+            'Sử dụng chân chống hoặc vật khác quệt xuống đường khi xe đang chạy.',
             'Cấm sử dụng ô, thiết bị âm thanh, trừ thiết bị trợ thính.',
           ],
         },
@@ -163,15 +152,8 @@ export const SummaryData = [
           ],
         },
       },
-    ],
-  },
-  {
-    id: 'quy_tac_khac',
-    title: 'Quy Tắc Khác',
-    hasSubItems: true,
-    subItems: [
       {
-        id: 'len_xuong_pha',
+        id: 'len_pha_xuong_pha',
         title: 'Lên phà xuống phà',
         content: {
           bullets: [
@@ -213,16 +195,16 @@ export const SummaryData = [
         },
       },
       {
-        id: 'duong_bo_giao_duong_sat',
-        title: 'Nơi đường bộ giao đường sắt',
+        id: 'noi_duong_bo_giao_duong_sat',
+        title: 'Nơi đường bộ giao đường sắt.',
         content: {
           bullets: [
-            'Có báo hiệu tàu gần đến thì Dừng lại về bên phải theo chiều đi của mình.',
+            'Có báo hiệu tàu gần đến thì Dừng lại về bên phải theo chiều đi của mình, cách tối thiểu 5m tính từ ray gần nhất.',
           ],
         },
       },
       {
-        id: 'xe_keo_xe_ro_mooc',
+        id: 'xe_keo_xe_xe_keo_ro_mooc',
         title: 'Xe kéo xe, xe kéo rơ moóc',
         content: {
           bullets: [
@@ -233,8 +215,8 @@ export const SummaryData = [
         },
       },
       {
-        id: 'giao_thong_duong_cao_toc',
-        title: 'Giao thông trên đường cao tốc',
+        id: 'giao_thong_tren_duong_cao_toc',
+        title: 'Giao thông trên đường cao tốc.',
         content: {
           bullets: [
             'Khi nhập vào đường cao tốc phải có tín hiệu, quan sát an toàn....',
@@ -256,7 +238,7 @@ export const SummaryData = [
     },
   },
   {
-    id: 'toc_do_va_khoang_cach',
+    id: 'toc_do_va_khoang_cach_cua_cac_phuong_tien',
     title: 'Tốc độ và khoảng cách của các phương tiện',
     hasSubItems: false,
     hasImage: true,
@@ -274,7 +256,7 @@ export const SummaryData = [
     },
   },
   {
-    id: 'nghiep_vu_van_tai',
+    id: 'nghiep_vu_van_tai_hang_hoa_va_khach',
     title: 'Nghiệp vụ vận tải hàng hoá và khách',
     hasSubItems: true,
     subItems: [
@@ -289,7 +271,7 @@ export const SummaryData = [
         },
       },
       {
-        id: 'van_tai_hang_hoa_khach',
+        id: 'van_tai_hang_hoa_va_khach',
         title: 'Vận tải hàng hoá và khách',
         content: {
           bullets: [
@@ -302,7 +284,7 @@ export const SummaryData = [
         },
       },
       {
-        id: 'thoi_gian_lam_viec_lai_xe',
+        id: 'thoi_gian_lam_viec_cua_lai_xe',
         title: 'Thời gian làm việc của lái xe',
         content: {
           bullets: [
@@ -321,7 +303,7 @@ export const SummaryData = [
       },
       {
         id: 'xe_cuu_ho_giao_thong',
-        title: 'Xe cứu hộ giao thông',
+        title: 'Xe cứu hộ giao thông.',
         content: {
           bullets: [
             'Niêm yết thông tin trên xe, có dấu hiệu nhận biết, tuân thủ về khối lượng hàng hoá vận chuyển.',
@@ -333,7 +315,7 @@ export const SummaryData = [
   {
     id: 'xu_ly_vi_pham',
     title: 'Xử lý vi phạm',
-    hasSubItems: true,
+    hasSubItems: false,
     content: {
       bullets: [
         'Hành vi đua xe trái phép tùy theo mức độ có thể bị xử lý hành chính hoặc hình sự.',
@@ -346,29 +328,36 @@ export const SummaryData = [
   {
     id: 'bao_hieu_duong_bo',
     title: 'Báo hiệu đường bộ',
-    hasSubItems: true,
+    hasSubItems: false,
     content: {
       bullets: [
         'Thứ tự ưu tiên: Người điều khiển giao thông ➜ đèn giao thông ➜ biển báo ➜ vạch kẻ đường…',
         'Biển báo hiệu tạm thời ➜ biển báo hiệu cố định.',
-        'Tín hiệu đèn vàng: dừng lại trước vạch dừng.',
+        'Tín hiệu đèn vàng: đèn vàng đếm ngược thì dừng lại trước vạch dừng.',
+        'Đèn vàng nhấp nháy thì được đi.',
+        'Đèn đỏ dừng lại; đèn xanh được đi.',
       ],
     },
   },
   {
     id: 'ky_thuat_lai_xe',
     title: 'Kỹ thuật lái xe',
-    hasSubItems: true,
+    hasSubItems: false,
     content: {
       bullets: [
         'Ưu tiên xét các đáp án có từ “quan sát, giảm tốc độ, đi chậm, đi về bên phải,…”',
+        'Khởi hành xe cần đạp hết hành trình chân phanh.',
+        'Quay đầu xe với tốc độ thấp.',
+        'Tăng số - Giảm số không được nhìn xuống buồng lái.',
+        'Tay ga trên xe mô tô thì: Tăng ga từ từ, giảm ga thật nhanh.',
+        'Sử dụng kết hợp cả hai phanh trước và sau.',
       ],
     },
   },
   {
     id: 'cau_tao_va_sua_chua',
     title: 'Cấu tạo và sửa chữa',
-    hasSubItems: true,
+    hasSubItems: false,
     content: {
       bullets: [
         'Kính chắn gió là loại kính an toàn.',
@@ -376,6 +365,14 @@ export const SummaryData = [
         'Động cơ 4 kỳ thực hiện 4 hành trình.',
         'Niên hạn ô tô chở người là 20 năm, ô tô tải là 25 năm.',
         'Khởi động xe số tự động phải đạp phanh.',
+        'Chuyển nhiệt năng thành cơ năng.',
+        'Ắc quy để tích trữ điện năng.',
+        'Đèn phanh định vị vào ban đêm và báo cho xe phía sau xe đang giảm tốc.',
+        'Máy phát có tác dụng cung cấp điện cho phụ tải và sạc lại cho ắc quy.',
+        'Hộp số có 3 trạng thái đi tiến - dừng (số 0) - đi lùi.',
+        'Hệ thống lái để chuyển hướng hoặc ổn định làn.',
+        'Ly hợp (côn) để ngắt hay truyền lực từ động cơ đến hộp số.',
+        'Hệ thống bôi trơn để làm giảm ma sát.',
       ],
     },
   },

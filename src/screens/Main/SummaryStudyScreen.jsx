@@ -66,11 +66,7 @@ const SummaryStudyScreen = () => {
   const renderImageContent = img => {
     return (
       <View style={{backgroundColor: 'green'}}>
-        <Image
-          source={img}
-          style={{width: '100%'}}
-          resizeMode="stretch"
-        />
+        <Image source={img} style={{width: '100%'}} resizeMode="stretch" />
       </View>
     );
   };
@@ -99,23 +95,21 @@ const SummaryStudyScreen = () => {
             </View>
             <Text style={[styles.menuItemText]}>{item.title}</Text>
           </View>
-          {(item.hasSubItems || item.hasImage) && (
-            <View style={styles.chevronContainer}>
-              {isExpanded ? (
-                <Ionicons
-                  name="chevron-up-outline"
-                  size={25}
-                  color="rgba(175, 175, 175, 1)"
-                />
-              ) : (
-                <Ionicons
-                  name="chevron-down-outline"
-                  size={25}
-                  color="rgba(175, 175, 175, 1)"
-                />
-              )}
-            </View>
-          )}
+          <View style={styles.chevronContainer}>
+            {isExpanded ? (
+              <Ionicons
+                name="chevron-up-outline"
+                size={25}
+                color="rgba(175, 175, 175, 1)"
+              />
+            ) : (
+              <Ionicons
+                name="chevron-down-outline"
+                size={25}
+                color="rgba(175, 175, 175, 1)"
+              />
+            )}
+          </View>
         </Pressable>
 
         {isExpanded && (
