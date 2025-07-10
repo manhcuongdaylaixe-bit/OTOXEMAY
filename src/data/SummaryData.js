@@ -250,24 +250,27 @@ export const SummaryData = [
     id: 'quy_dinh_do_tuoi',
     title: 'Quy định độ tuổi',
     hasSubItems: false,
+    hasImage: true,
     content: {
-      img: '',
+      img: require('../assets/summary/AgeAndGPLX.png'),
     },
   },
   {
     id: 'toc_do_va_khoang_cach',
     title: 'Tốc độ và khoảng cách của các phương tiện',
     hasSubItems: false,
+    hasImage: true,
     content: {
-      img: '',
+      img: require('../assets/summary/KhoangCachAnToan.png'),
     },
   },
   {
     id: 'khoang_cach_an_toan',
     title: 'Khoảng cách an toàn',
     hasSubItems: false,
+    hasImage: true,
     content: {
-      img: '',
+      img: require('../assets/summary/MaxSpeed.png'),
     },
   },
   {
@@ -380,16 +383,18 @@ export const SummaryData = [
     id: 'bien_bao',
     title: 'Biển báo',
     hasSubItems: false,
+    hasImage: true,
     content: {
-      img: '',
+      img: require('../assets/summary/BienBaoCam.png'),
     },
   },
   {
     id: 'sa_hinh',
     title: 'Sa hình',
     hasSubItems: false,
+    hasImage: true,
     content: {
-      img: '',
+      img: require('../assets/summary/SaHinh.png'),
     },
   },
 ];

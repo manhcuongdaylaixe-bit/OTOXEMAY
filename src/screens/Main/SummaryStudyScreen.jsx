@@ -1,6 +1,13 @@
 import {COLORS} from '@utils/constants';
 import React, {useState} from 'react';
-import {Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
+import {
+  Image,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import CircleCheckIcon from '@assets/iconApp/circle-check.svg';
 import WarningIcon from '@assets/iconApp/warning.svg';
@@ -56,6 +63,18 @@ const SummaryStudyScreen = () => {
     );
   };
 
+  const renderImageContent = img => {
+    return (
+      <View style={{backgroundColor: 'green'}}>
+        <Image
+          source={img}
+          style={{width: '100%'}}
+          resizeMode="stretch"
+        />
+      </View>
+    );
+  };
+
   const renderSubItems = subItems => {
     return subItems.map(sub => (
       <View key={sub.id} style={styles.subItemContainer}>
@@ -80,7 +99,7 @@ const SummaryStudyScreen = () => {
             </View>
             <Text style={[styles.menuItemText]}>{item.title}</Text>
           </View>
-          {item.hasSubItems && (
+          {(item.hasSubItems || item.hasImage) && (
             <View style={styles.chevronContainer}>
               {isExpanded ? (
                 <Ionicons
@@ -100,10 +119,15 @@ const SummaryStudyScreen = () => {
         </Pressable>
 
         {isExpanded && (
-          <View style={styles.expandedContent}>
+          <View
+            style={[
+              styles.expandedContent,
+              item.content?.img && {paddingHorizontal: 0},
+            ]}>
             {item.subItems ? renderSubItems(item.subItems) : null}
             {item.content?.bullets && renderBulletContent(item.content.bullets)}
             {item.content?.table && renderTableContent(item.content.table)}
+            {item.content?.img && renderImageContent(item.content.img)}
           </View>
         )}
       </View>
