@@ -18,7 +18,7 @@ const TYPE = {
 };
 
 const MainTab = [
-  {id: 1, name: 'Mẹo ghi nhớ', icon: <TabIcon1 />, type: TYPE.MEO},
+  {id: 1, name: 'Tóm tắt lý thuyết', icon: <TabIcon1 />, type: TYPE.MEO},
   {id: 2, name: 'Biển báo', icon: <TabIcon2 />, type: TYPE.SIGN},
   {id: 3, name: 'Ôn theo chủ đề', icon: <TabIcon3 />, type: TYPE.STUDY},
   {id: 4, name: 'Câu hỏi khó', icon: <TabIcon4 />, type: TYPE.HARD},
@@ -41,6 +41,7 @@ const TabOnThi = () => {
         navigation.navigate('HardScreen');
         break;
       case TYPE.MEO:
+        navigation.navigate('SummaryStudyScreen');
         break;
       case TYPE.WRONG:
         navigation.navigate('WrongScreen');
@@ -103,7 +104,7 @@ const styles = StyleSheet.create({
     // paddingHorizontal: 10,
   },
   buttonText: {
-    marginLeft: 8,
+    marginLeft: 12,
     fontSize: 18,
     fontWeight: 500,
     color: '#0E2837',

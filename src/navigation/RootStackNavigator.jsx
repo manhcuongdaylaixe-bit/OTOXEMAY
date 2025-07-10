@@ -21,6 +21,7 @@ import OnboardingScreen from '@screens/Onboarding/OnboardingScreen';
 import StudyScreenOnboard from '@screens/Main/StudyScreenOnboard';
 import ScheduleBookScreen from '@screens/Main/ScheduleBookScreen';
 import HardScreen from '@screens/Main/HardScreen';
+import SummaryStudyScreen from '@screens/Main/SummaryStudyScreen';
 
 const RootStack = createNativeStackNavigator();
 
@@ -120,6 +121,14 @@ const RootStackNavigator = () => {
         options={{
           animation: animationScreen,
           headerShown: false,
+        }}
+      />
+      <RootStack.Screen
+        name="SummaryStudyScreen"
+        component={SummaryStudyScreen}
+        options={{
+          animation: animationScreen,
+          header: () => <CommonHeader centerContent={'TÓM TẮT LÝ THUYẾT'} />,
         }}
       />
       <RootStack.Screen
