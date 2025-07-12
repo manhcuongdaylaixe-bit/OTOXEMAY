@@ -8,13 +8,16 @@ import {
   TouchableOpacity,
   Image,
   SafeAreaView,
+  StatusBar,
 } from 'react-native';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {Linking} from 'react-native';
 import ToastService from '@utils/toast';
 
 const ScheduleScreen = () => {
   const navigation = useNavigation();
+  const insets = useSafeAreaInsets();
   const consultations = [
     {
       id: 1,
@@ -76,11 +79,12 @@ const ScheduleScreen = () => {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={[styles.container, {paddingTop: insets.top}]}>
+      <StatusBar barStyle="dark-content" backgroundColor="#F8F9FA" />
       <ScrollView
         style={styles.content}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{paddingBottom: 80}}>
+        contentContainerStyle={{paddingBottom: Math.max(insets.bottom, 20)}}>
         {/* Doctor Info Card */}
         <View style={styles.doctorCard}>
           <Image
@@ -151,7 +155,7 @@ const ScheduleScreen = () => {
           <Text style={styles.bookButtonText}>Book Appointment</Text>
         </TouchableOpacity> */}
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 };
 

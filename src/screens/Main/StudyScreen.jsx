@@ -4,7 +4,7 @@ import {useTypeHe} from '@hooks/useTypeHe';
 import {useNavigation} from '@react-navigation/native';
 import {COLORS} from '@utils/constants';
 import React, {useMemo, useState} from 'react';
-import {FlatList, Pressable, StyleSheet, Text, View} from 'react-native';
+import {FlatList, Pressable, StatusBar, StyleSheet, Text, View} from 'react-native';
 import ProgressBar from 'react-native-progress/Bar';
 import {useQuestionTypeStats} from '../../hooks/useQuestionTypeStats';
 
@@ -85,6 +85,7 @@ const StudyScreen = () => {
   };
   return (
     <>
+      <StatusBar barStyle="dark-content" backgroundColor="#fff" />
       <View style={styles.container}>
         <FlatList
           data={questionTypeAll}
