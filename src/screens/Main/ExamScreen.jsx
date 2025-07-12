@@ -106,7 +106,7 @@ const QuestionItem = React.memo(
         key={questionId}
         style={[
           styles.page,
-          {paddingBottom: insets.bottom + 30, width: screenWidth},
+          {paddingBottom: insets.bottom, width: screenWidth},
         ]}>
         <View
           style={{
@@ -136,7 +136,8 @@ const QuestionItem = React.memo(
         <ScrollView
           bounces={false}
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{paddingBottom: insets.bottom + 10}}>
+          contentContainerStyle={{paddingBottom: insets.bottom + 10}}
+          >
           <View
             style={{
               backgroundColor: '#F5F5F5',
@@ -665,7 +666,6 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.lightGray,
     position: 'relative',
-    paddingBottom: 30,
   },
   questionNumbers: {
     flexDirection: 'row',
