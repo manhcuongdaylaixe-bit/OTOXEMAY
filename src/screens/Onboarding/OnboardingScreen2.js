@@ -53,7 +53,7 @@ const OnboardingScreen2 = ({navigation}) => {
       <View style={{flex: 0.9}}>
         <LicenseList onSelectItem={handleSelected} />
       </View>
-      <View style={{flex: 0.1, marginHorizontal: 20}}>
+      <View style={{flex: 0.1, marginHorizontal: 20,marginBottom: 20}}>
         <TouchableOpacity
           style={[
             commonStyles.startButton,

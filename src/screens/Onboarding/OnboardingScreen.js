@@ -53,7 +53,7 @@ export default function OnboardingScreen() {
             <>
               <Text style={styles.welcomeTitle}>CHÀO MỪNG BẠN</Text>
               <Text style={styles.welcomeSubtitle}>
-               Vui lòng chọn hệ đào tạo
+               Vui lòng chọn hệ đào tạo và hạng GPLX
               </Text>
             </>
           )}
@@ -145,6 +145,7 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
     textAlign: 'center',
     marginBottom: 40, // Tăng khoảng cách dưới chào mừng
+    fontStyle: 'italic',
   },
   section: {
     marginBottom: 30,

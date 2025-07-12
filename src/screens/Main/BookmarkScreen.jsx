@@ -205,7 +205,7 @@ const BookmarkScreen = () => {
           <CommonHeader centerContent={'Câu đánh dấu'} />
           <View
             style={{flex: 1, alignItems: 'center', justifyContent: 'center'}}>
-            <Text>Chưa có câu nào được đánh dấu.</Text>
+            <Text>Bạn chưa đánh dấu câu hỏi nào.</Text>
           </View>
         </View>
       ) : (

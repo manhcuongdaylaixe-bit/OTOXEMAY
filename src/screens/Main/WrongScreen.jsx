@@ -213,7 +213,7 @@ const WrongScreen = () => {
           <CommonHeader centerContent={'Câu sai'} />
           <View
             style={{flex: 1, alignItems: 'center', justifyContent: 'center'}}>
-            <Text>Chưa có câu hỏi sai nào.</Text>
+            <Text>Bạn chưa trả lời sai câu nào.</Text>
           </View>
         </View>
       ) : (

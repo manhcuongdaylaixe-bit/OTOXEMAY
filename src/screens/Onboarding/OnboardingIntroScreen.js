@@ -21,7 +21,7 @@ const onboardingData = [
   {
     id: '1',
     image: Onboarding1,
-    title: 'Bước 1: Nắm chắc phần thường gặp',
+    title: 'Bước 1: Nắm chắc nền tảng',
     description: 'Bắt đầu với Tóm tắt Lý thuyết và Biển báo. Đây là kiến thức nền tảng, thường gặp nhiều nhất trong đề thi.',
   },
   {
@@ -156,10 +156,9 @@ const styles = StyleSheet.create({
     paddingBottom: 120,
   },
   mainTitle: {
-    fontSize: 36,
+    fontSize: 33,
     fontWeight: 900,
     fontStyle: 'italic',
-    fontFamily: 'Montserrat',
     color: COLORS.mainTabExamRed,
     textAlign: 'center',
   },
@@ -168,7 +167,7 @@ const styles = StyleSheet.create({
     height: 260,
     justifyContent: 'center',
     alignItems: 'center',
-    marginVertical: 30,
+    marginVertical: 40,
   },
   textContainer: {
     alignItems: 'center',
@@ -179,24 +178,23 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 22,
     fontWeight: 700,
-    fontFamily: 'Montserrat',
     color: COLORS.mainTabExamRed,
     marginBottom: 15,
     textAlign: 'center',
   },
   description: {
-    fontSize: 16,
-    fontFamily: 'Montserrat',
+    fontSize: 14,
     color: 'rgba(14, 40, 55, 1)',
     textAlign: 'center',
     lineHeight: 24,
     paddingHorizontal: 10,
+    fontStyle: 'italic',
   },
   dotsContainer: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 30,
+    marginBottom: 20,
   },
   dot: {
     width: 8,
@@ -212,7 +210,7 @@ const styles = StyleSheet.create({
   },
   buttonContainer: {
     paddingHorizontal: 20,
-    paddingBottom: 20,
+    // paddingBottom: 20,
   },
   nextButton: {
     backgroundColor: COLORS.mainTabExamRed,
@@ -225,7 +223,6 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 16,
     fontWeight: 'bold',
-    fontFamily: 'Montserrat',
   },
   skipButton: {
     backgroundColor: 'transparent',
@@ -239,7 +236,6 @@ const styles = StyleSheet.create({
     color: COLORS.mainTabExamRed,
     fontSize: 16,
     fontWeight: 'bold',
-    fontFamily: 'Montserrat',
   },
 });
 
