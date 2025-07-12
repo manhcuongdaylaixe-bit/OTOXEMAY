@@ -10,6 +10,7 @@ import {
   Image, // Hoặc sử dụng thư viện icon như react-native-vector-icons
 } from 'react-native';
 import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
+import FeatureDevelopmentModal from '@components/FeatureDevelopmentModal';
 
 // Giả sử bạn có các icon này trong thư mục assets hoặc sử dụng thư viện
 // const TurnSignalIcon = require('./assets/turn_signal_icon.png');
@@ -76,6 +77,7 @@ const violationCategories = [
 const TrafficFineScreen = () => {
   const [activeTab, setActiveTab] = useState('XE Ô TÔ');
   const [searchText, setSearchText] = useState('');
+  const [showDevelopmentModal, setShowDevelopmentModal] = useState(false);
   const insets = useSafeAreaInsets();
 
   const renderTabButton = title => (
@@ -111,7 +113,9 @@ const TrafficFineScreen = () => {
             value={searchText}
             onChangeText={setSearchText}
           />
-          <TouchableOpacity style={styles.searchIconContainer}>
+          <TouchableOpacity 
+            style={styles.searchIconContainer}
+            onPress={() => setShowDevelopmentModal(true)}>
             <Text style={styles.searchIconText}>🔍</Text>
           </TouchableOpacity>
         </View>
@@ -137,7 +141,9 @@ const TrafficFineScreen = () => {
               </Text>
               <Text style={styles.violationFine}>{item.fine}</Text>
             </View>
-            <TouchableOpacity style={styles.detailsButton}>
+            <TouchableOpacity 
+              style={styles.detailsButton}
+              onPress={() => setShowDevelopmentModal(true)}>
               <Text style={styles.detailsButtonText}>XEM CHI TIẾT</Text>
             </TouchableOpacity>
           </View>
@@ -147,7 +153,10 @@ const TrafficFineScreen = () => {
 
         <View style={styles.categoryGrid}>
           {violationCategories.map(category => (
-            <TouchableOpacity key={category.id} style={styles.categoryItem}>
+            <TouchableOpacity 
+              key={category.id} 
+              style={styles.categoryItem}
+              onPress={() => setShowDevelopmentModal(true)}>
               <View style={styles.categoryIconCircle}>
                 <Text style={styles.categoryIconPlaceholder}>🚦</Text>
               </View>
@@ -156,6 +165,11 @@ const TrafficFineScreen = () => {
           ))}
         </View>
       </ScrollView>
+
+      <FeatureDevelopmentModal
+        visible={showDevelopmentModal}
+        onClose={() => setShowDevelopmentModal(false)}
+      />
     </SafeAreaView>
   );
 };
