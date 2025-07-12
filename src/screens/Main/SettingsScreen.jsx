@@ -137,7 +137,7 @@ export default function SettingsScreen() {
       <ScrollView
         style={styles.scrollContainer}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}>
+        contentContainerStyle={[styles.scrollContent, {paddingBottom: insets.bottom + 100}]}>
         {/* QUẢN LÝ TÀI KHOẢN */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>QUẢN LÝ TÀI KHOẢN</Text>
@@ -321,7 +321,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
   },
   scrollContent: {
-    paddingBottom: 100,
+    paddingBottom: 0,
   },
   sectionTitle: {
     fontSize: 16,
