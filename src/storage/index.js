@@ -6,6 +6,7 @@ export const storage = new MMKV();
 export const HE_KEY = 'heKey';
 export const LICENSE_KEY = 'licenseKey';
 export const MAIN_TAB_KEY = 'mainTabKey';
+export const LEARNED_SUMMARY_ITEMS_KEY = 'learnedSummaryItems';
 //const INITIALIZE_DB = 'initializeDB';
 
 export const hasOnboarded = () => {
@@ -34,4 +35,23 @@ export const getTypeHe = () => {
 };
 export const getMainTabIndex = () => {
   return storage.getNumber(MAIN_TAB_KEY);
+};
+
+// Learned Summary Items
+export const setLearnedSummaryItem = (itemId) => {
+  const learnedItems = getLearnedSummaryItems();
+  if (!learnedItems.includes(itemId)) {
+    const updatedItems = [...learnedItems, itemId];
+    storage.set(LEARNED_SUMMARY_ITEMS_KEY, JSON.stringify(updatedItems));
+  }
+};
+
+export const getLearnedSummaryItems = () => {
+  const items = storage.getString(LEARNED_SUMMARY_ITEMS_KEY);
+  return items ? JSON.parse(items) : [];
+};
+
+export const isItemLearned = (itemId) => {
+  const learnedItems = getLearnedSummaryItems();
+  return learnedItems.includes(itemId);
 };

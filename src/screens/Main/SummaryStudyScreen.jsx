@@ -12,6 +12,10 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import CircleCheckIcon from '@assets/iconApp/circle-check.svg';
 import WarningIcon from '@assets/iconApp/warning.svg';
 import {SummaryData} from '@data/SummaryData';
+import {
+  setLearnedSummaryItem,
+  isItemLearned,
+} from '@storage/index';
 
 const SummaryStudyScreen = () => {
   const [expandedSections, setExpandedSections] = useState({});
@@ -21,6 +25,19 @@ const SummaryStudyScreen = () => {
       ...prev,
       [sectionId]: !prev[sectionId],
     }));
+    
+    // Nếu đang expand thẻ (từ false -> true) thì đánh dấu đã học
+    if (!expandedSections[sectionId]) {
+      if (!isItemLearned(sectionId)) {
+        setLearnedSummaryItem(sectionId);
+      }
+    }
+  };
+
+  const toggleLearnedItem = itemId => {
+    if (!isItemLearned(itemId)) {
+      setLearnedSummaryItem(itemId);
+    }
   };
 
   const renderTableContent = table => {
@@ -83,15 +100,17 @@ const SummaryStudyScreen = () => {
 
   const renderMenuItem = item => {
     const isExpanded = expandedSections[item.id];
+    const itemLearned = isItemLearned(item.id);
 
     return (
       <View key={item.id} style={styles.menuItemContainer}>
         <Pressable
           style={[styles.menuItem]}
-          onPress={() => toggleSection(item.id)}>
+          onPress={() => toggleSection(item.id)}
+          onLongPress={() => toggleLearnedItem(item.id)}>
           <View style={styles.menuItemLeft}>
             <View style={styles.iconContainer}>
-              <WarningIcon />
+              {itemLearned ? <CircleCheckIcon /> : <WarningIcon />}
             </View>
             <Text style={[styles.menuItemText]}>{item.title}</Text>
           </View>
