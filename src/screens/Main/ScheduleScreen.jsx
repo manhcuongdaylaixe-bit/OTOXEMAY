@@ -92,9 +92,7 @@ const ScheduleScreen = () => {
         {/* Doctor Info Card */}
         <View style={styles.doctorCard}>
           <Image
-            source={{
-              uri: 'https://i.postimg.cc/kgwgDtws/Thay-Cuong.png',
-            }}
+            source={require('@assets/avatar/Thay-Cuong.png')}
             style={styles.doctorImage}
           />
           <Text style={styles.doctorName}>Mạnh Cường</Text>

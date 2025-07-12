@@ -116,7 +116,7 @@ export default function SettingsScreen() {
         <View style={styles.avatarSection}>
           <View style={styles.avatarContainer}>
             <Image
-              source={{uri: 'https://i.postimg.cc/kgwgDtws/Thay-Cuong.png'}}
+              source={require('@assets/avatar/Thay-Cuong.png')}
               style={styles.avatar}
             />
           </View>
@@ -224,10 +224,10 @@ function SettingItem({label, icon, value, handlePress, isRed, isFirst}) {
         <Icon
           name={icon}
           size={22}
-          color={isRed ? '#ff4757' : '#666'}
+          color={isRed ? COLORS.mainTabExamRed : '#666'}
           style={{marginRight: 12}}
         />
-        <Text style={[styles.label, isRed && {color: '#ff4757'}]}>{label}</Text>
+        <Text style={[styles.label, isRed && {color: COLORS.mainTabExamRed}]}>{label}</Text>
       </View>
       <View style={styles.right}>
         {value && <Text style={styles.value}>{value}</Text>}
