@@ -1,6 +1,7 @@
 import CommonHeader from '@components/CommonHeader';
 import ExamNavigationBar from '@components/ExamNavigationBar';
 import ExamPager from '@components/ExamPager';
+import QuestionBottomSheet from '@components/QuestionBottomSheet';
 
 import {useLicense} from '@hooks/useLicense';
 import {useQuestionWrong} from '@hooks/useQuestionWrong';
@@ -9,7 +10,7 @@ import {useRealm} from '@realm/react';
 import {COLORS} from '@utils/constants';
 import {getImageMap} from '@utils/helper';
 import ToastService from '@utils/toast';
-import React, {useMemo, useRef, useState} from 'react';
+import React, {useCallback, useMemo, useRef, useState} from 'react';
 import {
   Dimensions,
   Image,
@@ -41,6 +42,24 @@ const WrongScreen = () => {
   const [bookmark, setBookmark] = useState({});
   const [showSignModal, setShowSignModal] = useState(false);
   const [currentSign, setCurrentSign] = useState('');
+
+  const bottomSheetModalRef = useRef(null);
+
+  const handlePresentModalPress = useCallback(() => {
+    bottomSheetModalRef.current?.present();
+  }, []);
+  
+  const handleSheetChanges = useCallback(index => {
+    console.log('handleSheetChanges', index);
+  }, []);
+
+  const handleDismiss = useCallback(() => {
+    bottomSheetModalRef.current = null;
+  }, []);
+
+  const handleClosePress = useCallback(() => {
+    bottomSheetModalRef.current?.close();
+  }, []);
 
   const {userQuestionStateCollection: userQuestions, questions} =
     useQuestionWrong();
@@ -174,6 +193,16 @@ const WrongScreen = () => {
 
   return (
     <>
+      <QuestionBottomSheet
+        ref={bottomSheetModalRef}
+        questions={questionsForPagers}
+        parentTab={2} // Tab "Câu sai"
+        onDismiss={handleDismiss}
+        handleSheetChanges={handleSheetChanges}
+        goToPage={goToPage}
+        currentPage={currentPage}
+        handleClosePress={handleClosePress}
+      />
       <SignModal
         visible={showSignModal}
         onClose={() => setShowSignModal(false)}
@@ -202,8 +231,7 @@ const WrongScreen = () => {
             currentPage={currentPage}
             totalQuestions={questionsForPagers?.length || 0}
             onGoToPage={goToPage}
-            onShowQuestionPopup={() => {}}
-            hideQuestionPopUp={true}
+            onShowQuestionPopup={handlePresentModalPress}
           />
         </View>
       )}

@@ -90,7 +90,7 @@ const ScheduleScreen = () => {
             style={styles.doctorImage}
           />
           <Text style={styles.doctorName}>Mạnh Cường</Text>
-          <Text style={styles.doctorSpecialty}>Chuyên viên dạy lái xe</Text>
+          <Text style={styles.doctorSpecialty}>Giáo viên dạy lái xe</Text>
 
           {/* Action Buttons */}
           <View style={styles.actionButtons}>

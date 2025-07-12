@@ -32,6 +32,10 @@ import SignModal from '@components/SignModal';
 import IMAGE_MAP from '@data/imageMap';
 import IMAGE_DEFAULT from '@assets/logo.png';
 import signMap from '@data/signMap';
+import {
+  setCurrentQuestionPosition,
+  getCurrentQuestionPosition,
+} from '@storage/index';
 
 const {ObjectId} = Realm.BSON;
 const {width: screenWidth} = Dimensions.get('window');
@@ -427,10 +431,31 @@ const StudyDetail = () => {
 
   const onViewableItemsChanged = useRef(({viewableItems}) => {
     if (viewableItems.length > 0 && viewableItems[0].index != null) {
-      setCurrentPage(viewableItems[0].index);
+      const newPage = viewableItems[0].index;
+      setCurrentPage(newPage);
+      
+      // Chỉ lưu vị trí nếu tab cha là "Tất cả" (tab === 0)
+      if (tab === 0) {
+        setCurrentQuestionPosition(questionType, newPage);
+      }
     }
   }).current;
-  const initialScrollIndexForPager = params?.initialQuestionIndex || 0;
+  
+  const initialScrollIndexForPager = useMemo(() => {
+    // Nếu có tham số từ route, ưu tiên sử dụng
+    if (params?.initialQuestionIndex != null) {
+      return params.initialQuestionIndex;
+    }
+    
+    // Chỉ khôi phục vị trí nếu tab cha là "Tất cả" (tab === 0)
+    if (tab === 0) {
+      const savedPosition = getCurrentQuestionPosition(questionType);
+      // Đảm bảo vị trí không vượt quá số câu hỏi hiện có
+      return Math.min(savedPosition, questionsForPagers.length - 1);
+    }
+    
+    return 0;
+  }, [params?.initialQuestionIndex, tab, questionType, questionsForPagers.length]);
 
   const handleDismiss = useCallback(() => {
     bottomSheetModalRef.current = null;

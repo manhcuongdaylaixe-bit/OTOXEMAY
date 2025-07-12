@@ -7,6 +7,7 @@ export const HE_KEY = 'heKey';
 export const LICENSE_KEY = 'licenseKey';
 export const MAIN_TAB_KEY = 'mainTabKey';
 export const LEARNED_SUMMARY_ITEMS_KEY = 'learnedSummaryItems';
+export const CURRENT_QUESTION_POSITION_KEY = 'currentQuestionPosition';
 //const INITIALIZE_DB = 'initializeDB';
 
 export const hasOnboarded = () => {
@@ -54,4 +55,20 @@ export const getLearnedSummaryItems = () => {
 export const isItemLearned = (itemId) => {
   const learnedItems = getLearnedSummaryItems();
   return learnedItems.includes(itemId);
+};
+
+// Current Question Position
+export const setCurrentQuestionPosition = (questionType, position) => {
+  const key = `${CURRENT_QUESTION_POSITION_KEY}_${questionType}`;
+  storage.set(key, Number(position));
+};
+
+export const getCurrentQuestionPosition = (questionType) => {
+  const key = `${CURRENT_QUESTION_POSITION_KEY}_${questionType}`;
+  return storage.getNumber(key) || 0;
+};
+
+export const clearCurrentQuestionPosition = (questionType) => {
+  const key = `${CURRENT_QUESTION_POSITION_KEY}_${questionType}`;
+  storage.delete(key);
 };

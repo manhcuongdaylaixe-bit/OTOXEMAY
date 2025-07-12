@@ -12,6 +12,7 @@ import React, {useCallback, useMemo, useState} from 'react';
 import {Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import ProgressBar from 'react-native-progress/Bar';
 import Icon from 'react-native-vector-icons/Ionicons';
+import {getCurrentQuestionPosition} from '@storage/index';
 
 const COLOR_TEXT = '#0E2837';
 
@@ -129,11 +130,21 @@ const StudyScreenOnboard = () => {
 
   const handlePress = () => {
     if (isCanLearn) return;
+    
+    let initialQuestionIndex = 0;
+    
+    // Chỉ sử dụng vị trí đã lưu nếu tab là "Tất cả" (tab === 0)
+    if (tab === 0) {
+      const savedPosition = getCurrentQuestionPosition(questionType);
+      initialQuestionIndex = savedPosition;
+    }
+    
     navigation.navigate('StudyDetail', {
       header: nameQuestionType,
       questionType: questionType,
       isImportantQuestions,
       tab: tab,
+      initialQuestionIndex,
     });
   };
   const handleChangeTab = currentTab => {

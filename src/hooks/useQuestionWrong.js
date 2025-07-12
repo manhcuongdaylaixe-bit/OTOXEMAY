@@ -40,8 +40,13 @@ export const useQuestionWrong = () => {
     heValue,
   );
 
+  const questions = questionQuery?.length > 0 ? questionQuery : [];
+
   return {
     userQuestionStateCollection,
-    questions: questionQuery?.length > 0 ? questionQuery : [],
+    questions: questions.map((item, index) => ({
+      ...item,
+      position: index,
+    })),
   };
 };

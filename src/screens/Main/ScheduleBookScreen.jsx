@@ -56,7 +56,7 @@ const ScheduleBookScreen = () => {
           />
           <View style={styles.doctorDetails}>
             <Text style={styles.doctorName}>Mạnh Cường</Text>
-            <Text style={styles.doctorSpecialty}>Chuyên viên dạy lái xe</Text>
+            <Text style={styles.doctorSpecialty}>Giáo viên dạy lái xe</Text>
           </View>
         </View>
 
