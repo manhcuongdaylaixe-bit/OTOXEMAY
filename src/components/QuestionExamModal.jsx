@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.4)',
     justifyContent: 'center',
-    paddingHorizontal: 40,
+    paddingHorizontal: 20,
   },
   container: {
     backgroundColor: '#fff',
@@ -202,7 +202,7 @@ const styles = StyleSheet.create({
   },
   legend: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'space-around',
     marginTop: 15,
   },
   legendItem: {
