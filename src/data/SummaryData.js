@@ -243,7 +243,7 @@ export const SummaryData = [
     hasSubItems: false,
     hasImage: true,
     content: {
-      img: require('../assets/summary/KhoangCachAnToan.png'),
+      img: require('../assets/summary/MaxSpeed.png'),
     },
   },
   {
@@ -252,7 +252,7 @@ export const SummaryData = [
     hasSubItems: false,
     hasImage: true,
     content: {
-      img: require('../assets/summary/MaxSpeed.png'),
+      img: require('../assets/summary/KhoangCachAnToan.png'),
     },
   },
   {
