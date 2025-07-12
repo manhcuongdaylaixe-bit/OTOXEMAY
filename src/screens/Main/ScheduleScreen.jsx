@@ -109,7 +109,7 @@ const ScheduleScreen = () => {
               <Text style={styles.actionButtonText}>Gọi điện</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.actionButton}>
+            <TouchableOpacity style={styles.actionButton} onPress={() => setShowDevelopmentModal(true)}>
               <View style={styles.actionButtonCircle}>
                 <Icon name="videocam" size={20} color="#FF6B9D" />
               </View>
