@@ -59,7 +59,7 @@ const QuestionPageItem = React.memo(
     return (
       <View
         key={questionId}
-        style={[styles.page, {paddingBottom: insets.bottom + 30}]}>
+        style={[styles.page, {paddingBottom: insets.bottom}]}>
         <View
           style={{
             flexDirection: 'row',
@@ -105,7 +105,7 @@ const QuestionPageItem = React.memo(
         <ScrollView
           bounces={false}
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{paddingBottom: insets.bottom + 10}}>
+          contentContainerStyle={{paddingBottom: insets.bottom}}>
           <View
             style={{
               backgroundColor: '#F5F5F5',
