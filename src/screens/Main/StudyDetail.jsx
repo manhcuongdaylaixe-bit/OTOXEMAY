@@ -53,7 +53,9 @@ const QuestionPageItem = React.memo(
   }) => {
     const {isLearned, isWrong, isMarked, userAnswer, _id: questionId} = item;
     const choices = [item.option1, item.option2, item.option3, item.option4];
-    const signs = [item.sign1, item.sign2, item.sign3, item.sign4];
+    const signs = [item.sign1, item.sign2, item.sign3, item.sign4].filter(
+      item => item !== null,
+    );
     const isCorrectAnwser = userAnswer === item.answerIndex;
 
     return (
@@ -433,29 +435,34 @@ const StudyDetail = () => {
     if (viewableItems.length > 0 && viewableItems[0].index != null) {
       const newPage = viewableItems[0].index;
       setCurrentPage(newPage);
-      
+
       // Chỉ lưu vị trí nếu tab cha là "Tất cả" (tab === 0)
       if (tab === 0) {
         setCurrentQuestionPosition(questionType, newPage);
       }
     }
   }).current;
-  
+
   const initialScrollIndexForPager = useMemo(() => {
     // Nếu có tham số từ route, ưu tiên sử dụng
     if (params?.initialQuestionIndex != null) {
       return params.initialQuestionIndex;
     }
-    
+
     // Chỉ khôi phục vị trí nếu tab cha là "Tất cả" (tab === 0)
     if (tab === 0) {
       const savedPosition = getCurrentQuestionPosition(questionType);
       // Đảm bảo vị trí không vượt quá số câu hỏi hiện có
       return Math.min(savedPosition, questionsForPagers.length - 1);
     }
-    
+
     return 0;
-  }, [params?.initialQuestionIndex, tab, questionType, questionsForPagers.length]);
+  }, [
+    params?.initialQuestionIndex,
+    tab,
+    questionType,
+    questionsForPagers.length,
+  ]);
 
   const handleDismiss = useCallback(() => {
     bottomSheetModalRef.current = null;
