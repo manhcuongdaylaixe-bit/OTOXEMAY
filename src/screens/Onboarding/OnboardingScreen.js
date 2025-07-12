@@ -51,9 +51,9 @@ export default function OnboardingScreen() {
         <View style={styles.container}>
           {!params?.isSetting && (
             <>
-              <Text style={styles.welcomeTitle}>Chào mừng bạn</Text>
+              <Text style={styles.welcomeTitle}>CHÀO MỪNG BẠN</Text>
               <Text style={styles.welcomeSubtitle}>
-                Mời bạn chọn hệ và hạng để tiếp tục
+               Vui lòng chọn hệ đào tạo
               </Text>
             </>
           )}
@@ -62,7 +62,7 @@ export default function OnboardingScreen() {
           <View style={styles.section}>
             {!params?.isSetting && (
               <>
-                <Text style={styles.sectionTitle}>Chọn hệ đào tạo</Text>
+                <Text style={styles.sectionTitle}>Hệ đào tạo</Text>
               </>
             )}
             {heOptions.map(option => {
@@ -135,8 +135,8 @@ const styles = StyleSheet.create({
   },
   welcomeTitle: {
     fontSize: 24,
-    fontWeight: 'bold',
-    color: COLORS.textPrimary,
+    fontWeight: 700,
+    color: COLORS.mainTabExamRed,
     textAlign: 'center',
     marginBottom: 8,
   },
