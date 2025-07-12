@@ -62,7 +62,9 @@ const TabOnThi = () => {
             key={item.id}
             style={styles.button}>
             <View style={styles.icon}>{item.icon}</View>
-            <Text style={styles.buttonText}>{item.name}</Text>
+            <Text style={styles.buttonText} numberOfLines={2} ellipsizeMode="tail">
+              {item.name}
+            </Text>
           </TouchableOpacity>
         ))}
       </View>
@@ -83,7 +85,7 @@ const styles = StyleSheet.create({
     width: '48%',
     backgroundColor: '#F5F5F5',
     borderRadius: 12,
-    // justifyContent: 'center',
+    justifyContent: 'center',
     alignItems: 'center',
     paddingVertical: 20,
     flexDirection: 'row',
@@ -101,16 +103,17 @@ const styles = StyleSheet.create({
     elevation: 2, // Android
   },
   icon: {
-    // paddingHorizontal: 10,
+    marginLeft: 5,
+    marginRight: 15,
+    width: 24,
+    alignItems: 'center',
   },
   buttonText: {
-    marginLeft: 12,
     fontSize: 18,
     fontWeight: 500,
     color: '#0E2837',
-    flexShrink: 1, // Cho phép co lại
-    flexWrap: 'wrap', // Cho phép xuống dòng
-    maxWidth: '80%', // Giới hạn chiều rộng chữ
+    flex: 1,
+    numberOfLines: 2,
   },
 });
 
