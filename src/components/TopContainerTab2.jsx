@@ -1,7 +1,7 @@
+import LogoText from '@assets/Logo_Text.svg';
 import {licenseMapName} from '@data/Onboading';
 import {useCaculateProgress} from '@hooks/useCaculateProgress';
 import {useLicense} from '@hooks/useLicense';
-import IconLogo from '@assets/iconApp/IconLogo.svg';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
 import {COLORS} from '@utils/constants';
@@ -50,9 +50,8 @@ const TopContainerTab2 = () => {
       <View style={styles.header}>
         <View></View>
         <View style={styles.mainHeader}>
-          <Text style={styles.textHeader}>OTOXEMAY</Text>
+          <LogoText height={24} />
         </View>
-        {/* <IconLogo /> */}
         <TouchableOpacity
           style={{
             flexDirection: 'row',
