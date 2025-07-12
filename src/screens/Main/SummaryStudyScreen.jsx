@@ -83,7 +83,7 @@ const SummaryStudyScreen = () => {
   const renderImageContent = img => {
     return (
       <View style={{width: '100%'}}>
-        <Image source={img} style={{width: '100%'}} resizeMode="stretch" />
+        <Image source={img} style={{width: '100%'}} resizeMode="contain" />
       </View>
     );
   };

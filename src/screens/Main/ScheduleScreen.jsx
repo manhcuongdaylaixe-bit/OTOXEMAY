@@ -84,7 +84,7 @@ const ScheduleScreen = () => {
 
   return (
     <View style={[styles.container, {paddingTop: insets.top}]}>
-      <StatusBar barStyle="dark-content" backgroundColor="#F8F9FA" />
+      <StatusBar barStyle="dark-content" backgroundColor="#fff" />
       <ScrollView
         style={styles.content}
         showsVerticalScrollIndicator={false}

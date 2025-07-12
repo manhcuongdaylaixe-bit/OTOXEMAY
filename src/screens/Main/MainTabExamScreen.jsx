@@ -10,13 +10,14 @@ const MainTabExamScreen = () => {
   const insets = useSafeAreaInsets();
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="dark-content"/>
+      <StatusBar barStyle="dark-content" backgroundColor="#fff"/>
       <TopContainerTab2 />
       <MainExamTabView />
     </View>
   );
 };
 const styles = StyleSheet.create({
+  
   container: {
     flex: 1,
     backgroundColor: '#fff',

@@ -7,7 +7,8 @@ import {
   TouchableOpacity,
   StyleSheet,
   ScrollView,
-  Image, // Hoặc sử dụng thư viện icon như react-native-vector-icons
+  Image,
+  StatusBar,
 } from 'react-native';
 import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 import FeatureDevelopmentModal from '@components/FeatureDevelopmentModal';
@@ -96,6 +97,7 @@ const TrafficFineScreen = () => {
 
   return (
     <SafeAreaView style={[styles.safeArea]}>
+      <StatusBar barStyle="dark-content" backgroundColor="#fff" />
       <View style={{paddingHorizontal: 16}}>
         <Text style={styles.mainTitle}>TRA CỨU MỨC PHẠT GIAO THÔNG</Text>
 
