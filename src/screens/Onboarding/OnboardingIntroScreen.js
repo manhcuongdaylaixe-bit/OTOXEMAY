@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   Dimensions,
   StatusBar,
+  ScrollView,
 } from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {COLORS} from '@utils/constants';
@@ -15,7 +16,7 @@ import Onboarding1 from '@assets/onboarding/Onboarding1.svg';
 import Onboarding2 from '@assets/onboarding/Onboarding2.svg';
 import Onboarding3 from '@assets/onboarding/Onboarding3.svg';
 
-const {width: screenWidth} = Dimensions.get('window');
+const {width: screenWidth, height: screenHeight} = Dimensions.get('window');
 
 const onboardingData = [
   {
@@ -45,21 +46,30 @@ const OnboardingIntroScreen = () => {
 
   const renderItem = ({item, index}) => {
     const ImageComponent = item.image;
+    const isSmallScreen = screenHeight < 700;
     
     return (
-      <View style={styles.slide}>
-        <Text style={styles.mainTitle}>3 BƯỚC ÔN THI</Text>
-        <Text style={styles.mainTitle}>HIỆU QUẢ</Text>
+      <ScrollView 
+        style={styles.slide}
+        contentContainerStyle={styles.slideContent}
+        showsVerticalScrollIndicator={false}>
+        <View style={styles.titleContainer}>
+          <Text style={[styles.mainTitle, isSmallScreen && styles.mainTitleSmall]}>3 BƯỚC ÔN THI</Text>
+          <Text style={[styles.mainTitle, isSmallScreen && styles.mainTitleSmall]}>HIỆU QUẢ</Text>
+        </View>
         
-        <View style={styles.imageContainer}>
-          <ImageComponent width={280} height={280} />
+        <View style={[styles.imageContainer, isSmallScreen && styles.imageContainerSmall]}>
+          <ImageComponent 
+            width={isSmallScreen ? 220 : 280} 
+            height={isSmallScreen ? 220 : 280} 
+          />
         </View>
 
         <View style={styles.textContainer}>
-          <Text style={styles.title}>{item.title}</Text>
-          <Text style={styles.description}>{item.description}</Text>
+          <Text style={[styles.title, isSmallScreen && styles.titleSmall]}>{item.title}</Text>
+          <Text style={[styles.description, isSmallScreen && styles.descriptionSmall]}>{item.description}</Text>
         </View>
-      </View>
+      </ScrollView>
     );
   };
 
@@ -149,11 +159,18 @@ const styles = StyleSheet.create({
   slide: {
     width: screenWidth,
     flex: 1,
+  },
+  slideContent: {
     alignItems: 'center',
     justifyContent: 'flex-start',
     paddingHorizontal: 20,
-    paddingTop: 40,
-    paddingBottom: 120,
+    paddingTop: 30,
+    paddingBottom: 140,
+    minHeight: screenHeight - 200,
+  },
+  titleContainer: {
+    alignItems: 'center',
+    marginBottom: 20,
   },
   mainTitle: {
     fontSize: 33,
@@ -162,18 +179,25 @@ const styles = StyleSheet.create({
     color: COLORS.mainTabExamRed,
     textAlign: 'center',
   },
+  mainTitleSmall: {
+    fontSize: 28,
+  },
   imageContainer: {
     width: '100%',
     height: 260,
     justifyContent: 'center',
     alignItems: 'center',
-    marginVertical: 40,
+    marginVertical: 30,
+  },
+  imageContainerSmall: {
+    height: 200,
+    marginVertical: 20,
   },
   textContainer: {
     alignItems: 'center',
     width: '100%',
     paddingHorizontal: 10,
-    marginTop: 20,
+    marginTop: 10,
   },
   title: {
     fontSize: 22,
@@ -182,6 +206,10 @@ const styles = StyleSheet.create({
     marginBottom: 15,
     textAlign: 'center',
   },
+  titleSmall: {
+    fontSize: 20,
+    marginBottom: 12,
+  },
   description: {
     fontSize: 14,
     color: 'rgba(14, 40, 55, 1)',
@@ -189,6 +217,11 @@ const styles = StyleSheet.create({
     lineHeight: 24,
     paddingHorizontal: 10,
     fontStyle: 'italic',
+  },
+  descriptionSmall: {
+    fontSize: 13,
+    lineHeight: 20,
+    paddingHorizontal: 5,
   },
   dotsContainer: {
     flexDirection: 'row',
