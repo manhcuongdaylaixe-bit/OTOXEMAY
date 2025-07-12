@@ -2,15 +2,15 @@ import {COLORS} from '@utils/constants';
 import React, {useState} from 'react';
 import {
   Image,
+  Pressable,
   ScrollView,
   StatusBar,
   StyleSheet,
   Switch,
   Text,
-  TouchableOpacity,
   View,
 } from 'react-native';
-import {SafeAreaView} from 'react-native-safe-area-context';
+import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
 
 import {licenseMapName} from '@data/Onboading';
@@ -28,6 +28,7 @@ export default function SettingsScreen() {
   const navigation = useNavigation();
   const licenseValue = useLicense();
   const heValue = useTypeHe();
+  const insets = useSafeAreaInsets();
 
   const [showDeleteAllData, setShowDeleteAllData] = useState(false);
 
@@ -44,29 +45,57 @@ export default function SettingsScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={styles.safeArea}>
+      <StatusBar
+        barStyle="light-content"
+        backgroundColor={COLORS.mainTabExamRed}
+      />
       <DeleteAllDataModal
         visible={showDeleteAllData}
         onCancel={() => setShowDeleteAllData(false)}
         onSubmit={handleDeleteAllData}
       />
-      <StatusBar barStyle="dark-content" backgroundColor={COLORS.lightGray} />
-      <ScrollView style={styles.container}>
-        <View style={styles.header}>
+
+      {/* Header cố định với nền đỏ */}
+      <View style={[styles.fixedHeader, {paddingTop: insets.top}]}>
+        <View style={styles.headerContent}></View>
+      </View>
+
+      {/* Phần chứa avatar và user info với nền trắng */}
+      <View style={styles.profileContainer}>
+        {/* Avatar section chồng lên */}
+        <View style={styles.avatarSection}>
           <View style={styles.avatarContainer}>
             <Image
               source={{uri: 'https://i.postimg.cc/kgwgDtws/Thay-Cuong.png'}}
               style={styles.avatar}
             />
-            <View style={{marginLeft: 12}}>
-              <Text style={styles.name}>Mạnh Cường</Text>
-              <Text style={styles.email}>manhcuongdaylaixe@gmail.com</Text>
-            </View>
           </View>
         </View>
 
-        {/* Content Section */}
+        {/* Phần thông tin user */}
+        <View style={styles.userInfo}>
+          {/* <Text style={styles.userName}>user_name</Text> */}
+          <View style={styles.badge}>
+            <Text style={styles.badgeText}>HẠNG B</Text>
+          </View>
+        </View>
+      </View>
+
+      {/* Phần scroll chỉ cho các section */}
+      <ScrollView
+        style={styles.scrollContainer}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}>
+        {/* QUẢN LÝ TÀI KHOẢN */}
         <View style={styles.section}>
+          <Text style={styles.sectionTitle}>QUẢN LÝ TÀI KHOẢN</Text>
+          <SettingItem
+            label="Đăng nhập/ Đăng ký"
+            icon="person-outline"
+            handlePress={() => {}}
+            isFirst={true}
+          />
           <SettingItem
             label="Đổi hệ"
             icon="sync-outline"
@@ -89,49 +118,67 @@ export default function SettingsScreen() {
               });
             }}
           />
+        </View>
+
+        {/* QUẢN LÝ DỮ LIỆU */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>QUẢN LÝ DỮ LIỆU</Text>
           <SettingItem
-            label="Xóa dữ liệu"
+            label="Xóa dữ liệu học"
             icon="trash-outline"
             handlePress={() => setShowDeleteAllData(true)}
-          />
-          <SettingItem
-            label="Chia sẻ link tải ứng dụng"
-            icon="share-social-outline"
-          />
-          <SettingItem
-            label="Cộng đồng học lái xe trên facebook"
-            icon="people-outline"
+            isRed={true}
+            isFirst={true}
           />
         </View>
 
-        {/* Preferences Section */}
+        {/* HỖ TRỢ & CỘNG ĐỒNG */}
         <View style={styles.section}>
-          {/* <SettingItemSwitch
-            label="Test"
-            icon="play-circle-outline"
-            value={backgroundPlay}
-            onValueChange={setBackgroundPlay}
-          /> */}
-
-          {/* <SettingItem label="Đăng xuất" icon="log-out-outline" /> */}
+          <Text style={styles.sectionTitle}>HỖ TRỢ & CỘNG ĐỒNG</Text>
+          <SettingItem
+            label="Nhóm hỏi đáp Facebook"
+            icon="people-outline"
+            handlePress={() => {}}
+            isFirst={true}
+          />
+          <SettingItem
+            label="Hướng dẫn sử dụng"
+            icon="help-circle-outline"
+            handlePress={() => {}}
+          />
+          <SettingItem
+            label="Liên hệ hỗ trợ"
+            icon="call-outline"
+            handlePress={() => {}}
+          />
+          <SettingItem
+            label="Đánh giá app"
+            icon="star-outline"
+            handlePress={() => {}}
+          />
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 
-function SettingItem({label, icon, value, handlePress}) {
+function SettingItem({label, icon, value, handlePress, isRed, isFirst}) {
   return (
-    <TouchableOpacity style={styles.item} onPress={handlePress}>
+    <Pressable style={[styles.item, isFirst && styles.itemFirst]} onPress={handlePress}>
       <View style={styles.left}>
-        <Icon name={icon} size={22} color="#666" style={{marginRight: 12}} />
-        <Text style={styles.label}>{label}</Text>
+        <Icon
+          name={icon}
+          size={22}
+          color={isRed ? '#ff4757' : '#666'}
+          style={{marginRight: 12}}
+        />
+        <Text style={[styles.label, isRed && {color: '#ff4757'}]}>{label}</Text>
       </View>
       <View style={styles.right}>
         {value && <Text style={styles.value}>{value}</Text>}
         <Icon name="chevron-forward" size={18} color="#999" />
       </View>
-    </TouchableOpacity>
+    </Pressable>
   );
 }
 
@@ -148,64 +195,106 @@ function SettingItemSwitch({label, icon, value, onValueChange}) {
 }
 
 const styles = StyleSheet.create({
-  container: {
+  safeArea: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: COLORS.mainTabExamRed,
   },
-  header: {
-    // flexDirection: 'row',
-    paddingVertical: 20,
-    justifyContent: 'center',
+  fixedHeader: {
+    backgroundColor: COLORS.mainTabExamRed,
+    height: '15%', // Header chiếm 15% màn hình
+    justifyContent: 'flex-start',
+  },
+  headerContent: {
+    flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    paddingVertical: 15,
+  },
+  backButton: {
+    padding: 5,
+  },
+  headerTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#fff',
+  },
+  editButton: {
+    padding: 5,
+  },
+  profileContainer: {
+    backgroundColor: '#fff',
+    position: 'relative',
+  },
+  avatarSection: {
+    alignItems: 'center',
+    marginTop: -40, // Avatar chồng lên header
+    marginBottom: 5,
+    zIndex: 10,
   },
   avatarContainer: {
-    // flexDirection: 'row',
     alignItems: 'center',
   },
   avatar: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    borderWidth: 4,
+    borderColor: '#fff',
   },
-  name: {
+  userInfo: {
+    alignItems: 'center',
+    backgroundColor: '#fff',
+  },
+  userName: {
+    fontSize: 18,
     fontWeight: '600',
+    color: '#333', // Đổi về màu đen vì nền trắng
+    marginBottom: 8,
+  },
+  badge: {
+    backgroundColor: '#666',
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  badgeText: {
+    color: '#fff',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  scrollContainer: {
+    flex: 1,
+    backgroundColor: '#fff',
+  },
+  scrollContent: {
+    paddingBottom: 100,
+  },
+  sectionTitle: {
     fontSize: 16,
-    textAlign: 'center',
-  },
-  email: {
-    color: '#777',
-    fontSize: 13,
-    textAlign: 'center',
-  },
-  logout: {
-    color: '#007AFF',
-    fontWeight: '500',
-  },
-  editButton: {
-    alignSelf: 'center',
-    backgroundColor: '#007AFF',
-    paddingHorizontal: 20,
-    paddingVertical: 6,
-    borderRadius: 20,
-    marginBottom: 20,
-  },
-  editText: {
-    color: 'white',
-    fontWeight: '500',
+    fontWeight: '600',
+    color: '#333',
+    marginBottom: 8,
+    marginTop: 20,
+    marginHorizontal: 20,
   },
   section: {
     backgroundColor: 'white',
-    marginBottom: 20,
-    paddingVertical: 5,
+    marginBottom: 0,
   },
   item: {
     paddingHorizontal: 20,
-    paddingVertical: 15,
+    paddingVertical: 12,
     borderBottomColor: '#eee',
     borderBottomWidth: 1,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    backgroundColor: '#fff',
+  },
+  itemFirst: {
+    borderTopColor: '#eee',
+    borderTopWidth: 1,
   },
   left: {
     flexDirection: 'row',
