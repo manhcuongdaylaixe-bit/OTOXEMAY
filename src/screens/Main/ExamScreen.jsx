@@ -40,7 +40,7 @@ import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import Realm from 'realm';
 
-import QuestionExamPopup from '@components/QuestionExamPopup';
+import QuestionExamModal from '@components/QuestionExamModal';
 import {useLicenseTypeQuery} from '@hooks/useLicenseTypeQuery';
 import {
   deleteAllUserAnswerByExamId,
@@ -182,6 +182,7 @@ const ExamScreen = () => {
   const pagerRef = useRef(null);
   const questionPageRef = useRef(null);
   const isFirstRender = useRef(true);
+  const isScrollingFromModal = useRef(false);
   const licenseValue = useLicense();
 
   const [currentPage, setCurrentPage] = useState(0);
@@ -301,6 +302,7 @@ const ExamScreen = () => {
 
   const goToPage = page => {
     if (page < 0 || page >= questions.length) return;
+    isScrollingFromModal.current = true; // Set flag để tránh double scroll
     if (pagerRef.current) {
       pagerRef.current?.scrollToIndex({
         index: page,
@@ -311,6 +313,11 @@ const ExamScreen = () => {
   useEffect(() => {
     if (isFirstRender.current) {
       isFirstRender.current = false;
+      return;
+    }
+    // Không scroll FlatList nếu đang scroll từ modal
+    if (isScrollingFromModal.current) {
+      isScrollingFromModal.current = false;
       return;
     }
     if (questionPageRef.current) {
@@ -561,17 +568,26 @@ const ExamScreen = () => {
   }, [showExitRightModal]);
 
   const handleQuestionShow = index => {
+    isScrollingFromModal.current = true; // Set flag trước khi scroll
     goToPage(index);
-    setTimeout(() => {
-      handleShowQuestionPopup();
-    }, 500);
+    setShowQuestionPopup(false);
+    // Scroll FlatList câu hỏi ngay lập tức để sync
+    if (questionPageRef.current) {
+      setTimeout(() => {
+        questionPageRef.current?.scrollToIndex({
+          index: index,
+          animated: true,
+          viewPosition: 0.5,
+        });
+      }, 100);
+    }
   };
 
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.lightGray} />
 
-      <QuestionExamPopup
+      <QuestionExamModal
         visible={showQuestionPopup}
         onClose={handleShowQuestionPopup}
         questions={questions}

@@ -1,7 +1,6 @@
 import { COLORS } from '@utils/constants';
 import React, { useCallback } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
-import Modal from 'react-native-modal';
+import { FlatList, Pressable, StyleSheet, Text, View, Modal, TouchableWithoutFeedback } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
 const COLORS_STATUS = {
@@ -74,64 +73,74 @@ const QuestionExamPopup = ({
 
   return (
     <Modal
-      isVisible={visible}
-      onBackdropPress={onClose}
-      onBackButtonPress={onClose}
-      animationIn="fadeIn"
-      animationOut="fadeOut"
-      backdropOpacity={0.4}>
-      <View style={styles.container}>
-        <Text style={styles.title}>DANH SÁCH CÂU HỎI</Text>
+      animationType="fade"
+      transparent={true}
+      visible={visible}
+      onRequestClose={onClose}>
+      <TouchableWithoutFeedback onPress={onClose}>
+        <View style={styles.modalOverlay}>
+          <TouchableWithoutFeedback onPress={() => {}}>
+            <View style={styles.container}>
+              <Text style={styles.title}>DANH SÁCH CÂU HỎI</Text>
 
-        <FlatList
-          data={questions}
-          keyExtractor={item => item._id.toString()}
-          renderItem={renderItem}
-          numColumns={6}
-          scrollEnabled={true}
-          contentContainerStyle={styles.grid}
-          style={{maxHeight: 300}}
-          initialNumToRender={18}
-          maxToRenderPerBatch={18}
-          windowSize={21}
-          removeClippedSubviews={true}
-          updateCellsBatchingPeriod={50}
-        />
+              <FlatList
+                data={questions}
+                keyExtractor={item => item._id.toString()}
+                renderItem={renderItem}
+                numColumns={6}
+                scrollEnabled={true}
+                contentContainerStyle={styles.grid}
+                style={{maxHeight: 300}}
+                initialNumToRender={18}
+                maxToRenderPerBatch={18}
+                windowSize={21}
+                removeClippedSubviews={true}
+                updateCellsBatchingPeriod={50}
+              />
 
-        <View style={styles.legend}>
-          <View
-            style={styles.legendItem}
-            hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
-            <View
-              style={[styles.dot, {backgroundColor: COLORS_STATUS.ANSWERED}]}
-            />
-            <Text style={styles.legendText}>Đã làm</Text>
-          </View>
+              <View style={styles.legend}>
+                <View
+                  style={styles.legendItem}
+                  hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
+                  <View
+                    style={[styles.dot, {backgroundColor: COLORS_STATUS.ANSWERED}]}
+                  />
+                  <Text style={styles.legendText}>Đã làm</Text>
+                </View>
 
-          <View
-            style={styles.legendItem}
-            hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
-            <View
-              style={[styles.dot, {backgroundColor: COLORS_STATUS.ACTIVE}]}
-            />
-            <Text style={styles.legendText}>Đang làm</Text>
-          </View>
+                <View
+                  style={styles.legendItem}
+                  hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
+                  <View
+                    style={[styles.dot, {backgroundColor: COLORS_STATUS.ACTIVE}]}
+                  />
+                  <Text style={styles.legendText}>Đang làm</Text>
+                </View>
 
-          <View
-            style={styles.legendItem}
-            hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
-            <View
-              style={[styles.dot, {backgroundColor: COLORS_STATUS.UNANSWERED}]}
-            />
-            <Text style={styles.legendText}>Chưa làm</Text>
-          </View>
+                <View
+                  style={styles.legendItem}
+                  hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
+                  <View
+                    style={[styles.dot, {backgroundColor: COLORS_STATUS.UNANSWERED}]}
+                  />
+                  <Text style={styles.legendText}>Chưa làm</Text>
+                </View>
+              </View>
+            </View>
+          </TouchableWithoutFeedback>
         </View>
-      </View>
+      </TouchableWithoutFeedback>
     </Modal>
   );
 };
 
 const styles = StyleSheet.create({
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.4)',
+    justifyContent: 'center',
+    paddingHorizontal: 40,
+  },
   container: {
     backgroundColor: '#fff',
     borderRadius: 12,
@@ -193,7 +202,7 @@ const styles = StyleSheet.create({
   },
   legend: {
     flexDirection: 'row',
-    justifyContent: 'space-around',
+    justifyContent: 'space-between',
     marginTop: 15,
   },
   legendItem: {
