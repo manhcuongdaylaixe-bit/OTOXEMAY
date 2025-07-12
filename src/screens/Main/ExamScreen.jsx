@@ -311,6 +311,17 @@ const ExamScreen = () => {
       });
     }
   };
+
+  const goToPageFromFlatList = page => {
+    if (page < 0 || page >= questions.length) return;
+    // KHÔNG set flag để FlatList có thể tự cuộn căn giữa
+    if (pagerRef.current) {
+      pagerRef.current?.scrollToIndex({
+        index: page,
+        animated: true,
+      });
+    }
+  };
   useEffect(() => {
     if (isFirstRender.current) {
       isFirstRender.current = false;
@@ -342,7 +353,7 @@ const ExamScreen = () => {
           activeQuestion && styles.qNumActive,
           answers[questionId] && styles.qNumAnswered,
         ]}
-        onPress={() => goToPage(index)}
+        onPress={() => goToPageFromFlatList(index)}
         hitSlop={{top: 3, bottom: 3, left: 3, right: 3}}>
         {item?.isImportant && <View style={styles.mussPassDot}></View>}
         <Text
