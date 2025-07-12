@@ -1,7 +1,6 @@
 import {COLORS_EXAM} from '@utils/constants';
 import React from 'react';
-import {View, Text, TouchableOpacity, StyleSheet} from 'react-native';
-import Modal from 'react-native-modal';
+import {View, Text, TouchableOpacity, StyleSheet, Modal} from 'react-native';
 
 const ConfirmExamLeftModal = ({
   visible,
@@ -12,35 +11,34 @@ const ConfirmExamLeftModal = ({
 }) => {
   return (
     <Modal
-      animationIn="zoomIn"
-      animationOut="zoomOut"
-      customBackdrop={
-        <View style={{flex: 1, backgroundColor: 'rgba(0,0,0,0.4)'}} />
-      }
-      backdropTransitionOutTiming={0}
-      isVisible={visible}>
-      <View style={styles.overlay}>
-        <View style={styles.modalContent}>
-          <Text style={styles.title}>Bạn đang rời bài thi</Text>
-          <Text style={styles.message}>Xác nhận rời khỏi bài thi?</Text>
+      animationType="fade"
+      transparent={true}
+      visible={visible}
+      onRequestClose={onResume}>
+      <View style={styles.modalOverlay}>
+        <View style={styles.overlay}>
+          <View style={styles.modalContent}>
+            <Text style={styles.title}>Bạn đang rời bài thi</Text>
+            <Text style={styles.message}>Xác nhận rời khỏi bài thi?</Text>
 
-          <View style={styles.buttons}>
-            <TouchableOpacity style={styles.cancelButton} onPress={onResume}>
-              <Text style={styles.cancelText}>Tiếp tục làm bài thi</Text>
-            </TouchableOpacity>
-            {!isRamdomExam && (
-              <>
-                <TouchableOpacity
-                  style={styles.pendingButton}
-                  onPress={onPending}>
-                  <Text style={styles.pendingText}>Tạm dừng bài thi</Text>
-                </TouchableOpacity>
-              </>
-            )}
+            <View style={styles.buttons}>
+              <TouchableOpacity style={styles.cancelButton} onPress={onResume}>
+                <Text style={styles.cancelText}>Tiếp tục làm bài thi</Text>
+              </TouchableOpacity>
+              {!isRamdomExam && (
+                <>
+                  <TouchableOpacity
+                    style={styles.pendingButton}
+                    onPress={onPending}>
+                    <Text style={styles.pendingText}>Tạm dừng bài thi</Text>
+                  </TouchableOpacity>
+                </>
+              )}
 
-            <TouchableOpacity style={styles.confirmButton} onPress={onCancel}>
-              <Text style={styles.confirmText}>Bỏ bài thi</Text>
-            </TouchableOpacity>
+              <TouchableOpacity style={styles.confirmButton} onPress={onCancel}>
+                <Text style={styles.confirmText}>Bỏ bài thi</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
       </View>
@@ -51,6 +49,10 @@ const ConfirmExamLeftModal = ({
 export default ConfirmExamLeftModal;
 
 const styles = StyleSheet.create({
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.4)',
+  },
   overlay: {
     flex: 1,
     justifyContent: 'center',

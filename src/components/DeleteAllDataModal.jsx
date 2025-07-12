@@ -1,32 +1,40 @@
 import React from 'react';
-import {View, Text, TouchableOpacity, StyleSheet} from 'react-native';
-import Modal from 'react-native-modal';
+import {
+  View, 
+  Text, 
+  TouchableOpacity, 
+  StyleSheet, 
+  Modal, 
+  Dimensions
+} from 'react-native';
+import {COLORS} from '@utils/constants';
+
+const {width} = Dimensions.get('window');
 
 const DeleteAllDataModal = ({visible, onSubmit, onCancel}) => {
   return (
     <Modal
-      animationIn="zoomIn"
-      animationOut="zoomOut"
-      customBackdrop={
-        <View style={{flex: 1, backgroundColor: 'rgba(0,0,0,0.4)'}} />
-      }
-      backdropTransitionOutTiming={0}
-      isVisible={visible}>
-      <View style={styles.overlay}>
-        <View style={styles.modalContent}>
-          <Text style={styles.title}>Xóa dữ liệu</Text>
+      animationType="fade"
+      transparent={true}
+      visible={visible}
+      onRequestClose={onCancel}>
+      <View style={styles.modalOverlay}>
+        <View style={styles.overlay}>
+          <View style={styles.modalContent}>
+            <Text style={styles.title}>Xóa dữ liệu</Text>
 
-          <Text style={styles.message}>
-            Bạn có muốn xóa toàn bộ dữ liệu học và thi không?
-          </Text>
+            <Text style={styles.message}>
+              Bạn có muốn xóa toàn bộ dữ liệu học và thi không?
+            </Text>
 
-          <View style={styles.buttons}>
-            <TouchableOpacity style={styles.cancelButton} onPress={onCancel}>
-              <Text style={styles.cancelText}>Không</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.confirmButton} onPress={onSubmit}>
-              <Text style={styles.confirmText}>Xóa</Text>
-            </TouchableOpacity>
+            <View style={styles.buttons}>
+              <TouchableOpacity style={styles.cancelButton} onPress={onCancel}>
+                <Text style={styles.cancelText}>Không</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.confirmButton} onPress={onSubmit}>
+                <Text style={styles.confirmText}>Xóa</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
       </View>
@@ -37,9 +45,12 @@ const DeleteAllDataModal = ({visible, onSubmit, onCancel}) => {
 export default DeleteAllDataModal;
 
 const styles = StyleSheet.create({
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.4)',
+  },
   overlay: {
     flex: 1,
-
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -61,11 +72,6 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     textAlign: 'center',
   },
-  messageUN: {
-    fontSize: 16,
-    marginBottom: 10,
-    textAlign: 'center',
-  },
   buttons: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -79,7 +85,7 @@ const styles = StyleSheet.create({
   },
   confirmButton: {
     padding: 10,
-    backgroundColor: '#f44',
+    backgroundColor: COLORS.mainTabExamRed,
     borderRadius: 6,
     flex: 1,
     marginLeft: 5,

@@ -91,7 +91,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 30,
     minWidth: 120,
-    shadowColor: '#FF6B9D',
+    shadowColor: COLORS.mainTabExamRed,
     shadowOffset: {
       width: 0,
       height: 4,

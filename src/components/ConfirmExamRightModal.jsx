@@ -1,7 +1,6 @@
 import {COLORS} from '@utils/constants';
 import React from 'react';
-import {View, Text, TouchableOpacity, StyleSheet} from 'react-native';
-import Modal from 'react-native-modal';
+import {View, Text, TouchableOpacity, StyleSheet, Modal} from 'react-native';
 
 const ConfirmExamRightModal = ({
   visible,
@@ -11,34 +10,33 @@ const ConfirmExamRightModal = ({
 }) => {
   return (
     <Modal
-      animationIn="zoomIn"
-      animationOut="zoomOut"
-      customBackdrop={
-        <View style={{flex: 1, backgroundColor: 'rgba(0,0,0,0.4)'}} />
-      }
-      backdropTransitionOutTiming={0}
-      isVisible={visible}>
-      <View style={styles.overlay}>
-        <View style={styles.modalContent}>
-          <Text style={styles.title}>Hoàn thành bài thi</Text>
-          {unansweredCount > 0 && (
-            <Text style={styles.messageUN}>
-              Bạn còn {unansweredCount} câu chưa làm
+      animationType="fade"
+      transparent={true}
+      visible={visible}
+      onRequestClose={onResume}>
+      <View style={styles.modalOverlay}>
+        <View style={styles.overlay}>
+          <View style={styles.modalContent}>
+            <Text style={styles.title}>Hoàn thành bài thi</Text>
+            {unansweredCount > 0 && (
+              <Text style={styles.messageUN}>
+                Bạn còn {unansweredCount} câu chưa làm
+              </Text>
+            )}
+            <Text style={styles.message}>
+              {unansweredCount > 0
+                ? 'Bạn có muốn nộp bài thi không?'
+                : 'Nộp bài thi ngay và chấm điểm'}
             </Text>
-          )}
-          <Text style={styles.message}>
-            {unansweredCount > 0
-              ? 'Bạn có muốn nộp bài thi không?'
-              : 'Nộp bài thi ngay và chấm điểm'}
-          </Text>
 
-          <View style={styles.buttons}>
-            <TouchableOpacity style={styles.cancelButton} onPress={onResume}>
-              <Text style={styles.cancelText}>Không</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.confirmButton} onPress={onSubmit}>
-              <Text style={styles.confirmText}>Nộp bài</Text>
-            </TouchableOpacity>
+            <View style={styles.buttons}>
+              <TouchableOpacity style={styles.cancelButton} onPress={onResume}>
+                <Text style={styles.cancelText}>Không</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.confirmButton} onPress={onSubmit}>
+                <Text style={styles.confirmText}>Nộp bài</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
       </View>
@@ -49,9 +47,12 @@ const ConfirmExamRightModal = ({
 export default ConfirmExamRightModal;
 
 const styles = StyleSheet.create({
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.4)',
+  },
   overlay: {
     flex: 1,
-
     justifyContent: 'center',
     alignItems: 'center',
   },
