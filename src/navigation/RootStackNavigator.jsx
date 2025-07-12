@@ -22,6 +22,7 @@ import StudyScreenOnboard from '@screens/Main/StudyScreenOnboard';
 import ScheduleBookScreen from '@screens/Main/ScheduleBookScreen';
 import HardScreen from '@screens/Main/HardScreen';
 import SummaryStudyScreen from '@screens/Main/SummaryStudyScreen';
+import SupportScreen from '@screens/Main/SupportScreen';
 
 const RootStack = createNativeStackNavigator();
 
@@ -129,6 +130,14 @@ const RootStackNavigator = () => {
         options={{
           animation: animationScreen,
           header: () => <CommonHeader centerContent={'TÓM TẮT LÝ THUYẾT'} />,
+        }}
+      />
+      <RootStack.Screen
+        name="SupportScreen"
+        component={SupportScreen}
+        options={{
+          animation: animationScreen,
+          header: () => <CommonHeader centerContent={'Liên hệ hỗ trợ'} />,
         }}
       />
       <RootStack.Screen

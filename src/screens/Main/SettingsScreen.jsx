@@ -1,7 +1,10 @@
 import {COLORS} from '@utils/constants';
 import React, {useState} from 'react';
 import {
+  Alert,
   Image,
+  Linking,
+  Platform,
   Pressable,
   ScrollView,
   StatusBar,
@@ -44,6 +47,46 @@ export default function SettingsScreen() {
     }
   };
 
+  const handleOpenFacebook = () => {
+    const facebookUrl = 'https://www.facebook.com/groups/hoclaiotoxemay';
+    Linking.openURL(facebookUrl).catch(err => {
+      console.error('Không thể mở link Facebook:', err);
+      ToastService.showError('Không thể mở link Facebook');
+    });
+  };
+
+  const handleRateApp = () => {
+    // iOS App ID là số, Android package name là string có dấu chấm
+    const iosAppId = '6747442381'; // Thay bằng App ID số từ App Store Connect
+    const androidPackageName = 'com.otoxemay'; // Package name từ build.gradle
+
+    let url = '';
+
+    if (Platform.OS === 'ios') {
+      url = `itms-apps://itunes.apple.com/app/id${iosAppId}?action=write-review`;
+    } else {
+      url = `market://details?id=${androidPackageName}`;
+    }
+
+    Linking.canOpenURL(url)
+      .then(supported => {
+        if (supported) {
+          return Linking.openURL(url);
+        } else {
+          // Fallback to web URL if store app not available
+          const webUrl =
+            Platform.OS === 'ios'
+              ? `https://apps.apple.com/app/id${iosAppId}`
+              : `https://play.google.com/store/apps/details?id=${androidPackageName}`;
+          return Linking.openURL(webUrl);
+        }
+      })
+      .catch(err => {
+        console.error('Không thể mở store:', err);
+        ToastService.showError('Không thể mở cửa hàng ứng dụng');
+      });
+  };
+
   return (
     <View style={styles.safeArea}>
       <StatusBar
@@ -77,7 +120,9 @@ export default function SettingsScreen() {
         <View style={styles.userInfo}>
           {/* <Text style={styles.userName}>user_name</Text> */}
           <View style={styles.badge}>
-            <Text style={styles.badgeText}>HẠNG B</Text>
+            <Text style={styles.badgeText}>
+              HẠNG {licenseMapName[licenseValue]}
+            </Text>
           </View>
         </View>
       </View>
@@ -138,7 +183,7 @@ export default function SettingsScreen() {
           <SettingItem
             label="Nhóm hỏi đáp Facebook"
             icon="people-outline"
-            handlePress={() => {}}
+            handlePress={handleOpenFacebook}
             isFirst={true}
           />
           <SettingItem
@@ -149,12 +194,14 @@ export default function SettingsScreen() {
           <SettingItem
             label="Liên hệ hỗ trợ"
             icon="call-outline"
-            handlePress={() => {}}
+            handlePress={() => {
+              navigation.navigate('SupportScreen');
+            }}
           />
           <SettingItem
             label="Đánh giá app"
             icon="star-outline"
-            handlePress={() => {}}
+            handlePress={handleRateApp}
           />
         </View>
       </ScrollView>
@@ -164,7 +211,9 @@ export default function SettingsScreen() {
 
 function SettingItem({label, icon, value, handlePress, isRed, isFirst}) {
   return (
-    <Pressable style={[styles.item, isFirst && styles.itemFirst]} onPress={handlePress}>
+    <Pressable
+      style={[styles.item, isFirst && styles.itemFirst]}
+      onPress={handlePress}>
       <View style={styles.left}>
         <Icon
           name={icon}
@@ -239,8 +288,6 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: 40,
-    borderWidth: 4,
-    borderColor: '#fff',
   },
   userInfo: {
     alignItems: 'center',
