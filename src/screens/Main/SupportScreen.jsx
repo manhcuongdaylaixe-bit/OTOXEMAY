@@ -3,6 +3,8 @@ import React, {useState} from 'react';
 import {
   Alert,
   Linking,
+  PermissionsAndroid,
+  Platform,
   Pressable,
   ScrollView,
   StatusBar,
@@ -16,6 +18,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 
 import MailIcon from '@assets/iconApp/Mail.svg';
 import CallIcon from '@assets/iconApp/Call.svg';
+import ToastService from '@utils/toast';
 
 export default function SupportScreen() {
   const [feedback, setFeedback] = useState('');
@@ -50,31 +53,71 @@ export default function SupportScreen() {
 
     // Tạo nội dung email
     const subject = 'Phản hồi từ ứng dụng OTOXEMAY';
-    const selectedTagsText = selectedTags.length > 0 ? selectedTags.join(', ') : 'Không có';
+    const selectedTagsText =
+      selectedTags.length > 0 ? selectedTags.join(', ') : 'Không có';
     const body = `Loại phản hồi: ${selectedTagsText}\n\nMô tả chi tiết:\n${feedback}`;
-    
+
     // Tạo mailto URL
-    const mailtoUrl = `mailto:thesonk7@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    
+    const mailtoUrl = `mailto:manhcuongdaylaixe@gmail.com?subject=${encodeURIComponent(
+      subject,
+    )}&body=${encodeURIComponent(body)}`;
+
     // Mở ứng dụng email
     Linking.openURL(mailtoUrl)
       .then(() => {
         // Reset form sau khi mở email thành công
         setFeedback('');
         setSelectedTags([]);
-        Alert.alert('Thành công', 'Đã mở ứng dụng email. Vui lòng gửi email để hoàn tất phản hồi.');
+        Alert.alert(
+          'Thành công',
+          'Đã mở ứng dụng email. Vui lòng gửi email để hoàn tất phản hồi.',
+        );
       })
       .catch(() => {
-        Alert.alert('Lỗi', 'Không thể mở ứng dụng email. Vui lòng kiểm tra cài đặt.');
+        Alert.alert(
+          'Lỗi',
+          'Không thể mở ứng dụng email. Vui lòng kiểm tra cài đặt.',
+        );
       });
   };
 
   const handleEmail = () => {
-    Linking.openURL('mailto:manhcungplaylaura@gmail.com');
+    Linking.openURL('mailto:manhcuongdaylaixe@gmail.com');
   };
 
-  const handleCall = () => {
-    Linking.openURL('tel:0333986980');
+  const handleCall = async () => {
+    try {
+      // Kiểm tra permission trên Android
+      if (Platform.OS === 'android') {
+        const granted = await PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS.CALL_PHONE,
+          {
+            title: 'Quyền gọi điện thoại',
+            message: 'Ứng dụng cần quyền để thực hiện cuộc gọi',
+            buttonNeutral: 'Hỏi sau',
+            buttonNegative: 'Từ chối',
+            buttonPositive: 'Đồng ý',
+          },
+        );
+
+        if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
+          ToastService.showError('Không thể gọi điện mà không có quyền')
+          return;
+        }
+      }
+
+      // Thực hiện cuộc gọi
+      const phoneUrl = `tel:0333986980`;
+      const supported = await Linking.canOpenURL(phoneUrl);
+
+      if (supported) {
+        await Linking.openURL(phoneUrl);
+      } else {
+        ToastService.showError('Thiết bị không hỗ trợ gọi điện')
+      }
+    } catch (error) {
+      console.error('Lỗi:', error);
+    }
   };
 
   return (
@@ -160,18 +203,20 @@ export default function SupportScreen() {
           </View>
 
           {/* Submit Button */}
-          <Pressable 
+          <Pressable
             style={[
-              styles.submitButton, 
-              (selectedTags.length === 0 || !feedback.trim()) && styles.submitButtonDisabled
-            ]} 
+              styles.submitButton,
+              (selectedTags.length === 0 || !feedback.trim()) &&
+                styles.submitButtonDisabled,
+            ]}
             onPress={handleSendFeedback}
-            disabled={selectedTags.length === 0 || !feedback.trim()}
-          >
-            <Text style={[
-              styles.submitButtonText,
-              (selectedTags.length === 0 || !feedback.trim()) && styles.submitButtonTextDisabled
-            ]}>
+            disabled={selectedTags.length === 0 || !feedback.trim()}>
+            <Text
+              style={[
+                styles.submitButtonText,
+                (selectedTags.length === 0 || !feedback.trim()) &&
+                  styles.submitButtonTextDisabled,
+              ]}>
               Gửi phản hồi
             </Text>
           </Pressable>
