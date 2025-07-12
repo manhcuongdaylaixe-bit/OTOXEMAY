@@ -82,7 +82,6 @@ export default function SettingsScreen() {
         }
       })
       .catch(err => {
-        console.error('Không thể mở store:', err);
         ToastService.showError('Không thể mở cửa hàng ứng dụng');
       });
   };
