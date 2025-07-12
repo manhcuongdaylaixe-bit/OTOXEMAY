@@ -1,4 +1,4 @@
-import {COLORS_EXAM} from '@utils/constants';
+import {COLORS, COLORS_EXAM} from '@utils/constants';
 import React from 'react';
 import {View, Text, TouchableOpacity, StyleSheet, Modal} from 'react-native';
 
@@ -83,34 +83,37 @@ const styles = StyleSheet.create({
   cancelButton: {
     paddingHorizontal: 10,
     paddingVertical: 15,
-    backgroundColor: 'blue',
+    backgroundColor: '#2196F3', // Xanh dương đẹp cho "Tiếp tục"
     borderRadius: 6,
   },
   pendingButton: {
     paddingHorizontal: 10,
     paddingVertical: 15,
-    backgroundColor: COLORS_EXAM.PENDING,
+    backgroundColor: COLORS_EXAM.PENDING, // Cam nhẹ cho "Tạm dừng"
     borderRadius: 6,
   },
   confirmButton: {
     paddingHorizontal: 10,
     paddingVertical: 15,
-    backgroundColor: '#f44',
+    backgroundColor: COLORS.mainTabExamRed, // Đỏ nhẹ cho "Bỏ bài thi"
     borderRadius: 6,
   },
   cancelText: {
     textAlign: 'center',
     color: '#fff',
     fontWeight: 500,
+    fontSize: 15,
   },
   pendingText: {
     textAlign: 'center',
     color: '#fff',
     fontWeight: 500,
+    fontSize: 15,
   },
   confirmText: {
     textAlign: 'center',
     color: '#fff',
     fontWeight: 500,
+    fontSize: 15,
   },
 });
