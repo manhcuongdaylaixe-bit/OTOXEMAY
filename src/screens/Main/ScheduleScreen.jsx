@@ -1,5 +1,5 @@
 import {useNavigation} from '@react-navigation/native';
-import React from 'react';
+import React, {useState} from 'react';
 import {
   View,
   Text,
@@ -15,10 +15,13 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {Linking} from 'react-native';
 import ToastService from '@utils/toast';
+import FeatureDevelopmentModal from '@components/FeatureDevelopmentModal';
 
 const ScheduleScreen = () => {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
+  const [showDevelopmentModal, setShowDevelopmentModal] = useState(false);
+  
   const consultations = [
     {
       id: 1,
@@ -41,7 +44,7 @@ const ScheduleScreen = () => {
   ];
 
   const handleBookingPress = () => {
-    navigation.navigate('ScheduleBookScreen');
+    setShowDevelopmentModal(true);
   };
 
   const makePhoneCallWithPermission = async phoneNumber => {
@@ -85,7 +88,7 @@ const ScheduleScreen = () => {
       <ScrollView
         style={styles.content}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{paddingBottom: Math.max(insets.bottom, 20)}}>
+        contentContainerStyle={{paddingBottom: Math.max(insets.bottom + 80, 100)}}>
         {/* Doctor Info Card */}
         <View style={styles.doctorCard}>
           <Image
@@ -128,7 +131,7 @@ const ScheduleScreen = () => {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Đôi nét về giáo viên</Text>
           <Text style={styles.aboutText}>
-            Đã từng có nhiều năm trong nghề dạy lái xe
+            Với hơn 7 năm kinh nghiệm trong lĩnh vực đào tạo lái xe, thầy Mạnh Cường đã đồng hành cùng hàng nghìn học viên trên con đường chinh phục bằng lái. Chuyên môn vững vàng, tận tâm và kiên nhẫn trong từng bài học, thầy luôn mang đến cho học viên những kiến thức thực tiễn và kỹ năng lái xe an toàn nhất.
           </Text>
         </View>
 
@@ -156,6 +159,11 @@ const ScheduleScreen = () => {
           <Text style={styles.bookButtonText}>Book Appointment</Text>
         </TouchableOpacity> */}
       </ScrollView>
+      
+      <FeatureDevelopmentModal
+        visible={showDevelopmentModal}
+        onClose={() => setShowDevelopmentModal(false)}
+      />
     </View>
   );
 };
