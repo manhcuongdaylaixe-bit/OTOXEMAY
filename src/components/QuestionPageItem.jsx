@@ -45,7 +45,7 @@ export const QuestionPageItem = React.memo(
             justifyContent: 'space-between',
             paddingVertical: 5,
           }}>
-          <View style={{flexDirection: 'row'}}>
+          <View style={{flexDirection: 'row', alignItems: 'center'}}>
             <Text style={styles.questionText}>
               Câu {index + 1}/{total}{' '}
               {item?.mustPass && (
@@ -70,15 +70,32 @@ export const QuestionPageItem = React.memo(
               </View>
             )}
           </View>
-          <TouchableOpacity
-            onPress={() => handleSaveBookmark(questionId)}
-            hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
-            <Ionicons
-              name={isMarked ? 'bookmark' : 'bookmark-outline'}
-              size={18}
-              color={isMarked ? 'red' : 'black'}
-            />
-          </TouchableOpacity>
+          <View style={{flexDirection: 'row', alignItems: 'center'}}>
+            {/* Icon gợi ý bên cạnh bookmark */}
+            {item.hint && (
+              <TouchableOpacity
+                style={styles.hintButtonNext}
+                onPress={() => {
+                  console.log('Hint:', item.hint);
+                }}
+                hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
+                <Ionicons
+                  name="bulb-outline"
+                  size={16}
+                  color="#FFA500"
+                />
+              </TouchableOpacity>
+            )}
+            <TouchableOpacity
+              onPress={() => handleSaveBookmark(questionId)}
+              hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
+              <Ionicons
+                name={isMarked ? 'bookmark' : 'bookmark-outline'}
+                size={18}
+                color={isMarked ? 'red' : 'black'}
+              />
+            </TouchableOpacity>
+          </View>
         </View>
 
         <ScrollView
@@ -356,5 +373,35 @@ const styles = StyleSheet.create({
     flex: 1,
     width: '100%', // Chiếm toàn bộ chiều rộng của cha
     height: '100%', // Chiếm toàn bộ chiều cao của cha
+  },
+  hintButton: {
+    position: 'absolute',
+    bottom: 25,
+    right: 10,
+    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    borderRadius: 20,
+    padding: 8,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
+  },
+  hintButtonNext: {
+    marginHorizontal:5,
+    backgroundColor: 'rgba(255, 255, 255, 0.8)',
+    borderRadius: 15,
+    padding: 5,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
   },
 });
