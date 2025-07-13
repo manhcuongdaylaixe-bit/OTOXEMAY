@@ -23,7 +23,6 @@ const toastConfig = {
       <View
         style={{
           padding: 20,
-          marginTop: 20,
           backgroundColor: COLORS.lightGray,
           borderColor: COLORS.mainTabExamRedBorderColor,
           borderWidth: 1,
@@ -40,7 +39,6 @@ const toastConfig = {
     <View
       style={{
         padding: 20,
-        marginTop: 20,
         backgroundColor: COLORS.lightGray,
         borderColor: COLORS.mainTabExamRedBorderColor,
         borderWidth: 1,

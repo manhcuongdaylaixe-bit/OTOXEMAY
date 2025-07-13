@@ -11,7 +11,7 @@ const ToastService = {
       text2: subMessage,
       visibilityTime: visibilityTime,
       autoHide: true,
-      topOffset: 40,
+      topOffset: 10,
     });
   },
 
@@ -22,7 +22,7 @@ const ToastService = {
       text2: subMessage,
       visibilityTime: visibilityTime,
       autoHide: true,
-      topOffset: 40,
+      topOffset: 10,
     });
   },
 
@@ -33,7 +33,7 @@ const ToastService = {
       text2: subMessage,
       visibilityTime: visibilityTime,
       autoHide: true,
-      topOffset: 40,
+      topOffset: 10,
     });
   },
 
@@ -45,7 +45,7 @@ const ToastService = {
       props: {backgroundColor}, // Truyền props tùy chỉnh
       visibilityTime: visibilityTime,
       autoHide: true,
-      topOffset: 30,
+      topOffset: 10,
     });
   },
 
