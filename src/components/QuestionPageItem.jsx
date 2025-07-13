@@ -3,7 +3,7 @@ import IMAGE_MAP from '@data/imageMap';
 import signMap from '@data/signMap';
 import {COLORS} from '@utils/constants';
 import {getImageMap} from '@utils/helper';
-import React from 'react';
+import React, {useState} from 'react';
 import {
   Dimensions,
   Image,
@@ -14,6 +14,7 @@ import {
   View,
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import {HintModal} from './HintModal';
 
 const {width: screenWidth} = Dimensions.get('window');
 
@@ -29,6 +30,8 @@ export const QuestionPageItem = React.memo(
     handleShowSign,
   }) => {
     const {isLearned, isWrong, isMarked, userAnswer, _id: questionId} = item;
+    const [hintModalVisible, setHintModalVisible] = useState(false);
+    
     const choices = [item.option1, item.option2, item.option3, item.option4];
     const signs = [item.sign1, item.sign2, item.sign3, item.sign4].filter(
       item => item !== null,
@@ -76,7 +79,7 @@ export const QuestionPageItem = React.memo(
               <TouchableOpacity
                 style={styles.hintButtonNext}
                 onPress={() => {
-                  console.log('Hint:', item.hint);
+                  setHintModalVisible(true);
                 }}
                 hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
                 <Ionicons
@@ -232,6 +235,13 @@ export const QuestionPageItem = React.memo(
             </>
           )}
         </ScrollView>
+
+        {/* HintModal */}
+        <HintModal
+          visible={hintModalVisible}
+          hintKey={item.hint}
+          onClose={() => setHintModalVisible(false)}
+        />
       </View>
     );
   },
@@ -395,13 +405,13 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.8)',
     borderRadius: 15,
     padding: 5,
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
-    elevation: 5,
+    // shadowColor: '#000',
+    // shadowOffset: {
+    //   width: 0,
+    //   height: 2,
+    // },
+    // shadowOpacity: 0.25,
+    // shadowRadius: 3.84,
+    // elevation: 5,
   },
 });
