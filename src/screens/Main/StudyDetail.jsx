@@ -1,6 +1,7 @@
 import CommonHeader from '@components/CommonHeader';
 import ExamNavigationBar from '@components/ExamNavigationBar';
 import ExamPager from '@components/ExamPager';
+import {HintModal} from '@components/HintModal';
 
 import QuestionBottomSheet from '@components/QuestionBottomSheet';
 import {useLicense} from '@hooks/useLicense';
@@ -52,6 +53,8 @@ const QuestionPageItem = React.memo(
     handleShowSign,
   }) => {
     const {isLearned, isWrong, isMarked, userAnswer, _id: questionId} = item;
+    const [hintModalVisible, setHintModalVisible] = useState(false);
+    
     const choices = [item.option1, item.option2, item.option3, item.option4];
     const signs = [item.sign1, item.sign2, item.sign3, item.sign4].filter(
       item => item !== null,
@@ -93,15 +96,32 @@ const QuestionPageItem = React.memo(
               </View>
             )}
           </View>
-          <TouchableOpacity
-            onPress={() => handleSaveBookmark(questionId)}
-            hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
-            <Ionicons
-              name={isMarked ? 'bookmark' : 'bookmark-outline'}
-              size={18}
-              color={isMarked ? 'red' : 'black'}
-            />
-          </TouchableOpacity>
+          <View style={{flexDirection: 'row', alignItems: 'center'}}>
+            {/* Icon gợi ý bên cạnh bookmark */}
+            {item.hint && (
+              <TouchableOpacity
+                style={styles.hintButtonNext}
+                onPress={() => {
+                  setHintModalVisible(true);
+                }}
+                hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
+                <Ionicons
+                  name="bulb-outline"
+                  size={16}
+                  color="#FFA500"
+                />
+              </TouchableOpacity>
+            )}
+            <TouchableOpacity
+              onPress={() => handleSaveBookmark(questionId)}
+              hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
+              <Ionicons
+                name={isMarked ? 'bookmark' : 'bookmark-outline'}
+                size={18}
+                color={isMarked ? 'red' : 'black'}
+              />
+            </TouchableOpacity>
+          </View>
         </View>
 
         <ScrollView
@@ -238,6 +258,13 @@ const QuestionPageItem = React.memo(
             </>
           )}
         </ScrollView>
+
+        {/* HintModal */}
+        <HintModal
+          visible={hintModalVisible}
+          hintKey={item.hint}
+          onClose={() => setHintModalVisible(false)}
+        />
       </View>
     );
   },
@@ -642,6 +669,12 @@ const styles = StyleSheet.create({
     flex: 1,
     width: '100%', // Chiếm toàn bộ chiều rộng của cha
     height: '100%', // Chiếm toàn bộ chiều cao của cha
+  },
+  hintButtonNext: {
+    marginHorizontal: 5,
+    backgroundColor: 'rgba(255, 255, 255, 0.8)',
+    borderRadius: 15,
+    padding: 5,
   },
 });
 
