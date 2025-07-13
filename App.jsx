@@ -19,6 +19,20 @@ import {COLORS, COLORS_EXAM} from '@utils/constants';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import {version} from './package.json';
+import ToastService from '@utils/toast';
+
+// Component để tự động set topOffset dựa trên safe area
+const SafeAreaToastProvider = ({children}) => {
+  const insets = useSafeAreaInsets();
+  
+  useEffect(() => {
+    // Set topOffset dựa trên safe area top của device
+    const topOffset = insets.top + 10; // Thêm 10px buffer
+    ToastService.setTopOffset(topOffset);
+  }, [insets.top]);
+
+  return children;
+};
 
 const toastConfig = {
   success: ({text1, text2, props}) => {
@@ -176,7 +190,9 @@ export default function App() {
               BootSplash.hide();
             }}>
             <SafeAreaProvider>
-              <RootStackNavigator />
+              <SafeAreaToastProvider>
+                <RootStackNavigator />
+              </SafeAreaToastProvider>
             </SafeAreaProvider>
           </NavigationContainer>
           <Toast config={toastConfig} />

@@ -46,6 +46,7 @@ export const QuestionPageItem = React.memo(
           style={{
             flexDirection: 'row',
             justifyContent: 'space-between',
+            alignItems: 'center',
             paddingVertical: 5,
           }}>
           <View style={{flexDirection: 'row', alignItems: 'center'}}>
