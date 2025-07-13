@@ -1,11 +1,20 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {AppState, Text, View} from 'react-native';
 
-const CountdownTimer = ({durationInMinutes = 5, onTimeUp, onTimeUpdate}) => {
+const CountdownTimer = ({
+  durationInMinutes = 5,
+  initialRemainingSeconds = null,
+  onTimeUp,
+  onTimeUpdate,
+}) => {
   const durationInSeconds = durationInMinutes * 60;
 
-  const [remainingTime, setRemainingTime] = useState(durationInSeconds);
-  const deadlineRef = useRef(Date.now() + durationInSeconds * 1000);
+  // Sử dụng thời gian còn lại từ tham số hoặc thời gian mặc định
+  const startingTime =
+    initialRemainingSeconds !== null ? initialRemainingSeconds : durationInSeconds;
+
+  const [remainingTime, setRemainingTime] = useState(startingTime);
+  const deadlineRef = useRef(Date.now() + startingTime * 1000);
   const appState = useRef(AppState.currentState);
 
   useEffect(() => {

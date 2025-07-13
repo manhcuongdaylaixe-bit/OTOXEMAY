@@ -245,6 +245,12 @@ const ExamScreen = () => {
       });
       setAnswers(newAnswers);
       setBookmark(newBookmark);
+      
+      // Khôi phục thời gian còn lại nếu có
+      if (pendingExam.remainingTimeSeconds) {
+        remainingSecondsRef.current = pendingExam.remainingTimeSeconds;
+      }
+      
       goToPage(pendingExam?.questionPendingIndex || 0);
     } catch (error) {
       console.error('Check pending exam error', error);
@@ -473,6 +479,8 @@ const ExamScreen = () => {
       isWrongRequirePoint,
       timeComplete: timeComplete,
       questionPendingIndex: currentPage,
+      // Lưu thời gian còn lại khi tạm dừng
+      remainingTimeSeconds: status === EXAM_STATUS.PENDING ? remainingSecondsRef.current : null,
     };
     if (examId != RANDOM_ID) {
       result.examSetId = new Realm.BSON.ObjectId(examId);
@@ -595,6 +603,19 @@ const ExamScreen = () => {
     }
   };
 
+  // Lấy thời gian còn lại từ bài thi pending (nếu có)
+  const initialRemainingTime = useMemo(() => {
+    if (examAttemptCollection.length > 0) {
+      const pendingExam = examAttemptCollection.find(
+        attempt => attempt.status === EXAM_STATUS.PENDING,
+      );
+      if (pendingExam?.remainingTimeSeconds) {
+        return pendingExam.remainingTimeSeconds;
+      }
+    }
+    return null;
+  }, [examAttemptCollection]);
+
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.lightGray} />
@@ -630,6 +651,7 @@ const ExamScreen = () => {
         centerContent={
           <CountdownTimer
             durationInMinutes={timeLimit}
+            initialRemainingSeconds={initialRemainingTime}
             onTimeUp={handleTimeUp}
             onTimeUpdate={handleTimeUpdate}
           />
