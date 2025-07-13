@@ -71,7 +71,7 @@ const QuestionPageItem = React.memo(
             justifyContent: 'space-between',
             paddingVertical: 5,
           }}>
-          <View style={{flexDirection: 'row'}}>
+          <View style={{flexDirection: 'row', alignItems: 'center'}}>
             <Text style={styles.questionText}>
               Câu {index + 1}/{total}{' '}
               {item?.mustPass && (
