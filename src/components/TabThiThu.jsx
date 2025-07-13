@@ -121,7 +121,9 @@ const TabThiThu = () => {
                     size={14}
                     color={COLORS_EXAM.FAIL}
                   />
-                  <Text style={styles.textRow}>{item?.totalWrong || 0}</Text>
+                  <Text style={styles.textRow}>
+                    {(item?.totalWrong || 0) + (item?.totalUnanswered || 0)}
+                  </Text>
                 </View>
               </View>
             )}
