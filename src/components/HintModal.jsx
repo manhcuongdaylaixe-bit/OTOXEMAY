@@ -44,7 +44,10 @@ export const HintModal = ({visible, hintKey, onClose}) => {
         style={styles.modalOverlay}
         activeOpacity={1}
         onPress={onClose}>
-        <View style={styles.modalContainer}>
+        <TouchableOpacity
+          style={styles.modalContainer}
+          activeOpacity={1}
+          onPress={e => e.stopPropagation()}>
           {/* Nội dung ảnh trong ScrollView */}
           <ScrollView
             style={styles.scrollContainer}
@@ -59,7 +62,7 @@ export const HintModal = ({visible, hintKey, onClose}) => {
               onLoad={() => console.log('Image loaded successfully')}
             />
           </ScrollView>
-        </View>
+        </TouchableOpacity>
       </TouchableOpacity>
     </Modal>
   );
@@ -78,6 +81,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'white',
     borderRadius: 12,
     overflow: 'hidden',
+    maxHeight: screenHeight * 0.6,
   },
   scrollContainer: {
     flex: 1,
