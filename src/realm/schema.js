@@ -92,6 +92,8 @@ ExamAttempt.schema = {
 
     // Người dùng đang ở câu nào nếu có thể tạm dừng và làm tiếp
     questionPendingIndex: 'int?',
+    // Thời gian còn lại khi tạm dừng bài thi (tính bằng giây)
+    remainingTimeSeconds: 'int?',
     //Danh sách câu hỏi đề random
     questionIds: {type: 'list', objectType: 'string'},
   },
