@@ -35,6 +35,7 @@ Question.schema = {
     sign2: 'string?',
     sign3: 'string?',
     sign4: 'string?',
+    hint: 'string?',
   },
 };
 
