@@ -243,7 +243,7 @@ const styles = StyleSheet.create({
   },
   buttonContainer: {
     paddingHorizontal: 20,
-    // paddingBottom: 20,
+    paddingBottom: 10,
   },
   nextButton: {
     backgroundColor: COLORS.mainTabExamRed,
