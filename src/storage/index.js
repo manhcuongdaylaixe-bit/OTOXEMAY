@@ -8,6 +8,11 @@ export const LICENSE_KEY = 'licenseKey';
 export const MAIN_TAB_KEY = 'mainTabKey';
 export const LEARNED_SUMMARY_ITEMS_KEY = 'learnedSummaryItems';
 export const CURRENT_QUESTION_POSITION_KEY = 'currentQuestionPosition';
+
+// key để lưu version tracking
+export const APP_VERSION_KEY = 'app_version';
+export const DB_VERSION_KEY = 'db_version';
+
 //const INITIALIZE_DB = 'initializeDB';
 
 export const hasOnboarded = () => {
