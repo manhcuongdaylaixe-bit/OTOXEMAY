@@ -41,9 +41,6 @@ const ScheduleScreen = () => {
     },
   ];
 
-  const handleBookingPress = () => {
-    // Function removed - feature under development
-  };
 
   const makePhoneCallWithPermission = async phoneNumber => {
     try {
@@ -105,21 +102,6 @@ const ScheduleScreen = () => {
               <Text style={styles.actionButtonText}>Gọi điện</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.actionButton}>
-              <View style={styles.actionButtonCircle}>
-                <Icon name="videocam" size={20} color="#FF6B9D" />
-              </View>
-              <Text style={styles.actionButtonText}>Zalo</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.actionButton}
-              onPress={handleBookingPress}>
-              <View style={styles.actionButtonCircle}>
-                <Icon name="chatbubble" size={20} color="#FF6B9D" />
-              </View>
-              <Text style={styles.actionButtonText}>Đặt lịch</Text>
-            </TouchableOpacity>
           </View>
         </View>
 

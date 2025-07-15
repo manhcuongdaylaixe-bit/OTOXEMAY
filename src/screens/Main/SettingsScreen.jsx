@@ -135,11 +135,6 @@ export default function SettingsScreen() {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>QUẢN LÝ TÀI KHOẢN</Text>
           <SettingItem
-            label="Đăng nhập/ Đăng ký"
-            icon="person-outline"
-            isFirst={true}
-          />
-          <SettingItem
             label="Đổi hệ"
             icon="sync-outline"
             value={heValue === 1 ? 'Dân Sự' : 'Nội Bộ'}
@@ -149,6 +144,7 @@ export default function SettingsScreen() {
                 isSetting: true,
               });
             }}
+            isFirst={true}
           />
           <SettingItem
             label="Đổi hạng GPLX"
@@ -183,11 +179,6 @@ export default function SettingsScreen() {
             icon="people-outline"
             handlePress={handleOpenFacebook}
             isFirst={true}
-          />
-          <SettingItem
-            label="Hướng dẫn sử dụng"
-            icon="help-circle-outline"
-            handlePress={() => {}}
           />
           <SettingItem
             label="Liên hệ hỗ trợ"
