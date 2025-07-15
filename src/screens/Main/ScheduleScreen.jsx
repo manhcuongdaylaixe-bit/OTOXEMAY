@@ -15,12 +15,10 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {Linking} from 'react-native';
 import ToastService from '@utils/toast';
-import FeatureDevelopmentModal from '@components/FeatureDevelopmentModal';
 
 const ScheduleScreen = () => {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
-  const [showDevelopmentModal, setShowDevelopmentModal] = useState(false);
   
   const consultations = [
     {
@@ -44,7 +42,7 @@ const ScheduleScreen = () => {
   ];
 
   const handleBookingPress = () => {
-    setShowDevelopmentModal(true);
+    // Function removed - feature under development
   };
 
   const makePhoneCallWithPermission = async phoneNumber => {
@@ -107,7 +105,7 @@ const ScheduleScreen = () => {
               <Text style={styles.actionButtonText}>Gọi điện</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.actionButton} onPress={() => setShowDevelopmentModal(true)}>
+            <TouchableOpacity style={styles.actionButton}>
               <View style={styles.actionButtonCircle}>
                 <Icon name="videocam" size={20} color="#FF6B9D" />
               </View>
@@ -157,11 +155,6 @@ const ScheduleScreen = () => {
           <Text style={styles.bookButtonText}>Book Appointment</Text>
         </TouchableOpacity> */}
       </ScrollView>
-      
-      <FeatureDevelopmentModal
-        visible={showDevelopmentModal}
-        onClose={() => setShowDevelopmentModal(false)}
-      />
     </View>
   );
 };

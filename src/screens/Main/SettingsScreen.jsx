@@ -19,7 +19,6 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import {licenseMapName} from '@data/Onboading';
 
 import DeleteAllDataModal from '@components/DeleteAllDataModal';
-import FeatureDevelopmentModal from '@components/FeatureDevelopmentModal';
 import {useLicense} from '@hooks/useLicense';
 import {deleteAllData} from '@myservice/examService';
 import {useNavigation} from '@react-navigation/native';
@@ -35,7 +34,6 @@ export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
 
   const [showDeleteAllData, setShowDeleteAllData] = useState(false);
-  const [showDevelopmentModal, setShowDevelopmentModal] = useState(false);
 
   const handleDeleteAllData = async () => {
     try {
@@ -99,11 +97,6 @@ export default function SettingsScreen() {
         onCancel={() => setShowDeleteAllData(false)}
         onSubmit={handleDeleteAllData}
       />
-      
-      <FeatureDevelopmentModal
-        visible={showDevelopmentModal}
-        onClose={() => setShowDevelopmentModal(false)}
-      />
 
       {/* Header cố định với nền đỏ */}
       <View style={[styles.fixedHeader, {paddingTop: insets.top}]}>
@@ -144,7 +137,6 @@ export default function SettingsScreen() {
           <SettingItem
             label="Đăng nhập/ Đăng ký"
             icon="person-outline"
-            handlePress={() => setShowDevelopmentModal(true)}
             isFirst={true}
           />
           <SettingItem
