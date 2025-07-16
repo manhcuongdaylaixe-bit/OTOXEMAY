@@ -250,19 +250,23 @@ const TrafficFineScreen = () => {
                           <Text style={styles.detailPointsLabel}>Trừ điểm GPLX</Text>
                         </View>
                         <View style={styles.detailPenaltyRow}>
-                          <Text style={styles.detailViolationFine}>
-                            {violationCase.penalties.fine.min === violationCase.penalties.fine.max 
-                              ? `${violationCase.penalties.fine.min.toLocaleString()}đ`
-                              : `${violationCase.penalties.fine.min.toLocaleString()}đ - ${violationCase.penalties.fine.max.toLocaleString()}đ`
-                            }
-                          </Text>
-                          <Text style={styles.detailPointsValue}>
-                            {violationCase.penalties.points > 0 
-                              ? `${violationCase.penalties.points} điểm`
-                              : 'Không trừ điểm'
-                            }
-                            {violationCase.penalties.additional && `, ${violationCase.penalties.additional}`}
-                          </Text>
+                          <View style={{maxWidth: '70%'}}>
+                            <Text style={styles.detailViolationFine}>
+                              {violationCase.penalties.fine.min === violationCase.penalties.fine.max 
+                                ? `${violationCase.penalties.fine.min.toLocaleString()}đ`
+                                : `${violationCase.penalties.fine.min.toLocaleString()}đ - ${violationCase.penalties.fine.max.toLocaleString()}đ`
+                              }
+                            </Text>
+                          </View>
+                          <View style={{maxWidth: '30%'}}>
+                            <Text style={styles.detailPointsValue}>
+                              {violationCase.penalties.points > 0 
+                                ? `${violationCase.penalties.points} điểm`
+                                : 'Không trừ điểm'
+                              }
+                              {violationCase.penalties.additional && `, ${violationCase.penalties.additional}`}
+                            </Text>
+                          </View>
                         </View>
                       </View>
                     ))}

@@ -19,10 +19,10 @@ const TrafficViolationDetailScreen = () => {
   const route = useRoute();
   const navigation = useNavigation();
   const {categoryName} = route.params;
-  
+
   // Query dữ liệu từ Realm
   const violationCategories = useQuery(ViolationCategory);
-  
+
   const categoryData = useMemo(() => {
     if (!violationCategories) return null;
     return violationCategories.find(category => category.name === categoryName);
@@ -70,20 +70,34 @@ const TrafficViolationDetailScreen = () => {
           {violation.cases.map((violationCase, index) => (
             <View key={index} style={styles.sectionContainer}>
               <View style={styles.sectionRow}>
-                <Text style={styles.sectionLabel}>{violationCase.description}</Text>
-                <Text style={styles.pointsLabel}>Trừ điểm GPLX</Text>
+                <View style={{maxWidth: '70%'}}>
+                  <Text style={[styles.sectionLabel, {lineHeight: 16}]}>
+                    {violationCase.description}
+                  </Text>
+                </View>
+                <View style={{maxWidth: '30%'}}>
+                  <Text style={styles.pointsLabel}>Trừ điểm GPLX</Text>
+                </View>
               </View>
-              <View style={[
-                styles.penaltyRow,
-                // Chỉ thêm marginBottom cho phần tử không phải cuối cùng
-                index < violation.cases.length - 1 && { marginBottom: 8 }
-              ]}>
-                <Text style={styles.violationFine}>
-                  {formatFineText(violationCase.penalties.fine)}
-                </Text>
-                <Text style={styles.pointsValue}>
-                  {formatPointsText(violationCase.penalties.points, violationCase.penalties.additional)}
-                </Text>
+              <View
+                style={[
+                  styles.penaltyRow,
+                  index < violation.cases.length - 1 && {marginBottom: 8},
+                ]}>
+                <View style={{maxWidth: '70%'}}>
+                  <Text style={styles.violationFine}>
+                    {formatFineText(violationCase.penalties.fine)}
+                  </Text>
+                </View>
+
+                <View style={{maxWidth: '30%'}}>
+                  <Text style={styles.pointsValue}>
+                    {formatPointsText(
+                      violationCase.penalties.points,
+                      violationCase.penalties.additional,
+                    )}
+                  </Text>
+                </View>
               </View>
             </View>
           ))}
@@ -98,16 +112,30 @@ const TrafficViolationDetailScreen = () => {
         <Text style={styles.violationTitle}>{violation.violation}</Text>
 
         <View style={styles.sectionRow}>
-          <Text style={styles.sectionLabel}>{singleCase.description}</Text>
-          <Text style={styles.pointsLabel}>Trừ điểm GPLX</Text>
+          <View style={{maxWidth: '70%'}}>
+            <Text style={[styles.sectionLabel, {lineHeight: 16}]}>
+              {singleCase.description}
+            </Text>
+          </View>
+          <View style={{maxWidth: '30%'}}>
+            <Text style={styles.pointsLabel}>Trừ điểm GPLX</Text>
+          </View>
         </View>
         <View style={styles.penaltyRow}>
-          <Text style={styles.violationFine}>
-            {formatFineText(singleCase.penalties.fine)}
-          </Text>
-          <Text style={styles.pointsValue}>
-            {formatPointsText(singleCase.penalties.points, singleCase.penalties.additional)}
-          </Text>
+          <View style={{maxWidth: '70%'}}>
+            <Text style={styles.violationFine}>
+              {formatFineText(singleCase.penalties.fine)}
+            </Text>
+          </View>
+
+          <View style={{maxWidth: '30%'}}>
+            <Text style={styles.pointsValue}>
+              {formatPointsText(
+                singleCase.penalties.points,
+                singleCase.penalties.additional,
+              )}
+            </Text>
+          </View>
         </View>
       </View>
     );
@@ -163,7 +191,6 @@ const TrafficViolationDetailScreen = () => {
         style={styles.container}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{paddingBottom: 20}}>
-
         {currentViolations.map(renderViolationCard)}
 
         {currentViolations.length === 0 && (
@@ -208,7 +235,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     paddingHorizontal: 16,
-    paddingTop:10
+    paddingTop: 10,
   },
   scrollView: {
     flex: 1,
@@ -264,7 +291,7 @@ const styles = StyleSheet.create({
     color: '#D94A59',
     flex: 1,
     marginRight: 16,
-    flexWrap: 'wrap'
+    flexWrap: 'wrap',
   },
   pointsValue: {
     fontSize: 14,
