@@ -164,53 +164,54 @@ ExamSetQuestion.schema = {
 //-------Tab tra cứu-------------
 export class Fine extends Realm.Object {}
 Fine.schema = {
-  name: 'Fine',
+  name: "Fine",
   embedded: true,
   properties: {
-    min: 'int',
-    max: 'int',
+    min: "int",
+    max: "int",
   },
 };
 
 export class Penalty extends Realm.Object {}
 Penalty.schema = {
-  name: 'Penalty',
+  name: "Penalty",
   embedded: true,
   properties: {
-    fine: 'Fine',
-    points: {type: 'int', default: 0},
-    additional: 'string?',
+    fine: "Fine",
+    points: { type: "int", default: 0 },
+    additional: "string?",
   },
 };
 
 export class ViolationCase extends Realm.Object {}
 ViolationCase.schema = {
-  name: 'ViolationCase',
+  name: "ViolationCase",
   embedded: true,
   properties: {
-    description: 'string',
-    penalties: 'Penalty',
+    description: "string",
+    penalties: "Penalty",
   },
 };
 
 export class Violation extends Realm.Object {}
 Violation.schema = {
-  name: 'Violation',
+  name: "Violation",
   embedded: true,
   properties: {
-    violation: 'string',
-    cases: 'ViolationCase[]',
+    violation: "string",
+    cases: "ViolationCase[]",
   },
 };
 
 export class ViolationCategory extends Realm.Object {}
 ViolationCategory.schema = {
-  name: 'ViolationCategory',
-  primaryKey: 'name',
+  name: "ViolationCategory",
+  primaryKey: "_id",
   properties: {
-    name: 'string', // Ví dụ: "Làn, vạch kẻ đường", "Nồng độ cồn..."
-    vehicleType: 'string?', // "oto", "xemay" để phân loại trong tương lai
-    violations: 'Violation[]',
+    _id: "objectId",
+    name: "string", // Ví dụ: "Làn, vạch kẻ đường", "Nồng độ cồn..."
+    vehicleType: "string?", // "oto", "xemay" để phân loại trong tương lai
+    violations: "Violation[]",
   },
 };
 
