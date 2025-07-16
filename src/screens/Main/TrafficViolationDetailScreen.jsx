@@ -1,5 +1,5 @@
 import {COLORS} from '@utils/constants';
-import React from 'react';
+import React, {useState, useMemo} from 'react';
 import {
   View,
   Text,
@@ -7,205 +7,114 @@ import {
   ScrollView,
   StatusBar,
   TouchableOpacity,
+  ActivityIndicator,
 } from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import {useRoute, useNavigation} from '@react-navigation/native';
+import {useQuery} from '@realm/react';
+import {ViolationCategory} from '@myrealm/schema';
 
-// Dữ liệu mẫu cho từng category
-const violationData = {
-  1: {
-    // Làn, Vạch kẻ đường
-    title: 'Làn, Vạch kẻ đường',
-    violations: [
-      {
-        id: '1',
-        title:
-          'Điều khiển xe đi trên vỉa hè, trừ khi đi qua vỉa hè để vào nhà, cơ quan.',
-        fine: '6.000.000đ - 8.000.000đ',
-        points: '04 điểm',
-        label: 'Vi phạm phạt từ',
-      },
-      {
-        id: '2',
-        title:
-          'Chuyển làn đường không đúng nơi cho phép hoặc không có tín hiệu báo trước hoặc chuyển làn đường không đúng quy định "mỗi lần chuyển làn đường chỉ được phép chuyển sang một làn đường liền kề"',
-        sections: [
-          {
-            label: 'Vi phạm phạt từ',
-            fine: '600.000đ - 800.000đ',
-            points: '04 điểm',
-          },
-          {
-            label: 'Trên đường cao tốc',
-            fine: '4.000.000đ - 6.000.000đ',
-            points: '04 điểm',
-          },
-          {
-            label: 'Gây tai nạn',
-            fine: '20.000.000đ - 22.000.000đ',
-            points: '10 điểm',
-          },
-        ],
-      },
-      {
-        id: '3',
-        title:
-          'Điều khiển xe đi trên vỉa hè, trừ khi đi qua vỉa hè để vào nhà, cơ quan.',
-        fine: '6.000.000đ - 8.000.000đ',
-        points: '04 điểm',
-        label: 'Vi phạm phạt từ',
-      },
-    ],
-  },
-  2: {
-    // Biển báo, đèn tín hiệu
-    title: 'Biển báo, đèn tín hiệu',
-    violations: [
-      {
-        id: '1',
-        title: 'Không chấp hành hiệu lệnh của đèn tín hiệu giao thông',
-        fine: '4.000.000đ - 6.000.000đ',
-        points: '04 điểm',
-        label: 'Vi phạm phạt từ',
-      },
-      {
-        id: '2',
-        title: 'Không chấp hành hiệu lệnh của biển báo giao thông',
-        fine: '1.000.000đ - 2.000.000đ',
-        points: '02 điểm',
-        label: 'Vi phạm phạt từ',
-      },
-    ],
-  },
-  3: {
-    // Tốc độ, khoảng cách
-    title: 'Tốc độ, khoảng cách',
-    violations: [
-      {
-        id: '1',
-        title: 'Chạy quá tốc độ cho phép từ 05-10 km/h',
-        fine: '800.000đ - 1.200.000đ',
-        points: '02 điểm',
-        label: 'Vi phạm phạt từ',
-      },
-      {
-        id: '2',
-        title: 'Chạy quá tốc độ cho phép trên 20 km/h',
-        fine: '4.000.000đ - 6.000.000đ',
-        points: '04 điểm',
-        label: 'Vi phạm phạt từ',
-      },
-    ],
-  },
-  4: {
-    // Dừng xe, đỗ xe
-    title: 'Dừng xe, đỗ xe',
-    violations: [
-      {
-        id: '1',
-        title: 'Dừng, đỗ xe ở nơi cấm dừng, cấm đỗ',
-        fine: '800.000đ - 1.000.000đ',
-        points: '02 điểm',
-        label: 'Vi phạm phạt từ',
-      },
-      {
-        id: '2',
-        title: 'Dừng, đỗ xe trên đường cao tốc',
-        fine: '3.000.000đ - 5.000.000đ',
-        points: '04 điểm',
-        label: 'Vi phạm phạt từ',
-      },
-    ],
-  },
-  5: {
-    // Chuyển hướng, nhường đường
-    title: 'Chuyển hướng, nhường đường',
-    violations: [
-      {
-        id: '1',
-        title: 'Không báo hiệu khi chuyển hướng',
-        fine: '400.000đ - 600.000đ',
-        points: '02 điểm',
-        label: 'Vi phạm phạt từ',
-      },
-      {
-        id: '2',
-        title: 'Không nhường đường cho xe ưu tiên',
-        fine: '2.000.000đ - 3.000.000đ',
-        points: '04 điểm',
-        label: 'Vi phạm phạt từ',
-      },
-    ],
-  },
-  6: {
-    // Nồng độ cồn, chất kích thích
-    title: 'Nồng độ cồn, chất kích thích',
-    violations: [
-      {
-        id: '1',
-        title: 'Điều khiển xe khi trong máu hoặc hơi thở có nồng độ cồn',
-        fine: '6.000.000đ - 8.000.000đ',
-        points: 'Thu giữ bằng lái',
-        label: 'Vi phạm nghiêm trọng',
-      },
-      {
-        id: '2',
-        title: 'Sử dụng chất kích thích khi điều khiển xe',
-        fine: '15.000.000đ - 20.000.000đ',
-        points: 'Thu giữ bằng lái',
-        label: 'Vi phạm nghiêm trọng',
-      },
-    ],
-  },
-  7: {
-    // Lỗi khác
-    title: 'Lỗi khác',
-    violations: [
-      {
-        id: '1',
-        title: 'Không có bằng lái xe',
-        fine: '4.000.000đ - 6.000.000đ',
-        points: 'Thu giữ xe',
-        label: 'Vi phạm nghiêm trọng',
-      },
-      {
-        id: '2',
-        title: 'Sử dụng điện thoại khi lái xe',
-        fine: '600.000đ - 800.000đ',
-        points: '02 điểm',
-        label: 'Vi phạm phạt từ',
-      },
-    ],
-  },
+const VEHICLE_TYPES = {
+  CAR: 'oto',
+  MOTORBIKE: 'xemay',
+  COMMON: 'chung',
 };
 
 const TrafficViolationDetailScreen = () => {
   const route = useRoute();
   const navigation = useNavigation();
-  const {categoryId} = route.params;
+  const {categoryName, vehicleType} = route.params;
 
-  const categoryData = violationData[categoryId] || {
-    title: 'Không xác định',
-    violations: [],
+  const [activeTab, setActiveTab] = useState(vehicleType || VEHICLE_TYPES.CAR);
+
+  // Query dữ liệu từ Realm
+  const violationCategories = useQuery(ViolationCategory);
+
+  const categoryData = useMemo(() => {
+    if (!violationCategories) return null;
+    return violationCategories.find(category => category.name === categoryName);
+  }, [violationCategories, categoryName]);
+
+  const currentViolations = useMemo(() => {
+    if (!categoryData || !categoryData.violations) return [];
+
+    if (activeTab === VEHICLE_TYPES.COMMON) {
+      // Hiển thị tất cả violations cho tab CHUNG
+      return categoryData.violations;
+    }
+
+    // Lọc theo vehicleType nếu có, hoặc hiển thị tất cả nếu không có vehicleType
+    return categoryData.violations.filter(violation => {
+      // Nếu category có vehicleType và khác với activeTab thì không hiển thị
+      if (categoryData.vehicleType && categoryData.vehicleType !== activeTab) {
+        return false;
+      }
+      return true;
+    });
+  }, [categoryData, activeTab]);
+
+  const renderTabButton = (title, vehicleType) => (
+    <TouchableOpacity
+      style={[styles.tabButton, activeTab === vehicleType && styles.activeTabButton]}
+      onPress={() => setActiveTab(vehicleType)}>
+      <Text
+        style={[
+          styles.tabButtonText,
+          activeTab === vehicleType && styles.activeTabButtonText,
+        ]}>
+        {title}
+      </Text>
+    </TouchableOpacity>
+  );
+
+  const formatFineText = fine => {
+    if (!fine) return 'Không xác định';
+    if (fine.min === fine.max) {
+      return `${fine.min.toLocaleString()}đ`;
+    }
+    return `${fine.min.toLocaleString()}đ - ${fine.max.toLocaleString()}đ`;
+  };
+
+  const formatPointsText = (points, additional) => {
+    let result = '';
+    if (points > 0) {
+      result = `${points} điểm`;
+    } else {
+      result = 'Không trừ điểm';
+    }
+
+    if (additional) {
+      result += `, ${additional}`;
+    }
+
+    return result;
   };
 
   const renderViolationCard = violation => {
-    // Nếu có sections (như trong ảnh với nhiều mức phạt)
-    if (violation.sections) {
-      return (
-        <View key={violation.id} style={styles.violationCard}>
-          <Text style={styles.violationTitle}>{violation.title}</Text>
+    if (!violation.cases || violation.cases.length === 0) {
+      return null;
+    }
 
-          {violation.sections.map((section, index) => (
+    // Nếu có nhiều cases (như trong ảnh với nhiều mức phạt)
+    if (violation.cases.length > 1) {
+      return (
+        <View key={violation.violation} style={styles.violationCard}>
+          <Text style={styles.violationTitle}>{violation.violation}</Text>
+
+          {violation.cases.map((violationCase, index) => (
             <View key={index} style={styles.sectionContainer}>
               <View style={styles.sectionRow}>
-                <Text style={styles.sectionLabel}>{section.label}</Text>
+                <Text style={styles.sectionLabel}>{violationCase.description}</Text>
                 <Text style={styles.pointsLabel}>Trừ điểm GPLX</Text>
               </View>
               <View style={styles.penaltyRow}>
-                <Text style={styles.violationFine}>{section.fine}</Text>
-                <Text style={styles.pointsValue}>{section.points}</Text>
+                <Text style={styles.violationFine}>
+                  {formatFineText(violationCase.penalties.fine)}
+                </Text>
+                <Text style={styles.pointsValue}>
+                  {formatPointsText(violationCase.penalties.points, violationCase.penalties.additional)}
+                </Text>
               </View>
             </View>
           ))}
@@ -214,21 +123,56 @@ const TrafficViolationDetailScreen = () => {
     }
 
     // Violation thường (một mức phạt)
+    const singleCase = violation.cases[0];
     return (
-      <View key={violation.id} style={styles.violationCard}>
-        <Text style={styles.violationTitle}>{violation.title}</Text>
+      <View key={violation.violation} style={styles.violationCard}>
+        <Text style={styles.violationTitle}>{violation.violation}</Text>
 
         <View style={styles.sectionRow}>
-          <Text style={styles.sectionLabel}>{violation.label}</Text>
+          <Text style={styles.sectionLabel}>{singleCase.description}</Text>
           <Text style={styles.pointsLabel}>Trừ điểm GPLX</Text>
         </View>
         <View style={styles.penaltyRow}>
-          <Text style={styles.violationFine}>{violation.fine}</Text>
-          <Text style={styles.pointsValue}>{violation.points}</Text>
+          <Text style={styles.violationFine}>
+            {formatFineText(singleCase.penalties.fine)}
+          </Text>
+          <Text style={styles.pointsValue}>
+            {formatPointsText(singleCase.penalties.points, singleCase.penalties.additional)}
+          </Text>
         </View>
       </View>
     );
   };
+
+  if (!violationCategories) {
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color="#D94A59" />
+          <Text style={styles.loadingText}>Đang tải dữ liệu...</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (!categoryData) {
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <View style={styles.header}>
+          <TouchableOpacity
+            style={styles.backButton}
+            onPress={() => navigation.goBack()}>
+            <Ionicons name="chevron-back" size={24} color="#333" />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>Không tìm thấy dữ liệu</Text>
+          <View style={styles.placeholder} />
+        </View>
+        <View style={styles.emptyContainer}>
+          <Text style={styles.emptyText}>Danh mục vi phạm không tồn tại</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -241,23 +185,35 @@ const TrafficViolationDetailScreen = () => {
           onPress={() => navigation.goBack()}>
           <Ionicons name="chevron-back" size={24} color="#333" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>{categoryData.title}</Text>
+        <Text style={styles.headerTitle}>{categoryData.name}</Text>
         <View style={styles.placeholder} />
       </View>
 
-      {/* Content */}
-      <ScrollView
-        style={styles.container}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{paddingBottom: 20}}>
-        {categoryData.violations.map(renderViolationCard)}
+      <View style={styles.container}>
+        {/* Tab buttons */}
+        <View style={styles.tabContainer}>
+          {renderTabButton('XE Ô TÔ', VEHICLE_TYPES.CAR)}
+          {renderTabButton('XE MÁY', VEHICLE_TYPES.MOTORBIKE)}
+          {renderTabButton('CHUNG', VEHICLE_TYPES.COMMON)}
+        </View>
 
-        {categoryData.violations.length === 0 && (
-          <View style={styles.emptyContainer}>
-            <Text style={styles.emptyText}>Không có dữ liệu vi phạm</Text>
-          </View>
-        )}
-      </ScrollView>
+        {/* Content */}
+        <ScrollView
+          style={styles.scrollView}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{paddingBottom: 20}}>
+
+          {currentViolations.map(renderViolationCard)}
+
+          {currentViolations.length === 0 && (
+            <View style={styles.emptyContainer}>
+              <Text style={styles.emptyText}>
+                Không có dữ liệu vi phạm cho {activeTab === VEHICLE_TYPES.CAR ? 'ô tô' : activeTab === VEHICLE_TYPES.MOTORBIKE ? 'xe máy' : 'loại xe này'}
+              </Text>
+            </View>
+          )}
+        </ScrollView>
+      </View>
     </SafeAreaView>
   );
 };
@@ -292,7 +248,33 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     paddingHorizontal: 16,
-    paddingTop: 16,
+  },
+  tabContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    marginVertical: 20,
+    backgroundColor: '#e0e0e0',
+    borderRadius: 25,
+  },
+  tabButton: {
+    flex: 1,
+    paddingVertical: 12,
+    alignItems: 'center',
+    borderRadius: 25,
+  },
+  activeTabButton: {
+    backgroundColor: '#D94A59',
+  },
+  tabButtonText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#555',
+  },
+  activeTabButtonText: {
+    color: '#fff',
+  },
+  scrollView: {
+    flex: 1,
   },
   violationCard: {
     backgroundColor: '#fff',
@@ -331,30 +313,27 @@ const styles = StyleSheet.create({
   pointsLabel: {
     fontSize: 12,
     color: '#666',
+    marginBottom: 4,
   },
   penaltyRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'flex-start', // Thay đổi từ flex-end thành flex-start
-    // marginBottom: 8,
+    alignItems: 'flex-start',
+    marginBottom: 8,
   },
   violationFine: {
     fontSize: 14,
     fontWeight: 'bold',
     color: '#D94A59',
     flex: 1,
-    marginRight: 16, // Thêm margin để tránh text dính vào nhau
-    flexWrap: 'wrap', // Cho phép text xuống dòng
-  },
-  pointsContainer: {
-    alignItems: 'flex-end',
-    minWidth: 80, // Đảm bảo có đủ không gian cho "04 điểm"
+    marginRight: 16,
+    flexWrap: 'wrap',
   },
   pointsValue: {
     fontSize: 14,
     fontWeight: 'bold',
     color: '#D94A59',
-    textAlign: 'right', // Căn phải
+    textAlign: 'right',
   },
   emptyContainer: {
     flex: 1,
@@ -363,6 +342,17 @@ const styles = StyleSheet.create({
     paddingVertical: 50,
   },
   emptyText: {
+    fontSize: 16,
+    color: '#666',
+    textAlign: 'center',
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  loadingText: {
+    marginTop: 16,
     fontSize: 16,
     color: '#666',
   },

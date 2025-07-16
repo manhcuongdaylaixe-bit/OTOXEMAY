@@ -1,5 +1,5 @@
 import {COLORS} from '@utils/constants';
-import React, {useState} from 'react';
+import React, {useState, useMemo} from 'react';
 import {
   View,
   Text,
@@ -8,10 +8,13 @@ import {
   StyleSheet,
   ScrollView,
   StatusBar,
+  ActivityIndicator,
 } from 'react-native';
 import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import {useNavigation} from '@react-navigation/native';
+import {useQuery} from '@realm/react';
+import {ViolationCategory} from '@myrealm/schema';
 
 // Import SVG files
 import Top1Icon from '@assets/search/top1.svg';
@@ -26,100 +29,152 @@ import Tab5Icon from '@assets/search/tab5.svg';
 import Tab6Icon from '@assets/search/tab6.svg';
 import Tab7Icon from '@assets/search/tab7.svg';
 
-const commonViolations = [
-  {
-    id: '1',
-    icon: Top1Icon,
-    title: 'Không bật xi-nhan',
-    description: 'Không báo rẽ khi chuyển hướng',
-    fine: '400.000-600.000đ',
-  },
-  {
-    id: '2',
-    icon: Top2Icon,
-    title: 'Nồng độ cồn vượt mức',
-    description: 'Có cồn trong hơi thở khi điều khiển',
-    fine: '6.000.000đ - thu bằng',
-  },
-  {
-    id: '3',
-    icon: Top3Icon,
-    title: 'Vượt đèn đỏ',
-    description: 'Không chấp hành đèn tín hiệu giao thông',
-    fine: '4.000.000-6.000.000đ',
-  },
-  {
-    id: '4',
-    icon: Top4Icon,
-    title: 'Dừng/đỗ sai quy định',
-    description: 'Dừng ở nơi cấm hoặc không đúng vạch...',
-    fine: '800.000-1.000.000đ',
-  },
-];
+const VEHICLE_TYPES = {
+  CAR: 'oto',
+  MOTORBIKE: 'xemay',
+  COMMON: 'chung'
+};
 
-const violationCategories = [
-  {
-    id: '1',
-    icon: Tab1Icon,
-    label: 'Làn, Vạch kẻ đường',
-  },
-  {
-    id: '2',
-    icon: Tab2Icon,
-    label: 'Biển báo, đèn tín hiệu',
-  },
-  {
-    id: '3', 
-    icon: Tab3Icon, 
-    label: 'Tốc độ, khoảng cách'
-  },
-  {
-    id: '4', 
-    icon: Tab4Icon, 
-    label: 'Dừng xe, đỗ xe'
-  },
-  {
-    id: '5', 
-    icon: Tab5Icon, 
-    label: 'Chuyển hướng, nhường đường'
-  },
-  {
-    id: '6', 
-    icon: Tab6Icon, 
-    label: 'Nồng độ cồn, chất kích thích'
-  },
-  {
-    id: '7', 
-    icon: Tab7Icon, 
-    label: 'Lỗi khác'
-  },
-];
+const violationCategoryIcons = {
+  'Làn, vạch kẻ đường': Tab1Icon,
+  'Biển báo, đèn tín hiệu': Tab2Icon,
+  'Tốc độ, khoảng cách': Tab3Icon,
+  'Dừng xe, đỗ xe': Tab4Icon,
+  'Chuyển hướng, nhường đường': Tab5Icon,
+  'Nồng độ cồn, chất kích thích': Tab6Icon,
+  'Lỗi khác': Tab7Icon,
+};
 
 const TrafficFineScreen = () => {
-  const [activeTab, setActiveTab] = useState('XE Ô TÔ');
+  const [activeTab, setActiveTab] = useState(VEHICLE_TYPES.CAR);
   const [searchText, setSearchText] = useState('');
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
 
-  const handleCategoryPress = (categoryId) => {
+  // Query dữ liệu từ Realm
+  const violationCategories = useQuery(ViolationCategory);
+
+  const filteredCategories = useMemo(() => {
+    if (!violationCategories) return [];
+    
+    return violationCategories.filter(category => {
+      // Lọc theo loại xe nếu cần
+      if (category.vehicleType && category.vehicleType !== activeTab && activeTab !== VEHICLE_TYPES.COMMON) {
+        return false;
+      }
+      
+      // Lọc theo search text
+      if (searchText.trim()) {
+        const searchLower = searchText.toLowerCase();
+        return category.name.toLowerCase().includes(searchLower) ||
+               category.violations.some(violation => 
+                 violation.violation.toLowerCase().includes(searchLower)
+               );
+      }
+      
+      return true;
+    });
+  }, [violationCategories, activeTab, searchText]);
+
+  // Tạo dữ liệu các lỗi thường gặp từ database
+  const commonViolations = useMemo(() => {
+    if (!violationCategories) return [];
+    
+    const common = [];
+    violationCategories.forEach(category => {
+      category.violations.forEach(violation => {
+        if (violation.cases && violation.cases.length > 0) {
+          const firstCase = violation.cases[0];
+          if (firstCase.penalties) {
+            common.push({
+              id: `${category.name}-${violation.violation}`,
+              title: violation.violation,
+              description: firstCase.description,
+              fine: `${firstCase.penalties.fine.min.toLocaleString()}đ - ${firstCase.penalties.fine.max.toLocaleString()}đ`,
+              points: firstCase.penalties.points > 0 ? `${firstCase.penalties.points} điểm` : 'Không trừ điểm',
+              categoryName: category.name
+            });
+          }
+        }
+      });
+    });
+    
+    return common.slice(0, 4); // Lấy 4 lỗi đầu tiên
+  }, [violationCategories]);
+
+  const handleCategoryPress = (categoryName) => {
     navigation.navigate('TrafficViolationDetailScreen', {
-      categoryId: categoryId
+      categoryName: categoryName,
+      vehicleType: activeTab
     });
   };
 
-  const renderTabButton = title => (
+  const renderTabButton = (title, vehicleType) => (
     <Pressable
-      style={[styles.tabButton, activeTab === title && styles.activeTabButton]}
-      onPress={() => setActiveTab(title)}>
+      style={[styles.tabButton, activeTab === vehicleType && styles.activeTabButton]}
+      onPress={() => setActiveTab(vehicleType)}>
       <Text
         style={[
           styles.tabButtonText,
-          activeTab === title && styles.activeTabButtonText,
+          activeTab === vehicleType && styles.activeTabButtonText,
         ]}>
         {title}
       </Text>
     </Pressable>
   );
+
+  const renderCommonViolationItem = (item, index) => {
+    const IconComponent = index === 0 ? Top1Icon : index === 1 ? Top2Icon : index === 2 ? Top3Icon : Top4Icon;
+    
+    return (
+      <View key={item.id} style={styles.violationCard}>
+        <View style={styles.violationIconContainer}>
+          <View style={styles.iconWrapper}>
+            <IconComponent />
+          </View>
+        </View>
+        <View style={styles.violationDetails}>
+          <Text style={styles.violationTitle}>{item.title}</Text>
+          <Text style={styles.violationDescription}>
+            {item.description}
+          </Text>
+          <View style={styles.fineRow}>
+            <Text style={styles.violationFine}>{item.fine}</Text>
+            <Text style={styles.violationPoints}>{item.points}</Text>
+          </View>
+        </View>
+      </View>
+    );
+  };
+
+  const renderCategoryItem = (category, index) => {
+    const IconComponent = violationCategoryIcons[category.name] || Tab7Icon;
+    
+    return (
+      <Pressable 
+        key={category._id.toString()} 
+        style={styles.categoryItem}
+        onPress={() => handleCategoryPress(category.name)}>
+        <View style={styles.categoryIconCircle}>
+          <View style={styles.categoryIconWrapper}>
+            <IconComponent fill="#FFFFFF" />
+          </View>
+        </View>
+        <Text style={styles.categoryLabel}>{category.name}</Text>
+      </Pressable>
+    );
+  };
+
+  if (!violationCategories || violationCategories.length === 0) {
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color="#D94A59" />
+          <Text style={styles.loadingText}>Đang tải dữ liệu...</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={[styles.safeArea]}>
@@ -128,9 +183,9 @@ const TrafficFineScreen = () => {
         <Text style={styles.mainTitle}>TRA CỨU MỨC PHẠT GIAO THÔNG</Text>
 
         <View style={styles.tabContainer}>
-          {renderTabButton('XE Ô TÔ')}
-          {renderTabButton('XE MÁY')}
-          {renderTabButton('CHUNG')}
+          {renderTabButton('XE Ô TÔ', VEHICLE_TYPES.CAR)}
+          {renderTabButton('XE MÁY', VEHICLE_TYPES.MOTORBIKE)}
+          {renderTabButton('CHUNG', VEHICLE_TYPES.COMMON)}
         </View>
 
         <View style={styles.searchContainer}>
@@ -143,7 +198,7 @@ const TrafficFineScreen = () => {
           />
           <Pressable 
             style={styles.searchIconContainer}>
-            <Ionicons name={"search"} size={20} color="#D94A59" />
+            <Ionicons name="search" size={20} color="#D94A59" />
           </Pressable>
         </View>
       </View>
@@ -152,42 +207,25 @@ const TrafficFineScreen = () => {
         style={styles.container}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{paddingBottom: 70}}>
-        <Text style={styles.sectionTitle}>Các lỗi thường gặp</Text>
-
-        {commonViolations.map(item => (
-          <View key={item.id} style={styles.violationCard}>
-            <View style={styles.violationIconContainer}>
-              <View style={styles.iconWrapper}>
-                <item.icon/>
-              </View>
-            </View>
-            <View style={styles.violationDetails}>
-              <Text style={styles.violationTitle}>{item.title}</Text>
-              <Text style={styles.violationDescription}>
-                {item.description}
-              </Text>
-              <Text style={styles.violationFine}>{item.fine}</Text>
-            </View>
-          </View>
-        ))}
+        
+        {commonViolations.length > 0 && (
+          <>
+            <Text style={styles.sectionTitle}>Các lỗi thường gặp</Text>
+            {commonViolations.map(renderCommonViolationItem)}
+          </>
+        )}
 
         <Text style={styles.sectionTitle}>Nhóm lỗi phân loại</Text>
 
         <View style={styles.categoryGrid}>
-          {violationCategories.map(category => (
-            <Pressable 
-              key={category.id} 
-              style={styles.categoryItem}
-              onPress={() => handleCategoryPress(category.id)}>
-              <View style={styles.categoryIconCircle}>
-                <View style={styles.categoryIconWrapper}>
-                  <category.icon fill="#FFFFFF" />
-                </View>
-              </View>
-              <Text style={styles.categoryLabel}>{category.label}</Text>
-            </Pressable>
-          ))}
+          {filteredCategories.map(renderCategoryItem)}
         </View>
+
+        {filteredCategories.length === 0 && (
+          <View style={styles.emptyContainer}>
+            <Text style={styles.emptyText}>Không tìm thấy dữ liệu phù hợp</Text>
+          </View>
+        )}
 
         <View style={styles.disclaimerContainer}>
           <Text style={styles.disclaimerText}>
@@ -203,7 +241,7 @@ const TrafficFineScreen = () => {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: COLORS.lightGray, // Màu nền tổng thể
+    backgroundColor: COLORS.lightGray,
   },
   container: {
     flex: 1,
@@ -260,10 +298,6 @@ const styles = StyleSheet.create({
   searchIconContainer: {
     padding: 8,
   },
-  searchIconText: {
-    fontSize: 20,
-    color: '#D94A59',
-  },
   sectionTitle: {
     fontSize: 18,
     fontWeight: 'bold',
@@ -296,8 +330,6 @@ const styles = StyleSheet.create({
   iconWrapper: {
     justifyContent: 'center',
     alignItems: 'center',
-    // width: 30,
-    // height: 30,
   },
   violationDetails: {
     flex: 1,
@@ -317,17 +349,16 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#D94A59',
   },
-  detailsButton: {
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 15,
-    borderWidth: 1,
-    borderColor: '#D94A59',
+  fineRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 4,
   },
-  detailsButtonText: {
-    color: '#D94A59',
-    fontSize: 11,
+  violationPoints: {
+    fontSize: 12,
     fontWeight: 'bold',
+    color: '#D94A59',
   },
   categoryGrid: {
     flexDirection: 'row',
@@ -381,6 +412,27 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     lineHeight: 16,
     fontStyle: 'italic',
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  loadingText: {
+    marginTop: 16,
+    fontSize: 16,
+    color: '#666',
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 50,
+  },
+  emptyText: {
+    fontSize: 16,
+    color: '#666',
+    textAlign: 'center',
   },
 });
 
