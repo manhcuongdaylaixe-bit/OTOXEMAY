@@ -1,5 +1,5 @@
 import {COLORS} from '@utils/constants';
-import React, {useState, useMemo} from 'react';
+import React, {useMemo} from 'react';
 import {
   View,
   Text,
@@ -15,22 +15,14 @@ import {useRoute, useNavigation} from '@react-navigation/native';
 import {useQuery} from '@realm/react';
 import {ViolationCategory} from '@myrealm/schema';
 
-const VEHICLE_TYPES = {
-  CAR: 'oto',
-  MOTORBIKE: 'xemay',
-  COMMON: 'chung',
-};
-
 const TrafficViolationDetailScreen = () => {
   const route = useRoute();
   const navigation = useNavigation();
-  const {categoryName, vehicleType} = route.params;
-
-  const [activeTab, setActiveTab] = useState(vehicleType || VEHICLE_TYPES.CAR);
-
+  const {categoryName} = route.params;
+  
   // Query dữ liệu từ Realm
   const violationCategories = useQuery(ViolationCategory);
-
+  
   const categoryData = useMemo(() => {
     if (!violationCategories) return null;
     return violationCategories.find(category => category.name === categoryName);
@@ -38,35 +30,8 @@ const TrafficViolationDetailScreen = () => {
 
   const currentViolations = useMemo(() => {
     if (!categoryData || !categoryData.violations) return [];
-
-    if (activeTab === VEHICLE_TYPES.COMMON) {
-      // Hiển thị tất cả violations cho tab CHUNG
-      return categoryData.violations;
-    }
-
-    // Lọc theo vehicleType nếu có, hoặc hiển thị tất cả nếu không có vehicleType
-    return categoryData.violations.filter(violation => {
-      // Nếu category có vehicleType và khác với activeTab thì không hiển thị
-      if (categoryData.vehicleType && categoryData.vehicleType !== activeTab) {
-        return false;
-      }
-      return true;
-    });
-  }, [categoryData, activeTab]);
-
-  const renderTabButton = (title, vehicleType) => (
-    <TouchableOpacity
-      style={[styles.tabButton, activeTab === vehicleType && styles.activeTabButton]}
-      onPress={() => setActiveTab(vehicleType)}>
-      <Text
-        style={[
-          styles.tabButtonText,
-          activeTab === vehicleType && styles.activeTabButtonText,
-        ]}>
-        {title}
-      </Text>
-    </TouchableOpacity>
-  );
+    return categoryData.violations;
+  }, [categoryData]);
 
   const formatFineText = fine => {
     if (!fine) return 'Không xác định';
@@ -108,7 +73,11 @@ const TrafficViolationDetailScreen = () => {
                 <Text style={styles.sectionLabel}>{violationCase.description}</Text>
                 <Text style={styles.pointsLabel}>Trừ điểm GPLX</Text>
               </View>
-              <View style={styles.penaltyRow}>
+              <View style={[
+                styles.penaltyRow,
+                // Chỉ thêm marginBottom cho phần tử không phải cuối cùng
+                index < violation.cases.length - 1 && { marginBottom: 8 }
+              ]}>
                 <Text style={styles.violationFine}>
                   {formatFineText(violationCase.penalties.fine)}
                 </Text>
@@ -122,7 +91,7 @@ const TrafficViolationDetailScreen = () => {
       );
     }
 
-    // Violation thường (một mức phạt)
+    // Violation thường (một mức phạt) - không cần marginBottom vì chỉ có 1 phần tử
     const singleCase = violation.cases[0];
     return (
       <View key={violation.violation} style={styles.violationCard}>
@@ -189,31 +158,22 @@ const TrafficViolationDetailScreen = () => {
         <View style={styles.placeholder} />
       </View>
 
-      <View style={styles.container}>
-        {/* Tab buttons */}
-        <View style={styles.tabContainer}>
-          {renderTabButton('XE Ô TÔ', VEHICLE_TYPES.CAR)}
-          {renderTabButton('XE MÁY', VEHICLE_TYPES.MOTORBIKE)}
-          {renderTabButton('CHUNG', VEHICLE_TYPES.COMMON)}
-        </View>
+      {/* Content */}
+      <ScrollView
+        style={styles.container}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{paddingBottom: 20}}>
 
-        {/* Content */}
-        <ScrollView
-          style={styles.scrollView}
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{paddingBottom: 20}}>
+        {currentViolations.map(renderViolationCard)}
 
-          {currentViolations.map(renderViolationCard)}
-
-          {currentViolations.length === 0 && (
-            <View style={styles.emptyContainer}>
-              <Text style={styles.emptyText}>
-                Không có dữ liệu vi phạm cho {activeTab === VEHICLE_TYPES.CAR ? 'ô tô' : activeTab === VEHICLE_TYPES.MOTORBIKE ? 'xe máy' : 'loại xe này'}
-              </Text>
-            </View>
-          )}
-        </ScrollView>
-      </View>
+        {currentViolations.length === 0 && (
+          <View style={styles.emptyContainer}>
+            <Text style={styles.emptyText}>
+              Không có dữ liệu vi phạm cho danh mục này
+            </Text>
+          </View>
+        )}
+      </ScrollView>
     </SafeAreaView>
   );
 };
@@ -248,30 +208,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     paddingHorizontal: 16,
-  },
-  tabContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    marginVertical: 20,
-    backgroundColor: '#e0e0e0',
-    borderRadius: 25,
-  },
-  tabButton: {
-    flex: 1,
-    paddingVertical: 12,
-    alignItems: 'center',
-    borderRadius: 25,
-  },
-  activeTabButton: {
-    backgroundColor: '#D94A59',
-  },
-  tabButtonText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#555',
-  },
-  activeTabButtonText: {
-    color: '#fff',
+    paddingTop:10
   },
   scrollView: {
     flex: 1,
@@ -298,7 +235,7 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   sectionContainer: {
-    marginBottom: 8,
+    // marginBottom: 8,
   },
   sectionRow: {
     flexDirection: 'row',
@@ -319,7 +256,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
-    marginBottom: 8,
+    // marginBottom: 8,
   },
   violationFine: {
     fontSize: 14,
@@ -327,7 +264,7 @@ const styles = StyleSheet.create({
     color: '#D94A59',
     flex: 1,
     marginRight: 16,
-    flexWrap: 'wrap',
+    flexWrap: 'wrap'
   },
   pointsValue: {
     fontSize: 14,

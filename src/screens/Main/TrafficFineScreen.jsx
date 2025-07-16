@@ -39,6 +39,7 @@ const violationCategoryIcons = {
   'Làn, vạch kẻ đường': Tab1Icon,
   'Biển báo, đèn tín hiệu': Tab2Icon,
   'Tốc độ, khoảng cách': Tab3Icon,
+  'Tốc độ và khoảng cách': Tab3Icon, // Thêm mapping cho tên khác
   'Dừng xe, đỗ xe': Tab4Icon,
   'Chuyển hướng, nhường đường': Tab5Icon,
   'Nồng độ cồn, chất kích thích': Tab6Icon,
@@ -185,7 +186,6 @@ const TrafficFineScreen = () => {
         <View style={styles.tabContainer}>
           {renderTabButton('XE Ô TÔ', VEHICLE_TYPES.CAR)}
           {renderTabButton('XE MÁY', VEHICLE_TYPES.MOTORBIKE)}
-          {renderTabButton('CHUNG', VEHICLE_TYPES.COMMON)}
         </View>
 
         <View style={styles.searchContainer}>
@@ -208,23 +208,75 @@ const TrafficFineScreen = () => {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{paddingBottom: 70}}>
         
-        {commonViolations.length > 0 && (
+        {/* Hiển thị theo tab được chọn */}
+        {activeTab === VEHICLE_TYPES.CAR ? (
+          // Tab XE Ô TÔ: Hiển thị như cũ
           <>
-            <Text style={styles.sectionTitle}>Các lỗi thường gặp</Text>
-            {commonViolations.map(renderCommonViolationItem)}
+            {commonViolations.length > 0 && (
+              <>
+                <Text style={styles.sectionTitle}>Các lỗi thường gặp</Text>
+                {commonViolations.map(renderCommonViolationItem)}
+              </>
+            )}
+
+            <Text style={styles.sectionTitle}>Nhóm lỗi phân loại</Text>
+
+            <View style={styles.categoryGrid}>
+              {filteredCategories.map(renderCategoryItem)}
+            </View>
+
+            {filteredCategories.length === 0 && (
+              <View style={styles.emptyContainer}>
+                <Text style={styles.emptyText}>Không tìm thấy dữ liệu phù hợp</Text>
+              </View>
+            )}
           </>
-        )}
+        ) : (
+          // Tab XE MÁY: Hiển thị như detail
+          <>
+            {filteredCategories.map(category => (
+              <View key={category._id.toString()}>
+                {category.violations.map(violation => (
+                  <View key={violation.violation} style={styles.detailViolationCard}>
+                    <Text style={styles.detailViolationTitle}>{violation.violation}</Text>
+                    
+                    {violation.cases && violation.cases.map((violationCase, index) => (
+                      <View key={index} style={[
+                        styles.detailSectionContainer,
+                        index < violation.cases.length - 1 && { marginBottom: 12 }
+                      ]}>
+                        <View style={styles.detailSectionRow}>
+                          <Text style={styles.detailSectionLabel}>{violationCase.description}</Text>
+                          <Text style={styles.detailPointsLabel}>Trừ điểm GPLX</Text>
+                        </View>
+                        <View style={styles.detailPenaltyRow}>
+                          <Text style={styles.detailViolationFine}>
+                            {violationCase.penalties.fine.min === violationCase.penalties.fine.max 
+                              ? `${violationCase.penalties.fine.min.toLocaleString()}đ`
+                              : `${violationCase.penalties.fine.min.toLocaleString()}đ - ${violationCase.penalties.fine.max.toLocaleString()}đ`
+                            }
+                          </Text>
+                          <Text style={styles.detailPointsValue}>
+                            {violationCase.penalties.points > 0 
+                              ? `${violationCase.penalties.points} điểm`
+                              : 'Không trừ điểm'
+                            }
+                            {violationCase.penalties.additional && `, ${violationCase.penalties.additional}`}
+                          </Text>
+                        </View>
+                      </View>
+                    ))}
+                  </View>
+                ))}
+              </View>
+            ))}
 
-        <Text style={styles.sectionTitle}>Nhóm lỗi phân loại</Text>
-
-        <View style={styles.categoryGrid}>
-          {filteredCategories.map(renderCategoryItem)}
-        </View>
-
-        {filteredCategories.length === 0 && (
-          <View style={styles.emptyContainer}>
-            <Text style={styles.emptyText}>Không tìm thấy dữ liệu phù hợp</Text>
-          </View>
+            {filteredCategories.length === 0 && (
+              <View style={styles.emptyContainer}>
+                <Text style={styles.emptyText}>Không có dữ liệu vi phạm cho xe máy</Text>
+              </View>
+            )}
+          </>
         )}
 
         <View style={styles.disclaimerContainer}>
@@ -433,6 +485,94 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#666',
     textAlign: 'center',
+  },
+  sectionContainer: {
+    marginBottom: 8,
+  },
+  sectionRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 4,
+  },
+  sectionLabel: {
+    fontSize: 12,
+    color: '#666',
+  },
+  pointsLabel: {
+    fontSize: 12,
+    color: '#666',
+    marginBottom: 4,
+  },
+  penaltyRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+  },
+  pointsValue: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#D94A59',
+    textAlign: 'right',
+    minWidth: 100,
+  },
+  detailViolationCard: {
+    backgroundColor: '#fff',
+    borderRadius: 15,
+    padding: 16,
+    marginBottom: 16,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  detailViolationTitle: {
+    fontSize: 15,
+    fontWeight: '400',
+    color: '#333',
+    marginBottom: 12,
+    lineHeight: 20,
+  },
+  detailSectionContainer: {
+    // marginBottom: 8,
+  },
+  detailSectionRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 4,
+  },
+  detailSectionLabel: {
+    fontSize: 12,
+    color: '#666',
+    flex: 1,
+  },
+  detailPointsLabel: {
+    fontSize: 12,
+    color: '#666',
+  },
+  detailPenaltyRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+  },
+  detailPointsValue: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#D94A59',
+    textAlign: 'right',
+    minWidth: 100,
+  },
+  detailViolationFine: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#D94A59',
+    flex: 1,
+    marginRight: 16,
   },
 });
 
