@@ -161,6 +161,59 @@ ExamSetQuestion.schema = {
   },
 };
 
+//-------Tab tra cứu-------------
+export class Fine extends Realm.Object {}
+Fine.schema = {
+  name: 'Fine',
+  embedded: true,
+  properties: {
+    min: 'int',
+    max: 'int',
+  },
+};
+
+export class Penalty extends Realm.Object {}
+Penalty.schema = {
+  name: 'Penalty',
+  embedded: true,
+  properties: {
+    fine: 'Fine',
+    points: {type: 'int', default: 0},
+    additional: 'string?',
+  },
+};
+
+export class ViolationCase extends Realm.Object {}
+ViolationCase.schema = {
+  name: 'ViolationCase',
+  embedded: true,
+  properties: {
+    description: 'string',
+    penalties: 'Penalty',
+  },
+};
+
+export class Violation extends Realm.Object {}
+Violation.schema = {
+  name: 'Violation',
+  embedded: true,
+  properties: {
+    violation: 'string',
+    cases: 'ViolationCase[]',
+  },
+};
+
+export class ViolationCategory extends Realm.Object {}
+ViolationCategory.schema = {
+  name: 'ViolationCategory',
+  primaryKey: 'name',
+  properties: {
+    name: 'string', // Ví dụ: "Làn, vạch kẻ đường", "Nồng độ cồn..."
+    vehicleType: 'string?', // "oto", "xemay" để phân loại trong tương lai
+    violations: 'Violation[]',
+  },
+};
+
 const schemas = [
   Metadata,
   Question,
@@ -171,5 +224,12 @@ const schemas = [
   ExamAttempt,
   ExamSet,
   ExamSetQuestion,
+
+  //Tra cuu
+  ViolationCategory,
+  Violation,
+  ViolationCase,
+  Penalty,
+  Fine,
 ];
 export default schemas;
