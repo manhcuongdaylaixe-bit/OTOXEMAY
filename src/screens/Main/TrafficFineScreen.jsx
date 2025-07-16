@@ -4,49 +4,51 @@ import {
   View,
   Text,
   TextInput,
-  TouchableOpacity,
+  Pressable,
   StyleSheet,
   ScrollView,
-  Image,
   StatusBar,
 } from 'react-native';
 import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 
-// Giả sử bạn có các icon này trong thư mục assets hoặc sử dụng thư viện
-// const TurnSignalIcon = require('./assets/turn_signal_icon.png');
-// const AlcoholIcon = require('./assets/alcohol_icon.png');
-// const RedLightIcon = require('./assets/red_light_icon.png');
-// const ParkingIcon = require('./assets/parking_icon.png');
-// const TrafficLightIcon = require('./assets/category_traffic_light.png');
-// const LaneChangeIcon = require('./assets/category_lane_change.png');
-// const ParkingCategoryIcon = require('./assets/category_parking.png');
-// const SearchIcon = require('./assets/search_icon.png');
+// Import SVG files
+import Top1Icon from '@assets/search/top1.svg';
+import Top2Icon from '@assets/search/top2.svg';
+import Top3Icon from '@assets/search/top3.svg';
+import Top4Icon from '@assets/search/top4.svg';
+import Tab1Icon from '@assets/search/tab1.svg';
+import Tab2Icon from '@assets/search/tab2.svg';
+import Tab3Icon from '@assets/search/tab3.svg';
+import Tab4Icon from '@assets/search/tab4.svg';
+import Tab5Icon from '@assets/search/tab5.svg';
+import Tab6Icon from '@assets/search/tab6.svg';
+import Tab7Icon from '@assets/search/tab7.svg';
 
 const commonViolations = [
   {
     id: '1',
-    icon: 'path_to_turn_signal_icon', // Thay thế bằng icon thực tế
+    icon: Top1Icon,
     title: 'Không bật xi-nhan',
     description: 'Không báo rẽ khi chuyển hướng',
     fine: '400.000-600.000đ',
   },
   {
     id: '2',
-    icon: 'path_to_alcohol_icon', // Thay thế bằng icon thực tế
+    icon: Top2Icon,
     title: 'Nồng độ cồn vượt mức',
     description: 'Có cồn trong hơi thở khi điều khiển',
     fine: '6.000.000đ - thu bằng',
   },
   {
     id: '3',
-    icon: 'path_to_red_light_icon', // Thay thế bằng icon thực tế
+    icon: Top3Icon,
     title: 'Vượt đèn đỏ',
     description: 'Không chấp hành đèn tín hiệu giao thông',
     fine: '4.000.000-6.000.000đ',
   },
   {
     id: '4',
-    icon: 'path_to_parking_icon', // Thay thế bằng icon thực tế
+    icon: Top4Icon,
     title: 'Dừng/đỗ sai quy định',
     description: 'Dừng ở nơi cấm hoặc không đúng vạch...',
     fine: '800.000-1.000.000đ',
@@ -56,22 +58,39 @@ const commonViolations = [
 const violationCategories = [
   {
     id: '1',
-    icon: 'path_to_category_traffic_light_icon',
-    label: 'Hiệu lệnh, chỉ dẫn',
+    icon: Tab1Icon,
+    label: 'Làn, Vạch kẻ đường',
   },
   {
     id: '2',
-    icon: 'path_to_category_lane_change_icon',
-    label: 'Chuyển hướng, phần đường',
+    icon: Tab2Icon,
+    label: 'Biển báo, đèn tín hiệu',
   },
-  {id: '3', icon: 'path_to_category_parking_icon', label: 'Dừng xe, đỗ xe'},
-  {id: '4', icon: 'path_to_category_parking_icon', label: 'Dừng xe, đỗ xe'},
-  {id: '5', icon: 'path_to_category_parking_icon', label: 'Dừng xe, đỗ xe'},
-  {id: '6', icon: 'path_to_category_parking_icon', label: 'Dừng xe, đỗ xe'},
-  {id: '7', icon: 'path_to_category_parking_icon', label: 'Dừng xe, đỗ xe'},
-  {id: '8', icon: 'path_to_category_parking_icon', label: 'Dừng xe, đỗ xe'},
-  {id: '9', icon: 'path_to_category_parking_icon', label: 'Dừng xe, đỗ xe'},
-  // Thêm các danh mục khác nếu có
+  {
+    id: '3', 
+    icon: Tab3Icon, 
+    label: 'Tốc độ, khoảng cách'
+  },
+  {
+    id: '4', 
+    icon: Tab4Icon, 
+    label: 'Dừng xe, đỗ xe'
+  },
+  {
+    id: '5', 
+    icon: Tab5Icon, 
+    label: 'Chuyển hướng, nhường đường'
+  },
+  {
+    id: '6', 
+    icon: Tab6Icon, 
+    label: 'Nồng độ cồn, chất kích thích'
+  },
+  {
+    id: '7', 
+    icon: Tab7Icon, 
+    label: 'Lỗi khác'
+  },
 ];
 
 const TrafficFineScreen = () => {
@@ -80,7 +99,7 @@ const TrafficFineScreen = () => {
   const insets = useSafeAreaInsets();
 
   const renderTabButton = title => (
-    <TouchableOpacity
+    <Pressable
       style={[styles.tabButton, activeTab === title && styles.activeTabButton]}
       onPress={() => setActiveTab(title)}>
       <Text
@@ -90,7 +109,7 @@ const TrafficFineScreen = () => {
         ]}>
         {title}
       </Text>
-    </TouchableOpacity>
+    </Pressable>
   );
 
   return (
@@ -113,10 +132,10 @@ const TrafficFineScreen = () => {
             value={searchText}
             onChangeText={setSearchText}
           />
-          <TouchableOpacity 
+          <Pressable 
             style={styles.searchIconContainer}>
             <Text style={styles.searchIconText}>🔍</Text>
-          </TouchableOpacity>
+          </Pressable>
         </View>
       </View>
 
@@ -129,9 +148,9 @@ const TrafficFineScreen = () => {
         {commonViolations.map(item => (
           <View key={item.id} style={styles.violationCard}>
             <View style={styles.violationIconContainer}>
-              {/* <Image source={item.icon} style={styles.violationIcon} /> */}
-              <Text style={styles.violationIconPlaceholder}>⚠️</Text>
-              {/* Placeholder icon */}
+              <View style={styles.iconWrapper}>
+                <item.icon/>
+              </View>
             </View>
             <View style={styles.violationDetails}>
               <Text style={styles.violationTitle}>{item.title}</Text>
@@ -140,10 +159,6 @@ const TrafficFineScreen = () => {
               </Text>
               <Text style={styles.violationFine}>{item.fine}</Text>
             </View>
-            <TouchableOpacity 
-              style={styles.detailsButton}>
-              <Text style={styles.detailsButtonText}>XEM CHI TIẾT</Text>
-            </TouchableOpacity>
           </View>
         ))}
 
@@ -151,15 +166,24 @@ const TrafficFineScreen = () => {
 
         <View style={styles.categoryGrid}>
           {violationCategories.map(category => (
-            <TouchableOpacity 
+            <Pressable 
               key={category.id} 
               style={styles.categoryItem}>
               <View style={styles.categoryIconCircle}>
-                <Text style={styles.categoryIconPlaceholder}>🚦</Text>
+                <View style={styles.categoryIconWrapper}>
+                  <category.icon fill="#FFFFFF" />
+                </View>
               </View>
               <Text style={styles.categoryLabel}>{category.label}</Text>
-            </TouchableOpacity>
+            </Pressable>
           ))}
+        </View>
+
+        <View style={styles.disclaimerContainer}>
+          <Text style={styles.disclaimerText}>
+            Lưu ý: Dữ liệu trên mang tính chất tham khảo, không đảm bảo chính xác hoàn toàn, bạn 
+            đọc có thể kiểm tra kỹ hơn tại website chính thức của Cục cảnh sát giao thông: csgt.vn
+          </Text>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -214,7 +238,7 @@ const styles = StyleSheet.create({
     borderRadius: 25,
     paddingHorizontal: 15,
     marginBottom: 10,
-    borderColor: '#FF6B6B',
+    borderColor: COLORS.mainTabExamRed,
     borderWidth: 1,
   },
   searchInput: {
@@ -228,113 +252,125 @@ const styles = StyleSheet.create({
   },
   searchIconText: {
     fontSize: 20,
-    color: '#FF6B6B',
+    color: COLORS.mainTabExamRed,
   },
-  // searchIcon: {
-  //   width: 20,
-  //   height: 20,
-  //   tintColor: '#FF6B6B', // Màu của icon search
-  // },
   sectionTitle: {
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: 'bold',
-    color: '#333',
+    color: COLORS.mainTabExamRed,
     marginBottom: 15,
     marginTop: 10,
   },
   violationCard: {
     backgroundColor: '#fff',
-    borderRadius: 10,
-    padding: 15,
+    borderRadius: 15,
+    padding: 10,
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 15,
-    borderColor: '#FFD1D1', // Viền nhạt màu đỏ
-    borderWidth: 1,
+    marginBottom: 8,
+    marginHorizontal: 5,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
   },
   violationIconContainer: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: '#FFE0E0', // Nền icon nhạt
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 15,
   },
-  violationIconPlaceholder: {
-    // Dùng tạm nếu chưa có ảnh icon
-    fontSize: 20,
+  iconWrapper: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    // width: 30,
+    // height: 30,
   },
-  // violationIcon: {
-  //   width: 24,
-  //   height: 24,
-  //   tintColor: '#FF6B6B',
-  // },
   violationDetails: {
     flex: 1,
   },
   violationTitle: {
     fontSize: 15,
     fontWeight: 'bold',
-    color: '#D32F2F', // Màu đỏ đậm cho tiêu đề lỗi
+    color: 'black',
   },
   violationDescription: {
     fontSize: 13,
-    color: '#555',
+    color: '#979797',
     marginVertical: 2,
   },
   violationFine: {
     fontSize: 14,
     fontWeight: 'bold',
-    color: '#333',
+    color: COLORS.mainTabExamRed,
   },
   detailsButton: {
     paddingHorizontal: 10,
     paddingVertical: 6,
-    // backgroundColor: '#FFEBEE', // Nền nút "Xem chi tiết" rất nhạt
     borderRadius: 15,
     borderWidth: 1,
-    borderColor: '#FF6B6B',
+    borderColor: COLORS.mainTabExamRed,
   },
   detailsButtonText: {
-    color: '#FF6B6B', // Màu chữ nút
+    color: COLORS.mainTabExamRed,
     fontSize: 11,
     fontWeight: 'bold',
   },
   categoryGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    justifyContent: 'space-around',
-    marginBottom: 20,
+    justifyContent: 'space-between',
+    paddingHorizontal: 10,
   },
   categoryItem: {
-    width: '30%', // Điều chỉnh để vừa 3 item một hàng
+    width: '30%',
     alignItems: 'center',
     marginBottom: 20,
   },
   categoryIconCircle: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    backgroundColor: '#FF6B6B', // Màu nền icon danh mục
+    width: 70,
+    height: 70,
+    borderRadius: 35,
+    backgroundColor: COLORS.mainTabExamRed,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 8,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 3,
+    },
+    shadowOpacity: 0.2,
+    shadowRadius: 5,
+    elevation: 5,
   },
-  categoryIconPlaceholder: {
-    // Dùng tạm nếu chưa có ảnh icon
-    fontSize: 28,
-    color: '#fff',
+  categoryIconWrapper: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    width: 35,
+    height: 35,
   },
-  // categoryIcon: {
-  //   width: 30,
-  //   height: 30,
-  //   tintColor: '#fff',
-  // },
   categoryLabel: {
-    fontSize: 12,
-    color: '#333',
+    fontSize: 11,
+    color: 'black',
     textAlign: 'center',
+    fontWeight: '500',
+    lineHeight: 14,
+  },
+  disclaimerContainer: {
+    padding: 10,
+    marginHorizontal: 5,
+    marginBottom: 20,
+  },
+  disclaimerText: {
+    fontSize: 12,
+    color: COLORS.mainTabExamRed,
+    textAlign: 'center',
+    lineHeight: 16,
+    fontStyle: 'italic',
   },
 });
 
