@@ -10,6 +10,8 @@ import {
   StatusBar,
 } from 'react-native';
 import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import {useNavigation} from '@react-navigation/native';
 
 // Import SVG files
 import Top1Icon from '@assets/search/top1.svg';
@@ -96,7 +98,14 @@ const violationCategories = [
 const TrafficFineScreen = () => {
   const [activeTab, setActiveTab] = useState('XE Ô TÔ');
   const [searchText, setSearchText] = useState('');
+  const navigation = useNavigation();
   const insets = useSafeAreaInsets();
+
+  const handleCategoryPress = (categoryId) => {
+    navigation.navigate('TrafficViolationDetailScreen', {
+      categoryId: categoryId
+    });
+  };
 
   const renderTabButton = title => (
     <Pressable
@@ -134,7 +143,7 @@ const TrafficFineScreen = () => {
           />
           <Pressable 
             style={styles.searchIconContainer}>
-            <Text style={styles.searchIconText}>🔍</Text>
+            <Ionicons name={"search"} size={20} color="#D94A59" />
           </Pressable>
         </View>
       </View>
@@ -168,7 +177,8 @@ const TrafficFineScreen = () => {
           {violationCategories.map(category => (
             <Pressable 
               key={category.id} 
-              style={styles.categoryItem}>
+              style={styles.categoryItem}
+              onPress={() => handleCategoryPress(category.id)}>
               <View style={styles.categoryIconCircle}>
                 <View style={styles.categoryIconWrapper}>
                   <category.icon fill="#FFFFFF" />
@@ -221,7 +231,7 @@ const styles = StyleSheet.create({
     borderRadius: 25,
   },
   activeTabButton: {
-    backgroundColor: COLORS.mainTabExamRed, // Màu đỏ như trong ảnh
+    backgroundColor: '#D94A59',
   },
   tabButtonText: {
     fontSize: 14,
@@ -238,7 +248,7 @@ const styles = StyleSheet.create({
     borderRadius: 25,
     paddingHorizontal: 15,
     marginBottom: 10,
-    borderColor: COLORS.mainTabExamRed,
+    borderColor: '#D94A59',
     borderWidth: 1,
   },
   searchInput: {
@@ -252,12 +262,12 @@ const styles = StyleSheet.create({
   },
   searchIconText: {
     fontSize: 20,
-    color: COLORS.mainTabExamRed,
+    color: '#D94A59',
   },
   sectionTitle: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: COLORS.mainTabExamRed,
+    color: '#D94A59',
     marginBottom: 15,
     marginTop: 10,
   },
@@ -305,17 +315,17 @@ const styles = StyleSheet.create({
   violationFine: {
     fontSize: 14,
     fontWeight: 'bold',
-    color: COLORS.mainTabExamRed,
+    color: '#D94A59',
   },
   detailsButton: {
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 15,
     borderWidth: 1,
-    borderColor: COLORS.mainTabExamRed,
+    borderColor: '#D94A59',
   },
   detailsButtonText: {
-    color: COLORS.mainTabExamRed,
+    color: '#D94A59',
     fontSize: 11,
     fontWeight: 'bold',
   },
@@ -334,7 +344,7 @@ const styles = StyleSheet.create({
     width: 70,
     height: 70,
     borderRadius: 35,
-    backgroundColor: COLORS.mainTabExamRed,
+    backgroundColor: '#D94A59',
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 8,
@@ -367,7 +377,7 @@ const styles = StyleSheet.create({
   },
   disclaimerText: {
     fontSize: 12,
-    color: COLORS.mainTabExamRed,
+    color: '#D94A59',
     textAlign: 'center',
     lineHeight: 16,
     fontStyle: 'italic',
