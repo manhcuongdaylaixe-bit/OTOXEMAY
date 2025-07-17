@@ -35,17 +35,6 @@ const VEHICLE_TYPES = {
   COMMON: 'chung',
 };
 
-const violationCategoryIcons = {
-  'Làn, vạch kẻ đường': Tab1Icon,
-  'Biển báo, đèn tín hiệu': Tab2Icon,
-  'Tốc độ, khoảng cách': Tab3Icon,
-  'Tốc độ và khoảng cách': Tab3Icon, // Thêm mapping cho tên khác
-  'Dừng xe, đỗ xe': Tab4Icon,
-  'Chuyển hướng, nhường đường': Tab5Icon,
-  'Nồng độ cồn, chất kích thích': Tab6Icon,
-  'Lỗi khác': Tab7Icon,
-};
-
 // Utility function để loại bỏ dấu tiếng Việt - được cải thiện
 const removeVietnameseTones = str => {
   if (!str) return '';
@@ -349,31 +338,12 @@ const TrafficFineScreen = () => {
                   : caseItem.penalties.additional || 'Không trừ điểm';
 
               results.push({
-                id: `${category._id}-${violation.violation}-${caseItem.description}`,
+                id: `${category._id}-${violation.violation}-${caseItem.description}-${results.length}`,
                 violation: violation.violation,
                 description: caseItem.description,
                 fine: fineText,
                 points: pointsText,
                 categoryName: category.name,
-                additional: caseItem.penalties.additional || '',
-                relevanceScore: calculateRelevanceScore(
-                  violation.violation,
-                  caseItem.description,
-                  category.name,
-                  searchNormalized,
-                ),
-              });
-
-              results.push({
-                id: `${category._id}-${violation.violation}-${caseItem.description}`,
-                violation: violation.violation,
-                description: caseItem.description,
-                categoryName: category.name,
-                fine: fineText,
-                points:
-                  caseItem.penalties.points > 0
-                    ? `${caseItem.penalties.points} điểm`
-                    : 'Không trừ điểm',
                 additional: caseItem.penalties.additional || '',
                 relevanceScore: calculateRelevanceScore(
                   violation.violation,
@@ -482,7 +452,9 @@ const TrafficFineScreen = () => {
   };
 
   const renderCategoryItem = (category, index) => {
-    const IconComponent = violationCategoryIcons[category.name] || Tab7Icon;
+    // Map icon theo thứ tự index
+    const iconComponents = [Tab1Icon, Tab2Icon, Tab3Icon, Tab4Icon, Tab5Icon, Tab6Icon, Tab7Icon];
+    const IconComponent = iconComponents[index % iconComponents.length];
 
     return (
       <Pressable
@@ -632,14 +604,6 @@ const TrafficFineScreen = () => {
 
             {!isSearching && (
               <>
-                {/* Hiển thị các lỗi thường gặp phù hợp */}
-                {filteredCommonViolations.length > 0 && (
-                  <>
-                    <Text style={styles.sectionTitle}>Các lỗi thường gặp</Text>
-                    {filteredCommonViolations.map(renderCommonViolationItem)}
-                  </>
-                )}
-
                 {/* Hiển thị kết quả tìm kiếm chi tiết */}
                 {searchResults.length > 0 && (
                   <>
@@ -652,8 +616,7 @@ const TrafficFineScreen = () => {
                   </>
                 )}
 
-                {searchResults.length === 0 &&
-                  filteredCommonViolations.length === 0 && (
+                {searchResults.length === 0 && (
                     <View style={styles.emptyContainer}>
                       <Ionicons name="search-outline" size={48} color="#ccc" />
                       <Text style={styles.emptyText}>
