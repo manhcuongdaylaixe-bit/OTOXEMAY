@@ -246,11 +246,17 @@ const TrafficFineScreen = () => {
                         index < violation.cases.length - 1 && { marginBottom: 12 }
                       ]}>
                         <View style={styles.detailSectionRow}>
-                          <Text style={styles.detailSectionLabel}>{violationCase.description}</Text>
-                          <Text style={styles.detailPointsLabel}>Trừ điểm GPLX</Text>
+                          <View style={{maxWidth: violationCase.penalties.points > 0 ? '70%' : '100%'}}>
+                            <Text style={styles.detailSectionLabel}>{violationCase.description}</Text>
+                          </View>
+                          {violationCase.penalties.points > 0 && (
+                            <View style={{maxWidth: '30%'}}>
+                              <Text style={styles.detailPointsLabel}>Trừ điểm GPLX</Text>
+                            </View>
+                          )}
                         </View>
                         <View style={styles.detailPenaltyRow}>
-                          <View style={{maxWidth: '70%'}}>
+                          <View style={{maxWidth: violationCase.penalties.points > 0 ? '70%' : '100%'}}>
                             <Text style={styles.detailViolationFine}>
                               {violationCase.penalties.fine.min === violationCase.penalties.fine.max 
                                 ? `${violationCase.penalties.fine.min.toLocaleString()}đ`
@@ -258,15 +264,17 @@ const TrafficFineScreen = () => {
                               }
                             </Text>
                           </View>
-                          <View style={{maxWidth: '30%'}}>
-                            <Text style={styles.detailPointsValue}>
-                              {violationCase.penalties.points > 0 
-                                ? `${violationCase.penalties.points} điểm`
-                                : 'Không trừ điểm'
-                              }
-                              {violationCase.penalties.additional && `, ${violationCase.penalties.additional}`}
-                            </Text>
-                          </View>
+                          {violationCase.penalties.points > 0 && (
+                            <View style={{maxWidth: '30%'}}>
+                              <Text style={styles.detailPointsValue}>
+                                {violationCase.penalties.points > 0 
+                                  ? `${violationCase.penalties.points} điểm`
+                                  : 'Không trừ điểm'
+                                }
+                                {violationCase.penalties.additional && `, ${violationCase.penalties.additional}`}
+                              </Text>
+                            </View>
+                          )}
                         </View>
                       </View>
                     ))}
@@ -506,7 +514,7 @@ const styles = StyleSheet.create({
   pointsLabel: {
     fontSize: 12,
     color: '#666',
-    marginBottom: 4,
+    // marginBottom: 4,
   },
   penaltyRow: {
     flexDirection: 'row',
@@ -523,8 +531,9 @@ const styles = StyleSheet.create({
   detailViolationCard: {
     backgroundColor: '#fff',
     borderRadius: 15,
-    padding: 16,
-    marginBottom: 16,
+    padding: 10,
+    marginBottom: 8,
+    marginHorizontal: 5,
     shadowColor: '#000',
     shadowOffset: {
       width: 0,
@@ -536,13 +545,12 @@ const styles = StyleSheet.create({
   },
   detailViolationTitle: {
     fontSize: 15,
-    fontWeight: '400',
-    color: '#333',
-    marginBottom: 12,
-    lineHeight: 20,
+    fontWeight: 'bold',
+    color: 'black',
+    marginBottom: 8,
   },
   detailSectionContainer: {
-    // marginBottom: 8,
+    marginBottom: 8,
   },
   detailSectionRow: {
     flexDirection: 'row',
@@ -553,11 +561,11 @@ const styles = StyleSheet.create({
   detailSectionLabel: {
     fontSize: 12,
     color: '#666',
-    flex: 1,
   },
   detailPointsLabel: {
     fontSize: 12,
     color: '#666',
+    // marginBottom: 4,
   },
   detailPenaltyRow: {
     flexDirection: 'row',
