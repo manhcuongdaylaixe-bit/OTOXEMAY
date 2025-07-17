@@ -35,6 +35,12 @@ const TrafficViolationDetailScreen = () => {
 
   const formatFineText = fine => {
     if (!fine) return 'Không xác định';
+    
+    // Check if both min and max are 0
+    if (fine.min === 0 && fine.max === 0) {
+      return null; // Will be handled separately to show additional info
+    }
+    
     if (fine.min === fine.max) {
       return `${fine.min.toLocaleString()}đ`;
     }
@@ -42,18 +48,13 @@ const TrafficViolationDetailScreen = () => {
   };
 
   const formatPointsText = (points, additional) => {
-    let result = '';
     if (points > 0) {
-      result = `${points} điểm`;
+      return `${points} điểm${additional ? `, ${additional}` : ''}`;
+    } else if (additional) {
+      return additional;
     } else {
-      result = 'Không trừ điểm';
+      return 'Không trừ điểm';
     }
-
-    if (additional) {
-      result += `, ${additional}`;
-    }
-
-    return result;
   };
 
   const renderViolationCard = violation => {
@@ -70,12 +71,12 @@ const TrafficViolationDetailScreen = () => {
           {violation.cases.map((violationCase, index) => (
             <View key={index} style={styles.sectionContainer}>
               <View style={styles.sectionRow}>
-                <View style={{maxWidth: violationCase.penalties.points > 0 ? '70%' : '100%'}}>
+                <View style={{maxWidth: (violationCase.penalties.points > 0 || violationCase.penalties.additional) ? '70%' : '100%'}}>
                   <Text style={[styles.sectionLabel, {lineHeight: 16}]}>
                     {violationCase.description}
                   </Text>
                 </View>
-                {violationCase.penalties.points > 0 && (
+                {(violationCase.penalties.points > 0 || violationCase.penalties.additional) && (
                   <View style={{maxWidth: '30%'}}>
                     <Text style={styles.pointsLabel}>Trừ điểm GPLX</Text>
                   </View>
@@ -86,13 +87,16 @@ const TrafficViolationDetailScreen = () => {
                   styles.penaltyRow,
                   index < violation.cases.length - 1 && {marginBottom: 8},
                 ]}>
-                <View style={{maxWidth: violationCase.penalties.points > 0 ? '70%' : '100%'}}>
+                <View style={{maxWidth: (violationCase.penalties.points > 0 || violationCase.penalties.additional) ? '70%' : '100%'}}>
                   <Text style={styles.violationFine}>
-                    {formatFineText(violationCase.penalties.fine)}
+                    {violationCase.penalties.fine.min === 0 && violationCase.penalties.fine.max === 0
+                      ? (violationCase.penalties.additional || 'Không có mức phạt tiền')
+                      : formatFineText(violationCase.penalties.fine)
+                    }
                   </Text>
                 </View>
 
-                {violationCase.penalties.points > 0 && (
+                {(violationCase.penalties.points > 0 || violationCase.penalties.additional) && (
                   <View style={{maxWidth: '30%'}}>
                     <Text style={styles.pointsValue}>
                       {formatPointsText(
@@ -116,25 +120,28 @@ const TrafficViolationDetailScreen = () => {
         <Text style={styles.violationTitle}>{violation.violation}</Text>
 
         <View style={[styles.sectionRow]}>
-          <View style={{maxWidth: singleCase.penalties.points > 0 ? '70%' : '100%'}}>
+          <View style={{maxWidth: (singleCase.penalties.points > 0 || singleCase.penalties.additional) ? '70%' : '100%'}}>
             <Text style={[styles.sectionLabel]}>
               {singleCase.description}
             </Text>
           </View>
-          {singleCase.penalties.points > 0 && (
+          {(singleCase.penalties.points > 0 || singleCase.penalties.additional) && (
             <View style={{maxWidth: '30%'}}>
               <Text style={styles.pointsLabel}>Trừ điểm GPLX</Text>
             </View>
           )}
         </View>
         <View style={styles.penaltyRow}>
-          <View style={{maxWidth: singleCase.penalties.points > 0 ? '70%' : '100%'}}>
+          <View style={{maxWidth: (singleCase.penalties.points > 0 || singleCase.penalties.additional) ? '70%' : '100%'}}>
             <Text style={styles.violationFine}>
-              {formatFineText(singleCase.penalties.fine)}
+              {singleCase.penalties.fine.min === 0 && singleCase.penalties.fine.max === 0
+                ? (singleCase.penalties.additional || 'Không có mức phạt tiền')
+                : formatFineText(singleCase.penalties.fine)
+              }
             </Text>
           </View>
 
-          {singleCase.penalties.points > 0 && (
+          {(singleCase.penalties.points > 0 || singleCase.penalties.additional) && (
             <View style={{maxWidth: '30%'}}>
               <Text style={styles.pointsValue}>
                 {formatPointsText(

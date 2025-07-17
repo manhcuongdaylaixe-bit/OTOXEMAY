@@ -32,7 +32,7 @@ import Tab7Icon from '@assets/search/tab7.svg';
 const VEHICLE_TYPES = {
   CAR: 'oto',
   MOTORBIKE: 'xemay',
-  COMMON: 'chung'
+  COMMON: 'chung',
 };
 
 const violationCategoryIcons = {
@@ -47,7 +47,7 @@ const violationCategoryIcons = {
 };
 
 // Utility function để loại bỏ dấu tiếng Việt - được cải thiện
-const removeVietnameseTones = (str) => {
+const removeVietnameseTones = str => {
   if (!str) return '';
   return str
     .normalize('NFD')
@@ -91,39 +91,47 @@ const TrafficFineScreen = () => {
   // Tối ưu filtered categories với useCallback
   const filteredCategories = useMemo(() => {
     if (!violationCategories) return [];
-    
+
     const filtered = violationCategories.filter(category => {
       // Lọc theo loại xe
-      if (category.vehicleType && category.vehicleType !== activeTab && activeTab !== VEHICLE_TYPES.COMMON) {
+      if (
+        category.vehicleType &&
+        category.vehicleType !== activeTab &&
+        activeTab !== VEHICLE_TYPES.COMMON
+      ) {
         return false;
       }
-      
+
       // Nếu không có search text, return tất cả
       if (!debouncedSearchText.trim()) {
         return true;
       }
-      
+
       const searchNormalized = removeVietnameseTones(debouncedSearchText);
-      
+
       // Tìm kiếm trong tên category
       if (removeVietnameseTones(category.name).includes(searchNormalized)) {
         return true;
       }
-      
+
       // Tìm kiếm trong violations và cases
       return category.violations.some(violation => {
         // Tìm trong tên violation
-        if (removeVietnameseTones(violation.violation).includes(searchNormalized)) {
+        if (
+          removeVietnameseTones(violation.violation).includes(searchNormalized)
+        ) {
           return true;
         }
-        
+
         // Tìm trong cases
         if (violation.cases) {
-          return violation.cases.some(caseItem => 
-            removeVietnameseTones(caseItem.description).includes(searchNormalized)
+          return violation.cases.some(caseItem =>
+            removeVietnameseTones(caseItem.description).includes(
+              searchNormalized,
+            ),
           );
         }
-        
+
         return false;
       });
     });
@@ -134,124 +142,260 @@ const TrafficFineScreen = () => {
   // Cải thiện common violations với caching
   const commonViolations = useMemo(() => {
     if (!violationCategories) return [];
-    
+
     const common = [];
-    
-    // Lấy violations phổ biến nhất (có nhiều cases hoặc fine cao)
-    violationCategories.forEach(category => {
-      category.violations.forEach(violation => {
-        if (violation.cases && violation.cases.length > 0) {
-          // Sắp xếp cases theo mức phạt để lấy case đại diện
-          const sortedCases = [...violation.cases].sort((a, b) => 
-            (b.penalties?.fine?.max || 0) - (a.penalties?.fine?.max || 0)
-          );
-          
-          const representativeCase = sortedCases[0];
-          
-          if (representativeCase.penalties) {
-            common.push({
-              id: `${category._id}-${violation.violation}`,
-              title: violation.violation,
-              description: representativeCase.description,
-              fine: representativeCase.penalties.fine.min === representativeCase.penalties.fine.max 
-                ? `${representativeCase.penalties.fine.min.toLocaleString()}đ`
-                : `${representativeCase.penalties.fine.min.toLocaleString()}đ - ${representativeCase.penalties.fine.max.toLocaleString()}đ`,
-              points: representativeCase.penalties.points > 0 ? `${representativeCase.penalties.points} điểm` : 'Không trừ điểm',
-              categoryName: category.name,
-              maxFine: representativeCase.penalties.fine.max || 0
-            });
+
+    // Define specific categories in priority order
+    const targetCategories = [
+      {
+        keywords: ['chuyển hướng', 'nhường đường', 'chuyển làn', 'vượt xe'],
+        priority: 4,
+      },
+      {
+        keywords: ['nồng độ cồn', 'có cồn', 'rượu bia', 'uống rượu'],
+        priority: 3,
+      },
+      {
+        keywords: ['tốc độ', 'quá tốc độ', 'vượt tốc độ'],
+        priority: 2,
+      },
+      {
+        keywords: ['dừng xe', 'đỗ xe', 'dừng đỗ', 'đậu xe'],
+        priority: 1,
+      },
+    ];
+
+    // Collect violations for each target category
+    const categoryViolations = targetCategories.map(targetCategory => {
+      const violations = [];
+
+      violationCategories.forEach(category => {
+        category.violations.forEach(violation => {
+          if (violation.cases && violation.cases.length > 0) {
+            // Check if this violation matches the target category
+            const isTargetViolation = targetCategory.keywords.some(
+              keyword =>
+                removeVietnameseTones(violation.violation).includes(
+                  removeVietnameseTones(keyword),
+                ) ||
+                removeVietnameseTones(category.name).includes(
+                  removeVietnameseTones(keyword),
+                ),
+            );
+
+            if (isTargetViolation) {
+              // Find the case with highest fine AND heaviest point deduction
+              let bestCase = null;
+              let maxScore = -1;
+
+              violation.cases.forEach(caseItem => {
+                if (caseItem.penalties) {
+                  // Calculate score: fine amount + (points * weight)
+                  const fineMax = caseItem.penalties.fine.max || 0;
+                  const points = caseItem.penalties.points || 0;
+                  const score = fineMax + points * 1000000; // Weight points heavily
+
+                  if (score > maxScore) {
+                    maxScore = score;
+                    bestCase = caseItem;
+                  }
+                }
+              });
+
+              if (bestCase && bestCase.penalties) {
+                let fineText = '';
+
+                if (
+                  bestCase.penalties.fine.min === 0 &&
+                  bestCase.penalties.fine.max === 0
+                ) {
+                  if (bestCase.penalties.additional) {
+                    fineText = bestCase.penalties.additional;
+                  } else {
+                    fineText = 'Không có mức phạt tiền';
+                  }
+                } else {
+                  fineText =
+                    bestCase.penalties.fine.min === bestCase.penalties.fine.max
+                      ? `${bestCase.penalties.fine.min.toLocaleString()}đ`
+                      : `${bestCase.penalties.fine.min.toLocaleString()}đ - ${bestCase.penalties.fine.max.toLocaleString()}đ`;
+                }
+
+                // Add additional penalty info for alcohol violations
+                if (targetCategory.priority === 3) {
+                  // Nồng độ cồn
+                  if (
+                    bestCase.penalties.additional &&
+                    (bestCase.penalties.additional.includes('thu') ||
+                      bestCase.penalties.additional.includes('tạm giữ'))
+                  ) {
+                    fineText += ' - thu bằng';
+                  }
+                }
+
+                violations.push({
+                  id: `${category._id}-${violation.violation}`,
+                  title: violation.violation,
+                  description: bestCase.description,
+                  fine: fineText,
+                  points:
+                    bestCase.penalties.points > 0
+                      ? `${bestCase.penalties.points} điểm`
+                      : bestCase.penalties.additional || 'Không trừ điểm',
+                  categoryName: category.name,
+                  maxFine: bestCase.penalties.fine.max || 0,
+                  maxPoints: bestCase.penalties.points || 0,
+                  additional: bestCase.penalties.additional || '',
+                  priority: targetCategory.priority,
+                  score: maxScore,
+                });
+              }
+            }
           }
-        }
+        });
       });
+
+      // Sort by score (fine + points) and return the best one
+      return violations.sort((a, b) => b.score - a.score)[0];
     });
-    
-    // Sắp xếp theo mức phạt cao nhất và lấy top 4
-    return common
-      .sort((a, b) => b.maxFine - a.maxFine)
-      .slice(0, 4);
+
+    // Filter out undefined results and sort by priority
+    return categoryViolations
+      .filter(item => item !== undefined)
+      .sort((a, b) => b.priority - a.priority);
   }, [violationCategories]);
 
   // Cải thiện filtered common violations
   const filteredCommonViolations = useMemo(() => {
     if (!debouncedSearchText.trim()) return commonViolations;
-    
+
     const searchNormalized = removeVietnameseTones(debouncedSearchText);
-    
+
     return commonViolations.filter(violation => {
-      return removeVietnameseTones(violation.title).includes(searchNormalized) ||
-             removeVietnameseTones(violation.description).includes(searchNormalized) ||
-             removeVietnameseTones(violation.categoryName).includes(searchNormalized);
+      return (
+        removeVietnameseTones(violation.title).includes(searchNormalized) ||
+        removeVietnameseTones(violation.description).includes(
+          searchNormalized,
+        ) ||
+        removeVietnameseTones(violation.categoryName).includes(searchNormalized)
+      );
     });
   }, [commonViolations, debouncedSearchText]);
 
   // Hàm tính điểm liên quan
-  const calculateRelevanceScore = useCallback((violation, description, category, searchTerm) => {
-    let score = 0;
-    const violationNorm = removeVietnameseTones(violation);
-    const descriptionNorm = removeVietnameseTones(description);
-    const categoryNorm = removeVietnameseTones(category);
-    
-    // Điểm cao hơn nếu match exact
-    if (violationNorm === searchTerm) score += 100;
-    else if (violationNorm.includes(searchTerm)) score += 50;
-    
-    if (descriptionNorm.includes(searchTerm)) score += 30;
-    if (categoryNorm.includes(searchTerm)) score += 20;
-    
-    // Điểm cao hơn nếu match ở đầu string
-    if (violationNorm.startsWith(searchTerm)) score += 25;
-    if (descriptionNorm.startsWith(searchTerm)) score += 15;
-    
-    return score;
-  }, []);
+  const calculateRelevanceScore = useCallback(
+    (violation, description, category, searchTerm) => {
+      let score = 0;
+      const violationNorm = removeVietnameseTones(violation);
+      const descriptionNorm = removeVietnameseTones(description);
+      const categoryNorm = removeVietnameseTones(category);
+
+      // Điểm cao hơn nếu match exact
+      if (violationNorm === searchTerm) score += 100;
+      else if (violationNorm.includes(searchTerm)) score += 50;
+
+      if (descriptionNorm.includes(searchTerm)) score += 30;
+      if (categoryNorm.includes(searchTerm)) score += 20;
+
+      // Điểm cao hơn nếu match ở đầu string
+      if (violationNorm.startsWith(searchTerm)) score += 25;
+      if (descriptionNorm.startsWith(searchTerm)) score += 15;
+
+      return score;
+    },
+    [],
+  );
 
   // Tối ưu search results với pagination
   const searchResults = useMemo(() => {
     if (!debouncedSearchText.trim()) return [];
-    
+
     const results = [];
     const searchNormalized = removeVietnameseTones(debouncedSearchText);
     const maxResults = 50; // Giới hạn kết quả để tối ưu performance
-    
+
     for (const category of filteredCategories) {
       if (results.length >= maxResults) break;
-      
+
       for (const violation of category.violations) {
         if (results.length >= maxResults) break;
-        
+
         if (violation.cases) {
           for (const caseItem of violation.cases) {
             if (results.length >= maxResults) break;
-            
-            const violationMatch = removeVietnameseTones(violation.violation).includes(searchNormalized);
-            const descriptionMatch = removeVietnameseTones(caseItem.description).includes(searchNormalized);
-            const categoryMatch = removeVietnameseTones(category.name).includes(searchNormalized);
-            
+
+            const violationMatch = removeVietnameseTones(
+              violation.violation,
+            ).includes(searchNormalized);
+            const descriptionMatch = removeVietnameseTones(
+              caseItem.description,
+            ).includes(searchNormalized);
+            const categoryMatch = removeVietnameseTones(category.name).includes(
+              searchNormalized,
+            );
+
             if (violationMatch || descriptionMatch || categoryMatch) {
+              const fineText =
+                caseItem.penalties.fine.min === 0 &&
+                caseItem.penalties.fine.max === 0
+                  ? caseItem.penalties.additional || 'Không có mức phạt tiền'
+                  : caseItem.penalties.fine.min === caseItem.penalties.fine.max
+                  ? `${caseItem.penalties.fine.min.toLocaleString()}đ`
+                  : `${caseItem.penalties.fine.min.toLocaleString()}đ - ${caseItem.penalties.fine.max.toLocaleString()}đ`;
+
+              const pointsText =
+                caseItem.penalties.points > 0
+                  ? `${caseItem.penalties.points} điểm`
+                  : caseItem.penalties.additional || 'Không trừ điểm';
+
+              results.push({
+                id: `${category._id}-${violation.violation}-${caseItem.description}`,
+                violation: violation.violation,
+                description: caseItem.description,
+                fine: fineText,
+                points: pointsText,
+                categoryName: category.name,
+                additional: caseItem.penalties.additional || '',
+                relevanceScore: calculateRelevanceScore(
+                  violation.violation,
+                  caseItem.description,
+                  category.name,
+                  searchNormalized,
+                ),
+              });
+
               results.push({
                 id: `${category._id}-${violation.violation}-${caseItem.description}`,
                 violation: violation.violation,
                 description: caseItem.description,
                 categoryName: category.name,
-                fine: caseItem.penalties.fine.min === caseItem.penalties.fine.max 
-                  ? `${caseItem.penalties.fine.min.toLocaleString()}đ`
-                  : `${caseItem.penalties.fine.min.toLocaleString()}đ - ${caseItem.penalties.fine.max.toLocaleString()}đ`,
-                points: caseItem.penalties.points > 0 ? `${caseItem.penalties.points} điểm` : 'Không trừ điểm',
+                fine: fineText,
+                points:
+                  caseItem.penalties.points > 0
+                    ? `${caseItem.penalties.points} điểm`
+                    : 'Không trừ điểm',
                 additional: caseItem.penalties.additional || '',
-                relevanceScore: calculateRelevanceScore(violation.violation, caseItem.description, category.name, searchNormalized)
+                relevanceScore: calculateRelevanceScore(
+                  violation.violation,
+                  caseItem.description,
+                  category.name,
+                  searchNormalized,
+                ),
               });
             }
           }
         }
       }
     }
-    
+
     // Sắp xếp theo độ liên quan
-    return results.sort((a, b) => (b.relevanceScore || 0) - (a.relevanceScore || 0));
+    return results.sort(
+      (a, b) => (b.relevanceScore || 0) - (a.relevanceScore || 0),
+    );
   }, [filteredCategories, debouncedSearchText, calculateRelevanceScore]);
 
   // Handle search với loading state
-  const handleSearchChange = useCallback((text) => {
+  const handleSearchChange = useCallback(text => {
     setSearchText(text);
     if (text.trim()) {
       setIsSearching(true);
@@ -268,16 +412,19 @@ const TrafficFineScreen = () => {
     setIsSearching(false);
   }, []);
 
-  const handleCategoryPress = (categoryName) => {
+  const handleCategoryPress = categoryName => {
     navigation.navigate('TrafficViolationDetailScreen', {
       categoryName: categoryName,
-      vehicleType: activeTab
+      vehicleType: activeTab,
     });
   };
 
   const renderTabButton = (title, vehicleType) => (
     <Pressable
-      style={[styles.tabButton, activeTab === vehicleType && styles.activeTabButton]}
+      style={[
+        styles.tabButton,
+        activeTab === vehicleType && styles.activeTabButton,
+      ]}
       onPress={() => setActiveTab(vehicleType)}>
       <Text
         style={[
@@ -290,8 +437,15 @@ const TrafficFineScreen = () => {
   );
 
   const renderCommonViolationItem = (item, index) => {
-    const IconComponent = index === 0 ? Top1Icon : index === 1 ? Top2Icon : index === 2 ? Top3Icon : Top4Icon;
-    
+    const IconComponent =
+      index === 0
+        ? Top1Icon
+        : index === 1
+        ? Top2Icon
+        : index === 2
+        ? Top3Icon
+        : Top4Icon;
+
     return (
       <View key={item.id} style={styles.violationCard}>
         <View style={styles.violationIconContainer}>
@@ -301,12 +455,26 @@ const TrafficFineScreen = () => {
         </View>
         <View style={styles.violationDetails}>
           <Text style={styles.violationTitle}>{item.title}</Text>
-          <Text style={styles.violationDescription}>
-            {item.description}
-          </Text>
-          <View style={styles.fineRow}>
-            <Text style={styles.violationFine}>{item.fine}</Text>
-            <Text style={styles.violationPoints}>{item.points}</Text>
+          <Text style={styles.violationDescription}>{item.description}</Text>
+          
+          {/* Header row với layout như detail screen */}
+          <View style={styles.sectionRow}>
+            <View style={{flex: 0.7, paddingRight: 8}}>
+              <Text style={styles.sectionLabel}>Mức phạt</Text>
+            </View>
+            <View style={{flex: 0.3}}>
+              <Text style={[styles.pointsLabel, {textAlign: 'right'}]}>Trừ điểm GPLX</Text>
+            </View>
+          </View>
+          
+          {/* Content row với layout như detail screen */}
+          <View style={styles.penaltyRow}>
+            <View style={{flex: 0.7, paddingRight: 8}}>
+              <Text style={styles.violationFine}>{item.fine}</Text>
+            </View>
+            <View style={{flex: 0.3}}>
+              <Text style={[styles.pointsValue, {textAlign: 'right'}]}>{item.points}</Text>
+            </View>
           </View>
         </View>
       </View>
@@ -315,10 +483,10 @@ const TrafficFineScreen = () => {
 
   const renderCategoryItem = (category, index) => {
     const IconComponent = violationCategoryIcons[category.name] || Tab7Icon;
-    
+
     return (
-      <Pressable 
-        key={category._id.toString()} 
+      <Pressable
+        key={category._id.toString()}
         style={styles.categoryItem}
         onPress={() => handleCategoryPress(category.name)}>
         <View style={styles.categoryIconCircle}>
@@ -341,10 +509,9 @@ const TrafficFineScreen = () => {
         value={searchText}
         onChangeText={handleSearchChange}
         returnKeyType="search"
-        autoCorrect={false}
-        autoCapitalize="none"
+        keyboardType="default"
       />
-      
+
       {isSearching ? (
         <View style={styles.searchIconContainer}>
           <ActivityIndicator size="small" color="#D94A59" />
@@ -364,17 +531,17 @@ const TrafficFineScreen = () => {
   // Highlight search terms trong text
   const highlightSearchTerm = useCallback((text, searchTerm) => {
     if (!searchTerm.trim()) return text;
-    
+
     const normalizedText = removeVietnameseTones(text);
     const normalizedSearch = removeVietnameseTones(searchTerm);
     const index = normalizedText.indexOf(normalizedSearch);
-    
+
     if (index === -1) return text;
-    
+
     const beforeMatch = text.substring(0, index);
     const match = text.substring(index, index + searchTerm.length);
     const afterMatch = text.substring(index + searchTerm.length);
-    
+
     return (
       <Text>
         {beforeMatch}
@@ -440,7 +607,6 @@ const TrafficFineScreen = () => {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{paddingBottom: 70}}
         keyboardShouldPersistTaps="handled">
-        
         {/* Hiển thị kết quả tìm kiếm khi có từ khóa */}
         {debouncedSearchText.trim() ? (
           <>
@@ -449,11 +615,17 @@ const TrafficFineScreen = () => {
               <Text style={styles.searchResultsTitle}>
                 {isSearching ? (
                   <View style={{flexDirection: 'row', alignItems: 'center'}}>
-                    <ActivityIndicator size="small" color="#D94A59" style={{marginRight: 8}} />
+                    <ActivityIndicator
+                      size="small"
+                      color="#D94A59"
+                      style={{marginRight: 8}}
+                    />
                     <Text>Đang tìm kiếm...</Text>
                   </View>
                 ) : (
-                  `Kết quả tìm kiếm "${debouncedSearchText}" (${searchResults.length}${searchResults.length >= 50 ? '+' : ''} kết quả)`
+                  `Kết quả tìm kiếm "${debouncedSearchText}" (${
+                    searchResults.length
+                  }${searchResults.length >= 50 ? '+' : ''} kết quả)`
                 )}
               </Text>
             </View>
@@ -472,19 +644,26 @@ const TrafficFineScreen = () => {
                 {searchResults.length > 0 && (
                   <>
                     <Text style={styles.sectionTitle}>
-                      Tất cả kết quả {searchResults.length >= 50 && '(hiển thị 50 kết quả đầu tiên)'}
+                      Tất cả kết quả{' '}
+                      {searchResults.length >= 50 &&
+                        '(hiển thị 50 kết quả đầu tiên)'}
                     </Text>
                     {searchResults.map(renderSearchResultItem)}
                   </>
                 )}
 
-                {searchResults.length === 0 && filteredCommonViolations.length === 0 && (
-                  <View style={styles.emptyContainer}>
-                    <Ionicons name="search-outline" size={48} color="#ccc" />
-                    <Text style={styles.emptyText}>Không tìm thấy kết quả phù hợp</Text>
-                    <Text style={styles.emptySubText}>Hãy thử với từ khóa khác</Text>
-                  </View>
-                )}
+                {searchResults.length === 0 &&
+                  filteredCommonViolations.length === 0 && (
+                    <View style={styles.emptyContainer}>
+                      <Ionicons name="search-outline" size={48} color="#ccc" />
+                      <Text style={styles.emptyText}>
+                        Không tìm thấy kết quả phù hợp
+                      </Text>
+                      <Text style={styles.emptySubText}>
+                        Hãy thử với từ khóa khác
+                      </Text>
+                    </View>
+                  )}
               </>
             )}
           </>
@@ -509,7 +688,9 @@ const TrafficFineScreen = () => {
 
                 {filteredCategories.length === 0 && (
                   <View style={styles.emptyContainer}>
-                    <Text style={styles.emptyText}>Không tìm thấy dữ liệu phù hợp</Text>
+                    <Text style={styles.emptyText}>
+                      Không tìm thấy dữ liệu phù hợp
+                    </Text>
                   </View>
                 )}
               </>
@@ -519,47 +700,85 @@ const TrafficFineScreen = () => {
                 {filteredCategories.map(category => (
                   <View key={category._id.toString()}>
                     {category.violations.map(violation => (
-                      <View key={violation.violation} style={styles.detailViolationCard}>
-                        <Text style={styles.detailViolationTitle}>{violation.violation}</Text>
-                        
-                        {violation.cases && violation.cases.map((violationCase, index) => (
-                          <View key={index} style={[
-                            styles.detailSectionContainer,
-                            index < violation.cases.length - 1 && { marginBottom: 12 }
-                          ]}>
-                            <View style={styles.detailSectionRow}>
-                              <View style={{maxWidth: violationCase.penalties.points > 0 ? '70%' : '100%'}}>
-                                <Text style={styles.detailSectionLabel}>{violationCase.description}</Text>
-                              </View>
-                              {violationCase.penalties.points > 0 && (
-                                <View style={{maxWidth: '30%'}}>
-                                  <Text style={styles.detailPointsLabel}>Trừ điểm GPLX</Text>
-                                </View>
-                              )}
-                            </View>
-                            <View style={styles.detailPenaltyRow}>
-                              <View style={{maxWidth: violationCase.penalties.points > 0 ? '70%' : '100%'}}>
-                                <Text style={styles.detailViolationFine}>
-                                  {violationCase.penalties.fine.min === violationCase.penalties.fine.max 
-                                    ? `${violationCase.penalties.fine.min.toLocaleString()}đ`
-                                    : `${violationCase.penalties.fine.min.toLocaleString()}đ - ${violationCase.penalties.fine.max.toLocaleString()}đ`
-                                  }
-                                </Text>
-                              </View>
-                              {violationCase.penalties.points > 0 && (
-                                <View style={{maxWidth: '30%'}}>
-                                  <Text style={styles.detailPointsValue}>
-                                    {violationCase.penalties.points > 0 
-                                      ? `${violationCase.penalties.points} điểm`
-                                      : 'Không trừ điểm'
-                                    }
-                                    {violationCase.penalties.additional && `, ${violationCase.penalties.additional}`}
+                      <View
+                        key={violation.violation}
+                        style={styles.detailViolationCard}>
+                        <Text style={styles.detailViolationTitle}>
+                          {violation.violation}
+                        </Text>
+
+                        {violation.cases &&
+                          violation.cases.map((violationCase, index) => (
+                            <View
+                              key={index}
+                              style={[
+                                styles.detailSectionContainer,
+                                index < violation.cases.length - 1 && {
+                                  marginBottom: 12,
+                                },
+                              ]}>
+                              <View style={styles.detailSectionRow}>
+                                <View
+                                  style={{
+                                    maxWidth:
+                                      violationCase.penalties.points > 0 ||
+                                      violationCase.penalties.additional
+                                        ? '70%'
+                                        : '100%',
+                                  }}>
+                                  <Text style={styles.detailSectionLabel}>
+                                    {violationCase.description}
                                   </Text>
                                 </View>
-                              )}
+                                {(violationCase.penalties.points > 0 ||
+                                  violationCase.penalties.additional) && (
+                                  <View style={{maxWidth: '30%'}}>
+                                    <Text style={styles.detailPointsLabel}>
+                                      Trừ điểm GPLX
+                                    </Text>
+                                  </View>
+                                )}
+                              </View>
+                              <View style={styles.detailPenaltyRow}>
+                                <View
+                                  style={{
+                                    maxWidth:
+                                      violationCase.penalties.points > 0 ||
+                                      violationCase.penalties.additional
+                                        ? '70%'
+                                        : '100%',
+                                  }}>
+                                  <Text style={styles.detailViolationFine}>
+                                    {violationCase.penalties.fine.min === 0 &&
+                                    violationCase.penalties.fine.max === 0
+                                      ? violationCase.penalties.additional ||
+                                        'Không có mức phạt tiền'
+                                      : violationCase.penalties.fine.min ===
+                                        violationCase.penalties.fine.max
+                                      ? `${violationCase.penalties.fine.min.toLocaleString()}đ`
+                                      : `${violationCase.penalties.fine.min.toLocaleString()}đ - ${violationCase.penalties.fine.max.toLocaleString()}đ`}
+                                  </Text>
+                                </View>
+                                {(violationCase.penalties.points > 0 ||
+                                  violationCase.penalties.additional) && (
+                                  <View style={{maxWidth: '30%'}}>
+                                    <Text style={styles.detailPointsValue}>
+                                      {violationCase.penalties.points > 0
+                                        ? `${
+                                            violationCase.penalties.points
+                                          } điểm${
+                                            violationCase.penalties.additional
+                                              ? `, ${violationCase.penalties.additional}`
+                                              : ''
+                                          }`
+                                        : violationCase.penalties.additional ||
+                                          'Không trừ điểm'}
+                                    </Text>
+                                  </View>
+                                )}
+                              </View>
                             </View>
-                          </View>
-                        ))}
+                          ))}
                       </View>
                     ))}
                   </View>
@@ -567,7 +786,9 @@ const TrafficFineScreen = () => {
 
                 {filteredCategories.length === 0 && (
                   <View style={styles.emptyContainer}>
-                    <Text style={styles.emptyText}>Không có dữ liệu vi phạm cho xe máy</Text>
+                    <Text style={styles.emptyText}>
+                      Không có dữ liệu vi phạm cho xe máy
+                    </Text>
                   </View>
                 )}
               </>
@@ -577,8 +798,9 @@ const TrafficFineScreen = () => {
 
         <View style={styles.disclaimerContainer}>
           <Text style={styles.disclaimerText}>
-            Lưu ý: Dữ liệu trên mang tính chất tham khảo, không đảm bảo chính xác hoàn toàn, bạn 
-            đọc có thể kiểm tra kỹ hơn tại website chính thức của Cục cảnh sát giao thông: csgt.vn
+            Lưu ý: Dữ liệu trên mang tính chất tham khảo, không đảm bảo chính
+            xác hoàn toàn, bạn đọc có thể kiểm tra kỹ hơn tại website chính thức
+            của Cục cảnh sát giao thông: csgt.vn
           </Text>
         </View>
       </ScrollView>
@@ -707,6 +929,12 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: 'bold',
     color: '#D94A59',
+  },
+  violationAdditional: {
+    fontSize: 12,
+    color: '#666',
+    fontStyle: 'italic',
+    marginTop: 4,
   },
   categoryGrid: {
     flexDirection: 'row',
