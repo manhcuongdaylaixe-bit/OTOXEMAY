@@ -1,5 +1,5 @@
 import {COLORS} from '@utils/constants';
-import React, {useState, useMemo} from 'react';
+import React, {useState, useMemo, useCallback, useEffect} from 'react';
 import {
   View,
   Text,
@@ -46,110 +46,190 @@ const violationCategoryIcons = {
   'Lỗi khác': Tab7Icon,
 };
 
-// Utility function để loại bỏ dấu tiếng Việt
+// Utility function để loại bỏ dấu tiếng Việt - được cải thiện
 const removeVietnameseTones = (str) => {
+  if (!str) return '';
   return str
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/đ/g, 'd')
-    .replace(/Đ/g, 'D');
+    .replace(/Đ/g, 'D')
+    .toLowerCase()
+    .trim();
+};
+
+// Hook tùy chỉnh cho debounce search
+const useDebounce = (value, delay) => {
+  const [debouncedValue, setDebouncedValue] = useState(value);
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedValue(value);
+    }, delay);
+
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [value, delay]);
+
+  return debouncedValue;
 };
 
 const TrafficFineScreen = () => {
   const [activeTab, setActiveTab] = useState(VEHICLE_TYPES.CAR);
   const [searchText, setSearchText] = useState('');
+  const [isSearching, setIsSearching] = useState(false);
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
 
-  // Query dữ liệu từ Realm
+  // Debounce search text để tối ưu performance
+  const debouncedSearchText = useDebounce(searchText, 300);
+
+  // Query dữ liệu từ Realm với filtered query
   const violationCategories = useQuery(ViolationCategory);
 
+  // Tối ưu filtered categories với useCallback
   const filteredCategories = useMemo(() => {
     if (!violationCategories) return [];
     
-    return violationCategories.filter(category => {
-      // Lọc theo loại xe nếu cần
+    const filtered = violationCategories.filter(category => {
+      // Lọc theo loại xe
       if (category.vehicleType && category.vehicleType !== activeTab && activeTab !== VEHICLE_TYPES.COMMON) {
         return false;
       }
       
-      // Lọc theo search text
-      if (searchText.trim()) {
-        const searchLower = removeVietnameseTones(searchText.toLowerCase());
-        const categoryNameMatch = removeVietnameseTones(category.name.toLowerCase()).includes(searchLower);
-        
-        const violationMatch = category.violations.some(violation => {
-          const violationNameMatch = removeVietnameseTones(violation.violation.toLowerCase()).includes(searchLower);
-          const caseMatch = violation.cases && violation.cases.some(caseItem => 
-            removeVietnameseTones(caseItem.description.toLowerCase()).includes(searchLower)
-          );
-          return violationNameMatch || caseMatch;
-        });
-        
-        return categoryNameMatch || violationMatch;
+      // Nếu không có search text, return tất cả
+      if (!debouncedSearchText.trim()) {
+        return true;
       }
       
-      return true;
+      const searchNormalized = removeVietnameseTones(debouncedSearchText);
+      
+      // Tìm kiếm trong tên category
+      if (removeVietnameseTones(category.name).includes(searchNormalized)) {
+        return true;
+      }
+      
+      // Tìm kiếm trong violations và cases
+      return category.violations.some(violation => {
+        // Tìm trong tên violation
+        if (removeVietnameseTones(violation.violation).includes(searchNormalized)) {
+          return true;
+        }
+        
+        // Tìm trong cases
+        if (violation.cases) {
+          return violation.cases.some(caseItem => 
+            removeVietnameseTones(caseItem.description).includes(searchNormalized)
+          );
+        }
+        
+        return false;
+      });
     });
-  }, [violationCategories, activeTab, searchText]);
 
-  // Tạo dữ liệu các lỗi thường gặp từ database
+    return filtered;
+  }, [violationCategories, activeTab, debouncedSearchText]);
+
+  // Cải thiện common violations với caching
   const commonViolations = useMemo(() => {
     if (!violationCategories) return [];
     
     const common = [];
+    
+    // Lấy violations phổ biến nhất (có nhiều cases hoặc fine cao)
     violationCategories.forEach(category => {
       category.violations.forEach(violation => {
         if (violation.cases && violation.cases.length > 0) {
-          const firstCase = violation.cases[0];
-          if (firstCase.penalties) {
+          // Sắp xếp cases theo mức phạt để lấy case đại diện
+          const sortedCases = [...violation.cases].sort((a, b) => 
+            (b.penalties?.fine?.max || 0) - (a.penalties?.fine?.max || 0)
+          );
+          
+          const representativeCase = sortedCases[0];
+          
+          if (representativeCase.penalties) {
             common.push({
-              id: `${category.name}-${violation.violation}`,
+              id: `${category._id}-${violation.violation}`,
               title: violation.violation,
-              description: firstCase.description,
-              fine: `${firstCase.penalties.fine.min.toLocaleString()}đ - ${firstCase.penalties.fine.max.toLocaleString()}đ`,
-              points: firstCase.penalties.points > 0 ? `${firstCase.penalties.points} điểm` : 'Không trừ điểm',
-              categoryName: category.name
+              description: representativeCase.description,
+              fine: representativeCase.penalties.fine.min === representativeCase.penalties.fine.max 
+                ? `${representativeCase.penalties.fine.min.toLocaleString()}đ`
+                : `${representativeCase.penalties.fine.min.toLocaleString()}đ - ${representativeCase.penalties.fine.max.toLocaleString()}đ`,
+              points: representativeCase.penalties.points > 0 ? `${representativeCase.penalties.points} điểm` : 'Không trừ điểm',
+              categoryName: category.name,
+              maxFine: representativeCase.penalties.fine.max || 0
             });
           }
         }
       });
     });
     
-    return common.slice(0, 4); // Lấy 4 lỗi đầu tiên
+    // Sắp xếp theo mức phạt cao nhất và lấy top 4
+    return common
+      .sort((a, b) => b.maxFine - a.maxFine)
+      .slice(0, 4);
   }, [violationCategories]);
 
-  // Lọc các lỗi thường gặp theo search text
+  // Cải thiện filtered common violations
   const filteredCommonViolations = useMemo(() => {
-    if (!searchText.trim()) return commonViolations;
+    if (!debouncedSearchText.trim()) return commonViolations;
     
-    const searchLower = removeVietnameseTones(searchText.toLowerCase());
+    const searchNormalized = removeVietnameseTones(debouncedSearchText);
+    
     return commonViolations.filter(violation => {
-      const titleMatch = removeVietnameseTones(violation.title.toLowerCase()).includes(searchLower);
-      const descriptionMatch = removeVietnameseTones(violation.description.toLowerCase()).includes(searchLower);
-      const categoryMatch = removeVietnameseTones(violation.categoryName.toLowerCase()).includes(searchLower);
-      return titleMatch || descriptionMatch || categoryMatch;
+      return removeVietnameseTones(violation.title).includes(searchNormalized) ||
+             removeVietnameseTones(violation.description).includes(searchNormalized) ||
+             removeVietnameseTones(violation.categoryName).includes(searchNormalized);
     });
-  }, [commonViolations, searchText]);
+  }, [commonViolations, debouncedSearchText]);
 
-  // Tạo danh sách kết quả tìm kiếm chi tiết
+  // Hàm tính điểm liên quan
+  const calculateRelevanceScore = useCallback((violation, description, category, searchTerm) => {
+    let score = 0;
+    const violationNorm = removeVietnameseTones(violation);
+    const descriptionNorm = removeVietnameseTones(description);
+    const categoryNorm = removeVietnameseTones(category);
+    
+    // Điểm cao hơn nếu match exact
+    if (violationNorm === searchTerm) score += 100;
+    else if (violationNorm.includes(searchTerm)) score += 50;
+    
+    if (descriptionNorm.includes(searchTerm)) score += 30;
+    if (categoryNorm.includes(searchTerm)) score += 20;
+    
+    // Điểm cao hơn nếu match ở đầu string
+    if (violationNorm.startsWith(searchTerm)) score += 25;
+    if (descriptionNorm.startsWith(searchTerm)) score += 15;
+    
+    return score;
+  }, []);
+
+  // Tối ưu search results với pagination
   const searchResults = useMemo(() => {
-    if (!searchText.trim()) return [];
+    if (!debouncedSearchText.trim()) return [];
     
     const results = [];
-    const searchLower = removeVietnameseTones(searchText.toLowerCase());
+    const searchNormalized = removeVietnameseTones(debouncedSearchText);
+    const maxResults = 50; // Giới hạn kết quả để tối ưu performance
     
-    filteredCategories.forEach(category => {
-      category.violations.forEach(violation => {
+    for (const category of filteredCategories) {
+      if (results.length >= maxResults) break;
+      
+      for (const violation of category.violations) {
+        if (results.length >= maxResults) break;
+        
         if (violation.cases) {
-          violation.cases.forEach(caseItem => {
-            const violationNameMatch = removeVietnameseTones(violation.violation.toLowerCase()).includes(searchLower);
-            const descriptionMatch = removeVietnameseTones(caseItem.description.toLowerCase()).includes(searchLower);
-            const categoryMatch = removeVietnameseTones(category.name.toLowerCase()).includes(searchLower);
+          for (const caseItem of violation.cases) {
+            if (results.length >= maxResults) break;
             
-            if (violationNameMatch || descriptionMatch || categoryMatch) {
+            const violationMatch = removeVietnameseTones(violation.violation).includes(searchNormalized);
+            const descriptionMatch = removeVietnameseTones(caseItem.description).includes(searchNormalized);
+            const categoryMatch = removeVietnameseTones(category.name).includes(searchNormalized);
+            
+            if (violationMatch || descriptionMatch || categoryMatch) {
               results.push({
-                id: `${category.name}-${violation.violation}-${caseItem.description}`,
+                id: `${category._id}-${violation.violation}-${caseItem.description}`,
                 violation: violation.violation,
                 description: caseItem.description,
                 categoryName: category.name,
@@ -157,16 +237,36 @@ const TrafficFineScreen = () => {
                   ? `${caseItem.penalties.fine.min.toLocaleString()}đ`
                   : `${caseItem.penalties.fine.min.toLocaleString()}đ - ${caseItem.penalties.fine.max.toLocaleString()}đ`,
                 points: caseItem.penalties.points > 0 ? `${caseItem.penalties.points} điểm` : 'Không trừ điểm',
-                additional: caseItem.penalties.additional || ''
+                additional: caseItem.penalties.additional || '',
+                relevanceScore: calculateRelevanceScore(violation.violation, caseItem.description, category.name, searchNormalized)
               });
             }
-          });
+          }
         }
-      });
-    });
+      }
+    }
     
-    return results;
-  }, [filteredCategories, searchText]);
+    // Sắp xếp theo độ liên quan
+    return results.sort((a, b) => (b.relevanceScore || 0) - (a.relevanceScore || 0));
+  }, [filteredCategories, debouncedSearchText, calculateRelevanceScore]);
+
+  // Handle search với loading state
+  const handleSearchChange = useCallback((text) => {
+    setSearchText(text);
+    if (text.trim()) {
+      setIsSearching(true);
+      // Loading state sẽ tự động clear khi debounced value update
+      setTimeout(() => setIsSearching(false), 350);
+    } else {
+      setIsSearching(false);
+    }
+  }, []);
+
+  // Clear search
+  const clearSearch = useCallback(() => {
+    setSearchText('');
+    setIsSearching(false);
+  }, []);
 
   const handleCategoryPress = (categoryName) => {
     navigation.navigate('TrafficViolationDetailScreen', {
@@ -231,14 +331,74 @@ const TrafficFineScreen = () => {
     );
   };
 
+  // Cải thiện search container với clear button
+  const renderSearchContainer = () => (
+    <View style={styles.searchContainer}>
+      <TextInput
+        style={styles.searchInput}
+        placeholder="Tìm bằng từ khoá (vd: tốc độ, đỗ xe, cồn...)"
+        placeholderTextColor="#888"
+        value={searchText}
+        onChangeText={handleSearchChange}
+        returnKeyType="search"
+        autoCorrect={false}
+        autoCapitalize="none"
+      />
+      
+      {isSearching ? (
+        <View style={styles.searchIconContainer}>
+          <ActivityIndicator size="small" color="#D94A59" />
+        </View>
+      ) : searchText.trim() ? (
+        <Pressable style={styles.searchIconContainer} onPress={clearSearch}>
+          <Ionicons name="close-circle" size={20} color="#D94A59" />
+        </Pressable>
+      ) : (
+        <Pressable style={styles.searchIconContainer}>
+          <Ionicons name="search" size={20} color="#D94A59" />
+        </Pressable>
+      )}
+    </View>
+  );
+
+  // Highlight search terms trong text
+  const highlightSearchTerm = useCallback((text, searchTerm) => {
+    if (!searchTerm.trim()) return text;
+    
+    const normalizedText = removeVietnameseTones(text);
+    const normalizedSearch = removeVietnameseTones(searchTerm);
+    const index = normalizedText.indexOf(normalizedSearch);
+    
+    if (index === -1) return text;
+    
+    const beforeMatch = text.substring(0, index);
+    const match = text.substring(index, index + searchTerm.length);
+    const afterMatch = text.substring(index + searchTerm.length);
+    
+    return (
+      <Text>
+        {beforeMatch}
+        <Text style={styles.highlightedText}>{match}</Text>
+        {afterMatch}
+      </Text>
+    );
+  }, []);
+
+  // Cải thiện render search result item với highlight
   const renderSearchResultItem = (item, index) => {
     return (
       <View key={item.id} style={styles.searchResultCard}>
         <View style={styles.searchResultHeader}>
-          <Text style={styles.searchResultCategory}>{item.categoryName}</Text>
+          <Text style={styles.searchResultCategory}>
+            {highlightSearchTerm(item.categoryName, debouncedSearchText)}
+          </Text>
         </View>
-        <Text style={styles.searchResultViolation}>{item.violation}</Text>
-        <Text style={styles.searchResultDescription}>{item.description}</Text>
+        <Text style={styles.searchResultViolation}>
+          {highlightSearchTerm(item.violation, debouncedSearchText)}
+        </Text>
+        <Text style={styles.searchResultDescription}>
+          {highlightSearchTerm(item.description, debouncedSearchText)}
+        </Text>
         <View style={styles.searchResultFooter}>
           <Text style={styles.searchResultFine}>{item.fine}</Text>
           <Text style={styles.searchResultPoints}>{item.points}</Text>
@@ -272,61 +432,60 @@ const TrafficFineScreen = () => {
           {renderTabButton('XE MÁY', VEHICLE_TYPES.MOTORBIKE)}
         </View>
 
-        <View style={styles.searchContainer}>
-          <TextInput
-            style={styles.searchInput}
-            placeholder="Tìm bằng từ khoá (vd: tốc độ, đỗ xe, cồn...)"
-            placeholderTextColor="#888"
-            value={searchText}
-            onChangeText={setSearchText}
-          />
-          <Pressable 
-            style={styles.searchIconContainer}
-            onPress={() => {
-              // Có thể thêm hành động khi nhấn nút search nếu cần
-            }}>
-            <Ionicons name="search" size={20} color="#D94A59" />
-          </Pressable>
-        </View>
+        {renderSearchContainer()}
       </View>
 
       <ScrollView
         style={styles.container}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{paddingBottom: 70}}>
+        contentContainerStyle={{paddingBottom: 70}}
+        keyboardShouldPersistTaps="handled">
         
         {/* Hiển thị kết quả tìm kiếm khi có từ khóa */}
-        {searchText.trim() ? (
+        {debouncedSearchText.trim() ? (
           <>
-            {/* Hiển thị số lượng kết quả */}
+            {/* Hiển thị số lượng kết quả với loading state */}
             <View style={styles.searchResultsHeader}>
               <Text style={styles.searchResultsTitle}>
-                Kết quả tìm kiếm "{searchText}" ({searchResults.length} kết quả)
+                {isSearching ? (
+                  <View style={{flexDirection: 'row', alignItems: 'center'}}>
+                    <ActivityIndicator size="small" color="#D94A59" style={{marginRight: 8}} />
+                    <Text>Đang tìm kiếm...</Text>
+                  </View>
+                ) : (
+                  `Kết quả tìm kiếm "${debouncedSearchText}" (${searchResults.length}${searchResults.length >= 50 ? '+' : ''} kết quả)`
+                )}
               </Text>
             </View>
 
-            {/* Hiển thị các lỗi thường gặp phù hợp */}
-            {filteredCommonViolations.length > 0 && (
+            {!isSearching && (
               <>
-                <Text style={styles.sectionTitle}>Các lỗi thường gặp</Text>
-                {filteredCommonViolations.map(renderCommonViolationItem)}
-              </>
-            )}
+                {/* Hiển thị các lỗi thường gặp phù hợp */}
+                {filteredCommonViolations.length > 0 && (
+                  <>
+                    <Text style={styles.sectionTitle}>Các lỗi thường gặp</Text>
+                    {filteredCommonViolations.map(renderCommonViolationItem)}
+                  </>
+                )}
 
-            {/* Hiển thị kết quả tìm kiếm chi tiết */}
-            {searchResults.length > 0 && (
-              <>
-                <Text style={styles.sectionTitle}>Tất cả kết quả</Text>
-                {searchResults.map(renderSearchResultItem)}
-              </>
-            )}
+                {/* Hiển thị kết quả tìm kiếm chi tiết */}
+                {searchResults.length > 0 && (
+                  <>
+                    <Text style={styles.sectionTitle}>
+                      Tất cả kết quả {searchResults.length >= 50 && '(hiển thị 50 kết quả đầu tiên)'}
+                    </Text>
+                    {searchResults.map(renderSearchResultItem)}
+                  </>
+                )}
 
-            {searchResults.length === 0 && filteredCommonViolations.length === 0 && (
-              <View style={styles.emptyContainer}>
-                <Ionicons name="search-outline" size={48} color="#ccc" />
-                <Text style={styles.emptyText}>Không tìm thấy kết quả phù hợp</Text>
-                <Text style={styles.emptySubText}>Hãy thử với từ khóa khác</Text>
-              </View>
+                {searchResults.length === 0 && filteredCommonViolations.length === 0 && (
+                  <View style={styles.emptyContainer}>
+                    <Ionicons name="search-outline" size={48} color="#ccc" />
+                    <Text style={styles.emptyText}>Không tìm thấy kết quả phù hợp</Text>
+                    <Text style={styles.emptySubText}>Hãy thử với từ khóa khác</Text>
+                  </View>
+                )}
+              </>
             )}
           </>
         ) : (
@@ -793,6 +952,11 @@ const styles = StyleSheet.create({
     color: '#999',
     textAlign: 'center',
     marginTop: 4,
+  },
+  highlightedText: {
+    backgroundColor: '#FFF2CC',
+    fontWeight: 'bold',
+    color: '#D94A59',
   },
 });
 
