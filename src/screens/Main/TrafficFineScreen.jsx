@@ -417,33 +417,47 @@ const TrafficFineScreen = () => {
         : Top4Icon;
 
     return (
-      <View key={item.id} style={styles.violationCard}>
-        <View style={styles.violationIconContainer}>
-          <View style={styles.iconWrapper}>
-            <IconComponent />
+      <View key={item.id} style={styles.detailViolationCard}>
+        <View style={{flexDirection: 'row', alignItems: 'center', marginBottom: 8}}>
+          <View style={styles.violationIconContainer}>
+            <View style={styles.iconWrapper}>
+              <IconComponent />
+            </View>
+          </View>
+          <View style={styles.violationDetails}>
+            <Text style={styles.detailViolationTitle}>{item.title}</Text>
           </View>
         </View>
-        <View style={styles.violationDetails}>
-          <Text style={styles.violationTitle}>{item.title}</Text>
-          <Text style={styles.violationDescription}>{item.description}</Text>
-          
-          {/* Header row với layout như detail screen */}
-          <View style={styles.sectionRow}>
-            <View style={{flex: 0.7, paddingRight: 8}}>
-              <Text style={styles.sectionLabel}>Mức phạt</Text>
+        
+        <View style={styles.detailSectionContainer}>
+          <View style={styles.detailSectionRow}>
+            <View
+              style={{
+                maxWidth: '70%',
+              }}>
+              <Text style={styles.detailSectionLabel}>
+                {item.description}
+              </Text>
             </View>
-            <View style={{flex: 0.3}}>
-              <Text style={[styles.pointsLabel, {textAlign: 'right'}]}>Trừ điểm GPLX</Text>
+            <View style={{maxWidth: '30%'}}>
+              <Text style={styles.detailPointsLabel}>
+                Trừ điểm GPLX
+              </Text>
             </View>
           </View>
-          
-          {/* Content row với layout như detail screen */}
-          <View style={styles.penaltyRow}>
-            <View style={{flex: 0.7, paddingRight: 8}}>
-              <Text style={styles.violationFine}>{item.fine}</Text>
+          <View style={styles.detailPenaltyRow}>
+            <View
+              style={{
+                maxWidth: '70%',
+              }}>
+              <Text style={styles.detailViolationFine}>
+                {item.fine}
+              </Text>
             </View>
-            <View style={{flex: 0.3}}>
-              <Text style={[styles.pointsValue, {textAlign: 'right'}]}>{item.points}</Text>
+            <View style={{maxWidth: '30%'}}>
+              <Text style={styles.detailPointsValue}>
+                {item.points}
+              </Text>
             </View>
           </View>
         </View>
