@@ -46,6 +46,15 @@ const violationCategoryIcons = {
   'Lỗi khác': Tab7Icon,
 };
 
+// Utility function để loại bỏ dấu tiếng Việt
+const removeVietnameseTones = (str) => {
+  return str
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D');
+};
+
 const TrafficFineScreen = () => {
   const [activeTab, setActiveTab] = useState(VEHICLE_TYPES.CAR);
   const [searchText, setSearchText] = useState('');
@@ -66,11 +75,18 @@ const TrafficFineScreen = () => {
       
       // Lọc theo search text
       if (searchText.trim()) {
-        const searchLower = searchText.toLowerCase();
-        return category.name.toLowerCase().includes(searchLower) ||
-               category.violations.some(violation => 
-                 violation.violation.toLowerCase().includes(searchLower)
-               );
+        const searchLower = removeVietnameseTones(searchText.toLowerCase());
+        const categoryNameMatch = removeVietnameseTones(category.name.toLowerCase()).includes(searchLower);
+        
+        const violationMatch = category.violations.some(violation => {
+          const violationNameMatch = removeVietnameseTones(violation.violation.toLowerCase()).includes(searchLower);
+          const caseMatch = violation.cases && violation.cases.some(caseItem => 
+            removeVietnameseTones(caseItem.description.toLowerCase()).includes(searchLower)
+          );
+          return violationNameMatch || caseMatch;
+        });
+        
+        return categoryNameMatch || violationMatch;
       }
       
       return true;
@@ -102,6 +118,55 @@ const TrafficFineScreen = () => {
     
     return common.slice(0, 4); // Lấy 4 lỗi đầu tiên
   }, [violationCategories]);
+
+  // Lọc các lỗi thường gặp theo search text
+  const filteredCommonViolations = useMemo(() => {
+    if (!searchText.trim()) return commonViolations;
+    
+    const searchLower = removeVietnameseTones(searchText.toLowerCase());
+    return commonViolations.filter(violation => {
+      const titleMatch = removeVietnameseTones(violation.title.toLowerCase()).includes(searchLower);
+      const descriptionMatch = removeVietnameseTones(violation.description.toLowerCase()).includes(searchLower);
+      const categoryMatch = removeVietnameseTones(violation.categoryName.toLowerCase()).includes(searchLower);
+      return titleMatch || descriptionMatch || categoryMatch;
+    });
+  }, [commonViolations, searchText]);
+
+  // Tạo danh sách kết quả tìm kiếm chi tiết
+  const searchResults = useMemo(() => {
+    if (!searchText.trim()) return [];
+    
+    const results = [];
+    const searchLower = removeVietnameseTones(searchText.toLowerCase());
+    
+    filteredCategories.forEach(category => {
+      category.violations.forEach(violation => {
+        if (violation.cases) {
+          violation.cases.forEach(caseItem => {
+            const violationNameMatch = removeVietnameseTones(violation.violation.toLowerCase()).includes(searchLower);
+            const descriptionMatch = removeVietnameseTones(caseItem.description.toLowerCase()).includes(searchLower);
+            const categoryMatch = removeVietnameseTones(category.name.toLowerCase()).includes(searchLower);
+            
+            if (violationNameMatch || descriptionMatch || categoryMatch) {
+              results.push({
+                id: `${category.name}-${violation.violation}-${caseItem.description}`,
+                violation: violation.violation,
+                description: caseItem.description,
+                categoryName: category.name,
+                fine: caseItem.penalties.fine.min === caseItem.penalties.fine.max 
+                  ? `${caseItem.penalties.fine.min.toLocaleString()}đ`
+                  : `${caseItem.penalties.fine.min.toLocaleString()}đ - ${caseItem.penalties.fine.max.toLocaleString()}đ`,
+                points: caseItem.penalties.points > 0 ? `${caseItem.penalties.points} điểm` : 'Không trừ điểm',
+                additional: caseItem.penalties.additional || ''
+              });
+            }
+          });
+        }
+      });
+    });
+    
+    return results;
+  }, [filteredCategories, searchText]);
 
   const handleCategoryPress = (categoryName) => {
     navigation.navigate('TrafficViolationDetailScreen', {
@@ -166,6 +231,25 @@ const TrafficFineScreen = () => {
     );
   };
 
+  const renderSearchResultItem = (item, index) => {
+    return (
+      <View key={item.id} style={styles.searchResultCard}>
+        <View style={styles.searchResultHeader}>
+          <Text style={styles.searchResultCategory}>{item.categoryName}</Text>
+        </View>
+        <Text style={styles.searchResultViolation}>{item.violation}</Text>
+        <Text style={styles.searchResultDescription}>{item.description}</Text>
+        <View style={styles.searchResultFooter}>
+          <Text style={styles.searchResultFine}>{item.fine}</Text>
+          <Text style={styles.searchResultPoints}>{item.points}</Text>
+        </View>
+        {item.additional && (
+          <Text style={styles.searchResultAdditional}>{item.additional}</Text>
+        )}
+      </View>
+    );
+  };
+
   if (!violationCategories || violationCategories.length === 0) {
     return (
       <SafeAreaView style={styles.safeArea}>
@@ -191,13 +275,16 @@ const TrafficFineScreen = () => {
         <View style={styles.searchContainer}>
           <TextInput
             style={styles.searchInput}
-            placeholder="Tìm bằng từ khoá"
+            placeholder="Tìm bằng từ khoá (vd: tốc độ, đỗ xe, cồn...)"
             placeholderTextColor="#888"
             value={searchText}
             onChangeText={setSearchText}
           />
           <Pressable 
-            style={styles.searchIconContainer}>
+            style={styles.searchIconContainer}
+            onPress={() => {
+              // Có thể thêm hành động khi nhấn nút search nếu cần
+            }}>
             <Ionicons name="search" size={20} color="#D94A59" />
           </Pressable>
         </View>
@@ -208,85 +295,123 @@ const TrafficFineScreen = () => {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{paddingBottom: 70}}>
         
-        {/* Hiển thị theo tab được chọn */}
-        {activeTab === VEHICLE_TYPES.CAR ? (
-          // Tab XE Ô TÔ: Hiển thị như cũ
+        {/* Hiển thị kết quả tìm kiếm khi có từ khóa */}
+        {searchText.trim() ? (
           <>
-            {commonViolations.length > 0 && (
+            {/* Hiển thị số lượng kết quả */}
+            <View style={styles.searchResultsHeader}>
+              <Text style={styles.searchResultsTitle}>
+                Kết quả tìm kiếm "{searchText}" ({searchResults.length} kết quả)
+              </Text>
+            </View>
+
+            {/* Hiển thị các lỗi thường gặp phù hợp */}
+            {filteredCommonViolations.length > 0 && (
               <>
                 <Text style={styles.sectionTitle}>Các lỗi thường gặp</Text>
-                {commonViolations.map(renderCommonViolationItem)}
+                {filteredCommonViolations.map(renderCommonViolationItem)}
               </>
             )}
 
-            <Text style={styles.sectionTitle}>Nhóm lỗi phân loại</Text>
+            {/* Hiển thị kết quả tìm kiếm chi tiết */}
+            {searchResults.length > 0 && (
+              <>
+                <Text style={styles.sectionTitle}>Tất cả kết quả</Text>
+                {searchResults.map(renderSearchResultItem)}
+              </>
+            )}
 
-            <View style={styles.categoryGrid}>
-              {filteredCategories.map(renderCategoryItem)}
-            </View>
-
-            {filteredCategories.length === 0 && (
+            {searchResults.length === 0 && filteredCommonViolations.length === 0 && (
               <View style={styles.emptyContainer}>
-                <Text style={styles.emptyText}>Không tìm thấy dữ liệu phù hợp</Text>
+                <Ionicons name="search-outline" size={48} color="#ccc" />
+                <Text style={styles.emptyText}>Không tìm thấy kết quả phù hợp</Text>
+                <Text style={styles.emptySubText}>Hãy thử với từ khóa khác</Text>
               </View>
             )}
           </>
         ) : (
-          // Tab XE MÁY: Hiển thị như detail
+          /* Hiển thị theo tab được chọn khi không có từ khóa */
           <>
-            {filteredCategories.map(category => (
-              <View key={category._id.toString()}>
-                {category.violations.map(violation => (
-                  <View key={violation.violation} style={styles.detailViolationCard}>
-                    <Text style={styles.detailViolationTitle}>{violation.violation}</Text>
-                    
-                    {violation.cases && violation.cases.map((violationCase, index) => (
-                      <View key={index} style={[
-                        styles.detailSectionContainer,
-                        index < violation.cases.length - 1 && { marginBottom: 12 }
-                      ]}>
-                        <View style={styles.detailSectionRow}>
-                          <View style={{maxWidth: violationCase.penalties.points > 0 ? '70%' : '100%'}}>
-                            <Text style={styles.detailSectionLabel}>{violationCase.description}</Text>
-                          </View>
-                          {violationCase.penalties.points > 0 && (
-                            <View style={{maxWidth: '30%'}}>
-                              <Text style={styles.detailPointsLabel}>Trừ điểm GPLX</Text>
+            {activeTab === VEHICLE_TYPES.CAR ? (
+              // Tab XE Ô TÔ: Hiển thị như cũ
+              <>
+                {commonViolations.length > 0 && (
+                  <>
+                    <Text style={styles.sectionTitle}>Các lỗi thường gặp</Text>
+                    {commonViolations.map(renderCommonViolationItem)}
+                  </>
+                )}
+
+                <Text style={styles.sectionTitle}>Nhóm lỗi phân loại</Text>
+
+                <View style={styles.categoryGrid}>
+                  {filteredCategories.map(renderCategoryItem)}
+                </View>
+
+                {filteredCategories.length === 0 && (
+                  <View style={styles.emptyContainer}>
+                    <Text style={styles.emptyText}>Không tìm thấy dữ liệu phù hợp</Text>
+                  </View>
+                )}
+              </>
+            ) : (
+              // Tab XE MÁY: Hiển thị như detail
+              <>
+                {filteredCategories.map(category => (
+                  <View key={category._id.toString()}>
+                    {category.violations.map(violation => (
+                      <View key={violation.violation} style={styles.detailViolationCard}>
+                        <Text style={styles.detailViolationTitle}>{violation.violation}</Text>
+                        
+                        {violation.cases && violation.cases.map((violationCase, index) => (
+                          <View key={index} style={[
+                            styles.detailSectionContainer,
+                            index < violation.cases.length - 1 && { marginBottom: 12 }
+                          ]}>
+                            <View style={styles.detailSectionRow}>
+                              <View style={{maxWidth: violationCase.penalties.points > 0 ? '70%' : '100%'}}>
+                                <Text style={styles.detailSectionLabel}>{violationCase.description}</Text>
+                              </View>
+                              {violationCase.penalties.points > 0 && (
+                                <View style={{maxWidth: '30%'}}>
+                                  <Text style={styles.detailPointsLabel}>Trừ điểm GPLX</Text>
+                                </View>
+                              )}
                             </View>
-                          )}
-                        </View>
-                        <View style={styles.detailPenaltyRow}>
-                          <View style={{maxWidth: violationCase.penalties.points > 0 ? '70%' : '100%'}}>
-                            <Text style={styles.detailViolationFine}>
-                              {violationCase.penalties.fine.min === violationCase.penalties.fine.max 
-                                ? `${violationCase.penalties.fine.min.toLocaleString()}đ`
-                                : `${violationCase.penalties.fine.min.toLocaleString()}đ - ${violationCase.penalties.fine.max.toLocaleString()}đ`
-                              }
-                            </Text>
-                          </View>
-                          {violationCase.penalties.points > 0 && (
-                            <View style={{maxWidth: '30%'}}>
-                              <Text style={styles.detailPointsValue}>
-                                {violationCase.penalties.points > 0 
-                                  ? `${violationCase.penalties.points} điểm`
-                                  : 'Không trừ điểm'
-                                }
-                                {violationCase.penalties.additional && `, ${violationCase.penalties.additional}`}
-                              </Text>
+                            <View style={styles.detailPenaltyRow}>
+                              <View style={{maxWidth: violationCase.penalties.points > 0 ? '70%' : '100%'}}>
+                                <Text style={styles.detailViolationFine}>
+                                  {violationCase.penalties.fine.min === violationCase.penalties.fine.max 
+                                    ? `${violationCase.penalties.fine.min.toLocaleString()}đ`
+                                    : `${violationCase.penalties.fine.min.toLocaleString()}đ - ${violationCase.penalties.fine.max.toLocaleString()}đ`
+                                  }
+                                </Text>
+                              </View>
+                              {violationCase.penalties.points > 0 && (
+                                <View style={{maxWidth: '30%'}}>
+                                  <Text style={styles.detailPointsValue}>
+                                    {violationCase.penalties.points > 0 
+                                      ? `${violationCase.penalties.points} điểm`
+                                      : 'Không trừ điểm'
+                                    }
+                                    {violationCase.penalties.additional && `, ${violationCase.penalties.additional}`}
+                                  </Text>
+                                </View>
+                              )}
                             </View>
-                          )}
-                        </View>
+                          </View>
+                        ))}
                       </View>
                     ))}
                   </View>
                 ))}
-              </View>
-            ))}
 
-            {filteredCategories.length === 0 && (
-              <View style={styles.emptyContainer}>
-                <Text style={styles.emptyText}>Không có dữ liệu vi phạm cho xe máy</Text>
-              </View>
+                {filteredCategories.length === 0 && (
+                  <View style={styles.emptyContainer}>
+                    <Text style={styles.emptyText}>Không có dữ liệu vi phạm cho xe máy</Text>
+                  </View>
+                )}
+              </>
             )}
           </>
         )}
@@ -585,6 +710,89 @@ const styles = StyleSheet.create({
     color: '#D94A59',
     flex: 1,
     marginRight: 16,
+  },
+  searchResultsHeader: {
+    paddingHorizontal: 5,
+    marginBottom: 15,
+  },
+  searchResultsTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#333',
+  },
+  searchResultCard: {
+    backgroundColor: '#fff',
+    borderRadius: 15,
+    padding: 12,
+    marginBottom: 8,
+    marginHorizontal: 5,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+    borderLeftWidth: 4,
+    borderLeftColor: '#D94A59',
+  },
+  searchResultHeader: {
+    marginBottom: 6,
+  },
+  searchResultCategory: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#D94A59',
+    backgroundColor: '#FFF0F1',
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 12,
+    alignSelf: 'flex-start',
+  },
+  searchResultViolation: {
+    fontSize: 15,
+    fontWeight: 'bold',
+    color: '#333',
+    marginBottom: 4,
+  },
+  searchResultDescription: {
+    fontSize: 13,
+    color: '#666',
+    marginBottom: 8,
+    lineHeight: 18,
+  },
+  searchResultFooter: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  searchResultFine: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#D94A59',
+    flex: 1,
+  },
+  searchResultPoints: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#D94A59',
+    backgroundColor: '#FFF0F1',
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 8,
+  },
+  searchResultAdditional: {
+    fontSize: 12,
+    color: '#888',
+    fontStyle: 'italic',
+    marginTop: 4,
+  },
+  emptySubText: {
+    fontSize: 14,
+    color: '#999',
+    textAlign: 'center',
+    marginTop: 4,
   },
 });
 
