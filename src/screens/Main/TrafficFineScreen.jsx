@@ -829,58 +829,7 @@ const styles = StyleSheet.create({
     marginBottom: 15,
     marginTop: 10,
   },
-  violationCard: {
-    backgroundColor: '#fff',
-    borderRadius: 15,
-    padding: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 8,
-    marginHorizontal: 5,
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  violationDetails: {
-    flex: 1,
-  },
-  violationTitle: {
-    fontSize: 15,
-    fontWeight: 'bold',
-    color: 'black',
-  },
-  violationDescription: {
-    fontSize: 13,
-    color: '#979797',
-    marginVertical: 2,
-  },
-  violationFine: {
-    fontSize: 14,
-    fontWeight: 'bold',
-    color: '#D94A59',
-  },
-  fineRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: 4,
-  },
-  violationPoints: {
-    fontSize: 12,
-    fontWeight: 'bold',
-    color: '#D94A59',
-  },
-  violationAdditional: {
-    fontSize: 12,
-    color: '#666',
-    fontStyle: 'italic',
-    marginTop: 4,
-  },
+
   categoryGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',

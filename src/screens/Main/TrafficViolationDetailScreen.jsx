@@ -73,7 +73,7 @@ const TrafficViolationDetailScreen = () => {
         <TouchableOpacity
           style={styles.backButton}
           onPress={() => navigation.goBack()}>
-          <Ionicons name="chevron-back" size={24} color="#333" />
+          <Ionicons name="chevron-back" size={24} color="#D94A59" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{categoryData.name}</Text>
         <View style={styles.placeholder} />
@@ -83,7 +83,9 @@ const TrafficViolationDetailScreen = () => {
       <FlatList
         style={styles.container}
         data={currentViolations}
-        renderItem={({item}) => <ViolationCard violation={item} showTitle={true} />}
+        renderItem={({item}) => (
+          <ViolationCard violation={item} showTitle={true} />
+        )}
         keyExtractor={item => item.violation}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{paddingBottom: 20}}
@@ -102,7 +104,7 @@ const TrafficViolationDetailScreen = () => {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: '#fff',
   },
   header: {
     flexDirection: 'row',
@@ -120,7 +122,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#333',
+    color: '#D94A59',
     textAlign: 'center',
   },
   placeholder: {
