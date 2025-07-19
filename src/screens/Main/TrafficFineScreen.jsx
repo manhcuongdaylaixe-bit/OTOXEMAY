@@ -9,6 +9,7 @@ import {
   ScrollView,
   StatusBar,
   ActivityIndicator,
+  FlatList,
 } from 'react-native';
 import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
@@ -235,11 +236,11 @@ const TrafficFineScreen = () => {
                   points:
                     bestCase.penalties.points > 0
                       ? `${bestCase.penalties.points} điểm`
-                      : bestCase.penalties.additional || 'Không trừ điểm',
+                      : 'Không trừ điểm',
+                  additional: bestCase.penalties.additional || '',
                   categoryName: category.name,
                   maxFine: bestCase.penalties.fine.max || 0,
                   maxPoints: bestCase.penalties.points || 0,
-                  additional: bestCase.penalties.additional || '',
                   priority: targetCategory.priority,
                   score: maxScore,
                 });
@@ -440,14 +441,14 @@ const TrafficFineScreen = () => {
             max: 0
           },
           points: 0,
-          additional: item.points
+          additional: ''
         }
       }]
     };
 
-    // Parse fine text to extract fine amounts
-    if (item.fine && item.fine !== 'Không có mức phạt tiền' && !item.fine.includes('thu bằng')) {
-      const fineMatch = item.fine.match(/([0-9,]+)\s*đ(?:\s*-\s*([0-9,]+)\s*đ)?/);
+    // Parse fine text to extract fine amounts - similar to ViolationCard logic
+    if (item.fine && item.fine !== 'Không có mức phạt tiền') {
+      const fineMatch = item.fine.match(/([0-9,]+)\s*(?:đ|dong)(?:\s*-\s*([0-9,]+)\s*(?:đ|dong))?/i);
       if (fineMatch) {
         const min = parseInt(fineMatch[1].replace(/,/g, ''));
         const max = fineMatch[2] ? parseInt(fineMatch[2].replace(/,/g, '')) : min;
@@ -455,11 +456,24 @@ const TrafficFineScreen = () => {
       }
     }
 
-    // Parse points
-    const pointsMatch = item.points.match(/(\d+)\s*điểm/);
-    if (pointsMatch) {
-      violationData.cases[0].penalties.points = parseInt(pointsMatch[1]);
-      violationData.cases[0].penalties.additional = item.points.replace(/\d+\s*điểm,?\s*/, '').trim() || '';
+    // Parse points from item.points - chỉ lấy số điểm
+    if (item.points) {
+      const pointsMatch = item.points.match(/(\d+)\s*điểm/);
+      if (pointsMatch) {
+        violationData.cases[0].penalties.points = parseInt(pointsMatch[1]);
+      }
+    }
+
+    // Set additional penalties từ item.additional
+    if (item.additional) {
+      violationData.cases[0].penalties.additional = item.additional;
+    }
+
+    // If there's no fine but there are additional penalties in points field, move them to additional
+    if (violationData.cases[0].penalties.fine.min === 0 && 
+        violationData.cases[0].penalties.fine.max === 0 && 
+        item.points && !item.points.match(/\d+\s*điểm/) && !item.additional) {
+      violationData.cases[0].penalties.additional = item.points;
     }
 
     return (
@@ -665,7 +679,13 @@ const TrafficFineScreen = () => {
                 {commonViolations.length > 0 && (
                   <>
                     <Text style={styles.sectionTitle}>Các lỗi thường gặp</Text>
-                    {commonViolations.map(renderCommonViolationItem)}
+                    <FlatList
+                      data={commonViolations}
+                      renderItem={({item, index}) => renderCommonViolationItem(item, index)}
+                      keyExtractor={(item) => item.id}
+                      scrollEnabled={false}
+                      showsVerticalScrollIndicator={false}
+                    />
                   </>
                 )}
 
