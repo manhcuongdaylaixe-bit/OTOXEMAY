@@ -98,27 +98,31 @@ const TrafficFineScreen = () => {
       }
 
       const searchNormalized = removeVietnameseTones(debouncedSearchText);
+      // Split search text into keywords for better matching
+      const searchKeywords = searchNormalized.split(' ').filter(keyword => keyword.length > 0);
+
+      // Helper function to check if any keyword matches
+      const matchesAnyKeyword = (text) => {
+        const normalizedText = removeVietnameseTones(text);
+        return searchKeywords.some(keyword => normalizedText.includes(keyword));
+      };
 
       // Tìm kiếm trong tên category
-      if (removeVietnameseTones(category.name).includes(searchNormalized)) {
+      if (matchesAnyKeyword(category.name)) {
         return true;
       }
 
       // Tìm kiếm trong violations và cases
       return category.violations.some(violation => {
         // Tìm trong tên violation
-        if (
-          removeVietnameseTones(violation.violation).includes(searchNormalized)
-        ) {
+        if (matchesAnyKeyword(violation.violation)) {
           return true;
         }
 
         // Tìm trong cases
         if (violation.cases) {
           return violation.cases.some(caseItem =>
-            removeVietnameseTones(caseItem.description).includes(
-              searchNormalized,
-            ),
+            matchesAnyKeyword(caseItem.description)
           );
         }
 
@@ -260,14 +264,20 @@ const TrafficFineScreen = () => {
     if (!debouncedSearchText.trim()) return commonViolations;
 
     const searchNormalized = removeVietnameseTones(debouncedSearchText);
+    // Split search text into keywords for better matching
+    const searchKeywords = searchNormalized.split(' ').filter(keyword => keyword.length > 0);
+
+    // Helper function to check if any keyword matches
+    const matchesAnyKeyword = (text) => {
+      const normalizedText = removeVietnameseTones(text);
+      return searchKeywords.some(keyword => normalizedText.includes(keyword));
+    };
 
     return commonViolations.filter(violation => {
       return (
-        removeVietnameseTones(violation.title).includes(searchNormalized) ||
-        removeVietnameseTones(violation.description).includes(
-          searchNormalized,
-        ) ||
-        removeVietnameseTones(violation.categoryName).includes(searchNormalized)
+        matchesAnyKeyword(violation.title) ||
+        matchesAnyKeyword(violation.description) ||
+        matchesAnyKeyword(violation.categoryName)
       );
     });
   }, [commonViolations, debouncedSearchText]);
@@ -302,7 +312,15 @@ const TrafficFineScreen = () => {
 
     const results = [];
     const searchNormalized = removeVietnameseTones(debouncedSearchText);
+    // Split search text into keywords for better matching
+    const searchKeywords = searchNormalized.split(' ').filter(keyword => keyword.length > 0);
     const maxResults = 50; // Giới hạn kết quả để tối ưu performance
+
+    // Helper function to check if any keyword matches
+    const matchesAnyKeyword = (text) => {
+      const normalizedText = removeVietnameseTones(text);
+      return searchKeywords.some(keyword => normalizedText.includes(keyword));
+    };
 
     for (const category of filteredCategories) {
       if (results.length >= maxResults) break;
@@ -314,15 +332,9 @@ const TrafficFineScreen = () => {
           for (const caseItem of violation.cases) {
             if (results.length >= maxResults) break;
 
-            const violationMatch = removeVietnameseTones(
-              violation.violation,
-            ).includes(searchNormalized);
-            const descriptionMatch = removeVietnameseTones(
-              caseItem.description,
-            ).includes(searchNormalized);
-            const categoryMatch = removeVietnameseTones(category.name).includes(
-              searchNormalized,
-            );
+            const violationMatch = matchesAnyKeyword(violation.violation);
+            const descriptionMatch = matchesAnyKeyword(caseItem.description);
+            const categoryMatch = matchesAnyKeyword(category.name);
 
             if (violationMatch || descriptionMatch || categoryMatch) {
               const fineText =
