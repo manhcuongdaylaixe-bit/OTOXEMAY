@@ -429,7 +429,7 @@ const TrafficFineScreen = () => {
         : index === 2
         ? Top3Icon
         : Top4Icon;
-
+    
     // Create a violation object structure for ViolationCard
     const violationData = {
       violation: item.title,
@@ -446,21 +446,31 @@ const TrafficFineScreen = () => {
       }]
     };
 
-    // Use the original penalty data from commonViolations instead of reparsing
-    // This ensures we get the "heaviest" penalty that was already calculated
-    
-    // Set fine from item.maxFine (already calculated as heaviest)
+    // Sử dụng dữ liệu đã được tính toán từ commonViolations thay vì parse lại
+    // Set fine từ item.maxFine (đã được tính toán là mức phạt nặng nhất)
     if (item.maxFine && item.maxFine > 0) {
-      // If we have maxFine, derive min from the fine text
-      const fineMatch = item.fine.match(/([0-9,]+)\s*(?:đ|dong)(?:\s*-\s*([0-9,]+)\s*(?:đ|dong))?/i);
+      // Cải thiện regex để xử lý tốt hơn trên iOS
+      const fineMatch = item.fine.match(/(\d+(?:[.,]\d+)*)\s*(?:đ|dong|VND)?(?:\s*[-–]\s*(\d+(?:[.,]\d+)*)\s*(?:đ|dong|VND)?)?/i);
+      
       if (fineMatch) {
-        const min = parseInt(fineMatch[1].replace(/,/g, ''), 10);
-        const max = fineMatch[2] ? parseInt(fineMatch[2].replace(/,/g, ''), 10) : min;
+        // Xử lý số có dấu phấy hoặc chấm
+        const minStr = fineMatch[1].replace(/[.,]/g, '');
+        const maxStr = fineMatch[2] ? fineMatch[2].replace(/[.,]/g, '') : minStr;
+      
+        const min = parseInt(minStr, 10);
+        const max = parseInt(maxStr, 10);
+      
         if (!isNaN(min) && !isNaN(max)) {
           violationData.cases[0].penalties.fine = { min, max };
+        } else {
+          // Fallback: sử dụng maxFine từ item
+          violationData.cases[0].penalties.fine = { 
+            min: item.maxFine, 
+            max: item.maxFine 
+          };
         }
       } else {
-        // Fallback: use maxFine as both min and max
+        // Nếu regex không match, sử dụng maxFine từ item
         violationData.cases[0].penalties.fine = { 
           min: item.maxFine, 
           max: item.maxFine 
@@ -468,22 +478,22 @@ const TrafficFineScreen = () => {
       }
     }
 
-    // Set points from item.maxPoints (already calculated as heaviest)
+    // Set points từ item.maxPoints (đã được tính toán là điểm trừ nặng nhất)
     if (item.maxPoints && item.maxPoints > 0) {
       violationData.cases[0].penalties.points = item.maxPoints;
     }
 
-    // Set additional penalties from item.additional
+    // Set additional penalties từ item.additional
     if (item.additional && typeof item.additional === 'string' && item.additional.trim()) {
       violationData.cases[0].penalties.additional = item.additional.trim();
     }
 
-    // Special handling for cases where fine is 0 but we have additional penalties
+    // Xử lý đặc biệt cho trường hợp fine = 0 nhưng có hình phạt bổ sung
     if (violationData.cases[0].penalties.fine.min === 0 && 
         violationData.cases[0].penalties.fine.max === 0 && 
         item.fine && 
         item.fine !== 'Không có mức phạt tiền' &&
-        !item.fine.match(/\d/)) { // No numbers in fine text
+        !item.fine.match(/\d/)) { // Không có số trong text fine
       violationData.cases[0].penalties.additional = item.fine;
     }
 
