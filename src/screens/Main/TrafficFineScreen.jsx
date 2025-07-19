@@ -15,6 +15,7 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import {useNavigation} from '@react-navigation/native';
 import {useQuery} from '@realm/react';
 import {ViolationCategory} from '@myrealm/schema';
+import ViolationCard from '@components/ViolationCard';
 
 // Import SVG files
 import Top1Icon from '@assets/search/top1.svg';
@@ -335,7 +336,7 @@ const TrafficFineScreen = () => {
               const pointsText =
                 caseItem.penalties.points > 0
                   ? `${caseItem.penalties.points} điểm`
-                  : caseItem.penalties.additional || 'Không trừ điểm';
+                  : 'Không trừ điểm';
 
               results.push({
                 id: `${category._id}-${violation.violation}-${caseItem.description}-${results.length}`,
@@ -416,52 +417,46 @@ const TrafficFineScreen = () => {
         ? Top3Icon
         : Top4Icon;
 
+    // Create a violation object structure for ViolationCard
+    const violationData = {
+      violation: item.title,
+      cases: [{
+        description: item.description,
+        penalties: {
+          fine: {
+            min: 0,
+            max: 0
+          },
+          points: 0,
+          additional: item.points
+        }
+      }]
+    };
+
+    // Parse fine text to extract fine amounts
+    if (item.fine && item.fine !== 'Không có mức phạt tiền' && !item.fine.includes('thu bằng')) {
+      const fineMatch = item.fine.match(/([0-9,]+)\s*đ(?:\s*-\s*([0-9,]+)\s*đ)?/);
+      if (fineMatch) {
+        const min = parseInt(fineMatch[1].replace(/,/g, ''));
+        const max = fineMatch[2] ? parseInt(fineMatch[2].replace(/,/g, '')) : min;
+        violationData.cases[0].penalties.fine = { min, max };
+      }
+    }
+
+    // Parse points
+    const pointsMatch = item.points.match(/(\d+)\s*điểm/);
+    if (pointsMatch) {
+      violationData.cases[0].penalties.points = parseInt(pointsMatch[1]);
+      violationData.cases[0].penalties.additional = item.points.replace(/\d+\s*điểm,?\s*/, '').trim() || '';
+    }
+
     return (
-      <View key={item.id} style={styles.detailViolationCard}>
-        <View style={{flexDirection: 'row', alignItems: 'center', marginBottom: 8}}>
-          <View style={styles.violationIconContainer}>
-            <View style={styles.iconWrapper}>
-              <IconComponent />
-            </View>
-          </View>
-          <View style={styles.violationDetails}>
-            <Text style={styles.detailViolationTitle}>{item.title}</Text>
-          </View>
-        </View>
-        
-        <View style={styles.detailSectionContainer}>
-          <View style={styles.detailSectionRow}>
-            <View
-              style={{
-                maxWidth: '70%',
-              }}>
-              <Text style={styles.detailSectionLabel}>
-                {item.description}
-              </Text>
-            </View>
-            <View style={{maxWidth: '30%'}}>
-              <Text style={styles.detailPointsLabel}>
-                Trừ điểm GPLX
-              </Text>
-            </View>
-          </View>
-          <View style={styles.detailPenaltyRow}>
-            <View
-              style={{
-                maxWidth: '70%',
-              }}>
-              <Text style={styles.detailViolationFine}>
-                {item.fine}
-              </Text>
-            </View>
-            <View style={{maxWidth: '30%'}}>
-              <Text style={styles.detailPointsValue}>
-                {item.points}
-              </Text>
-            </View>
-          </View>
-        </View>
-      </View>
+      <ViolationCard 
+        key={item.id}
+        violation={violationData} 
+        showTitle={true}
+        iconComponent={IconComponent}
+      />
     );
   };
 
@@ -554,10 +549,15 @@ const TrafficFineScreen = () => {
         </Text>
         <View style={styles.searchResultFooter}>
           <Text style={styles.searchResultFine}>{item.fine}</Text>
-          <Text style={styles.searchResultPoints}>{item.points}</Text>
+          {item.points !== 'Không trừ điểm' && (
+            <Text style={styles.searchResultPoints}>{item.points}</Text>
+          )}
         </View>
         {item.additional && (
-          <Text style={styles.searchResultAdditional}>{item.additional}</Text>
+          <View style={styles.searchResultAdditionalContainer}>
+            <Text style={styles.searchResultAdditionalLabel}>Hình phạt bổ sung:</Text>
+            <Text style={styles.searchResultAdditional}>{item.additional}</Text>
+          </View>
         )}
       </View>
     );
@@ -677,86 +677,11 @@ const TrafficFineScreen = () => {
                 {filteredCategories.map(category => (
                   <View key={category._id.toString()}>
                     {category.violations.map(violation => (
-                      <View
+                      <ViolationCard 
                         key={violation.violation}
-                        style={styles.detailViolationCard}>
-                        <Text style={styles.detailViolationTitle}>
-                          {violation.violation}
-                        </Text>
-
-                        {violation.cases &&
-                          violation.cases.map((violationCase, index) => (
-                            <View
-                              key={index}
-                              style={[
-                                styles.detailSectionContainer,
-                                index < violation.cases.length - 1 && {
-                                  marginBottom: 12,
-                                },
-                              ]}>
-                              <View style={styles.detailSectionRow}>
-                                <View
-                                  style={{
-                                    maxWidth:
-                                      violationCase.penalties.points > 0 ||
-                                      violationCase.penalties.additional
-                                        ? '70%'
-                                        : '100%',
-                                  }}>
-                                  <Text style={styles.detailSectionLabel}>
-                                    {violationCase.description}
-                                  </Text>
-                                </View>
-                                {(violationCase.penalties.points > 0 ||
-                                  violationCase.penalties.additional) && (
-                                  <View style={{maxWidth: '30%'}}>
-                                    <Text style={styles.detailPointsLabel}>
-                                      Trừ điểm GPLX
-                                    </Text>
-                                  </View>
-                                )}
-                              </View>
-                              <View style={styles.detailPenaltyRow}>
-                                <View
-                                  style={{
-                                    maxWidth:
-                                      violationCase.penalties.points > 0 ||
-                                      violationCase.penalties.additional
-                                        ? '70%'
-                                        : '100%',
-                                  }}>
-                                  <Text style={styles.detailViolationFine}>
-                                    {violationCase.penalties.fine.min === 0 &&
-                                    violationCase.penalties.fine.max === 0
-                                      ? violationCase.penalties.additional ||
-                                        'Không có mức phạt tiền'
-                                      : violationCase.penalties.fine.min ===
-                                        violationCase.penalties.fine.max
-                                      ? `${violationCase.penalties.fine.min.toLocaleString()}đ`
-                                      : `${violationCase.penalties.fine.min.toLocaleString()}đ - ${violationCase.penalties.fine.max.toLocaleString()}đ`}
-                                  </Text>
-                                </View>
-                                {(violationCase.penalties.points > 0 ||
-                                  violationCase.penalties.additional) && (
-                                  <View style={{maxWidth: '30%'}}>
-                                    <Text style={styles.detailPointsValue}>
-                                      {violationCase.penalties.points > 0
-                                        ? `${
-                                            violationCase.penalties.points
-                                          } điểm${
-                                            violationCase.penalties.additional
-                                              ? `, ${violationCase.penalties.additional}`
-                                              : ''
-                                          }`
-                                        : violationCase.penalties.additional ||
-                                          'Không trừ điểm'}
-                                    </Text>
-                                  </View>
-                                )}
-                              </View>
-                            </View>
-                          ))}
-                      </View>
+                        violation={violation} 
+                        showTitle={true} 
+                      />
                     ))}
                   </View>
                 ))}
@@ -868,15 +793,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 4,
     elevation: 3,
-  },
-  violationIconContainer: {
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 15,
-  },
-  iconWrapper: {
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   violationDetails: {
     flex: 1,
@@ -1017,64 +933,6 @@ const styles = StyleSheet.create({
     textAlign: 'right',
     minWidth: 100,
   },
-  detailViolationCard: {
-    backgroundColor: '#fff',
-    borderRadius: 15,
-    padding: 10,
-    marginBottom: 8,
-    marginHorizontal: 5,
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  detailViolationTitle: {
-    fontSize: 15,
-    fontWeight: 'bold',
-    color: 'black',
-    marginBottom: 8,
-  },
-  detailSectionContainer: {
-    marginBottom: 8,
-  },
-  detailSectionRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 4,
-  },
-  detailSectionLabel: {
-    fontSize: 12,
-    color: '#666',
-  },
-  detailPointsLabel: {
-    fontSize: 12,
-    color: '#666',
-    // marginBottom: 4,
-  },
-  detailPenaltyRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-  },
-  detailPointsValue: {
-    fontSize: 14,
-    fontWeight: 'bold',
-    color: '#D94A59',
-    textAlign: 'right',
-    minWidth: 100,
-  },
-  detailViolationFine: {
-    fontSize: 14,
-    fontWeight: 'bold',
-    color: '#D94A59',
-    flex: 1,
-    marginRight: 16,
-  },
   searchResultsHeader: {
     paddingHorizontal: 5,
     marginBottom: 15,
@@ -1125,6 +983,7 @@ const styles = StyleSheet.create({
     color: '#666',
     marginBottom: 8,
     lineHeight: 18,
+    fontWeight: '600',
   },
   searchResultFooter: {
     flexDirection: 'row',
@@ -1146,11 +1005,23 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     borderRadius: 8,
   },
+  searchResultAdditionalContainer: {
+    marginTop: 8,
+    paddingTop: 8,
+    borderTopWidth: 1,
+    borderTopColor: '#f0f0f0',
+  },
+  searchResultAdditionalLabel: {
+    fontSize: 12,
+    color: '#666',
+    fontWeight: '500',
+    marginBottom: 4,
+  },
   searchResultAdditional: {
     fontSize: 12,
-    color: '#888',
+    color: '#D94A59',
     fontStyle: 'italic',
-    marginTop: 4,
+    lineHeight: 16,
   },
   emptySubText: {
     fontSize: 14,
