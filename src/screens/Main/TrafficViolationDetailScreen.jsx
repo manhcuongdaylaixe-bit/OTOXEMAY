@@ -54,7 +54,7 @@ const TrafficViolationDetailScreen = () => {
             onPress={() => navigation.goBack()}>
             <Ionicons name="chevron-back" size={24} color="#333" />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>Không tìm thấy dữ liệu</Text>
+          <Text style={styles.headerTitle} numberOfLines={1} ellipsizeMode="tail">Không tìm thấy dữ liệu</Text>
           <View style={styles.placeholder} />
         </View>
         <View style={styles.emptyContainer}>
@@ -75,7 +75,7 @@ const TrafficViolationDetailScreen = () => {
           onPress={() => navigation.goBack()}>
           <Ionicons name="chevron-back" size={24} color="#D94A59" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>{categoryData.name}</Text>
+        <Text style={styles.headerTitle} numberOfLines={1} ellipsizeMode="tail">{categoryData.name}</Text>
         <View style={styles.placeholder} />
       </View>
 
@@ -118,12 +118,15 @@ const styles = StyleSheet.create({
   },
   backButton: {
     padding: 4,
+    width: 32,
   },
   headerTitle: {
     fontSize: 18,
     fontWeight: 'bold',
     color: '#D94A59',
     textAlign: 'center',
+    flex: 1,
+    marginHorizontal: 8,
   },
   placeholder: {
     width: 32,

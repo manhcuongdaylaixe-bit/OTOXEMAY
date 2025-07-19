@@ -191,7 +191,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 4,
     elevation: 1,
-    borderColor:'#D94A59',
+    borderColor:'rgba(217, 74, 89, 0.5)',
     borderWidth: 1,
   },
   violationTitle: {
