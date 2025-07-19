@@ -446,39 +446,49 @@ const TrafficFineScreen = () => {
       }]
     };
 
-    // Parse fine text to extract fine amounts - similar to ViolationCard logic
-    if (item.fine && item.fine !== 'Không có mức phạt tiền') {
+    // Use the original penalty data from commonViolations instead of reparsing
+    // This ensures we get the "heaviest" penalty that was already calculated
+    
+    // Set fine from item.maxFine (already calculated as heaviest)
+    if (item.maxFine && item.maxFine > 0) {
+      // If we have maxFine, derive min from the fine text
       const fineMatch = item.fine.match(/([0-9,]+)\s*(?:đ|dong)(?:\s*-\s*([0-9,]+)\s*(?:đ|dong))?/i);
       if (fineMatch) {
-        const min = parseInt(fineMatch[1].replace(/,/g, ''));
-        const max = fineMatch[2] ? parseInt(fineMatch[2].replace(/,/g, '')) : min;
-        violationData.cases[0].penalties.fine = { min, max };
+        const min = parseInt(fineMatch[1].replace(/,/g, ''), 10);
+        const max = fineMatch[2] ? parseInt(fineMatch[2].replace(/,/g, ''), 10) : min;
+        if (!isNaN(min) && !isNaN(max)) {
+          violationData.cases[0].penalties.fine = { min, max };
+        }
+      } else {
+        // Fallback: use maxFine as both min and max
+        violationData.cases[0].penalties.fine = { 
+          min: item.maxFine, 
+          max: item.maxFine 
+        };
       }
     }
 
-    // Parse points from item.points - chỉ lấy số điểm
-    if (item.points) {
-      const pointsMatch = item.points.match(/(\d+)\s*điểm/);
-      if (pointsMatch) {
-        violationData.cases[0].penalties.points = parseInt(pointsMatch[1]);
-      }
+    // Set points from item.maxPoints (already calculated as heaviest)
+    if (item.maxPoints && item.maxPoints > 0) {
+      violationData.cases[0].penalties.points = item.maxPoints;
     }
 
-    // Set additional penalties từ item.additional
-    if (item.additional) {
-      violationData.cases[0].penalties.additional = item.additional;
+    // Set additional penalties from item.additional
+    if (item.additional && typeof item.additional === 'string' && item.additional.trim()) {
+      violationData.cases[0].penalties.additional = item.additional.trim();
     }
 
-    // If there's no fine but there are additional penalties in points field, move them to additional
+    // Special handling for cases where fine is 0 but we have additional penalties
     if (violationData.cases[0].penalties.fine.min === 0 && 
         violationData.cases[0].penalties.fine.max === 0 && 
-        item.points && !item.points.match(/\d+\s*điểm/) && !item.additional) {
-      violationData.cases[0].penalties.additional = item.points;
+        item.fine && 
+        item.fine !== 'Không có mức phạt tiền' &&
+        !item.fine.match(/\d/)) { // No numbers in fine text
+      violationData.cases[0].penalties.additional = item.fine;
     }
 
     return (
       <ViolationCard 
-        key={item.id}
         violation={violationData} 
         showTitle={true}
         iconComponent={IconComponent}
