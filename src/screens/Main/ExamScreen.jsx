@@ -21,6 +21,7 @@ import {
   EXAM_STATUS,
   RANDOM_ID,
   TAB_NAME,
+  NAV_BAR_HEIGHT,
 } from '@utils/constants';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {
@@ -136,7 +137,11 @@ const QuestionItem = React.memo(
         <ScrollView
           bounces={false}
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{paddingBottom: insets.bottom + 10}}
+          nestedScrollEnabled={true}
+          contentContainerStyle={{
+            paddingBottom: insets.bottom + NAV_BAR_HEIGHT,
+            flexGrow: 1
+          }}
           >
           <View
             style={{

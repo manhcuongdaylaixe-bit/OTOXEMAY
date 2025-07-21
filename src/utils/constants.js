@@ -24,6 +24,7 @@ export const COLORS_EXAM = {
 
 export const BOTTOM_HEIGHT = 20;
 export const BOTTOM_HEIGHT_PADDING = 60;
+export const NAV_BAR_HEIGHT = 58; // 38 icon + 10*2 paddingVertical
 export const RANDOM_ID = 'random';
 
 export const TAB_NAME = {

@@ -105,7 +105,8 @@ export const QuestionPageItem = React.memo(
         <ScrollView
           bounces={false}
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{paddingBottom: insets.bottom + 10}}>
+          nestedScrollEnabled={true}
+          contentContainerStyle={{paddingBottom: insets.bottom + NAV_BAR_HEIGHT}}>
           <View
             style={{
               backgroundColor: '#F5F5F5',
