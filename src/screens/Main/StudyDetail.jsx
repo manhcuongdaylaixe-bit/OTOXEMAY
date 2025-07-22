@@ -9,7 +9,7 @@ import {useQuestionQuery} from '@hooks/useQuestionQuery';
 import {useTypeHe} from '@hooks/useTypeHe';
 import {useRoute} from '@react-navigation/native';
 import {useQuery, useRealm} from '@realm/react';
-import {COLORS} from '@utils/constants';
+import {COLORS, NAV_BAR_HEIGHT} from '@utils/constants';
 import {getImageMap} from '@utils/helper';
 import ToastService from '@utils/toast';
 import React, {useCallback, useMemo, useRef, useState} from 'react';

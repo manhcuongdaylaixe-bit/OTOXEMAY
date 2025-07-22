@@ -1,7 +1,7 @@
 import IMAGE_DEFAULT from '@assets/logo.png';
 import IMAGE_MAP from '@data/imageMap';
 import signMap from '@data/signMap';
-import {COLORS} from '@utils/constants';
+import {COLORS, NAV_BAR_HEIGHT} from '@utils/constants';
 import {getImageMap} from '@utils/helper';
 import React, {useState} from 'react';
 import {
