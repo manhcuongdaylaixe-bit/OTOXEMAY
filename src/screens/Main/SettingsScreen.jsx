@@ -88,10 +88,7 @@ export default function SettingsScreen() {
 
   return (
     <View style={styles.safeArea}>
-      <StatusBar
-        barStyle="light-content"
-        backgroundColor={COLORS.mainTabExamRed}
-      />
+      <StatusBar barStyle="dark-content" backgroundColor="#fff" />
       <DeleteAllDataModal
         visible={showDeleteAllData}
         onCancel={() => setShowDeleteAllData(false)}
@@ -130,14 +127,17 @@ export default function SettingsScreen() {
       <ScrollView
         style={styles.scrollContainer}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[styles.scrollContent, {paddingBottom: insets.bottom + 100}]}>
+        contentContainerStyle={[
+          styles.scrollContent,
+          {paddingBottom: insets.bottom + 100},
+        ]}>
         {/* QUẢN LÝ TÀI KHOẢN */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>QUẢN LÝ TÀI KHOẢN</Text>
           <SettingItem
             label="Đổi hệ"
             icon="sync-outline"
-            value={heValue === 1 ? 'Dân Sự' : 'Nội Bộ'}
+            value={heValue === 1 ? 'Dân Sự' : 'Công An'}
             handlePress={() => {
               navigation.navigate('ChangeHE', {
                 heValue: heValue,
@@ -210,7 +210,9 @@ function SettingItem({label, icon, value, handlePress, isRed, isFirst}) {
           color={isRed ? COLORS.mainTabExamRed : '#666'}
           style={{marginRight: 12}}
         />
-        <Text style={[styles.label, isRed && {color: COLORS.mainTabExamRed}]}>{label}</Text>
+        <Text style={[styles.label, isRed && {color: COLORS.mainTabExamRed}]}>
+          {label}
+        </Text>
       </View>
       <View style={styles.right}>
         {value && <Text style={styles.value}>{value}</Text>}

@@ -16,7 +16,7 @@ import {useNavigation, useRoute} from '@react-navigation/native';
 
 const heOptions = [
   {label: 'Dân sự', value: 1},
-  {label: 'Nội bộ', value: 2},
+  {label: 'Công An', value: 2},
 ];
 
 export default function OnboardingScreen() {

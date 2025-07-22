@@ -50,14 +50,14 @@ export const licenseData = {
       label: 'D1',
       value: 'd1',
       description:
-        'Ô tô chở người từ 9 đến 16 chỗ (không kể chỗ người lái); xe kéo rơ moóc có khối lượng toàn bộ theo thiết kế đến 750 kg; các loại xe quy định cho hạng B, C1, C.',
+        'Ô tô chở người trên 08 đến 16 chỗ (không kể chỗ người lái); xe kéo rơ moóc có khối lượng toàn bộ theo thiết kế đến 750 kg; các loại xe quy định cho hạng B, C1, C.',
     },
     {
       id: 8,
       label: 'D2',
       value: 'd2',
       description:
-        'Ô tô chở người từ 17 đến 29 chỗ (không kể chỗ người lái); xe kéo rơ moóc có khối lượng toàn bộ theo thiết kế đến 750 kg; các loại xe quy định cho hạng B, C1, C, D1.',
+        'Ô tô chở người trên 16 đến 29 chỗ (không kể chỗ người lái); xe kéo rơ moóc có khối lượng toàn bộ theo thiết kế đến 750 kg; các loại xe quy định cho hạng B, C1, C, D1.',
     },
     {
       id: 9,

@@ -543,7 +543,7 @@ const styles = StyleSheet.create({
     flex: 1,
     position: 'relative',
     backgroundColor: COLORS.lightGray,
-    paddingBottom: 30,
+    // paddingBottom: 30,
   },
   page: {paddingHorizontal: 10, paddingTop: 5, width: screenWidth},
   questionText: {fontSize: 14, color: 'grey'},

@@ -130,7 +130,7 @@ const QuestionBottomSheet = forwardRef(
       } else {
         return questions;
       }
-    }, [parentTab, tab]);
+    }, [parentTab, tab, questions]);
 
     const renderItem = useCallback(
       ({item, index}) => (
