@@ -321,6 +321,13 @@ const ExamScreen = () => {
         animated: true,
       });
     }
+    if (questionPageRef.current) {
+      questionPageRef.current?.scrollToIndex({
+        index: page,
+        animated: true,
+        viewPosition: 0.5,
+      });
+    }
   };
 
   const goToPageFromFlatList = page => {
