@@ -12,7 +12,7 @@ import React, {useCallback, useMemo, useState} from 'react';
 import {Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import ProgressBar from 'react-native-progress/Bar';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {getCurrentQuestionPosition} from '@storage/index';
+import {clearCurrentQuestionPosition, getCurrentQuestionPosition} from '@storage/index';
 
 const COLOR_TEXT = '#0E2837';
 
@@ -156,6 +156,7 @@ const StudyScreenOnboard = () => {
     try {
       const idQuestionsToDelete = (questions || [])?.map(item => item._id);
       await deleteQuestionTypeData(realm, idQuestionsToDelete);
+      clearCurrentQuestionPosition(questionType)
       ToastService.showSuccess('Xoá dữ liệu thành công!');
     } catch (error) {
       ToastService.showError('Xoá dữ liệu thất bại!');
