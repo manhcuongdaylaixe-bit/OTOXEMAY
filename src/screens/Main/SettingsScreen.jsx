@@ -135,6 +135,12 @@ export default function SettingsScreen() {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>QUẢN LÝ TÀI KHOẢN</Text>
           <SettingItem
+            label="Đăng nhập"
+            icon="log-in-outline"
+            handlePress={() => navigation.navigate('LoginScreen')}
+            isFirst={true}
+          />
+          <SettingItem
             label="Đổi hệ"
             icon="sync-outline"
             value={heValue === 1 ? 'Dân Sự' : 'Công An'}
@@ -144,7 +150,6 @@ export default function SettingsScreen() {
                 isSetting: true,
               });
             }}
-            isFirst={true}
           />
           <SettingItem
             label="Đổi hạng GPLX"

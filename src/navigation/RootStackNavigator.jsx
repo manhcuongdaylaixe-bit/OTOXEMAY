@@ -7,6 +7,9 @@ import ResultScreen from '@screens/Main/ResultScreen';
 import StudyDetail from '@screens/Main/StudyDetail';
 import StudyScreen from '@screens/Main/StudyScreen';
 import OnboardingScreen2 from '@screens/Onboarding/OnboardingScreen2';
+import LoginScreen from '@screens/Auth/LoginScreen';
+import RegisterScreen from '@screens/Auth/RegisterScreen';
+import OTPVerificationScreen from '@screens/Auth/OTPVerificationScreen';
 import React, {useEffect, useState} from 'react';
 import {ActivityIndicator, Platform} from 'react-native';
 import {hasOnboarded} from '../storage';
@@ -192,6 +195,30 @@ const RootStackNavigator = () => {
         options={{header: () => <CommonHeader centerContent={'Biển báo'} />}}
       />
       <RootStack.Screen name="Auth" component={AuthStackNavigator} />
+      <RootStack.Screen
+        name="LoginScreen"
+        component={LoginScreen}
+        options={{
+          headerShown: false,
+          animation: animationScreen,
+        }}
+      />
+      <RootStack.Screen
+        name="RegisterScreen"
+        component={RegisterScreen}
+        options={{
+          headerShown: false,
+          animation: animationScreen,
+        }}
+      />
+      <RootStack.Screen
+        name="OTPVerificationScreen"
+        component={OTPVerificationScreen}
+        options={{
+          headerShown: false,
+          animation: animationScreen,
+        }}
+      />
       <RootStack.Screen
         name="TrafficViolationDetailScreen"
         component={TrafficViolationDetailScreen}
