@@ -34,8 +34,8 @@ const TopContainerTab2 = () => {
   }, [progressData?.exam?.totalExamDid, progressData?.learn?.totalLearn]);
 
   const progressExamConvert = useMemo(() => {
-    if (progressExam) {
-      return progressExam * 100;
+    if (progressExam != null && progressExam > 0) {
+      return (parseFloat(progressExam) * 100).toFixed(1);
     }
     return 0;
   }, [progressExam]);

@@ -13,7 +13,7 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import Realm from 'realm';
 
 const {width: screenWidth} = Dimensions.get('window');
-const GAP = screenWidth < 375 ? 12 : 30;
+const GAP = screenWidth < 375 ? 12 : 15;
 
 const randomExamWithLabel = {
   _id: RANDOM_ID,
