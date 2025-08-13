@@ -8,12 +8,12 @@ import {useQuery} from '@realm/react';
 import {COLORS, COLORS_EXAM, EXAM_STATUS, RANDOM_ID} from '@utils/constants';
 import ToastService from '@utils/toast';
 import React from 'react';
-import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {Dimensions, FlatList, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import Realm from 'realm';
 
-const GAP = 17;
-const ITEM_WIDTH_PERCENT = 30;
+const {width: screenWidth} = Dimensions.get('window');
+const GAP = screenWidth < 375 ? 8 : 15;
 
 const randomExamWithLabel = {
   _id: RANDOM_ID,
@@ -74,76 +74,106 @@ const TabThiThu = () => {
       ToastService.showError('Lỗi khi mở đề thi');
     }
   };
+  const renderExamItem = ({item, index}) => {
+    const isEmpty = item.empty === true;
+    if (isEmpty) {
+      return <View style={[styles.button, styles.invisibleButton]} />;
+    }
+    
+    return (
+      <TouchableOpacity
+        onPress={() => handleExam(item._id, item.name)}
+        style={styles.button}>
+        {item?.randomExam && <RandomIcon />}
+        <Text
+          style={[styles.buttonText, item?.randomExam && {fontSize: 14}]}>
+          {item.name}
+        </Text>
+        {item?.status === EXAM_STATUS.PENDING && (
+          <Ionicons
+            name="pause-circle-outline"
+            size={30}
+            color={COLORS_EXAM.PENDING}
+          />
+        )}
+        {item?.status === EXAM_STATUS.PASS && (
+          <Text style={[styles.textStatus, {color: COLORS_EXAM.PASS}]}>
+            ĐẠT
+          </Text>
+        )}
+        {item?.status === EXAM_STATUS.FAIL && (
+          <Text style={[styles.textStatus, {color: COLORS_EXAM.FAIL}]}>
+            TRƯỢT
+          </Text>
+        )}
+        {(item?.status === EXAM_STATUS.PASS ||
+          item?.status === EXAM_STATUS.FAIL) && (
+          <View style={[styles.statusRow, {gap: 10}]}>
+            <View style={styles.statusRow}>
+              <Ionicons
+                name="checkmark-circle"
+                size={14}
+                color={COLORS_EXAM.PASS}
+              />
+              <Text style={styles.textRow}>{item?.totalCorrect || 0}</Text>
+            </View>
+            <View style={styles.statusRow}>
+              <Ionicons
+                name="close-circle"
+                size={14}
+                color={COLORS_EXAM.FAIL}
+              />
+              <Text style={styles.textRow}>
+                {(item?.totalWrong || 0) + (item?.totalUnanswered || 0)}
+              </Text>
+            </View>
+          </View>
+        )}
+      </TouchableOpacity>
+    );
+  };
+
+  // Format data để đảm bảo hàng cuối không bị stretch
+  const formatData = (data, numColumns) => {
+    const numberOfFullRows = Math.floor(data.length / numColumns);
+    let numberOfElementsLastRow = data.length - (numberOfFullRows * numColumns);
+    
+    while (numberOfElementsLastRow !== numColumns && numberOfElementsLastRow !== 0) {
+      data.push({ key: `blank-${numberOfElementsLastRow}`, empty: true });
+      numberOfElementsLastRow++;
+    }
+    return data;
+  };
+
   return (
     <>
-      <View style={styles.block}>
-        {examSet.map(item => (
-          <TouchableOpacity
-            onPress={() => handleExam(item._id, item.name)}
-            key={item._id}
-            style={styles.button}>
-            {item?.randomExam && <RandomIcon />}
-            <Text
-              style={[styles.buttonText, item?.randomExam && {fontSize: 14}]}>
-              {item.name}
-            </Text>
-            {item?.status === EXAM_STATUS.PENDING && (
-              <Ionicons
-                name="pause-circle-outline"
-                size={30}
-                color={COLORS_EXAM.PENDING}
-              />
-            )}
-            {item?.status === EXAM_STATUS.PASS && (
-              <Text style={[styles.textStatus, {color: COLORS_EXAM.PASS}]}>
-                ĐẠT
-              </Text>
-            )}
-            {item?.status === EXAM_STATUS.FAIL && (
-              <Text style={[styles.textStatus, {color: COLORS_EXAM.FAIL}]}>
-                TRƯỢT
-              </Text>
-            )}
-            {(item?.status === EXAM_STATUS.PASS ||
-              item?.status === EXAM_STATUS.FAIL) && (
-              <View style={[styles.row, {gap: 10}]}>
-                <View style={styles.row}>
-                  <Ionicons
-                    name="checkmark-circle"
-                    size={14}
-                    color={COLORS_EXAM.PASS}
-                  />
-                  <Text style={styles.textRow}>{item?.totalCorrect || 0}</Text>
-                </View>
-                <View style={styles.row}>
-                  <Ionicons
-                    name="close-circle"
-                    size={14}
-                    color={COLORS_EXAM.FAIL}
-                  />
-                  <Text style={styles.textRow}>
-                    {(item?.totalWrong || 0) + (item?.totalUnanswered || 0)}
-                  </Text>
-                </View>
-              </View>
-            )}
-          </TouchableOpacity>
-        ))}
-      </View>
+      <FlatList
+        data={formatData([...examSet], 3)}
+        renderItem={renderExamItem}
+        keyExtractor={(item, index) => item._id || item.key}
+        numColumns={3}
+        columnWrapperStyle={styles.row}
+        contentContainerStyle={styles.container}
+        scrollEnabled={false}
+      />
     </>
   );
 };
 
 const styles = StyleSheet.create({
-  block: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    columnGap: GAP,
-    rowGap: GAP,
+  container: {
+    paddingHorizontal: GAP / 2,
+  },
+  row: {
+    flex: 1,
+    justifyContent: 'space-between',
+    paddingHorizontal: GAP / 2,
   },
   button: {
-    width: `${ITEM_WIDTH_PERCENT}%`,
+    flex: 1,
     height: 100,
+    marginHorizontal: GAP / 2,
+    marginVertical: GAP / 2,
     paddingHorizontal: 5,
     backgroundColor: 'rgb(250, 250, 250)',
     borderRadius: 10,
@@ -152,6 +182,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(181, 30, 47, 0.2)',
   },
+  invisibleButton: {
+    backgroundColor: 'transparent',
+    borderWidth: 0,
+  },
   buttonText: {
     textAlign: 'center',
     color: COLORS.mainTabExamRed,
@@ -159,6 +193,11 @@ const styles = StyleSheet.create({
     fontWeight: 500,
   },
   row: {
+    flex: 1,
+    justifyContent: 'space-between',
+    paddingHorizontal: GAP / 2,
+  },
+  statusRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 2,
