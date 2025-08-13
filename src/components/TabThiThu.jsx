@@ -13,7 +13,7 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import Realm from 'realm';
 
 const {width: screenWidth} = Dimensions.get('window');
-const GAP = screenWidth < 375 ? 8 : 15;
+const GAP = screenWidth < 375 ? 12 : 30;
 
 const randomExamWithLabel = {
   _id: RANDOM_ID,
@@ -77,13 +77,13 @@ const TabThiThu = () => {
   const renderExamItem = ({item, index}) => {
     const isEmpty = item.empty === true;
     if (isEmpty) {
-      return <View style={[styles.button, styles.invisibleButton]} />;
+      return <View style={[styles.button, styles.invisibleButton, getMarginStyle(index)]} />;
     }
     
     return (
       <TouchableOpacity
         onPress={() => handleExam(item._id, item.name)}
-        style={styles.button}>
+        style={[styles.button, getMarginStyle(index)]}>
         {item?.randomExam && <RandomIcon />}
         <Text
           style={[styles.buttonText, item?.randomExam && {fontSize: 14}]}>
@@ -133,6 +133,16 @@ const TabThiThu = () => {
     );
   };
 
+  // Tính margin để item đầu/cuối sát edge, chỉ có gap giữa các items
+  const getMarginStyle = (index) => {
+    const position = index % 3;
+    return {
+      marginLeft: position === 0 ? 0 : GAP / 2,
+      marginRight: position === 2 ? 0 : GAP / 2,
+      marginVertical: GAP / 2,
+    };
+  };
+
   // Format data để đảm bảo hàng cuối không bị stretch
   const formatData = (data, numColumns) => {
     const numberOfFullRows = Math.floor(data.length / numColumns);
@@ -162,18 +172,15 @@ const TabThiThu = () => {
 
 const styles = StyleSheet.create({
   container: {
-    paddingHorizontal: GAP / 2,
+    paddingHorizontal: 0,
   },
   row: {
     flex: 1,
     justifyContent: 'space-between',
-    paddingHorizontal: GAP / 2,
   },
   button: {
     flex: 1,
     height: 100,
-    marginHorizontal: GAP / 2,
-    marginVertical: GAP / 2,
     paddingHorizontal: 5,
     backgroundColor: 'rgb(250, 250, 250)',
     borderRadius: 10,
