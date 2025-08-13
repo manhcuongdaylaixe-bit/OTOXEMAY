@@ -27,6 +27,7 @@ import HardScreen from '@screens/Main/HardScreen';
 import SummaryStudyScreen from '@screens/Main/SummaryStudyScreen';
 import SupportScreen from '@screens/Main/SupportScreen';
 import TrafficViolationDetailScreen from '@screens/Main/TrafficViolationDetailScreen';
+import TeacherProfileScreen from '@screens/Main/TeacherProfileScreen';
 
 const RootStack = createNativeStackNavigator();
 
@@ -222,6 +223,14 @@ const RootStackNavigator = () => {
       <RootStack.Screen
         name="TrafficViolationDetailScreen"
         component={TrafficViolationDetailScreen}
+        options={{
+          animation: animationScreen,
+          headerShown: false,
+        }}
+      />
+      <RootStack.Screen
+        name="TeacherProfileScreen"
+        component={TeacherProfileScreen}
         options={{
           animation: animationScreen,
           headerShown: false,
