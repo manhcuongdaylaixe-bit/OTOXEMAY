@@ -14,7 +14,7 @@ import {
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { otpSchema } from '@schemas/authSchema';
+import { otpSchema } from '../../schemas/authSchema';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
 const OTPVerificationScreen = () => {

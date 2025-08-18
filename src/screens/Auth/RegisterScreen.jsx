@@ -14,7 +14,7 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { registerSchema } from '@schemas/authSchema';
+import { registerSchema } from '../../schemas/authSchema';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
 const RegisterScreen = () => {
