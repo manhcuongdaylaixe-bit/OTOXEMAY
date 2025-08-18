@@ -2,10 +2,10 @@ import { z } from 'zod';
 
 // Schema cho đăng nhập
 export const loginSchema = z.object({
-  username: z
+  phone: z
     .string()
-    .min(1, 'Vui lòng nhập tên đăng nhập')
-    .min(3, 'Tên đăng nhập phải có ít nhất 3 ký tự'),
+    .min(1, 'Vui lòng nhập số điện thoại')
+    .regex(/^[0-9]{10,11}$/, 'Số điện thoại phải có 10-11 chữ số và chỉ được chứa số'),
   password: z
     .string()
     .min(1, 'Vui lòng nhập mật khẩu')
@@ -30,17 +30,11 @@ export const registerSchema = z
       .min(2, 'Họ và tên phải có ít nhất 2 ký tự'),
     birthDate: z
       .string()
-      .min(1, 'Vui lòng chọn ngày sinh')
-      .regex(/^\d{2}\/\d{2}\/\d{4}$/, 'Ngày sinh không đúng định dạng DD/MM/YYYY'),
+      .min(1, 'Vui lòng chọn năm sinh'),
     phoneNumber: z
       .string()
       .min(1, 'Vui lòng nhập số điện thoại')
       .regex(/^[0-9]{10,11}$/, 'Số điện thoại phải có 10-11 chữ số'),
-    username: z
-      .string()
-      .min(1, 'Vui lòng nhập tên đăng nhập')
-      .min(3, 'Tên đăng nhập phải có ít nhất 3 ký tự')
-      .regex(/^[a-zA-Z0-9_]+$/, 'Tên đăng nhập chỉ được chứa chữ, số và dấu gạch dưới'),
     password: z
       .string()
       .min(1, 'Vui lòng nhập mật khẩu')

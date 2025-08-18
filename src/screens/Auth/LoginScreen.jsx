@@ -9,12 +9,16 @@ import {
   Keyboard,
   TouchableWithoutFeedback,
   Alert,
+  Image,
 } from 'react-native';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+
 import {useForm, Controller} from 'react-hook-form';
 import {zodResolver} from '@hookform/resolvers/zod';
 import {loginSchema} from '../../schemas/authSchema';
 import {useNavigation} from '@react-navigation/native';
-import Icon from 'react-native-vector-icons/Ionicons';
+import {COLORS} from '@utils/constants';
+import LogoText from '@assets/Logo_Text.svg';
 
 const LoginScreen = () => {
   const navigation = useNavigation();
@@ -36,7 +40,7 @@ const LoginScreen = () => {
     try {
       // Simulate login API call
       console.log('Login data:', data);
-      
+
       // Simulate API response
       Alert.alert('Thành công', 'Đăng nhập thành công!', [
         {
@@ -63,27 +67,35 @@ const LoginScreen = () => {
   return (
     <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
       <SafeAreaView style={styles.container}>
-        {/* Header */}
         <View style={styles.header}>
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={() => navigation.goBack()}>
-            <Icon name="chevron-back" size={24} color="#E53E3E" />
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>OTOXEMAY</Text>
+          <View>
+            <TouchableOpacity
+              onPress={() => navigation.goBack()}
+              hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
+              <Ionicons
+                name="chevron-back-outline"
+                size={22}
+                color={COLORS.mainTabExamRed}
+              />
+            </TouchableOpacity>
+          </View>
+          <View style={styles.mainHeader}>
+            <LogoText height={24} />
+          </View>
+          <View></View>
         </View>
 
         {/* Logo */}
         <View style={styles.logoContainer}>
-          <View style={styles.logoCircle}>
-            <Icon name="car-sport" size={40} color="#fff" />
-          </View>
+          <Image
+            source={require('../../../assets/bootsplash/logo.png')}
+            style={styles.logo}
+            resizeMode="contain"
+          />
         </View>
 
         {/* Form */}
         <View style={styles.formContainer}>
-          <Text style={styles.formTitle}>SDT</Text>
-
           {/* Phone Input */}
           <Controller
             name="phone"
@@ -92,12 +104,27 @@ const LoginScreen = () => {
               <View style={styles.inputContainer}>
                 <TextInput
                   style={[styles.input, errors.phone && styles.inputError]}
-                  placeholder="Mã thưở"
+                  placeholder="Số điện thoại"
                   value={value}
-                  onChangeText={onChange}
+                  onChangeText={text => {
+                    // Nếu có ký tự không phải số thì không xử lý
+                    if (!/^[0-9]*$/.test(text)) {
+                      return;
+                    }
+                    onChange(text);
+                  }}
+                  onTextInput={event => {
+                    // Ngăn chặn nhập ký tự không phải số
+                    const inputChar = event.nativeEvent.text;
+                    if (!/^[0-9]*$/.test(inputChar)) {
+                      event.preventDefault();
+                      return;
+                    }
+                  }}
                   onBlur={onBlur}
-                  keyboardType="phone-pad"
+                  keyboardType="numeric"
                   placeholderTextColor="#999"
+                  maxLength={11}
                 />
               </View>
             )}
@@ -120,12 +147,13 @@ const LoginScreen = () => {
                   onBlur={onBlur}
                   secureTextEntry={!showPassword}
                   placeholderTextColor="#999"
+                  maxLength={20}
                 />
                 <TouchableOpacity
                   style={styles.eyeButton}
                   onPress={() => setShowPassword(!showPassword)}>
-                  <Icon
-                    name={showPassword ? 'eye' : 'eye-off'}
+                  <Ionicons
+                    name={showPassword ? 'eye-outline' : 'eye-off-outline'}
                     size={20}
                     color="#999"
                   />
@@ -169,39 +197,33 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#fff',
   },
+
   header: {
+    marginVertical: 20,
+    paddingHorizontal: 16,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingVertical: 15,
-    borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
+    justifyContent: 'space-between',
+    position: 'relative',
   },
-  backButton: {
-    marginRight: 15,
+  mainHeader: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    alignItems: 'center',
   },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#E53E3E',
+  textHeader: {
+    color: COLORS.mainTabExamRed,
+    fontSize: 22,
+    fontWeight: 600,
   },
   logoContainer: {
     alignItems: 'center',
-    marginTop: 40,
-    marginBottom: 50,
+    marginBottom: 20,
   },
-  logoCircle: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-    backgroundColor: '#E53E3E',
-    justifyContent: 'center',
-    alignItems: 'center',
-    elevation: 3,
-    shadowColor: '#000',
-    shadowOffset: {width: 0, height: 2},
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
+  logo: {
+    width: 200,
+    height: 200,
   },
   formContainer: {
     paddingHorizontal: 30,
@@ -218,26 +240,23 @@ const styles = StyleSheet.create({
     marginBottom: 15,
   },
   input: {
-    borderWidth: 1,
-    borderColor: '#ddd',
     borderRadius: 8,
     paddingHorizontal: 15,
     paddingVertical: 15,
     fontSize: 16,
-    backgroundColor: '#f9f9f9',
+    backgroundColor: '#F1F2F4',
     color: '#333',
   },
   inputError: {
-    borderColor: '#E53E3E',
+    borderColor: COLORS.mainTabExamRed,
   },
   eyeButton: {
     position: 'absolute',
     right: 15,
     top: 15,
-    padding: 5,
   },
   errorText: {
-    color: '#E53E3E',
+    color: COLORS.mainTabExamRed,
     fontSize: 12,
     marginBottom: 10,
     marginTop: -10,
@@ -249,11 +268,12 @@ const styles = StyleSheet.create({
     marginBottom: 30,
   },
   forgotText: {
-    color: '#E53E3E',
+    color: COLORS.mainTabExamRed,
     fontSize: 14,
+    fontWeight: 'bold',
   },
   loginButton: {
-    backgroundColor: '#E53E3E',
+    backgroundColor: COLORS.mainTabExamRed,
     borderRadius: 8,
     paddingVertical: 15,
     alignItems: 'center',
@@ -279,7 +299,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   registerLink: {
-    color: '#E53E3E',
+    color: COLORS.mainTabExamRed,
     fontSize: 14,
     fontWeight: 'bold',
   },
