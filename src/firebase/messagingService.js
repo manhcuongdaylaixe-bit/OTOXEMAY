@@ -1,6 +1,6 @@
 import messaging from '@react-native-firebase/messaging';
 import { Alert, Platform, PermissionsAndroid } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { setFCMToken, getFCMToken } from '../storage';
 
 class MessagingService {
   constructor() {
@@ -43,8 +43,8 @@ class MessagingService {
       const token = await this.messaging.getToken();
       console.log('FCM Token:', token);
       
-      // Save token to AsyncStorage
-      await AsyncStorage.setItem('fcm_token', token);
+      // Save token to MMKV storage
+      setFCMToken(token);
       
       return token;
     } catch (error) {
@@ -189,9 +189,9 @@ class MessagingService {
       const token = await this.getFCMToken();
       
       // Listen for token refresh
-      this.onTokenRefresh(async (token) => {
+      this.onTokenRefresh((token) => {
         console.log('FCM Token refreshed:', token);
-        await AsyncStorage.setItem('fcm_token', token);
+        setFCMToken(token);
         // Send updated token to your server
       });
 

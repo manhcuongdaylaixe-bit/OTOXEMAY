@@ -13,6 +13,11 @@ export const CURRENT_QUESTION_POSITION_KEY = 'currentQuestionPosition';
 export const APP_VERSION_KEY = 'app_version';
 export const DB_VERSION_KEY = 'db_version';
 
+// key để lưu Firebase auth data
+export const USER_DATA_KEY = 'user_data';
+export const AUTH_TOKEN_KEY = 'auth_token';
+export const FCM_TOKEN_KEY = 'fcm_token';
+
 //const INITIALIZE_DB = 'initializeDB';
 
 export const hasOnboarded = () => {
@@ -76,4 +81,40 @@ export const getCurrentQuestionPosition = (questionType) => {
 export const clearCurrentQuestionPosition = (questionType) => {
   const key = `${CURRENT_QUESTION_POSITION_KEY}_${questionType}`;
   storage.delete(key);
+};
+
+// Firebase Auth Storage Functions
+export const setUserData = (userData) => {
+  storage.set(USER_DATA_KEY, JSON.stringify(userData));
+};
+
+export const getUserData = () => {
+  const userData = storage.getString(USER_DATA_KEY);
+  return userData ? JSON.parse(userData) : null;
+};
+
+export const clearUserData = () => {
+  storage.delete(USER_DATA_KEY);
+  storage.delete(AUTH_TOKEN_KEY);
+};
+
+export const setAuthToken = (token) => {
+  storage.set(AUTH_TOKEN_KEY, token);
+};
+
+export const getAuthToken = () => {
+  return storage.getString(AUTH_TOKEN_KEY);
+};
+
+// FCM Token Storage Functions
+export const setFCMToken = (token) => {
+  storage.set(FCM_TOKEN_KEY, token);
+};
+
+export const getFCMToken = () => {
+  return storage.getString(FCM_TOKEN_KEY);
+};
+
+export const clearFCMToken = () => {
+  storage.delete(FCM_TOKEN_KEY);
 };
