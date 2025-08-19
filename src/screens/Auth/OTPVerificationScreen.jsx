@@ -19,6 +19,7 @@ import {otpSchema} from '../../schemas/authSchema';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import {COLORS} from '@utils/constants';
 import { RoleBasedAuthService } from '../../firebase';
+import { USER_ROLES } from '../../constants/roles';
 
 const OTPVerificationScreen = () => {
   const navigation = useNavigation();
@@ -90,7 +91,7 @@ const OTPVerificationScreen = () => {
               // Navigate based on user role
               navigation.reset({
                 index: 0,
-                routes: [{name: result.user.role === 'teacher' ? 'TeacherDashboard' : 'StudentDashboard'}],
+                routes: [{name: result.user.role === USER_ROLES.TEACHER ? 'TeacherDashboard' : 'StudentDashboard'}],
               });
             }, 2000);
           }
@@ -113,7 +114,7 @@ const OTPVerificationScreen = () => {
               // Navigate based on user role
               navigation.reset({
                 index: 0,
-                routes: [{name: result.user.role === 'teacher' ? 'TeacherDashboard' : 'StudentDashboard'}],
+                routes: [{name: result.user.role === USER_ROLES.TEACHER ? 'TeacherDashboard' : 'StudentDashboard'}],
               });
             }, 2000);
           }

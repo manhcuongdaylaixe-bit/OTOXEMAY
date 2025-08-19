@@ -1,5 +1,6 @@
 import AuthService from './authService';
 import DatabaseService from './databaseService';
+import { USER_ROLES, hasPermission, isValidRole } from '../constants/roles';
 
 class RoleBasedAuthService {
   constructor() {
@@ -10,7 +11,12 @@ class RoleBasedAuthService {
   // Register user with role
   async registerUser(userData) {
     try {
-      const { phoneNumber, password, role, ...profileData } = userData;
+      const { phoneNumber, password, role = USER_ROLES.USER, ...profileData } = userData;
+      
+      // Validate role
+      if (!isValidRole(role)) {
+        throw new Error('Invalid user role');
+      }
       
       // Create Firebase auth user
       let userCredential;
@@ -113,7 +119,7 @@ class RoleBasedAuthService {
         return false;
       }
 
-      return this.databaseService.hasPermission(currentUser.role, requiredPermission);
+      return hasPermission(currentUser.role, requiredPermission);
     } catch (error) {
       console.error('Error checking permission:', error);
       return false;
@@ -179,7 +185,7 @@ class RoleBasedAuthService {
 
       return await this.registerUser({
         ...teacherData,
-        role: 'teacher'
+        role: USER_ROLES.TEACHER
       });
     } catch (error) {
       console.error('Error creating teacher:', error);
@@ -196,7 +202,7 @@ class RoleBasedAuthService {
 
       return await this.registerUser({
         ...studentData,
-        role: 'student'
+        role: USER_ROLES.USER
       });
     } catch (error) {
       console.error('Error creating student:', error);
@@ -213,10 +219,10 @@ class RoleBasedAuthService {
       }
 
       // Check permissions
-      if (currentUser.role === 'admin') {
+      if (currentUser.role === USER_ROLES.ADMIN) {
         // Admin can see all users
         return await this.databaseService.getUsersByRole(role);
-      } else if (currentUser.role === 'teacher' && role === 'student') {
+      } else if (currentUser.role === USER_ROLES.TEACHER && role === USER_ROLES.USER) {
         // Teacher can only see their students
         return await this.databaseService.getStudentsForTeacher(currentUser.user.uid);
       } else {

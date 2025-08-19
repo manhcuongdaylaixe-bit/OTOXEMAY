@@ -21,6 +21,7 @@ import {useNavigation} from '@react-navigation/native';
 import {COLORS} from '@utils/constants';
 import LogoText from '@assets/Logo_Text.svg';
 import { RoleBasedAuthService } from '../../firebase';
+import { USER_ROLES } from '../../constants/roles';
 
 const LoginScreen = () => {
   const navigation = useNavigation();
@@ -74,19 +75,19 @@ const LoginScreen = () => {
             onPress: () => {
               // Navigate to main app based on role
               switch (result.role) {
-                case 'student':
+                case USER_ROLES.USER:
                   navigation.reset({
                     index: 0,
                     routes: [{ name: 'StudentDashboard' }],
                   });
                   break;
-                case 'teacher':
+                case USER_ROLES.TEACHER:
                   navigation.reset({
                     index: 0,
                     routes: [{ name: 'TeacherDashboard' }],
                   });
                   break;
-                case 'admin':
+                case USER_ROLES.ADMIN:
                   navigation.reset({
                     index: 0,
                     routes: [{ name: 'AdminDashboard' }],
