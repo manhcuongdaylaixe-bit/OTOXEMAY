@@ -13,6 +13,7 @@ import {
   FlatList,
   Modal,
   Dimensions,
+  ActivityIndicator,
 } from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {useForm, Controller} from 'react-hook-form';
@@ -21,6 +22,7 @@ import {registerSchema} from '../../schemas/authSchema';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import {COLORS} from '@utils/constants';
 import LogoText from '@assets/Logo_Text.svg';
+import {RoleBasedAuthService} from '../../firebase';
 
 // Function to remove Vietnamese diacritics for better search
 const removeVietnameseDiacritics = str => {
@@ -112,19 +114,58 @@ const RegisterScreen = () => {
   const onSubmit = async data => {
     try {
       setIsLoading(true);
-      // TODO: Implement register logic here
-      console.log('Register data:', data);
 
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1500));
+      // Format phone number to E.164 format
+      let phoneNumber = data.phoneNumber.trim();
+      if (phoneNumber.startsWith('0')) {
+        phoneNumber = '+84' + phoneNumber.substring(1);
+      } else if (!phoneNumber.startsWith('+84')) {
+        phoneNumber = '+84' + phoneNumber;
+      }
 
-      // Navigate to OTP verification screen
-      navigation.navigate('OTPVerificationScreen', {
-        phoneNumber: data.phoneNumber,
-        registrationData: data,
-      });
+      // Prepare registration data
+      const registrationData = {
+        phoneNumber,
+        fullName: data.fullName.trim(),
+        province: selectedCity,
+        birthYear: parseInt(selectedYear),
+        role: 'student', // Default role for registration
+      };
+
+      console.log('Registration data:', registrationData);
+
+      // Attempt registration with Firebase directly
+      const result = await RoleBasedAuthService.registerUser(registrationData);
+      console.log('result', result);
+      if (result.confirmation) {
+        // Navigate to OTP verification screen
+        navigation.navigate('OTPVerificationScreen', {
+          phoneNumber,
+          registrationData,
+          isRegistration: true,
+          confirmation: result.confirmation,
+        });
+      } else if (result.user) {
+        // Registration successful without OTP
+        Alert.alert('Thành công', 'Đăng ký thành công!', [
+          {
+            text: 'OK',
+            onPress: () => {
+              navigation.reset({
+                index: 0,
+                routes: [{name: 'StudentDashboard'}],
+              });
+            },
+          },
+        ]);
+      }
     } catch (error) {
-      Alert.alert('Lỗi', 'Đăng ký thất bại. Vui lòng thử lại.');
+      console.error('Registration error:', error);
+      Alert.alert(
+        'Lỗi đăng ký',
+        error.message ||
+          'Đăng ký thất bại. Vui lòng kiểm tra thông tin và thử lại.',
+      );
     } finally {
       setIsLoading(false);
     }

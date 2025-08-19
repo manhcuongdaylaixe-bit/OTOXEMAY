@@ -28,9 +28,6 @@ export const registerSchema = z
       .string()
       .min(1, 'Vui lòng nhập họ và tên')
       .min(2, 'Họ và tên phải có ít nhất 2 ký tự'),
-    birthDate: z
-      .string()
-      .min(1, 'Vui lòng chọn năm sinh'),
     phoneNumber: z
       .string()
       .min(1, 'Vui lòng nhập số điện thoại')

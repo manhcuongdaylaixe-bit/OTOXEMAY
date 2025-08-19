@@ -10,6 +10,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   Modal,
+  ActivityIndicator,
 } from 'react-native';
 import {useNavigation, useRoute} from '@react-navigation/native';
 import {useForm, Controller} from 'react-hook-form';
@@ -17,11 +18,12 @@ import {zodResolver} from '@hookform/resolvers/zod';
 import {otpSchema} from '../../schemas/authSchema';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import {COLORS} from '@utils/constants';
+import { RoleBasedAuthService } from '../../firebase';
 
 const OTPVerificationScreen = () => {
   const navigation = useNavigation();
   const route = useRoute();
-  const {phoneNumber, registrationData} = route.params || {};
+  const {phoneNumber, registrationData, isRegistration = false, isLogin = false, confirmationResult} = route.params || {};
 
   const [isLoading, setIsLoading] = useState(false);
   const [countdown, setCountdown] = useState(60);
@@ -66,28 +68,70 @@ const OTPVerificationScreen = () => {
     try {
       setIsLoading(true);
 
-      // TODO: Implement OTP verification API call
-      console.log('OTP verification:', data.otp);
+      const otpCode = data.otp;
+      console.log('Verifying OTP:', otpCode);
       console.log('Phone number:', phoneNumber);
-      console.log('Registration data:', registrationData);
+      console.log('Is registration:', isRegistration);
+      console.log('Is login:', isLogin);
 
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
-
-      // Show success modal
-      setShowSuccessModal(true);
-
-      // Auto close modal after 2 seconds and navigate back
-      setTimeout(() => {
-        setShowSuccessModal(false);
-        // Navigate back to the login screen
-        navigation.reset({
-          index: 0,
-          routes: [{name: 'LoginScreen'}],
-        });
-      }, 2000);
+      if (isRegistration && registrationData) {
+        // Complete registration with OTP verification
+        try {
+          const result = await RoleBasedAuthService.verifyPhoneAndRegister(
+            confirmationResult,
+            otpCode,
+            registrationData
+          );
+          
+          if (result.success) {
+            setShowSuccessModal(true);
+            setTimeout(() => {
+              setShowSuccessModal(false);
+              // Navigate based on user role
+              navigation.reset({
+                index: 0,
+                routes: [{name: result.user.role === 'teacher' ? 'TeacherDashboard' : 'StudentDashboard'}],
+              });
+            }, 2000);
+          }
+        } catch (error) {
+          console.error('Registration verification error:', error);
+          throw error;
+        }
+      } else if (isLogin) {
+        // Complete login with OTP verification
+        try {
+          const result = await RoleBasedAuthService.verifyPhoneLogin(
+            confirmationResult,
+            otpCode
+          );
+          
+          if (result.success) {
+            setShowSuccessModal(true);
+            setTimeout(() => {
+              setShowSuccessModal(false);
+              // Navigate based on user role
+              navigation.reset({
+                index: 0,
+                routes: [{name: result.user.role === 'teacher' ? 'TeacherDashboard' : 'StudentDashboard'}],
+              });
+            }, 2000);
+          }
+        } catch (error) {
+          console.error('Login verification error:', error);
+          throw error;
+        }
+      }
     } catch (error) {
-      Alert.alert('Lỗi', 'Mã OTP không chính xác. Vui lòng thử lại.');
+      console.error('OTP verification error:', error);
+      Alert.alert(
+        'Lỗi xác thực', 
+        error.message || 'Mã OTP không chính xác. Vui lòng thử lại.'
+      );
+      // Clear OTP inputs on error
+      setOtpValues(['', '', '', '', '', '']);
+      setValue('otp', '');
+      inputRefs.current[0]?.focus();
     } finally {
       setIsLoading(false);
     }
@@ -97,21 +141,31 @@ const OTPVerificationScreen = () => {
     try {
       setIsLoading(true);
 
-      // TODO: Implement resend OTP API call
-      console.log('Resend OTP to:', phoneNumber);
+      console.log('Resending OTP to:', phoneNumber);
 
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      if (isRegistration && registrationData) {
+        // Resend registration OTP
+        const result = await RoleBasedAuthService.sendPhoneVerification(phoneNumber);
+        if (result.confirmationResult) {
+          Alert.alert('Thông báo', 'Mã OTP mới đã được gửi đến số điện thoại của bạn');
+          // Update the confirmation result for next verification
+          route.params.confirmationResult = result.confirmationResult;
+        }
+      } else if (isLogin) {
+        // Resend login OTP
+        const result = await RoleBasedAuthService.loginWithPhone(phoneNumber);
+        if (result.confirmationResult) {
+          Alert.alert('Thông báo', 'Mã OTP mới đã được gửi đến số điện thoại của bạn');
+          // Update the confirmation result for next verification
+          route.params.confirmationResult = result.confirmationResult;
+        }
+      }
 
       // Reset countdown
       setCountdown(60);
       setCanResend(false);
-
-      Alert.alert(
-        'Thành công',
-        'Mã OTP mới đã được gửi đến số điện thoại của bạn.',
-      );
     } catch (error) {
+      console.error('Resend OTP error:', error);
       Alert.alert('Lỗi', 'Không thể gửi lại mã OTP. Vui lòng thử lại.');
     } finally {
       setIsLoading(false);

@@ -119,6 +119,41 @@ class AuthService {
     return this.getCurrentUser() !== null;
   }
 
+  // Send phone verification code
+  async sendPhoneVerification(phoneNumber) {
+    try {
+      console.log('Sending verification code to:', phoneNumber);
+      const confirmationResult = await this.auth.signInWithPhoneNumber(phoneNumber);
+      
+      return {
+        success: true,
+        confirmationResult,
+        message: 'Mã OTP đã được gửi đến số điện thoại của bạn'
+      };
+    } catch (error) {
+      console.error('Send phone verification error:', error);
+      
+      if (error.code === 'auth/too-many-requests') {
+        throw new Error('Quá nhiều yêu cầu, vui lòng thử lại sau');
+      } else if (error.code === 'auth/invalid-phone-number') {
+        throw new Error('Số điện thoại không hợp lệ');
+      }
+      
+      throw new Error('Không thể gửi mã OTP, vui lòng thử lại');
+    }
+  }
+
+  // Sign out user
+  async signOut() {
+    try {
+      await this.auth.signOut();
+      return { success: true };
+    } catch (error) {
+      console.error('Sign out error:', error);
+      throw error;
+    }
+  }
+
   // Get user ID token
   async getIdToken(forceRefresh = false) {
     try {

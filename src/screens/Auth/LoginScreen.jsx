@@ -10,6 +10,7 @@ import {
   TouchableWithoutFeedback,
   Alert,
   Image,
+  ActivityIndicator,
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
@@ -19,10 +20,12 @@ import {loginSchema} from '../../schemas/authSchema';
 import {useNavigation} from '@react-navigation/native';
 import {COLORS} from '@utils/constants';
 import LogoText from '@assets/Logo_Text.svg';
+import { RoleBasedAuthService } from '../../firebase';
 
 const LoginScreen = () => {
   const navigation = useNavigation();
   const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   const {
     control,
@@ -38,21 +41,72 @@ const LoginScreen = () => {
 
   const onSubmit = async data => {
     try {
-      // Simulate login API call
-      console.log('Login data:', data);
+      setIsLoading(true);
 
-      // Simulate API response
-      Alert.alert('Thành công', 'Đăng nhập thành công!', [
-        {
-          text: 'OK',
-          onPress: () => {
-            // Navigate back to main screen
-            navigation.goBack();
+      // Format phone number to E.164 format
+      let phoneNumber = data.phone.trim();
+      if (phoneNumber.startsWith('0')) {
+        phoneNumber = '+84' + phoneNumber.substring(1);
+      } else if (!phoneNumber.startsWith('+84')) {
+        phoneNumber = '+84' + phoneNumber;
+      }
+
+      console.log('Attempting login with:', phoneNumber);
+
+      // Attempt login with Firebase directly
+      const result = await RoleBasedAuthService.loginUser({
+        phoneNumber,
+        password: data.password,
+      });
+
+      if (result.requiresOTP) {
+        // Navigate to OTP verification screen
+        navigation.navigate('OTPVerificationScreen', {
+          phoneNumber,
+          isLogin: true,
+          confirmation: result.confirmation,
+        });
+      } else if (result.user) {
+        // Login successful
+        Alert.alert('Thành công', 'Đăng nhập thành công!', [
+          {
+            text: 'OK',
+            onPress: () => {
+              // Navigate to main app based on role
+              switch (result.role) {
+                case 'student':
+                  navigation.reset({
+                    index: 0,
+                    routes: [{ name: 'StudentDashboard' }],
+                  });
+                  break;
+                case 'teacher':
+                  navigation.reset({
+                    index: 0,
+                    routes: [{ name: 'TeacherDashboard' }],
+                  });
+                  break;
+                case 'admin':
+                  navigation.reset({
+                    index: 0,
+                    routes: [{ name: 'AdminDashboard' }],
+                  });
+                  break;
+                default:
+                  navigation.goBack();
+              }
+            },
           },
-        },
-      ]);
+        ]);
+      }
     } catch (error) {
-      Alert.alert('Lỗi', 'Đăng nhập thất bại. Vui lòng thử lại.');
+      console.error('Login error:', error);
+      Alert.alert(
+        'Lỗi đăng nhập', 
+        error.message || 'Đăng nhập thất bại. Vui lòng kiểm tra thông tin và thử lại.'
+      );
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -174,9 +228,14 @@ const LoginScreen = () => {
 
           {/* Login Button */}
           <TouchableOpacity
-            style={styles.loginButton}
-            onPress={handleSubmit(onSubmit)}>
-            <Text style={styles.loginButtonText}>ĐĂNG NHẬP</Text>
+            style={[styles.loginButton, isLoading && styles.disabledButton]}
+            onPress={handleSubmit(onSubmit)}
+            disabled={isLoading}>
+            {isLoading ? (
+              <ActivityIndicator color="#fff" size="small" />
+            ) : (
+              <Text style={styles.loginButtonText}>ĐĂNG NHẬP</Text>
+            )}
           </TouchableOpacity>
 
           {/* Register Link */}
@@ -288,6 +347,9 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 16,
     fontWeight: 'bold',
+  },
+  disabledButton: {
+    backgroundColor: '#cccccc',
   },
   registerContainer: {
     flexDirection: 'row',
