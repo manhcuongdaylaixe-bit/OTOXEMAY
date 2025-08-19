@@ -81,5 +81,15 @@
 		<string>viber</string>
 		<string>skype</string>
 	</array>
+
+	<!-- Firebase Push Notifications -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
+	
+	<!-- Firebase Auth Phone Number -->
+	<key>NSContactsUsageDescription</key>
+	<string>This app needs access to contacts to verify phone numbers for authentication.</string>
 </dict>
 </plist>
