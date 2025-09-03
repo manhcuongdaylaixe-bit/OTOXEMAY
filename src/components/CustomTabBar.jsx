@@ -16,31 +16,56 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 const {width} = Dimensions.get('window');
 const tabWidth = width / 5;
 
-const getTabIconName = (routeName, focused) => {
-  switch (routeName) {
-    case TAB_NAME.COURSE:
-      return focused ? 'book' : 'book-outline';
-    case TAB_NAME.LOOKUP:
-      return focused ? 'search' : 'search-outline';
-    case TAB_NAME.SCHEDULE:
-      return focused ? 'newspaper' : 'newspaper-outline';
-    case TAB_NAME.SETTING:
-      return focused ? 'person-circle' : 'person-circle-outline';
-    default:
-      return 'ellipse-outline';
+const getTabLabels = (isAdmin = false) => {
+  if (isAdmin) {
+    return ['Trang Chủ', 'Đường Trường', 'Sa Hình', 'Cá Nhân'];
+  } else {
+    return ['Khóa học', 'Tra cứu', 'Ôn-Thi', 'Đặt lịch', 'Cá nhân'];
   }
 };
 
-const labels = ['Khóa học', 'Tra cứu', 'Ôn-Thi', 'Đặt lịch', 'Cá nhân'];
+const getTabIconName = (routeName, focused, isAdmin = false) => {
+  if (isAdmin) {
+    // Admin tab icons
+    switch (routeName) {
+      case 'AdminHome':
+        return focused ? 'home' : 'home-outline';
+      case 'AdminRoutes':
+        return focused ? 'car' : 'car-outline';
+      case 'AdminDiagram':
+        return focused ? 'map' : 'map-outline';
+      case 'AdminProfile':
+        return focused ? 'person-circle' : 'person-circle-outline';
+      default:
+        return 'ellipse-outline';
+    }
+  } else {
+    // Student tab icons
+    switch (routeName) {
+      case TAB_NAME.COURSE:
+        return focused ? 'book' : 'book-outline';
+      case TAB_NAME.LOOKUP:
+        return focused ? 'search' : 'search-outline';
+      case TAB_NAME.SCHEDULE:
+        return focused ? 'newspaper' : 'newspaper-outline';
+      case TAB_NAME.SETTING:
+        return focused ? 'person-circle' : 'person-circle-outline';
+      default:
+        return 'ellipse-outline';
+    }
+  }
+};
 
 const COLOR_GRAY = 'rgba(125, 123, 123, 1)';
 const SIDE_CURVE = 35; //do cong cua 2 ben tren cung
 const CURVE = 35; // chieu sau khi cong xuong 2 ben
 
-const CustomTabBar = ({state, descriptors, navigation}) => {
+const CustomTabBar = ({state, descriptors, navigation, isAdmin = false}) => {
   const insets = useSafeAreaInsets();
   const HEIGHT_TAB = 60 + insets.bottom;
   const scaleValue = useRef(new Animated.Value(1)).current;
+  const labels = getTabLabels(isAdmin);
+  const tabCount = isAdmin ? 4 : 5;
 
   const onPressIn = () => {
     Animated.spring(scaleValue, {
@@ -73,7 +98,12 @@ const CustomTabBar = ({state, descriptors, navigation}) => {
             fill="white"
             stroke="rgb(224, 224, 224)"
             strokeWidth={1}
-            d={`
+            d={
+              isAdmin ? 
+              // Admin tabs - simple flat design (no curve for middle tab)
+              `M0,0 H${width} V${HEIGHT_TAB} H0 Z` :
+              // Student tabs - with curve for middle tab
+              `
               M0,0
               H${width / 2 - tabWidth / 2 - SIDE_CURVE}
               C${width / 2 - CURVE},0 ${width / 2 - CURVE},${CURVE} ${
@@ -86,7 +116,8 @@ const CustomTabBar = ({state, descriptors, navigation}) => {
               V${HEIGHT_TAB}
               H0
               Z
-            `}
+            `
+            }
           />
         </Svg>
       </View>
@@ -100,7 +131,7 @@ const CustomTabBar = ({state, descriptors, navigation}) => {
             }
           };
 
-          const isMiddle = index === 2;
+          const isMiddle = index === 2 && !isAdmin; // Only show special middle tab for student tabs
 
           return (
             <React.Fragment key={route.key}>
@@ -131,7 +162,7 @@ const CustomTabBar = ({state, descriptors, navigation}) => {
                   style={styles.tabButton}>
                   <View style={styles.iconWrapper}>
                     <Ionicons
-                      name={getTabIconName(route.name, isFocused)}
+                      name={getTabIconName(route.name, isFocused, isAdmin)}
                       size={24}
                       color={isFocused ? COLORS.mainTabExamRed : 'gray'}
                     />

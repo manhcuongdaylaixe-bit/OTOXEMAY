@@ -14,7 +14,7 @@ import CompleteProfileScreen from '@screens/Auth/CompleteProfileScreen';
 import React, {useEffect, useState} from 'react';
 import {ActivityIndicator, Platform} from 'react-native';
 import {hasOnboarded} from '../storage';
-import AppNavigator from './AppNavigator';
+import MainNavigator from './MainNavigator';
 import AuthStackNavigator from './AuthStackNavigator';
 import OnboardingNavigator from './OnboardingNavigator';
 import TopTabNavigator from './TopTabNavigator';
@@ -63,7 +63,7 @@ const RootStackNavigator = () => {
       <RootStack.Screen
         options={{headerShown: false}}
         name="Main"
-        component={AppNavigator}
+        component={MainNavigator}
       />
       <RootStack.Screen
         name="ExamScreen"

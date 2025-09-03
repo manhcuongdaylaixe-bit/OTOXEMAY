@@ -153,7 +153,7 @@ const CompleteProfileScreen = () => {
         fullName: data.fullName.trim(),
         province: selectedProvince,
         birthYear: parseInt(selectedYear),
-        type: 'student', // Mặc định là student
+        type: 'student', // Mặc định là student, có thể thay đổi thành 'admin' để test AdminNavigator
       };
 
       const result = await PhoneAuthService.createUserProfile(uid, userInfo);
@@ -163,10 +163,10 @@ const CompleteProfileScreen = () => {
           {
             text: 'OK',
             onPress: () => {
-              // Navigate to main app (student dashboard)
+              // Navigate to main app - MainNavigator will handle routing based on user type
               navigation.reset({
                 index: 0,
-                routes: [{name: 'MainApp'}],
+                routes: [{name: 'Main'}],
               });
             },
           },

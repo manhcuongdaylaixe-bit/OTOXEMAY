@@ -1,5 +1,5 @@
 import {COLORS} from '@utils/constants';
-import React, {useState} from 'react';
+import React, {useState, useEffect} from 'react';
 import {
   Alert,
   Image,
@@ -25,6 +25,7 @@ import {useNavigation} from '@react-navigation/native';
 import {useRealm} from '@realm/react';
 import ToastService from '@utils/toast';
 import {useTypeHe} from '@hooks/useTypeHe';
+import {AuthService, PhoneAuthService} from '../../firebase';
 
 export default function SettingsScreen() {
   const realm = useRealm();
@@ -34,6 +35,39 @@ export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
 
   const [showDeleteAllData, setShowDeleteAllData] = useState(false);
+  const [user, setUser] = useState(null);
+  const [userProfile, setUserProfile] = useState(null);
+
+  useEffect(() => {
+    const checkAuthState = async () => {
+      try {
+        const currentUser = AuthService.getCurrentUser();
+        if (currentUser) {
+          const profileResult = await PhoneAuthService.checkUserProfile(currentUser.uid);
+          if (profileResult.exists) {
+            setUser(currentUser);
+            setUserProfile(profileResult.profile);
+          }
+        }
+      } catch (error) {
+        console.error('Error checking auth state:', error);
+      }
+    };
+
+    checkAuthState();
+
+    // Listen for auth state changes
+    const unsubscribe = AuthService.onAuthStateChanged((user) => {
+      if (!user) {
+        setUser(null);
+        setUserProfile(null);
+      } else {
+        checkAuthState();
+      }
+    });
+
+    return unsubscribe;
+  }, []);
 
   const handleDeleteAllData = async () => {
     try {
@@ -86,6 +120,53 @@ export default function SettingsScreen() {
       });
   };
 
+  const handleLogout = () => {
+    Alert.alert(
+      'Đăng xuất',
+      'Bạn có chắc muốn đăng xuất?',
+      [
+        {
+          text: 'Hủy',
+          style: 'cancel',
+        },
+        {
+          text: 'Đăng xuất',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await AuthService.signOut();
+              ToastService.showSuccess('Đăng xuất thành công');
+            } catch (error) {
+              console.error('Logout error:', error);
+              ToastService.showError('Không thể đăng xuất');
+            }
+          },
+        },
+      ]
+    );
+  };
+
+  const handleDeleteAccount = () => {
+    Alert.alert(
+      'Xóa tài khoản',
+      'Bạn có chắc muốn xóa tài khoản? Hành động này không thể hoàn tác.',
+      [
+        {
+          text: 'Hủy',
+          style: 'cancel',
+        },
+        {
+          text: 'Xóa',
+          style: 'destructive',
+          onPress: () => {
+            // TODO: Implement delete account functionality
+            ToastService.showError('Tính năng xóa tài khoản đang được phát triển');
+          },
+        },
+      ]
+    );
+  };
+
   return (
     <View style={styles.safeArea}>
       <StatusBar barStyle="dark-content" backgroundColor="#fff" />
@@ -114,7 +195,9 @@ export default function SettingsScreen() {
 
         {/* Phần thông tin user */}
         <View style={styles.userInfo}>
-          {/* <Text style={styles.userName}>user_name</Text> */}
+          {user && userProfile && (
+            <Text style={styles.userName}>{userProfile.fullName || 'Người dùng'}</Text>
+          )}
           <View style={styles.badge}>
             <Text style={styles.badgeText}>
               HẠNG {licenseMapName[licenseValue]}
@@ -134,12 +217,30 @@ export default function SettingsScreen() {
         {/* QUẢN LÝ TÀI KHOẢN */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>QUẢN LÝ TÀI KHOẢN</Text>
-          <SettingItem
-            label="Đăng nhập"
-            icon="log-in-outline"
-            handlePress={() => navigation.navigate('LoginScreen')}
-            isFirst={true}
-          />
+          {!user ? (
+            <SettingItem
+              label="Đăng nhập"
+              icon="log-in-outline"
+              handlePress={() => navigation.navigate('LoginScreen')}
+              isFirst={true}
+            />
+          ) : (
+            <>
+              <SettingItem
+                label="Xóa tài khoản"
+                icon="person-remove-outline"
+                handlePress={handleDeleteAccount}
+                isRed={true}
+                isFirst={true}
+              />
+              <SettingItem
+                label="Đăng xuất"
+                icon="log-out-outline"
+                handlePress={handleLogout}
+                isRed={true}
+              />
+            </>
+          )}
           <SettingItem
             label="Đổi hệ"
             icon="sync-outline"

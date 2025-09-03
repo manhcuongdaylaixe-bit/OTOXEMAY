@@ -10,7 +10,7 @@ import ExamStackNavigator from './ExamStack/ExamStackNavigator';
 import {TAB_NAME} from '@utils/constants';
 const Tab = createBottomTabNavigator();
 
-export default function AppNavigator() {
+export default function StudentNavigator() {
   return (
     <Tab.Navigator
       tabBar={props => <CustomTabBar {...props} />}
