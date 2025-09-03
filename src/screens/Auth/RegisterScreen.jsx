@@ -23,7 +23,6 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import {COLORS} from '@utils/constants';
 import LogoText from '@assets/Logo_Text.svg';
 import {RoleBasedAuthService} from '../../firebase';
-import { USER_ROLES } from '../../constants/roles';
 
 // Function to remove Vietnamese diacritics for better search
 const removeVietnameseDiacritics = str => {
@@ -130,7 +129,7 @@ const RegisterScreen = () => {
         fullName: data.fullName.trim(),
         province: selectedCity,
         birthYear: parseInt(selectedYear),
-        role: USER_ROLES.USER, // Default role for registration
+        role: 'student', // Default role for registration
       };
 
       console.log('Registration data:', registrationData);
@@ -144,7 +143,7 @@ const RegisterScreen = () => {
           phoneNumber,
           registrationData,
           isRegistration: true,
-          confirmation: result.confirmation,
+          confirmationResult: result.confirmation,
         });
       } else if (result.user) {
         // Registration successful without OTP

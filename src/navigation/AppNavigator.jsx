@@ -3,7 +3,7 @@ import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import React from 'react';
 
 import CoursesScreen from '@screens/Main/CoursesScreen';
-import ScheduleScreen from '@screens/Main/ScheduleScreen';
+import ScheduleBookScreen from '@screens/Main/ScheduleBookScreen';
 import SettingsScreen from '@screens/Main/SettingsScreen';
 import TrafficFineScreen from '@screens/Main/TrafficFineScreen';
 import ExamStackNavigator from './ExamStack/ExamStackNavigator';
@@ -21,7 +21,7 @@ export default function AppNavigator() {
       <Tab.Screen name={TAB_NAME.COURSE} component={CoursesScreen} />
       <Tab.Screen name={TAB_NAME.LOOKUP} component={TrafficFineScreen} />
       <Tab.Screen name={TAB_NAME.EXAM} component={ExamStackNavigator} />
-      <Tab.Screen name={TAB_NAME.SCHEDULE} component={ScheduleScreen} />
+      <Tab.Screen name={TAB_NAME.SCHEDULE} component={ScheduleBookScreen} />
       <Tab.Screen name={TAB_NAME.SETTING} component={SettingsScreen} />
     </Tab.Navigator>
   );

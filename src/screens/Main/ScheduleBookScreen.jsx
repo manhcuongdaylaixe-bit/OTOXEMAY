@@ -1,4 +1,5 @@
 import {useNavigation} from '@react-navigation/native';
+import { BOTTOM_HEIGHT, BOTTOM_HEIGHT_PADDING, COLORS } from '@utils/constants';
 import React, {useState} from 'react';
 import {
   View,
@@ -62,24 +63,23 @@ const ScheduleBookScreen = () => {
     },
   ];
 
-  const handleTeacherPress = (teacher) => {
-    navigation.navigate('TeacherProfileScreen', { teacher });
+  const handleTeacherPress = teacher => {
+    navigation.navigate('TeacherProfileScreen', {teacher});
   };
 
-  const handleBookNow = (teacher) => {
+  const handleBookNow = teacher => {
     Alert.alert('Đặt lịch ngay', `Đặt lịch với ${teacher.name}?`, [
-      { text: 'Hủy', style: 'cancel' },
-      { text: 'Đồng ý', onPress: () => console.log('Booking confirmed') },
+      {text: 'Hủy', style: 'cancel'},
+      {text: 'Đồng ý', onPress: () => console.log('Booking confirmed')},
     ]);
   };
 
-  const renderTeacherCard = (teacher) => (
+  const renderTeacherCard = teacher => (
     <View key={teacher.id} style={styles.teacherCard}>
-      <TouchableOpacity 
+      <TouchableOpacity
         style={styles.teacherInfo}
-        onPress={() => handleTeacherPress(teacher)}
-      >
-        <Image source={{ uri: teacher.avatar }} style={styles.avatar} />
+        onPress={() => handleTeacherPress(teacher)}>
+        <Image source={{uri: teacher.avatar}} style={styles.avatar} />
         <View style={styles.teacherDetails}>
           <Text style={styles.teacherName}>{teacher.name}</Text>
           <View style={styles.ratingContainer}>
@@ -91,10 +91,9 @@ const ScheduleBookScreen = () => {
           <Text style={styles.school}>{teacher.school}</Text>
         </View>
       </TouchableOpacity>
-      <TouchableOpacity 
+      <TouchableOpacity
         style={styles.bookButton}
-        onPress={() => handleBookNow(teacher)}
-      >
+        onPress={() => handleBookNow(teacher)}>
         <Text style={styles.bookButtonText}>Đặt lịch ngay</Text>
       </TouchableOpacity>
     </View>
@@ -102,8 +101,9 @@ const ScheduleBookScreen = () => {
 
   return (
     <SafeAreaView style={styles.container}>
+      <View style={styles.wrapper}>
       {/* Header Banner */}
-      <View style={styles.banner}>
+      {/* <View style={styles.banner}>
         <Text style={styles.bannerTitle}>Bạn là giáo viên dạy lái xe?</Text>
         <View style={styles.bannerContent}>
           <View style={styles.bannerLeft}>
@@ -124,7 +124,7 @@ const ScheduleBookScreen = () => {
             <Text style={styles.registerButtonText}>Đăng ký ngay</Text>
           </TouchableOpacity>
         </View>
-      </View>
+      </View> */}
 
       {/* Search */}
       <View style={styles.searchContainer}>
@@ -136,22 +136,35 @@ const ScheduleBookScreen = () => {
             onChangeText={setSearchText}
             placeholderTextColor="#999"
           />
-          <Icon name="search" size={20} color="#999" style={styles.searchIcon} />
+          <Icon
+            name="search"
+            size={20}
+            color="#999"
+            style={styles.searchIcon}
+          />
         </View>
       </View>
 
       {/* Teachers List */}
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
-        <View style={styles.sectionHeader}>
-          <Icon name="trending-up" size={20} color="#E53E3E" />
-          <Text style={styles.sectionTitle}>Hướng dẫn đặt lịch</Text>
+        <View
+          style={{
+            backgroundColor: '#FFEFEF',
+            padding: 15,
+            borderRadius: 10,
+            marginBottom: 15,
+          }}>
+          <View style={styles.sectionHeader}>
+            <Icon name="trending-up" size={20} color={COLORS.mainTabExamRed} />
+            <Text style={styles.sectionTitle}>Hướng dẫn đặt lịch</Text>
+          </View>
+
+          <Text style={styles.instructionText}>
+            <Text style={styles.stepText}>Bước 1:</Text> Chọn thầy giáo phù hợp từ danh sách bên dưới{'\n'}
+            <Text style={styles.stepText}>Bước 2:</Text> Gửi yêu cầu. Thầy lịch sẽ xử phê duyệt trong 24h{'\n'}
+            <Text style={styles.stepText}>Bước 3:</Text> Sau khi được duyệt đặt và theo dõi số giờ học
+          </Text>
         </View>
-        
-        <Text style={styles.instructionText}>
-          Bước 1: Chọn thầy giáo phù hợp từ danh sách bên dưới{'\n'}
-          Bước 2: Gửi yêu cầu. Thầy lịch sẽ xử phê duyệt trong 24h{'\n'}
-          Bước 3: Sau khi được duyệt đặt và theo dõi số giờ học
-        </Text>
 
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Danh sách thầy giáo</Text>
@@ -159,6 +172,7 @@ const ScheduleBookScreen = () => {
 
         {teachers.map(teacher => renderTeacherCard(teacher))}
       </ScrollView>
+      </View>
     </SafeAreaView>
   );
 };
@@ -167,6 +181,10 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#fff',
+  },
+  wrapper: {
+    flex: 1,
+    paddingBottom: BOTTOM_HEIGHT_PADDING,
   },
   banner: {
     backgroundColor: '#E53E3E',
@@ -213,7 +231,7 @@ const styles = StyleSheet.create({
   },
   searchContainer: {
     padding: 20,
-    backgroundColor: '#f8f9fa',
+    // backgroundColor: '#f8f9fa',
   },
   searchInputContainer: {
     flexDirection: 'row',
@@ -223,7 +241,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
     elevation: 2,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
+    shadowOffset: {width: 0, height: 1},
     shadowOpacity: 0.1,
     shadowRadius: 2,
   },
@@ -243,20 +261,24 @@ const styles = StyleSheet.create({
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 20,
     marginBottom: 15,
   },
   sectionTitle: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#333',
+    color: COLORS.mainTabExamRed,
     marginLeft: 8,
   },
   instructionText: {
     fontSize: 13,
     color: '#666',
     lineHeight: 20,
-    marginBottom: 10,
+  },
+  stepText: {
+    fontSize: 13,
+    color: COLORS.mainTabExamRed,
+    fontWeight: 'bold',
+    lineHeight: 20,
   },
   teacherCard: {
     backgroundColor: '#fff',
@@ -265,7 +287,7 @@ const styles = StyleSheet.create({
     marginBottom: 15,
     elevation: 2,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
+    shadowOffset: {width: 0, height: 1},
     shadowOpacity: 0.1,
     shadowRadius: 3,
     borderWidth: 1,

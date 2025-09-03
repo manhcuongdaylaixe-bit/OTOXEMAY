@@ -13,10 +13,10 @@ class RoleBasedAuthService {
     try {
       const { phoneNumber, password, role = USER_ROLES.USER, ...profileData } = userData;
       
-      // Validate role
-      if (!isValidRole(role)) {
-        throw new Error('Invalid user role');
-      }
+    //   // Validate role
+    //   if (!isValidRole(role)) {
+    //     throw new Error('Invalid user role');
+    //   }
       
       // Create Firebase auth user
       let userCredential;

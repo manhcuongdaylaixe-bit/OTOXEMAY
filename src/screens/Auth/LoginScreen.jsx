@@ -21,7 +21,6 @@ import {useNavigation} from '@react-navigation/native';
 import {COLORS} from '@utils/constants';
 import LogoText from '@assets/Logo_Text.svg';
 import { RoleBasedAuthService } from '../../firebase';
-import { USER_ROLES } from '../../constants/roles';
 
 const LoginScreen = () => {
   const navigation = useNavigation();
@@ -65,7 +64,7 @@ const LoginScreen = () => {
         navigation.navigate('OTPVerificationScreen', {
           phoneNumber,
           isLogin: true,
-          confirmation: result.confirmation,
+          confirmationResult: result.confirmation,
         });
       } else if (result.user) {
         // Login successful
@@ -75,19 +74,19 @@ const LoginScreen = () => {
             onPress: () => {
               // Navigate to main app based on role
               switch (result.role) {
-                case USER_ROLES.USER:
+                case 'student':
                   navigation.reset({
                     index: 0,
                     routes: [{ name: 'StudentDashboard' }],
                   });
                   break;
-                case USER_ROLES.TEACHER:
+                case 'teacher':
                   navigation.reset({
                     index: 0,
                     routes: [{ name: 'TeacherDashboard' }],
                   });
                   break;
-                case USER_ROLES.ADMIN:
+                case 'admin':
                   navigation.reset({
                     index: 0,
                     routes: [{ name: 'AdminDashboard' }],
