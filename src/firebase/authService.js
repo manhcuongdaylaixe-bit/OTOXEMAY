@@ -1,6 +1,10 @@
-import auth from '@react-native-firebase/auth';
+import { auth } from './config';
 import { Alert } from 'react-native';
 
+/**
+ * AuthService - Chỉ xử lý Firebase Authentication
+ * Không xử lý Firestore hoặc business logic
+ */
 class AuthService {
   constructor() {
     this.auth = auth();
@@ -16,7 +20,7 @@ class AuthService {
     return this.auth.onAuthStateChanged(callback);
   }
 
-  // Sign in with phone number
+  // Sign in with phone number - Returns confirmation object
   async signInWithPhoneNumber(phoneNumber) {
     try {
       const confirmation = await this.auth.signInWithPhoneNumber(phoneNumber);
@@ -27,7 +31,7 @@ class AuthService {
     }
   }
 
-  // Confirm OTP code
+  // Confirm OTP code - Returns user credential
   async confirmOTP(confirmation, code) {
     try {
       const result = await confirmation.confirm(code);
@@ -60,7 +64,7 @@ class AuthService {
     }
   }
 
-  // Update user profile
+  // Update user profile (Firebase Auth profile only)
   async updateProfile(displayName, photoURL = null) {
     try {
       const user = this.getCurrentUser();
@@ -117,41 +121,6 @@ class AuthService {
   // Check if user is authenticated
   isAuthenticated() {
     return this.getCurrentUser() !== null;
-  }
-
-  // Send phone verification code
-  async sendPhoneVerification(phoneNumber) {
-    try {
-      console.log('Sending verification code to:', phoneNumber);
-      const confirmationResult = await this.auth.signInWithPhoneNumber(phoneNumber);
-      
-      return {
-        success: true,
-        confirmationResult,
-        message: 'Mã OTP đã được gửi đến số điện thoại của bạn'
-      };
-    } catch (error) {
-      console.error('Send phone verification error:', error);
-      
-      if (error.code === 'auth/too-many-requests') {
-        throw new Error('Quá nhiều yêu cầu, vui lòng thử lại sau');
-      } else if (error.code === 'auth/invalid-phone-number') {
-        throw new Error('Số điện thoại không hợp lệ');
-      }
-      
-      throw new Error('Không thể gửi mã OTP, vui lòng thử lại');
-    }
-  }
-
-  // Sign out user
-  async signOut() {
-    try {
-      await this.auth.signOut();
-      return { success: true };
-    } catch (error) {
-      console.error('Sign out error:', error);
-      throw error;
-    }
   }
 
   // Get user ID token

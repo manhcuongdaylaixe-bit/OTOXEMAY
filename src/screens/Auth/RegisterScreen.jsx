@@ -22,7 +22,7 @@ import {registerSchema} from '../../schemas/authSchema';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import {COLORS} from '@utils/constants';
 import LogoText from '@assets/Logo_Text.svg';
-import {RoleBasedAuthService} from '../../firebase';
+import {PhoneAuthService} from '../../firebase';
 
 // Function to remove Vietnamese diacritics for better search
 const removeVietnameseDiacritics = str => {
@@ -134,30 +134,18 @@ const RegisterScreen = () => {
 
       console.log('Registration data:', registrationData);
 
-      // Attempt registration with Firebase directly
-      const result = await RoleBasedAuthService.registerUser(registrationData);
+      // Attempt registration with PhoneAuthService
+      const result = await PhoneAuthService.sendPhoneVerification(phoneNumber);
       console.log('result', result);
-      if (result.confirmation) {
+      
+      if (result.success) {
         // Navigate to OTP verification screen
         navigation.navigate('OTPVerificationScreen', {
           phoneNumber,
           registrationData,
           isRegistration: true,
-          confirmationResult: result.confirmation,
+          confirmationResult: result.confirmationResult,
         });
-      } else if (result.user) {
-        // Registration successful without OTP
-        Alert.alert('Thành công', 'Đăng ký thành công!', [
-          {
-            text: 'OK',
-            onPress: () => {
-              navigation.reset({
-                index: 0,
-                routes: [{name: 'StudentDashboard'}],
-              });
-            },
-          },
-        ]);
       }
     } catch (error) {
       console.error('Registration error:', error);

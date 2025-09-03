@@ -16,15 +16,23 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 
 import {useForm, Controller} from 'react-hook-form';
 import {zodResolver} from '@hookform/resolvers/zod';
-import {loginSchema} from '../../schemas/authSchema';
 import {useNavigation} from '@react-navigation/native';
 import {COLORS} from '@utils/constants';
 import LogoText from '@assets/Logo_Text.svg';
-import { RoleBasedAuthService } from '../../firebase';
+import PhoneAuthService from '../../firebase/phoneAuthService';
+import {z} from 'zod';
+
+// Schema cho phone login (chỉ cần số điện thoại)
+const phoneLoginSchema = z.object({
+  phone: z
+    .string()
+    .min(10, 'Số điện thoại phải có ít nhất 10 chữ số')
+    .max(11, 'Số điện thoại không được quá 11 chữ số')
+    .regex(/^[0-9]+$/, 'Số điện thoại chỉ được chứa các chữ số'),
+});
 
 const LoginScreen = () => {
   const navigation = useNavigation();
-  const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
   const {
@@ -32,10 +40,9 @@ const LoginScreen = () => {
     handleSubmit,
     formState: {errors},
   } = useForm({
-    resolver: zodResolver(loginSchema),
+    resolver: zodResolver(phoneLoginSchema),
     defaultValues: {
       phone: '',
-      password: '',
     },
   });
 
@@ -51,71 +58,40 @@ const LoginScreen = () => {
         phoneNumber = '+84' + phoneNumber;
       }
 
-      console.log('Attempting login with:', phoneNumber);
+      console.log('Sending OTP to:', phoneNumber);
 
-      // Attempt login with Firebase directly
-      const result = await RoleBasedAuthService.loginUser({
-        phoneNumber,
-        password: data.password,
-      });
+      // Send OTP using PhoneAuthService
+      const result = await PhoneAuthService.sendPhoneVerification(phoneNumber);
 
-      if (result.requiresOTP) {
+      if (result.success) {
         // Navigate to OTP verification screen
         navigation.navigate('OTPVerificationScreen', {
           phoneNumber,
-          isLogin: true,
-          confirmationResult: result.confirmation,
+          confirmationResult: result.confirmationResult,
         });
-      } else if (result.user) {
-        // Login successful
-        Alert.alert('Thành công', 'Đăng nhập thành công!', [
-          {
-            text: 'OK',
-            onPress: () => {
-              // Navigate to main app based on role
-              switch (result.role) {
-                case 'student':
-                  navigation.reset({
-                    index: 0,
-                    routes: [{ name: 'StudentDashboard' }],
-                  });
-                  break;
-                case 'teacher':
-                  navigation.reset({
-                    index: 0,
-                    routes: [{ name: 'TeacherDashboard' }],
-                  });
-                  break;
-                case 'admin':
-                  navigation.reset({
-                    index: 0,
-                    routes: [{ name: 'AdminDashboard' }],
-                  });
-                  break;
-                default:
-                  navigation.goBack();
-              }
-            },
-          },
-        ]);
       }
     } catch (error) {
-      console.error('Login error:', error);
+      console.error('Phone verification error:', error);
       Alert.alert(
-        'Lỗi đăng nhập', 
-        error.message || 'Đăng nhập thất bại. Vui lòng kiểm tra thông tin và thử lại.'
+        'Lỗi', 
+        error.message || 'Không thể gửi mã xác thực. Vui lòng thử lại.'
       );
     } finally {
       setIsLoading(false);
     }
   };
 
-  const handleForgotPassword = () => {
-    Alert.alert('Quên mật khẩu', 'Tính năng đang được phát triển!');
-  };
-
   const handleRegister = () => {
-    navigation.navigate('RegisterScreen');
+    Alert.alert(
+      'Đăng ký',
+      'Vui lòng nhập số điện thoại để đăng nhập/đăng ký',
+      [
+        {
+          text: 'OK',
+          style: 'default',
+        },
+      ]
+    );
   };
 
   return (
@@ -150,6 +126,9 @@ const LoginScreen = () => {
 
         {/* Form */}
         <View style={styles.formContainer}>
+          {/* Title */}
+          <Text style={styles.formTitle}>Nhập số điện thoại để đăng nhập</Text>
+
           {/* Phone Input */}
           <Controller
             name="phone"
@@ -161,19 +140,11 @@ const LoginScreen = () => {
                   placeholder="Số điện thoại"
                   value={value}
                   onChangeText={text => {
-                    // Nếu có ký tự không phải số thì không xử lý
+                    // Chỉ cho phép nhập số
                     if (!/^[0-9]*$/.test(text)) {
                       return;
                     }
                     onChange(text);
-                  }}
-                  onTextInput={event => {
-                    // Ngăn chặn nhập ký tự không phải số
-                    const inputChar = event.nativeEvent.text;
-                    if (!/^[0-9]*$/.test(inputChar)) {
-                      event.preventDefault();
-                      return;
-                    }
                   }}
                   onBlur={onBlur}
                   keyboardType="numeric"
@@ -187,46 +158,7 @@ const LoginScreen = () => {
             <Text style={styles.errorText}>{errors.phone.message}</Text>
           )}
 
-          {/* Password Input */}
-          <Controller
-            name="password"
-            control={control}
-            render={({field: {onChange, onBlur, value}}) => (
-              <View style={styles.inputContainer}>
-                <TextInput
-                  style={[styles.input, errors.password && styles.inputError]}
-                  placeholder="Mật khẩu"
-                  value={value}
-                  onChangeText={onChange}
-                  onBlur={onBlur}
-                  secureTextEntry={!showPassword}
-                  placeholderTextColor="#999"
-                  maxLength={20}
-                />
-                <TouchableOpacity
-                  style={styles.eyeButton}
-                  onPress={() => setShowPassword(!showPassword)}>
-                  <Ionicons
-                    name={showPassword ? 'eye-outline' : 'eye-off-outline'}
-                    size={20}
-                    color="#999"
-                  />
-                </TouchableOpacity>
-              </View>
-            )}
-          />
-          {errors.password && (
-            <Text style={styles.errorText}>{errors.password.message}</Text>
-          )}
-
-          {/* Forgot Password */}
-          <TouchableOpacity
-            style={styles.forgotButton}
-            onPress={handleForgotPassword}>
-            <Text style={styles.forgotText}>Quên mật khẩu?</Text>
-          </TouchableOpacity>
-
-          {/* Login Button */}
+          {/* Continue Button */}
           <TouchableOpacity
             style={[styles.loginButton, isLoading && styles.disabledButton]}
             onPress={handleSubmit(onSubmit)}
@@ -234,17 +166,14 @@ const LoginScreen = () => {
             {isLoading ? (
               <ActivityIndicator color="#fff" size="small" />
             ) : (
-              <Text style={styles.loginButtonText}>ĐĂNG NHẬP</Text>
+              <Text style={styles.loginButtonText}>TIẾP TỤC</Text>
             )}
           </TouchableOpacity>
 
-          {/* Register Link */}
-          <View style={styles.registerContainer}>
-            <Text style={styles.registerText}>Chưa có tài khoản? </Text>
-            <TouchableOpacity onPress={handleRegister}>
-              <Text style={styles.registerLink}>Đăng ký ngay</Text>
-            </TouchableOpacity>
-          </View>
+          {/* Info Text */}
+          <Text style={styles.infoText}>
+            Chúng tôi sẽ gửi mã xác thực qua SMS để xác nhận số điện thoại của bạn
+          </Text>
         </View>
       </SafeAreaView>
     </TouchableWithoutFeedback>
@@ -289,10 +218,11 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   formTitle: {
-    fontSize: 16,
+    fontSize: 18,
     color: '#333',
-    marginBottom: 20,
+    marginBottom: 30,
     textAlign: 'center',
+    fontWeight: '600',
   },
   inputContainer: {
     position: 'relative',
@@ -309,11 +239,6 @@ const styles = StyleSheet.create({
   inputError: {
     borderColor: COLORS.mainTabExamRed,
   },
-  eyeButton: {
-    position: 'absolute',
-    right: 15,
-    top: 15,
-  },
   errorText: {
     color: COLORS.mainTabExamRed,
     fontSize: 12,
@@ -321,22 +246,12 @@ const styles = StyleSheet.create({
     marginTop: -10,
     paddingLeft: 5,
   },
-  forgotButton: {
-    alignItems: 'center',
-    marginTop: 10,
-    marginBottom: 30,
-  },
-  forgotText: {
-    color: COLORS.mainTabExamRed,
-    fontSize: 14,
-    fontWeight: 'bold',
-  },
   loginButton: {
     backgroundColor: COLORS.mainTabExamRed,
     borderRadius: 8,
     paddingVertical: 15,
     alignItems: 'center',
-    marginBottom: 30,
+    marginBottom: 20,
     elevation: 2,
     shadowColor: '#000',
     shadowOffset: {width: 0, height: 2},
@@ -351,19 +266,12 @@ const styles = StyleSheet.create({
   disabledButton: {
     backgroundColor: '#cccccc',
   },
-  registerContainer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  registerText: {
+  infoText: {
     color: '#666',
     fontSize: 14,
-  },
-  registerLink: {
-    color: COLORS.mainTabExamRed,
-    fontSize: 14,
-    fontWeight: 'bold',
+    textAlign: 'center',
+    lineHeight: 20,
+    paddingHorizontal: 10,
   },
 });
 

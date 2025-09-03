@@ -1,5 +1,4 @@
-import {doc, serverTimestamp, setDoc} from '@react-native-firebase/firestore';
-import {db} from '../firebase';
+import { firestore } from '../firebase/config';
 
 /**
  * Thêm một user mới
@@ -11,16 +10,17 @@ export async function addUserToDB(userData) {
     throw new Error(errorMessage);
   }
   try {
-    const userDocRef = doc(db, 'users', userData.uid);
+    const db = firestore();
+    const userDocRef = db.collection('users').doc(userData.uid);
     const newUserDocumentData = {
       uid: userData.uid,
       email: userData.email,
       displayName: userData?.displayName || '',
       photoURL: userData?.photoURL || '',
-      createdAt: serverTimestamp(),
+      createdAt: firestore.FieldValue.serverTimestamp(),
     };
 
-    await setDoc(userDocRef, newUserDocumentData);
+    await userDocRef.set(newUserDocumentData);
 
     return userData.uid;
   } catch (error) {

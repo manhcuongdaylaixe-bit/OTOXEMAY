@@ -1,4 +1,4 @@
-import messaging from '@react-native-firebase/messaging';
+import { messaging } from './config';
 import { Alert, Platform, PermissionsAndroid } from 'react-native';
 import { setFCMToken, getFCMToken } from '../storage';
 

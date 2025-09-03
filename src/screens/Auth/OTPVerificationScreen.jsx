@@ -18,19 +18,19 @@ import {zodResolver} from '@hookform/resolvers/zod';
 import {otpSchema} from '../../schemas/authSchema';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import {COLORS} from '@utils/constants';
-import { RoleBasedAuthService } from '../../firebase';
-import { USER_ROLES } from '../../constants/roles';
+import PhoneAuthService from '../../firebase/phoneAuthService';
 
 const OTPVerificationScreen = () => {
   const navigation = useNavigation();
   const route = useRoute();
-  const {phoneNumber, registrationData, isRegistration = false, isLogin = false, confirmationResult} = route.params || {};
+  const {phoneNumber, confirmationResult} = route.params || {};
 
   const [isLoading, setIsLoading] = useState(false);
   const [countdown, setCountdown] = useState(60);
   const [canResend, setCanResend] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [otpValues, setOtpValues] = useState(['', '', '', '', '', '']);
+  const [currentConfirmation, setCurrentConfirmation] = useState(confirmationResult);
 
   const inputRefs = useRef([]);
 
@@ -71,56 +71,32 @@ const OTPVerificationScreen = () => {
 
       const otpCode = data.otp;
       console.log('Verifying OTP:', otpCode);
-      console.log('Phone number:', phoneNumber);
-      console.log('Is registration:', isRegistration);
-      console.log('Is login:', isLogin);
 
-      if (isRegistration && registrationData) {
-        // Complete registration with OTP verification
-        try {
-          const result = await RoleBasedAuthService.verifyPhoneAndRegister(
-            confirmationResult,
-            otpCode,
-            registrationData
-          );
-          
-          if (result.success) {
-            setShowSuccessModal(true);
-            setTimeout(() => {
-              setShowSuccessModal(false);
-              // Navigate based on user role
-              navigation.reset({
-                index: 0,
-                routes: [{name: result.user.role === USER_ROLES.TEACHER ? 'TeacherDashboard' : 'StudentDashboard'}],
-              });
-            }, 2000);
-          }
-        } catch (error) {
-          console.error('Registration verification error:', error);
-          throw error;
-        }
-      } else if (isLogin) {
-        // Complete login with OTP verification
-        try {
-          const result = await RoleBasedAuthService.verifyPhoneLogin(
-            confirmationResult,
-            otpCode
-          );
-          
-          if (result.success) {
-            setShowSuccessModal(true);
-            setTimeout(() => {
-              setShowSuccessModal(false);
-              // Navigate based on user role
-              navigation.reset({
-                index: 0,
-                routes: [{name: result.user.role === USER_ROLES.TEACHER ? 'TeacherDashboard' : 'StudentDashboard'}],
-              });
-            }, 2000);
-          }
-        } catch (error) {
-          console.error('Login verification error:', error);
-          throw error;
+      // Verify OTP using PhoneAuthService
+      const result = await PhoneAuthService.verifyOTP(currentConfirmation, otpCode);
+
+      if (result.success) {
+        const {uid} = result;
+
+        // Check if user profile exists in Firestore
+        const profileResult = await PhoneAuthService.checkUserProfile(uid);
+
+        if (profileResult.exists) {
+          // User exists, navigate to main app
+          setShowSuccessModal(true);
+          setTimeout(() => {
+            setShowSuccessModal(false);
+            navigation.reset({
+              index: 0,
+              routes: [{name: 'MainApp'}],
+            });
+          }, 2000);
+        } else {
+          // First time user, navigate to complete profile
+          navigation.replace('CompleteProfileScreen', {
+            uid,
+            phoneNumber,
+          });
         }
       }
     } catch (error) {
@@ -144,27 +120,22 @@ const OTPVerificationScreen = () => {
 
       console.log('Resending OTP to:', phoneNumber);
 
-      if (isRegistration && registrationData) {
-        // Resend registration OTP
-        const result = await RoleBasedAuthService.sendPhoneVerification(phoneNumber);
-        if (result.confirmationResult) {
-          Alert.alert('Thông báo', 'Mã OTP mới đã được gửi đến số điện thoại của bạn');
-          // Update the confirmation result for next verification
-          route.params.confirmationResult = result.confirmationResult;
-        }
-      } else if (isLogin) {
-        // Resend login OTP
-        const result = await RoleBasedAuthService.loginWithPhone(phoneNumber);
-        if (result.confirmationResult) {
-          Alert.alert('Thông báo', 'Mã OTP mới đã được gửi đến số điện thoại của bạn');
-          // Update the confirmation result for next verification
-          route.params.confirmationResult = result.confirmationResult;
-        }
+      // Resend OTP using PhoneAuthService
+      const result = await PhoneAuthService.sendPhoneVerification(phoneNumber);
+      
+      if (result.success) {
+        setCurrentConfirmation(result.confirmationResult);
+        Alert.alert('Thông báo', 'Mã OTP mới đã được gửi đến số điện thoại của bạn');
+        
+        // Reset countdown
+        setCountdown(60);
+        setCanResend(false);
+        
+        // Clear current OTP inputs
+        setOtpValues(['', '', '', '', '', '']);
+        setValue('otp', '');
+        inputRefs.current[0]?.focus();
       }
-
-      // Reset countdown
-      setCountdown(60);
-      setCanResend(false);
     } catch (error) {
       console.error('Resend OTP error:', error);
       Alert.alert('Lỗi', 'Không thể gửi lại mã OTP. Vui lòng thử lại.');
@@ -307,10 +278,10 @@ const OTPVerificationScreen = () => {
             <View style={styles.successIconContainer}>
               <Ionicons name="checkmark-circle" size={60} color="#4CAF50" />
             </View>
-            <Text style={styles.modalTitle}>Đăng ký thành công!</Text>
+            <Text style={styles.modalTitle}>Xác thực thành công!</Text>
             <Text style={styles.modalMessage}>
-              Tài khoản của bạn đã được tạo thành công.{'\n'}
-              Bạn có thể đăng nhập ngay.
+              Chào mừng bạn đến với ứng dụng.{'\n'}
+              Đang chuyển hướng...
             </Text>
           </View>
         </View>
