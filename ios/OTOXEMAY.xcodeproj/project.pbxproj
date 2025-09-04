@@ -9,7 +9,6 @@
 /* Begin PBXBuildFile section */
 		101620A62E688AC9006789E1 /* ChuaDenVT.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 101620A02E688AC9006789E1 /* ChuaDenVT.mp4 */; };
 		101620A72E688AC9006789E1 /* ChucMung.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 101620A12E688AC9006789E1 /* ChucMung.mp4 */; };
-		101620A82E688AC9006789E1 /* KhongXinhan.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 101620A32E688AC9006789E1 /* KhongXinhan.mp4 */; };
 		101620A92E688AC9006789E1 /* 2_NguoiDiBo.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 101620932E688AC9006789E1 /* 2_NguoiDiBo.mp4 */; };
 		101620AA2E688AC9006789E1 /* 5_Nga4_3.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 101620982E688AC9006789E1 /* 5_Nga4_3.mp4 */; };
 		101620AB2E688AC9006789E1 /* 8_DuongSat.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 1016209C2E688AC9006789E1 /* 8_DuongSat.mp4 */; };
@@ -27,6 +26,7 @@
 		101620B72E688AC9006789E1 /* 6_DuongVong.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 1016209A2E688AC9006789E1 /* 6_DuongVong.mp4 */; };
 		101620B82E688AC9006789E1 /* 5_Nga4_1.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 101620962E688AC9006789E1 /* 5_Nga4_1.mp4 */; };
 		101620B92E688AC9006789E1 /* 5_Nga4_4.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 101620992E688AC9006789E1 /* 5_Nga4_4.mp4 */; };
+		101620BB2E69CD3D006789E1 /* KhongXiNhan.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 101620BA2E69CD3D006789E1 /* KhongXiNhan.mp4 */; };
 		103343672E40F2EF00FA685A /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 103343662E40F2EF00FA685A /* GoogleService-Info.plist */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		3CF5BBE23C954A33AD837947 /* BootSplash.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 4873A5543C304D1291FF2B16 /* BootSplash.storyboard */; };
@@ -56,9 +56,9 @@
 		101620A02E688AC9006789E1 /* ChuaDenVT.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = ChuaDenVT.mp4; sourceTree = "<group>"; };
 		101620A12E688AC9006789E1 /* ChucMung.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = ChucMung.mp4; sourceTree = "<group>"; };
 		101620A22E688AC9006789E1 /* KhanCap.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = KhanCap.mp4; sourceTree = "<group>"; };
-		101620A32E688AC9006789E1 /* KhongXinhan.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = KhongXinhan.mp4; sourceTree = "<group>"; };
 		101620A42E688AC9006789E1 /* NhanBai.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = NhanBai.mp4; sourceTree = "<group>"; };
 		101620A52E688AC9006789E1 /* TinhBai.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = TinhBai.mp4; sourceTree = "<group>"; };
+		101620BA2E69CD3D006789E1 /* KhongXiNhan.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = KhongXiNhan.mp4; sourceTree = "<group>"; };
 		103343662E40F2EF00FA685A /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		10D4BA9D2E54D39F00AFF2B8 /* OTOXEMAY.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = OTOXEMAY.entitlements; path = OTOXEMAY/OTOXEMAY.entitlements; sourceTree = "<group>"; };
 		13B07F961A680F5B00A75B9A /* OTOXEMAY.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OTOXEMAY.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -108,9 +108,9 @@
 				101620A02E688AC9006789E1 /* ChuaDenVT.mp4 */,
 				101620A12E688AC9006789E1 /* ChucMung.mp4 */,
 				101620A22E688AC9006789E1 /* KhanCap.mp4 */,
-				101620A32E688AC9006789E1 /* KhongXinhan.mp4 */,
 				101620A42E688AC9006789E1 /* NhanBai.mp4 */,
 				101620A52E688AC9006789E1 /* TinhBai.mp4 */,
+				101620BA2E69CD3D006789E1 /* KhongXiNhan.mp4 */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -246,7 +246,6 @@
 				629F4104910BEF4A315A4453 /* PrivacyInfo.xcprivacy in Resources */,
 				101620A62E688AC9006789E1 /* ChuaDenVT.mp4 in Resources */,
 				101620A72E688AC9006789E1 /* ChucMung.mp4 in Resources */,
-				101620A82E688AC9006789E1 /* KhongXinhan.mp4 in Resources */,
 				101620A92E688AC9006789E1 /* 2_NguoiDiBo.mp4 in Resources */,
 				101620AA2E688AC9006789E1 /* 5_Nga4_3.mp4 in Resources */,
 				101620AB2E688AC9006789E1 /* 8_DuongSat.mp4 in Resources */,
@@ -268,6 +267,7 @@
 				B37AF90718834BEF95F8C2D1 /* Colors.xcassets in Resources */,
 				AEFAE7ED2DF402FF00BE97DC /* data.realm in Resources */,
 				103343672E40F2EF00FA685A /* GoogleService-Info.plist in Resources */,
+				101620BB2E69CD3D006789E1 /* KhongXiNhan.mp4 in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
