@@ -46,7 +46,7 @@ export default function SettingsScreen() {
           const profileResult = await PhoneAuthService.checkUserProfile(currentUser.uid);
           if (profileResult.exists) {
             setUser(currentUser);
-            setUserProfile(profileResult.profile);
+            setUserProfile(profileResult.userData);
           }
         }
       } catch (error) {
@@ -136,6 +136,12 @@ export default function SettingsScreen() {
             try {
               await AuthService.signOut();
               ToastService.showSuccess('Đăng xuất thành công');
+              
+              // Reset navigation to root to ensure user goes back to initial state
+              navigation.reset({
+                index: 0,
+                routes: [{name: 'Main'}], // This will trigger MainNavigator to re-evaluate auth state
+              });
             } catch (error) {
               console.error('Logout error:', error);
               ToastService.showError('Không thể đăng xuất');
@@ -227,17 +233,17 @@ export default function SettingsScreen() {
           ) : (
             <>
               <SettingItem
+                label="Đăng xuất"
+                icon="log-out-outline"
+                handlePress={handleLogout}
+                isRed={true}
+              />
+              <SettingItem
                 label="Xóa tài khoản"
                 icon="person-remove-outline"
                 handlePress={handleDeleteAccount}
                 isRed={true}
                 isFirst={true}
-              />
-              <SettingItem
-                label="Đăng xuất"
-                icon="log-out-outline"
-                handlePress={handleLogout}
-                isRed={true}
               />
             </>
           )}

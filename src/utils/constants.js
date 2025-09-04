@@ -35,6 +35,12 @@ export const TAB_NAME = {
   SETTING: 'setting',
 };
 
+export const USER_TYPES = {
+  STUDENT: 'Student',
+  ADMIN: 'Admin',
+  TEACHER: 'Teacher',
+};
+
 export const EXAM_STATUS = {
   NONE: 'none',
   PROGRESS: 'progress',

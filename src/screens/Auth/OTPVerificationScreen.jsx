@@ -88,7 +88,7 @@ const OTPVerificationScreen = () => {
             setShowSuccessModal(false);
             navigation.reset({
               index: 0,
-              routes: [{name: 'MainApp'}],
+              routes: [{name: 'Main'}],
             });
           }, 2000);
         } else {

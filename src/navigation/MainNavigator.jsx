@@ -3,6 +3,7 @@ import {ActivityIndicator, View} from 'react-native';
 import {AuthService, PhoneAuthService} from '../firebase';
 import StudentNavigator from './StudentNavigator';
 import AdminNavigator from './AdminNavigator';
+import { USER_TYPES } from '@utils/constants';
 
 const MainNavigator = () => {
   const [isLoading, setIsLoading] = useState(true);
@@ -20,7 +21,7 @@ const MainNavigator = () => {
           
           if (profileResult.exists) {
             setUser(currentUser);
-            setUserProfile(profileResult.profile);
+            setUserProfile(profileResult.userData);
           } else {
             // User exists but no profile, sign out
             await AuthService.signOut();
@@ -66,19 +67,17 @@ const MainNavigator = () => {
   }
 
   // If authenticated, route based on user type
-//   if (user && userProfile) {
-//     switch (userProfile.type) {
-//       case 'admin':
-//         return <AdminNavigator />;
-//       case 'student':
-//       default:
-//         return <StudentNavigator />;
-//     }
-//   }
+  if (user && userProfile) {
+    switch (userProfile.type) {
+      case USER_TYPES.ADMIN:
+        return <AdminNavigator />;
+      case USER_TYPES.STUDENT:
+      default:
+        return <StudentNavigator />;
+    }
+  }
 
-  // Not authenticated - show StudentNavigator (user can access app without login)
-  // Login screens will be shown when user navigates to them from Settings
-  return <AdminNavigator />;
+  return <StudentNavigator />;
 };
 
 export default MainNavigator;
