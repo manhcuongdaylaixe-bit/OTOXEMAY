@@ -35,9 +35,10 @@ const TopContainerTab2 = () => {
 
   const progressExamConvert = useMemo(() => {
     if (progressExam != null && progressExam > 0) {
-      return (parseFloat(progressExam) * 100).toFixed(1);
+      const num = Number(progressExam * 100);
+      return num % 1 === 0 ? `${Math.round(num)}%` : `${num.toFixed(1)}%`;
     }
-    return 0;
+    return '0%';
   }, [progressExam]);
 
   const badgeNotification = useMemo(() => {
@@ -179,7 +180,7 @@ const TopContainerTab2 = () => {
                 fontWeight: 600,
                 marginBottom: 2,
                 color: COLORS.mainTabExamRed,
-              }}>{`${progressExamConvert}%`}</Text>
+              }}>{`${progressExamConvert}`}</Text>
           </View>
         </View>
       </View>
