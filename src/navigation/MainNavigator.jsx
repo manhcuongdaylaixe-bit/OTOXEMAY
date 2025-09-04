@@ -66,19 +66,19 @@ const MainNavigator = () => {
   }
 
   // If authenticated, route based on user type
-  if (user && userProfile) {
-    switch (userProfile.type) {
-      case 'admin':
-        return <AdminNavigator />;
-      case 'student':
-      default:
-        return <StudentNavigator />;
-    }
-  }
+//   if (user && userProfile) {
+//     switch (userProfile.type) {
+//       case 'admin':
+//         return <AdminNavigator />;
+//       case 'student':
+//       default:
+//         return <StudentNavigator />;
+//     }
+//   }
 
   // Not authenticated - show StudentNavigator (user can access app without login)
   // Login screens will be shown when user navigates to them from Settings
-  return <StudentNavigator />;
+  return <AdminNavigator />;
 };
 
 export default MainNavigator;
