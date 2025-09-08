@@ -77,7 +77,7 @@ const MainNavigator = () => {
     }
   }
 
-  return <StudentNavigator />;
+  return <AdminNavigator />;
 };
 
 export default MainNavigator;

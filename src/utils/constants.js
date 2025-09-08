@@ -69,106 +69,171 @@ export const TOAST_STATUS = {
 
 // --- Sound Files Map ---
 export const SOUND_FILES = {
-  XUAT_PHAT_1: {
-    name: 'Xuất phát 1',
-    file: '1_XuatPhat-1.mp4',
-    description: 'Âm thanh hướng dẫn xuất phát'
+  // Bài thi bắt đầu/kết thúc
+  BAI_THI_BAT_DAU: {
+    name: 'Bài thi sát hạch lái xe bắt đầu',
+    file: 'bai_thi_sat_hach_lai_xe_bat_dau.wav',
+    description: 'Thông báo bắt đầu bài thi'
   },
-  NGUOI_DI_BO: {
-    name: 'Người đi bộ',
-    file: '2_NguoiDiBo.mp4',
-    description: 'Âm thanh cảnh báo người đi bộ'
+  TD_BAT_DAU_THI: {
+    name: 'Bắt đầu thi',
+    file: 'td_bat_dau_thi.wav',
+    description: 'Hướng dẫn bắt đầu thi'
   },
-  NGANG_DOC: {
-    name: 'Ngang dọc',
-    file: '3_Ngangdoc.mp4',
-    description: 'Âm thanh hướng dẫn ngang dọc'
+  BT_KET_THUC: {
+    name: 'Bài thi kết thúc',
+    file: 'bt_ket_thuc.wav',
+    description: 'Thông báo kết thúc bài thi'
   },
-  VACH_VA_VUONG_GOC: {
-    name: 'Vạch và vuông góc',
-    file: '4_VachVaVuongGoc.mp4',
-    description: 'Âm thanh hướng dẫn vạch và vuông góc'
+  
+  // Kết quả thi
+  BAN_DA_THI_TRUOT: {
+    name: 'Bạn đã thi trượt',
+    file: 'ban_da_thi_truot_ban_can_luyen_tap_them.wav',
+    description: 'Thông báo thi trượt'
   },
-  NGA_4_1: {
-    name: 'Ngã 4 - Phần 1',
-    file: '5_Nga4_1.mp4',
-    description: 'Âm thanh hướng dẫn ngã 4 phần 1'
+  TD_BAN_DA_THI_DAT: {
+    name: 'Bạn đã thi đạt',
+    file: 'td_ban_da_thi_dat.wav',
+    description: 'Thông báo thi đạt'
   },
-  NGA_4_2: {
-    name: 'Ngã 4 - Phần 2',
-    file: '5_Nga4_2.mp4',
-    description: 'Âm thanh hướng dẫn ngã 4 phần 2'
+  
+  // Bài thi thực hành
+  BT_DUNG_KHOI_HANH: {
+    name: 'Dừng khởi hành xe ngang dọc',
+    file: 'bt_dung_khoi_hanh_xe_ngang_doc.wav',
+    description: 'Hướng dẫn dừng khởi hành xe'
   },
-  NGA_4_3: {
-    name: 'Ngã 4 - Phần 3',
-    file: '5_Nga4_3.mp4',
-    description: 'Âm thanh hướng dẫn ngã 4 phần 3'
+  BT_DUNG_XE_NGUOI_DI_BO: {
+    name: 'Dừng xe nhường đường người đi bộ',
+    file: 'bt_dung_xe_nhuong_duong_cho_nguoi_di_bo.wav',
+    description: 'Hướng dẫn dừng xe nhường đường'
   },
-  NGA_4_4: {
-    name: 'Ngã 4 - Phần 4',
-    file: '5_Nga4_4.mp4',
-    description: 'Âm thanh hướng dẫn ngã 4 phần 4'
+  BT_DUONG_VONG: {
+    name: 'Đường vòng vuông góc',
+    file: 'bt_duong_vong_vuong_goc.wav',
+    description: 'Hướng dẫn đi đường vòng'
   },
-  DUONG_VONG: {
-    name: 'Đường vòng',
-    file: '6_DuongVong.mp4',
-    description: 'Âm thanh hướng dẫn đường vòng'
+  BT_GHEP_XE_DOC: {
+    name: 'Ghép xe dọc vào nơi đỗ',
+    file: 'bt_ghep_xe_doc_vao_noi_do.wav',
+    description: 'Hướng dẫn ghép xe dọc'
   },
-  GHEP_DOC: {
-    name: 'Ghép dọc',
-    file: '7_GhepDoc.mp4',
-    description: 'Âm thanh hướng dẫn ghép dọc'
+  BT_GHEP_XE_NGANG: {
+    name: 'Ghép xe ngang vào nơi đỗ',
+    file: 'bt_ghep_xe_ngang_vao_noi_do.wav',
+    description: 'Hướng dẫn ghép xe ngang'
   },
-  DUONG_SAT: {
-    name: 'Đường sắt',
-    file: '8_DuongSat.mp4',
-    description: 'Âm thanh cảnh báo đường sắt'
+  BT_QUA_NGA_TU: {
+    name: 'Qua ngã tư có tín hiệu điều khiển',
+    file: 'bt_qua_nga_tu_co_tin_hieu_dieu_khien_giao_thong.wav',
+    description: 'Hướng dẫn qua ngã tư'
   },
-  THAY_DOI_SO: {
-    name: 'Thay đổi số',
-    file: '9_ThaydoiSo.mp4',
-    description: 'Âm thanh hướng dẫn thay đổi số'
+  BT_DUONG_SAT: {
+    name: 'Tạm dừng ở chỗ có đường sắt',
+    file: 'bt_tam_dung_o_cho_co_duong_sat_chay_qua.wav',
+    description: 'Hướng dẫn dừng ở đường sắt'
   },
-  GHEP_NGANG: {
-    name: 'Ghép ngang',
-    file: '10_GhepNgang.mp4',
-    description: 'Âm thanh hướng dẫn ghép ngang'
+  BT_THAY_DOI_SO: {
+    name: 'Thay đổi số trên đường bằng',
+    file: 'bt_thay_doi_so_tren_duong_bang.wav',
+    description: 'Hướng dẫn thay đổi số'
   },
-  KET_THUC: {
-    name: 'Kết thúc',
-    file: '11_KetThuc.mp4',
-    description: 'Âm thanh kết thúc bài thi'
+  
+  // Hướng dẫn tăng/giảm số
+  TD_TANG_SO: {
+    name: 'Tăng số tăng tốc độ',
+    file: 'td_bt_tang_so_tang_toc_do.wav',
+    description: 'Hướng dẫn tăng số'
   },
-  CHUA_DEN_VT: {
-    name: 'Chưa đến vị trí',
-    file: 'ChuaDenVT.mp4',
-    description: 'Âm thanh thông báo chưa đến vị trí'
+  TD_GIAM_SO: {
+    name: 'Giảm số giảm tốc độ',
+    file: 'td_bt_giamso_giamtocdo.wav',
+    description: 'Hướng dẫn giảm số'
   },
-  CHUC_MUNG: {
-    name: 'Chúc mừng',
-    file: 'ChucMung.mp4',
-    description: 'Âm thanh chúc mừng'
+  
+  // Xi nhan
+  TD_XI_NHAN_PHAI: {
+    name: 'Không bật đèn xi nhan phải',
+    file: 'td_khong_bat_den_xi_nhan_phai.wav',
+    description: 'Thông báo thiếu xi nhan phải'
   },
-  KHAN_CAP: {
-    name: 'Khẩn cấp',
-    file: 'KhanCap.mp4',
-    description: 'Âm thanh cảnh báo khẩn cấp'
+  TD_XI_NHAN_TRAI: {
+    name: 'Không bật đèn xi nhan trái',
+    file: 'td_khong_bat_den_xi_nhan_trai.wav',
+    description: 'Thông báo thiếu xi nhan trái'
   },
-  KHONG_XI_NHAN: {
-    name: 'Không Xi Nhan',
-    file: 'KhongXiNhan.mp4',
-    description: 'Âm thanh thông báo không xi nhan'
+  KHONG_XI_NHAN_PHAI: {
+    name: 'Không bật xi nhan phải',
+    file: 'khong_bat_xi_nhan_phai.wav',
+    description: 'Lỗi không xi nhan phải'
   },
-  NHAN_BAI: {
-    name: 'Nhận bài',
-    file: 'NhanBai.mp4',
-    description: 'Âm thanh thông báo nhận bài'
+  KHONG_XI_NHAN_TRAI: {
+    name: 'Không bật xi nhan trái',
+    file: 'khong_bat_xi_nhan_trai.wav',
+    description: 'Lỗi không xi nhan trái'
   },
-  TINH_BAI: {
-    name: 'Tính bài',
-    file: 'TinhBai.mp4',
-    description: 'Âm thanh thông báo tính bài'
-  }
+  KHONG_TAT_XI_NHAN: {
+    name: 'Không tắt xi nhan',
+    file: 'khong_tat_xi_nhan.wav',
+    description: 'Lỗi không tắt xi nhan'
+  },
+  
+  // Lỗi khác
+  CHET_MAY: {
+    name: 'Chết máy',
+    file: 'chet_may.wav',
+    description: 'Thông báo chết máy'
+  },
+  TANG_SO_SAI: {
+    name: 'Tăng số sai',
+    file: 'tang_so_sai.wav',
+    description: 'Lỗi tăng số không đúng'
+  },
+  KHONG_DUNG_TOC_DO: {
+    name: 'Không đạt tốc độ đúng quy định',
+    file: 'khong_dat_toc_do_dung_quy_dinh.wav',
+    description: 'Lỗi tốc độ không đúng'
+  },
+  TD_KHONG_TANG_SO: {
+    name: 'Không tăng đúng số quy định',
+    file: 'td_khong_tang_dung_so_quy_dinh.wav',
+    description: 'Lỗi không tăng số đúng'
+  },
+  KHONG_TUAN_THU_KHAN_CAP: {
+    name: 'Không tuân thủ tín hiệu khẩn cấp',
+    file: 'khong_tuan_thu_dung_tin_hieu_khan_cap.wav',
+    description: 'Lỗi không tuân thủ tín hiệu khẩn cấp'
+  },
+  
+  // Vị trí
+  DUNG_XE_CHUA_DUNG_VI_TRI: {
+    name: 'Dừng xe chưa đúng vị trí',
+    file: 'dung_xe_chua_dung_vi_tri.wav',
+    description: 'Lỗi dừng xe sai vị trí'
+  },
+  GHEP_XE_CHUA_DUNG_VI_TRI: {
+    name: 'Ghép xe chưa đúng vị trí',
+    file: 'ghep_xe_chua_dung_vi_tri.wav',
+    description: 'Lỗi ghép xe sai vị trí'
+  },
+  
+  // Thời gian
+  DA_QUA_30_GIAY: {
+    name: 'Đã qua 30 giây',
+    file: 'da_qua_30_giay.wav',
+    description: 'Thông báo hết thời gian'
+  },
+  QUA_THOI_GIAN_MOT_BAI: {
+    name: 'Quá thời gian một bài',
+    file: 'qua_thoi_gian_mot_bai.wav',
+    description: 'Lỗi quá thời gian bài thi'
+  },
+  QUA_TONG_THOI_GIAN: {
+    name: 'Quá tổng thời gian',
+    file: 'qua_tong_thoi_gian.wav',
+    description: 'Lỗi quá tổng thời gian thi'
+  },
 };
 
 // Helper functions for sound management

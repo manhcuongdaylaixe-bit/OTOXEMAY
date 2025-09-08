@@ -27,7 +27,7 @@ const tabWidth = width / 5;
 
 const getTabLabels = (isAdmin = false) => {
   if (isAdmin) {
-    return ['Trang Chủ', 'Đường Trường', 'Sa Hình', 'Cá Nhân'];
+    return ['Trang Chủ', 'Sa Hình', 'Đường Trường', 'Cá Nhân'];
   } else {
     return ['Khóa học', 'Tra cứu', 'Ôn-Thi', 'Đặt lịch', 'Cá nhân'];
   }
@@ -38,13 +38,29 @@ const getTabIcon = (routeName, focused, isAdmin = false) => {
     // Admin tab icons - return SVG components
     switch (routeName) {
       case 'AdminHome':
-        return focused ? <HouseActiveIcon width={24} height={24} /> : <HouseIcon width={24} height={24} />;
+        return focused ? (
+          <HouseActiveIcon width={24} height={24} />
+        ) : (
+          <HouseIcon width={24} height={24} />
+        );
       case 'AdminRoutes':
-        return focused ? <LandPlotActiveIcon width={24} height={24} /> : <LandPlotIcon width={24} height={24} />;
+        return focused ? (
+          <LandPlotActiveIcon width={24} height={24} />
+        ) : (
+          <LandPlotIcon width={24} height={24} />
+        );
       case 'AdminDiagram':
-        return focused ? <RoadActiveIcon width={24} height={24} /> : <RoadIcon width={24} height={24} />;
+        return focused ? (
+          <RoadActiveIcon width={24} height={24} />
+        ) : (
+          <RoadIcon width={24} height={24} />
+        );
       case 'AdminProfile':
-        return focused ? <UsersRoundActiveIcon width={24} height={24} /> : <UsersRoundIcon width={24} height={24} />;
+        return focused ? (
+          <UsersRoundActiveIcon width={24} height={24} />
+        ) : (
+          <UsersRoundIcon width={24} height={24} />
+        );
       default:
         return <HouseIcon width={24} height={24} />;
     }
@@ -108,19 +124,19 @@ const CustomTabBar = ({state, descriptors, navigation, isAdmin = false}) => {
             stroke="rgb(224, 224, 224)"
             strokeWidth={1}
             d={
-              isAdmin ? 
-              // Admin tabs - simple flat design (no curve for middle tab)
-              `M0,0 H${width} V${HEIGHT_TAB} H0 Z` :
-              // Student tabs - with curve for middle tab
-              `
+              isAdmin
+                ? // Admin tabs - simple flat design (no curve for middle tab)
+                  `M0,0 H${width} V${HEIGHT_TAB} H0 Z`
+                : // Student tabs - with curve for middle tab
+                  `
               M0,0
               H${width / 2 - tabWidth / 2 - SIDE_CURVE}
               C${width / 2 - CURVE},0 ${width / 2 - CURVE},${CURVE} ${
-              width / 2
-            },${CURVE}
+                    width / 2
+                  },${CURVE}
               C${width / 2 + CURVE},${CURVE} ${width / 2 + CURVE},0 ${
-              width / 2 + tabWidth / 2 + SIDE_CURVE
-            },0
+                    width / 2 + tabWidth / 2 + SIDE_CURVE
+                  },0
               H${width}
               V${HEIGHT_TAB}
               H0
@@ -168,7 +184,10 @@ const CustomTabBar = ({state, descriptors, navigation, isAdmin = false}) => {
                 <Pressable
                   accessibilityRole="button"
                   onPress={onPress}
-                  style={styles.tabButton}>
+                  style={[
+                    styles.tabButton,
+                    isAdmin && isFocused && styles.adminActiveTab
+                  ]}>
                   <View style={styles.iconWrapper}>
                     {isAdmin ? (
                       getTabIcon(route.name, isFocused, isAdmin)
@@ -182,7 +201,7 @@ const CustomTabBar = ({state, descriptors, navigation, isAdmin = false}) => {
                   </View>
                   <Text
                     style={{
-                      color: isFocused ? COLORS.mainTabExamRed : 'gray',
+                      color: isAdmin && isFocused ? 'white' : (isFocused ? COLORS.mainTabExamRed : 'gray'),
                       marginTop: 4,
                       fontSize: 12,
                       fontWeight: 600,
@@ -233,6 +252,11 @@ const styles = StyleSheet.create({
   },
   iconWrapper: {
     alignItems: 'center',
+  },
+  adminActiveTab: {
+    backgroundColor: COLORS.mainTabExamRed,
+    borderRadius: 6,
+    paddingVertical: 9,
   },
 });
 

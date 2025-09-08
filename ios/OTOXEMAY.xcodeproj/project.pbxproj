@@ -7,27 +7,37 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		101620A62E688AC9006789E1 /* ChuaDenVT.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 101620A02E688AC9006789E1 /* ChuaDenVT.mp4 */; };
-		101620A72E688AC9006789E1 /* ChucMung.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 101620A12E688AC9006789E1 /* ChucMung.mp4 */; };
-		101620A92E688AC9006789E1 /* 2_NguoiDiBo.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 101620932E688AC9006789E1 /* 2_NguoiDiBo.mp4 */; };
-		101620AA2E688AC9006789E1 /* 5_Nga4_3.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 101620982E688AC9006789E1 /* 5_Nga4_3.mp4 */; };
-		101620AB2E688AC9006789E1 /* 8_DuongSat.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 1016209C2E688AC9006789E1 /* 8_DuongSat.mp4 */; };
-		101620AC2E688AC9006789E1 /* KhanCap.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 101620A22E688AC9006789E1 /* KhanCap.mp4 */; };
-		101620AD2E688AC9006789E1 /* NhanBai.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 101620A42E688AC9006789E1 /* NhanBai.mp4 */; };
-		101620AE2E688AC9006789E1 /* 3_Ngangdoc.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 101620942E688AC9006789E1 /* 3_Ngangdoc.mp4 */; };
-		101620AF2E688AC9006789E1 /* 5_Nga4_2.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 101620972E688AC9006789E1 /* 5_Nga4_2.mp4 */; };
-		101620B02E688AC9006789E1 /* 4_VachVaVuongGoc.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 101620952E688AC9006789E1 /* 4_VachVaVuongGoc.mp4 */; };
-		101620B12E688AC9006789E1 /* 7_GhepDoc.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 1016209B2E688AC9006789E1 /* 7_GhepDoc.mp4 */; };
-		101620B22E688AC9006789E1 /* 1_XuatPhat-1.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 101620922E688AC9006789E1 /* 1_XuatPhat-1.mp4 */; };
-		101620B32E688AC9006789E1 /* 9_ThaydoiSo.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 1016209D2E688AC9006789E1 /* 9_ThaydoiSo.mp4 */; };
-		101620B42E688AC9006789E1 /* 10_GhepNgang.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 1016209E2E688AC9006789E1 /* 10_GhepNgang.mp4 */; };
-		101620B52E688AC9006789E1 /* 11_KetThuc.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 1016209F2E688AC9006789E1 /* 11_KetThuc.mp4 */; };
-		101620B62E688AC9006789E1 /* TinhBai.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 101620A52E688AC9006789E1 /* TinhBai.mp4 */; };
-		101620B72E688AC9006789E1 /* 6_DuongVong.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 1016209A2E688AC9006789E1 /* 6_DuongVong.mp4 */; };
-		101620B82E688AC9006789E1 /* 5_Nga4_1.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 101620962E688AC9006789E1 /* 5_Nga4_1.mp4 */; };
-		101620B92E688AC9006789E1 /* 5_Nga4_4.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 101620992E688AC9006789E1 /* 5_Nga4_4.mp4 */; };
-		101620BB2E69CD3D006789E1 /* KhongXiNhan.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 101620BA2E69CD3D006789E1 /* KhongXiNhan.mp4 */; };
 		103343672E40F2EF00FA685A /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 103343662E40F2EF00FA685A /* GoogleService-Info.plist */; };
+		1095C1852E6F2BB9007325E9 /* tang_so_sai.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1095C17D2E6F2BB9007325E9 /* tang_so_sai.wav */; };
+		1095C1862E6F2BB9007325E9 /* khong_bat_xi_nhan_phai.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1095C1762E6F2BB9007325E9 /* khong_bat_xi_nhan_phai.wav */; };
+		1095C1872E6F2BB9007325E9 /* td_khong_bat_den_xi_nhan_trai.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1095C1832E6F2BB9007325E9 /* td_khong_bat_den_xi_nhan_trai.wav */; };
+		1095C1882E6F2BB9007325E9 /* khong_tat_xi_nhan.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1095C1792E6F2BB9007325E9 /* khong_tat_xi_nhan.wav */; };
+		1095C1892E6F2BB9007325E9 /* td_khong_bat_den_xi_nhan_phai.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1095C1822E6F2BB9007325E9 /* td_khong_bat_den_xi_nhan_phai.wav */; };
+		1095C18A2E6F2BB9007325E9 /* td_khong_tang_dung_so_quy_dinh.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1095C1842E6F2BB9007325E9 /* td_khong_tang_dung_so_quy_dinh.wav */; };
+		1095C18B2E6F2BB9007325E9 /* bai_thi_sat_hach_lai_xe_bat_dau.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1095C1672E6F2BB9007325E9 /* bai_thi_sat_hach_lai_xe_bat_dau.wav */; };
+		1095C18C2E6F2BB9007325E9 /* bt_thay_doi_so_tren_duong_bang.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1095C1712E6F2BB9007325E9 /* bt_thay_doi_so_tren_duong_bang.wav */; };
+		1095C18D2E6F2BB9007325E9 /* bt_ghep_xe_doc_vao_noi_do.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1095C16C2E6F2BB9007325E9 /* bt_ghep_xe_doc_vao_noi_do.wav */; };
+		1095C18E2E6F2BB9007325E9 /* bt_ket_thuc.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1095C16E2E6F2BB9007325E9 /* bt_ket_thuc.wav */; };
+		1095C18F2E6F2BB9007325E9 /* bt_dung_xe_nhuong_duong_cho_nguoi_di_bo.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1095C16A2E6F2BB9007325E9 /* bt_dung_xe_nhuong_duong_cho_nguoi_di_bo.wav */; };
+		1095C1902E6F2BB9007325E9 /* bt_qua_nga_tu_co_tin_hieu_dieu_khien_giao_thong.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1095C16F2E6F2BB9007325E9 /* bt_qua_nga_tu_co_tin_hieu_dieu_khien_giao_thong.wav */; };
+		1095C1912E6F2BB9007325E9 /* td_ban_da_thi_dat.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1095C17E2E6F2BB9007325E9 /* td_ban_da_thi_dat.wav */; };
+		1095C1922E6F2BB9007325E9 /* dung_xe_chua_dung_vi_tri.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1095C1742E6F2BB9007325E9 /* dung_xe_chua_dung_vi_tri.wav */; };
+		1095C1932E6F2BB9007325E9 /* khong_tuan_thu_dung_tin_hieu_khan_cap.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1095C17A2E6F2BB9007325E9 /* khong_tuan_thu_dung_tin_hieu_khan_cap.wav */; };
+		1095C1942E6F2BB9007325E9 /* qua_thoi_gian_mot_bai.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1095C17B2E6F2BB9007325E9 /* qua_thoi_gian_mot_bai.wav */; };
+		1095C1952E6F2BB9007325E9 /* td_bat_dau_thi.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1095C17F2E6F2BB9007325E9 /* td_bat_dau_thi.wav */; };
+		1095C1962E6F2BB9007325E9 /* bt_tam_dung_o_cho_co_duong_sat_chay_qua.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1095C1702E6F2BB9007325E9 /* bt_tam_dung_o_cho_co_duong_sat_chay_qua.wav */; };
+		1095C1972E6F2BB9007325E9 /* bt_dung_khoi_hanh_xe_ngang_doc.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1095C1692E6F2BB9007325E9 /* bt_dung_khoi_hanh_xe_ngang_doc.wav */; };
+		1095C1982E6F2BB9007325E9 /* bt_ghep_xe_ngang_vao_noi_do.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1095C16D2E6F2BB9007325E9 /* bt_ghep_xe_ngang_vao_noi_do.wav */; };
+		1095C1992E6F2BB9007325E9 /* khong_dat_toc_do_dung_quy_dinh.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1095C1782E6F2BB9007325E9 /* khong_dat_toc_do_dung_quy_dinh.wav */; };
+		1095C19A2E6F2BB9007325E9 /* chet_may.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1095C1722E6F2BB9007325E9 /* chet_may.wav */; };
+		1095C19B2E6F2BB9007325E9 /* da_qua_30_giay.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1095C1732E6F2BB9007325E9 /* da_qua_30_giay.wav */; };
+		1095C19C2E6F2BB9007325E9 /* ban_da_thi_truot_ban_can_luyen_tap_them.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1095C1682E6F2BB9007325E9 /* ban_da_thi_truot_ban_can_luyen_tap_them.wav */; };
+		1095C19D2E6F2BB9007325E9 /* td_bt_tang_so_tang_toc_do.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1095C1812E6F2BB9007325E9 /* td_bt_tang_so_tang_toc_do.wav */; };
+		1095C19E2E6F2BB9007325E9 /* bt_duong_vong_vuong_goc.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1095C16B2E6F2BB9007325E9 /* bt_duong_vong_vuong_goc.wav */; };
+		1095C19F2E6F2BB9007325E9 /* qua_tong_thoi_gian.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1095C17C2E6F2BB9007325E9 /* qua_tong_thoi_gian.wav */; };
+		1095C1A02E6F2BB9007325E9 /* td_bt_giamso_giamtocdo.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1095C1802E6F2BB9007325E9 /* td_bt_giamso_giamtocdo.wav */; };
+		1095C1A12E6F2BB9007325E9 /* khong_bat_xi_nhan_trai.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1095C1772E6F2BB9007325E9 /* khong_bat_xi_nhan_trai.wav */; };
+		1095C1A22E6F2BB9007325E9 /* ghep_xe_chua_dung_vi_tri.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1095C1752E6F2BB9007325E9 /* ghep_xe_chua_dung_vi_tri.wav */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		3CF5BBE23C954A33AD837947 /* BootSplash.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 4873A5543C304D1291FF2B16 /* BootSplash.storyboard */; };
 		629F4104910BEF4A315A4453 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */; };
@@ -39,27 +49,37 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		101620922E688AC9006789E1 /* 1_XuatPhat-1.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = "1_XuatPhat-1.mp4"; sourceTree = "<group>"; };
-		101620932E688AC9006789E1 /* 2_NguoiDiBo.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = 2_NguoiDiBo.mp4; sourceTree = "<group>"; };
-		101620942E688AC9006789E1 /* 3_Ngangdoc.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = 3_Ngangdoc.mp4; sourceTree = "<group>"; };
-		101620952E688AC9006789E1 /* 4_VachVaVuongGoc.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = 4_VachVaVuongGoc.mp4; sourceTree = "<group>"; };
-		101620962E688AC9006789E1 /* 5_Nga4_1.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = 5_Nga4_1.mp4; sourceTree = "<group>"; };
-		101620972E688AC9006789E1 /* 5_Nga4_2.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = 5_Nga4_2.mp4; sourceTree = "<group>"; };
-		101620982E688AC9006789E1 /* 5_Nga4_3.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = 5_Nga4_3.mp4; sourceTree = "<group>"; };
-		101620992E688AC9006789E1 /* 5_Nga4_4.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = 5_Nga4_4.mp4; sourceTree = "<group>"; };
-		1016209A2E688AC9006789E1 /* 6_DuongVong.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = 6_DuongVong.mp4; sourceTree = "<group>"; };
-		1016209B2E688AC9006789E1 /* 7_GhepDoc.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = 7_GhepDoc.mp4; sourceTree = "<group>"; };
-		1016209C2E688AC9006789E1 /* 8_DuongSat.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = 8_DuongSat.mp4; sourceTree = "<group>"; };
-		1016209D2E688AC9006789E1 /* 9_ThaydoiSo.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = 9_ThaydoiSo.mp4; sourceTree = "<group>"; };
-		1016209E2E688AC9006789E1 /* 10_GhepNgang.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = 10_GhepNgang.mp4; sourceTree = "<group>"; };
-		1016209F2E688AC9006789E1 /* 11_KetThuc.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = 11_KetThuc.mp4; sourceTree = "<group>"; };
-		101620A02E688AC9006789E1 /* ChuaDenVT.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = ChuaDenVT.mp4; sourceTree = "<group>"; };
-		101620A12E688AC9006789E1 /* ChucMung.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = ChucMung.mp4; sourceTree = "<group>"; };
-		101620A22E688AC9006789E1 /* KhanCap.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = KhanCap.mp4; sourceTree = "<group>"; };
-		101620A42E688AC9006789E1 /* NhanBai.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = NhanBai.mp4; sourceTree = "<group>"; };
-		101620A52E688AC9006789E1 /* TinhBai.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = TinhBai.mp4; sourceTree = "<group>"; };
-		101620BA2E69CD3D006789E1 /* KhongXiNhan.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = KhongXiNhan.mp4; sourceTree = "<group>"; };
 		103343662E40F2EF00FA685A /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
+		1095C1672E6F2BB9007325E9 /* bai_thi_sat_hach_lai_xe_bat_dau.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = bai_thi_sat_hach_lai_xe_bat_dau.wav; sourceTree = "<group>"; };
+		1095C1682E6F2BB9007325E9 /* ban_da_thi_truot_ban_can_luyen_tap_them.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = ban_da_thi_truot_ban_can_luyen_tap_them.wav; sourceTree = "<group>"; };
+		1095C1692E6F2BB9007325E9 /* bt_dung_khoi_hanh_xe_ngang_doc.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = bt_dung_khoi_hanh_xe_ngang_doc.wav; sourceTree = "<group>"; };
+		1095C16A2E6F2BB9007325E9 /* bt_dung_xe_nhuong_duong_cho_nguoi_di_bo.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = bt_dung_xe_nhuong_duong_cho_nguoi_di_bo.wav; sourceTree = "<group>"; };
+		1095C16B2E6F2BB9007325E9 /* bt_duong_vong_vuong_goc.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = bt_duong_vong_vuong_goc.wav; sourceTree = "<group>"; };
+		1095C16C2E6F2BB9007325E9 /* bt_ghep_xe_doc_vao_noi_do.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = bt_ghep_xe_doc_vao_noi_do.wav; sourceTree = "<group>"; };
+		1095C16D2E6F2BB9007325E9 /* bt_ghep_xe_ngang_vao_noi_do.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = bt_ghep_xe_ngang_vao_noi_do.wav; sourceTree = "<group>"; };
+		1095C16E2E6F2BB9007325E9 /* bt_ket_thuc.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = bt_ket_thuc.wav; sourceTree = "<group>"; };
+		1095C16F2E6F2BB9007325E9 /* bt_qua_nga_tu_co_tin_hieu_dieu_khien_giao_thong.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = bt_qua_nga_tu_co_tin_hieu_dieu_khien_giao_thong.wav; sourceTree = "<group>"; };
+		1095C1702E6F2BB9007325E9 /* bt_tam_dung_o_cho_co_duong_sat_chay_qua.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = bt_tam_dung_o_cho_co_duong_sat_chay_qua.wav; sourceTree = "<group>"; };
+		1095C1712E6F2BB9007325E9 /* bt_thay_doi_so_tren_duong_bang.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = bt_thay_doi_so_tren_duong_bang.wav; sourceTree = "<group>"; };
+		1095C1722E6F2BB9007325E9 /* chet_may.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = chet_may.wav; sourceTree = "<group>"; };
+		1095C1732E6F2BB9007325E9 /* da_qua_30_giay.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = da_qua_30_giay.wav; sourceTree = "<group>"; };
+		1095C1742E6F2BB9007325E9 /* dung_xe_chua_dung_vi_tri.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = dung_xe_chua_dung_vi_tri.wav; sourceTree = "<group>"; };
+		1095C1752E6F2BB9007325E9 /* ghep_xe_chua_dung_vi_tri.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = ghep_xe_chua_dung_vi_tri.wav; sourceTree = "<group>"; };
+		1095C1762E6F2BB9007325E9 /* khong_bat_xi_nhan_phai.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = khong_bat_xi_nhan_phai.wav; sourceTree = "<group>"; };
+		1095C1772E6F2BB9007325E9 /* khong_bat_xi_nhan_trai.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = khong_bat_xi_nhan_trai.wav; sourceTree = "<group>"; };
+		1095C1782E6F2BB9007325E9 /* khong_dat_toc_do_dung_quy_dinh.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = khong_dat_toc_do_dung_quy_dinh.wav; sourceTree = "<group>"; };
+		1095C1792E6F2BB9007325E9 /* khong_tat_xi_nhan.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = khong_tat_xi_nhan.wav; sourceTree = "<group>"; };
+		1095C17A2E6F2BB9007325E9 /* khong_tuan_thu_dung_tin_hieu_khan_cap.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = khong_tuan_thu_dung_tin_hieu_khan_cap.wav; sourceTree = "<group>"; };
+		1095C17B2E6F2BB9007325E9 /* qua_thoi_gian_mot_bai.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = qua_thoi_gian_mot_bai.wav; sourceTree = "<group>"; };
+		1095C17C2E6F2BB9007325E9 /* qua_tong_thoi_gian.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = qua_tong_thoi_gian.wav; sourceTree = "<group>"; };
+		1095C17D2E6F2BB9007325E9 /* tang_so_sai.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = tang_so_sai.wav; sourceTree = "<group>"; };
+		1095C17E2E6F2BB9007325E9 /* td_ban_da_thi_dat.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = td_ban_da_thi_dat.wav; sourceTree = "<group>"; };
+		1095C17F2E6F2BB9007325E9 /* td_bat_dau_thi.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = td_bat_dau_thi.wav; sourceTree = "<group>"; };
+		1095C1802E6F2BB9007325E9 /* td_bt_giamso_giamtocdo.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = td_bt_giamso_giamtocdo.wav; sourceTree = "<group>"; };
+		1095C1812E6F2BB9007325E9 /* td_bt_tang_so_tang_toc_do.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = td_bt_tang_so_tang_toc_do.wav; sourceTree = "<group>"; };
+		1095C1822E6F2BB9007325E9 /* td_khong_bat_den_xi_nhan_phai.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = td_khong_bat_den_xi_nhan_phai.wav; sourceTree = "<group>"; };
+		1095C1832E6F2BB9007325E9 /* td_khong_bat_den_xi_nhan_trai.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = td_khong_bat_den_xi_nhan_trai.wav; sourceTree = "<group>"; };
+		1095C1842E6F2BB9007325E9 /* td_khong_tang_dung_so_quy_dinh.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = td_khong_tang_dung_so_quy_dinh.wav; sourceTree = "<group>"; };
 		10D4BA9D2E54D39F00AFF2B8 /* OTOXEMAY.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = OTOXEMAY.entitlements; path = OTOXEMAY/OTOXEMAY.entitlements; sourceTree = "<group>"; };
 		13B07F961A680F5B00A75B9A /* OTOXEMAY.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OTOXEMAY.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = OTOXEMAY/Images.xcassets; sourceTree = "<group>"; };
@@ -88,29 +108,39 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		101620912E688A81006789E1 /* Resources */ = {
+		1095C1662E6F2B9F007325E9 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
-				101620922E688AC9006789E1 /* 1_XuatPhat-1.mp4 */,
-				101620932E688AC9006789E1 /* 2_NguoiDiBo.mp4 */,
-				101620942E688AC9006789E1 /* 3_Ngangdoc.mp4 */,
-				101620952E688AC9006789E1 /* 4_VachVaVuongGoc.mp4 */,
-				101620962E688AC9006789E1 /* 5_Nga4_1.mp4 */,
-				101620972E688AC9006789E1 /* 5_Nga4_2.mp4 */,
-				101620982E688AC9006789E1 /* 5_Nga4_3.mp4 */,
-				101620992E688AC9006789E1 /* 5_Nga4_4.mp4 */,
-				1016209A2E688AC9006789E1 /* 6_DuongVong.mp4 */,
-				1016209B2E688AC9006789E1 /* 7_GhepDoc.mp4 */,
-				1016209C2E688AC9006789E1 /* 8_DuongSat.mp4 */,
-				1016209D2E688AC9006789E1 /* 9_ThaydoiSo.mp4 */,
-				1016209E2E688AC9006789E1 /* 10_GhepNgang.mp4 */,
-				1016209F2E688AC9006789E1 /* 11_KetThuc.mp4 */,
-				101620A02E688AC9006789E1 /* ChuaDenVT.mp4 */,
-				101620A12E688AC9006789E1 /* ChucMung.mp4 */,
-				101620A22E688AC9006789E1 /* KhanCap.mp4 */,
-				101620A42E688AC9006789E1 /* NhanBai.mp4 */,
-				101620A52E688AC9006789E1 /* TinhBai.mp4 */,
-				101620BA2E69CD3D006789E1 /* KhongXiNhan.mp4 */,
+				1095C1672E6F2BB9007325E9 /* bai_thi_sat_hach_lai_xe_bat_dau.wav */,
+				1095C1682E6F2BB9007325E9 /* ban_da_thi_truot_ban_can_luyen_tap_them.wav */,
+				1095C1692E6F2BB9007325E9 /* bt_dung_khoi_hanh_xe_ngang_doc.wav */,
+				1095C16A2E6F2BB9007325E9 /* bt_dung_xe_nhuong_duong_cho_nguoi_di_bo.wav */,
+				1095C16B2E6F2BB9007325E9 /* bt_duong_vong_vuong_goc.wav */,
+				1095C16C2E6F2BB9007325E9 /* bt_ghep_xe_doc_vao_noi_do.wav */,
+				1095C16D2E6F2BB9007325E9 /* bt_ghep_xe_ngang_vao_noi_do.wav */,
+				1095C16E2E6F2BB9007325E9 /* bt_ket_thuc.wav */,
+				1095C16F2E6F2BB9007325E9 /* bt_qua_nga_tu_co_tin_hieu_dieu_khien_giao_thong.wav */,
+				1095C1702E6F2BB9007325E9 /* bt_tam_dung_o_cho_co_duong_sat_chay_qua.wav */,
+				1095C1712E6F2BB9007325E9 /* bt_thay_doi_so_tren_duong_bang.wav */,
+				1095C1722E6F2BB9007325E9 /* chet_may.wav */,
+				1095C1732E6F2BB9007325E9 /* da_qua_30_giay.wav */,
+				1095C1742E6F2BB9007325E9 /* dung_xe_chua_dung_vi_tri.wav */,
+				1095C1752E6F2BB9007325E9 /* ghep_xe_chua_dung_vi_tri.wav */,
+				1095C1762E6F2BB9007325E9 /* khong_bat_xi_nhan_phai.wav */,
+				1095C1772E6F2BB9007325E9 /* khong_bat_xi_nhan_trai.wav */,
+				1095C1782E6F2BB9007325E9 /* khong_dat_toc_do_dung_quy_dinh.wav */,
+				1095C1792E6F2BB9007325E9 /* khong_tat_xi_nhan.wav */,
+				1095C17A2E6F2BB9007325E9 /* khong_tuan_thu_dung_tin_hieu_khan_cap.wav */,
+				1095C17B2E6F2BB9007325E9 /* qua_thoi_gian_mot_bai.wav */,
+				1095C17C2E6F2BB9007325E9 /* qua_tong_thoi_gian.wav */,
+				1095C17D2E6F2BB9007325E9 /* tang_so_sai.wav */,
+				1095C17E2E6F2BB9007325E9 /* td_ban_da_thi_dat.wav */,
+				1095C17F2E6F2BB9007325E9 /* td_bat_dau_thi.wav */,
+				1095C1802E6F2BB9007325E9 /* td_bt_giamso_giamtocdo.wav */,
+				1095C1812E6F2BB9007325E9 /* td_bt_tang_so_tang_toc_do.wav */,
+				1095C1822E6F2BB9007325E9 /* td_khong_bat_den_xi_nhan_phai.wav */,
+				1095C1832E6F2BB9007325E9 /* td_khong_bat_den_xi_nhan_trai.wav */,
+				1095C1842E6F2BB9007325E9 /* td_khong_tang_dung_so_quy_dinh.wav */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -150,13 +180,13 @@
 		83CBB9F61A601CBA00E9B192 = {
 			isa = PBXGroup;
 			children = (
+				1095C1662E6F2B9F007325E9 /* Resources */,
 				13B07FAE1A68108700A75B9A /* OTOXEMAY */,
 				832341AE1AAA6A7D00B99B32 /* Libraries */,
 				83CBBA001A601CBA00E9B192 /* Products */,
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
 				BBD78D7AC51CEA395F1C20DB /* Pods */,
 				AEFAE7EC2DF402FF00BE97DC /* data.realm */,
-				101620912E688A81006789E1 /* Resources */,
 			);
 			indentWidth = 2;
 			sourceTree = "<group>";
@@ -244,30 +274,40 @@
 				81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
 				629F4104910BEF4A315A4453 /* PrivacyInfo.xcprivacy in Resources */,
-				101620A62E688AC9006789E1 /* ChuaDenVT.mp4 in Resources */,
-				101620A72E688AC9006789E1 /* ChucMung.mp4 in Resources */,
-				101620A92E688AC9006789E1 /* 2_NguoiDiBo.mp4 in Resources */,
-				101620AA2E688AC9006789E1 /* 5_Nga4_3.mp4 in Resources */,
-				101620AB2E688AC9006789E1 /* 8_DuongSat.mp4 in Resources */,
-				101620AC2E688AC9006789E1 /* KhanCap.mp4 in Resources */,
-				101620AD2E688AC9006789E1 /* NhanBai.mp4 in Resources */,
-				101620AE2E688AC9006789E1 /* 3_Ngangdoc.mp4 in Resources */,
-				101620AF2E688AC9006789E1 /* 5_Nga4_2.mp4 in Resources */,
-				101620B02E688AC9006789E1 /* 4_VachVaVuongGoc.mp4 in Resources */,
-				101620B12E688AC9006789E1 /* 7_GhepDoc.mp4 in Resources */,
-				101620B22E688AC9006789E1 /* 1_XuatPhat-1.mp4 in Resources */,
-				101620B32E688AC9006789E1 /* 9_ThaydoiSo.mp4 in Resources */,
-				101620B42E688AC9006789E1 /* 10_GhepNgang.mp4 in Resources */,
-				101620B52E688AC9006789E1 /* 11_KetThuc.mp4 in Resources */,
-				101620B62E688AC9006789E1 /* TinhBai.mp4 in Resources */,
-				101620B72E688AC9006789E1 /* 6_DuongVong.mp4 in Resources */,
-				101620B82E688AC9006789E1 /* 5_Nga4_1.mp4 in Resources */,
-				101620B92E688AC9006789E1 /* 5_Nga4_4.mp4 in Resources */,
 				3CF5BBE23C954A33AD837947 /* BootSplash.storyboard in Resources */,
 				B37AF90718834BEF95F8C2D1 /* Colors.xcassets in Resources */,
 				AEFAE7ED2DF402FF00BE97DC /* data.realm in Resources */,
 				103343672E40F2EF00FA685A /* GoogleService-Info.plist in Resources */,
-				101620BB2E69CD3D006789E1 /* KhongXiNhan.mp4 in Resources */,
+				1095C1852E6F2BB9007325E9 /* tang_so_sai.wav in Resources */,
+				1095C1862E6F2BB9007325E9 /* khong_bat_xi_nhan_phai.wav in Resources */,
+				1095C1872E6F2BB9007325E9 /* td_khong_bat_den_xi_nhan_trai.wav in Resources */,
+				1095C1882E6F2BB9007325E9 /* khong_tat_xi_nhan.wav in Resources */,
+				1095C1892E6F2BB9007325E9 /* td_khong_bat_den_xi_nhan_phai.wav in Resources */,
+				1095C18A2E6F2BB9007325E9 /* td_khong_tang_dung_so_quy_dinh.wav in Resources */,
+				1095C18B2E6F2BB9007325E9 /* bai_thi_sat_hach_lai_xe_bat_dau.wav in Resources */,
+				1095C18C2E6F2BB9007325E9 /* bt_thay_doi_so_tren_duong_bang.wav in Resources */,
+				1095C18D2E6F2BB9007325E9 /* bt_ghep_xe_doc_vao_noi_do.wav in Resources */,
+				1095C18E2E6F2BB9007325E9 /* bt_ket_thuc.wav in Resources */,
+				1095C18F2E6F2BB9007325E9 /* bt_dung_xe_nhuong_duong_cho_nguoi_di_bo.wav in Resources */,
+				1095C1902E6F2BB9007325E9 /* bt_qua_nga_tu_co_tin_hieu_dieu_khien_giao_thong.wav in Resources */,
+				1095C1912E6F2BB9007325E9 /* td_ban_da_thi_dat.wav in Resources */,
+				1095C1922E6F2BB9007325E9 /* dung_xe_chua_dung_vi_tri.wav in Resources */,
+				1095C1932E6F2BB9007325E9 /* khong_tuan_thu_dung_tin_hieu_khan_cap.wav in Resources */,
+				1095C1942E6F2BB9007325E9 /* qua_thoi_gian_mot_bai.wav in Resources */,
+				1095C1952E6F2BB9007325E9 /* td_bat_dau_thi.wav in Resources */,
+				1095C1962E6F2BB9007325E9 /* bt_tam_dung_o_cho_co_duong_sat_chay_qua.wav in Resources */,
+				1095C1972E6F2BB9007325E9 /* bt_dung_khoi_hanh_xe_ngang_doc.wav in Resources */,
+				1095C1982E6F2BB9007325E9 /* bt_ghep_xe_ngang_vao_noi_do.wav in Resources */,
+				1095C1992E6F2BB9007325E9 /* khong_dat_toc_do_dung_quy_dinh.wav in Resources */,
+				1095C19A2E6F2BB9007325E9 /* chet_may.wav in Resources */,
+				1095C19B2E6F2BB9007325E9 /* da_qua_30_giay.wav in Resources */,
+				1095C19C2E6F2BB9007325E9 /* ban_da_thi_truot_ban_can_luyen_tap_them.wav in Resources */,
+				1095C19D2E6F2BB9007325E9 /* td_bt_tang_so_tang_toc_do.wav in Resources */,
+				1095C19E2E6F2BB9007325E9 /* bt_duong_vong_vuong_goc.wav in Resources */,
+				1095C19F2E6F2BB9007325E9 /* qua_tong_thoi_gian.wav in Resources */,
+				1095C1A02E6F2BB9007325E9 /* td_bt_giamso_giamtocdo.wav in Resources */,
+				1095C1A12E6F2BB9007325E9 /* khong_bat_xi_nhan_trai.wav in Resources */,
+				1095C1A22E6F2BB9007325E9 /* ghep_xe_chua_dung_vi_tri.wav in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
