@@ -1,4 +1,13 @@
 import IconMainTabIcon from '@assets/iconApp/mainTab.svg';
+// Admin tab icons
+import HouseIcon from '@assets/iconApp/house.svg';
+import HouseActiveIcon from '@assets/iconApp/house-active.svg';
+import LandPlotIcon from '@assets/iconApp/land-plot.svg';
+import LandPlotActiveIcon from '@assets/iconApp/land-plot-active.svg';
+import RoadIcon from '@assets/iconApp/road.svg';
+import RoadActiveIcon from '@assets/iconApp/road-active.svg';
+import UsersRoundIcon from '@assets/iconApp/users-round.svg';
+import UsersRoundActiveIcon from '@assets/iconApp/users-round-active.svg';
 import {COLORS, TAB_NAME} from '@utils/constants';
 import React, {useRef} from 'react';
 import {
@@ -24,23 +33,23 @@ const getTabLabels = (isAdmin = false) => {
   }
 };
 
-const getTabIconName = (routeName, focused, isAdmin = false) => {
+const getTabIcon = (routeName, focused, isAdmin = false) => {
   if (isAdmin) {
-    // Admin tab icons
+    // Admin tab icons - return SVG components
     switch (routeName) {
       case 'AdminHome':
-        return focused ? 'home' : 'home-outline';
+        return focused ? <HouseActiveIcon width={24} height={24} /> : <HouseIcon width={24} height={24} />;
       case 'AdminRoutes':
-        return focused ? 'car' : 'car-outline';
+        return focused ? <LandPlotActiveIcon width={24} height={24} /> : <LandPlotIcon width={24} height={24} />;
       case 'AdminDiagram':
-        return focused ? 'map' : 'map-outline';
+        return focused ? <RoadActiveIcon width={24} height={24} /> : <RoadIcon width={24} height={24} />;
       case 'AdminProfile':
-        return focused ? 'person-circle' : 'person-circle-outline';
+        return focused ? <UsersRoundActiveIcon width={24} height={24} /> : <UsersRoundIcon width={24} height={24} />;
       default:
-        return 'ellipse-outline';
+        return <HouseIcon width={24} height={24} />;
     }
   } else {
-    // Student tab icons
+    // Student tab icons - return icon names for Ionicons
     switch (routeName) {
       case TAB_NAME.COURSE:
         return focused ? 'book' : 'book-outline';
@@ -161,11 +170,15 @@ const CustomTabBar = ({state, descriptors, navigation, isAdmin = false}) => {
                   onPress={onPress}
                   style={styles.tabButton}>
                   <View style={styles.iconWrapper}>
-                    <Ionicons
-                      name={getTabIconName(route.name, isFocused, isAdmin)}
-                      size={24}
-                      color={isFocused ? COLORS.mainTabExamRed : 'gray'}
-                    />
+                    {isAdmin ? (
+                      getTabIcon(route.name, isFocused, isAdmin)
+                    ) : (
+                      <Ionicons
+                        name={getTabIcon(route.name, isFocused, isAdmin)}
+                        size={24}
+                        color={isFocused ? COLORS.mainTabExamRed : 'gray'}
+                      />
+                    )}
                   </View>
                   <Text
                     style={{
