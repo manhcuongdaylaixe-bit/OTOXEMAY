@@ -1,39 +1,79 @@
 import React, {useEffect, useState} from 'react';
 import {ActivityIndicator, View} from 'react-native';
 import {AuthService, PhoneAuthService} from '../firebase';
-import StudentNavigator from './StudentNavigator';
-import AdminNavigator from './AdminNavigator';
-import { USER_TYPES } from '@utils/constants';
+import StudentStackNavigator from './Student/StudentStackNavigator';
+import AdminStackNavigator from './Admin/AdminStackNavigator';
+import {USER_TYPES} from '@utils/constants';
 
 const MainNavigator = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [user, setUser] = useState(null);
   const [userProfile, setUserProfile] = useState(null);
 
+  // useEffect(() => {
+  //   const checkAuthState = async () => {
+  //     try {
+  //       const currentUser = AuthService.getCurrentUser();
+
+  //       if (currentUser) {
+  //         // Get user profile to determine type
+  //         const profileResult = await PhoneAuthService.checkUserProfile(
+  //           currentUser.uid,
+  //         );
+
+  //         if (profileResult.exists) {
+  //           setUser(currentUser);
+  //           setUserProfile(profileResult.userData);
+  //         } else {
+  //           // User exists but no profile, sign out
+  //           await AuthService.signOut();
+  //           setUser(null);
+  //           setUserProfile(null);
+  //         }
+  //       } else {
+  //         setUser(null);
+  //         setUserProfile(null);
+  //       }
+  //     } catch (error) {
+  //       console.error('Auth state check error:', error);
+  //       setUser(null);
+  //       setUserProfile(null);
+  //     } finally {
+  //       setIsLoading(false);
+  //     }
+  //   };
+
+  //   // Initial check
+  //   checkAuthState();
+
+  //   // Listen for auth state changes
+  //   const unsubscribe = AuthService.onAuthStateChanged(user => {
+  //     if (!user) {
+  //       setUser(null);
+  //       setUserProfile(null);
+  //       setIsLoading(false);
+  //     } else {
+  //       checkAuthState();
+  //     }
+  //   });
+
+  //   return unsubscribe;
+  // }, []);
+
   useEffect(() => {
-    const checkAuthState = async () => {
+    const fakeCheckAuthState = async () => {
+      setIsLoading(true);
       try {
-        const currentUser = AuthService.getCurrentUser();
-        
-        if (currentUser) {
-          // Get user profile to determine type
-          const profileResult = await PhoneAuthService.checkUserProfile(currentUser.uid);
-          
-          if (profileResult.exists) {
-            setUser(currentUser);
-            setUserProfile(profileResult.userData);
-          } else {
-            // User exists but no profile, sign out
-            await AuthService.signOut();
-            setUser(null);
-            setUserProfile(null);
-          }
-        } else {
-          setUser(null);
-          setUserProfile(null);
-        }
+        // Giả lập user admin
+        const fakeUser = {uid: 'admin123', email: 'admin@example.com'};
+        const fakeProfile = {
+          type: USER_TYPES.ADMIN,
+          name: 'Admin User',
+          email: 'admin@example.com',
+        };
+        setUser(fakeUser);
+        setUserProfile(fakeProfile);
       } catch (error) {
-        console.error('Auth state check error:', error);
         setUser(null);
         setUserProfile(null);
       } finally {
@@ -41,21 +81,7 @@ const MainNavigator = () => {
       }
     };
 
-    // Initial check
-    checkAuthState();
-
-    // Listen for auth state changes
-    const unsubscribe = AuthService.onAuthStateChanged((user) => {
-      if (!user) {
-        setUser(null);
-        setUserProfile(null);
-        setIsLoading(false);
-      } else {
-        checkAuthState();
-      }
-    });
-
-    return unsubscribe;
+    fakeCheckAuthState();
   }, []);
 
   if (isLoading) {
@@ -66,18 +92,13 @@ const MainNavigator = () => {
     );
   }
 
-  // If authenticated, route based on user type
-  if (user && userProfile) {
-    switch (userProfile.type) {
-      case USER_TYPES.ADMIN:
-        return <AdminNavigator />;
-      case USER_TYPES.STUDENT:
-      default:
-        return <StudentNavigator />;
-    }
+  // If authenticated and is admin, show AdminStack
+  if (user && userProfile && userProfile.type === USER_TYPES.ADMIN) {
+    return <AdminStackNavigator />;
   }
 
-  return <AdminNavigator />;
+  // Default: show StudentStack (includes auth screens and student features)
+  return <StudentStackNavigator />;
 };
 
 export default MainNavigator;

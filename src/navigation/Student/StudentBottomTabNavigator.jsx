@@ -6,11 +6,11 @@ import CoursesScreen from '@screens/Main/CoursesScreen';
 import ScheduleBookScreen from '@screens/Main/ScheduleBookScreen';
 import SettingsScreen from '@screens/Main/SettingsScreen';
 import TrafficFineScreen from '@screens/Main/TrafficFineScreen';
-import ExamStackNavigator from './ExamStack/ExamStackNavigator';
+import ExamStackNavigator from '../ExamStack/ExamStackNavigator';
 import {TAB_NAME} from '@utils/constants';
 const Tab = createBottomTabNavigator();
 
-export default function StudentNavigator() {
+export default function StudentBottomTabNavigator() {
   return (
     <Tab.Navigator
       tabBar={props => <CustomTabBar {...props} />}

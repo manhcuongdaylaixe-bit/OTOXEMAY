@@ -1,8 +1,8 @@
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import React from 'react';
-import OnboardingIntroScreen from '../screens/Onboarding/OnboardingIntroScreen';
-import OnboardingScreen from '../screens/Onboarding/OnboardingScreen';
-import OnboardingScreen2 from '../screens/Onboarding/OnboardingScreen2';
+import OnboardingIntroScreen from '../../screens/Onboarding/OnboardingIntroScreen';
+import OnboardingScreen from '../../screens/Onboarding/OnboardingScreen';
+import OnboardingScreen2 from '../../screens/Onboarding/OnboardingScreen2';
 import {Platform} from 'react-native';
 import CommonHeader from '@components/CommonHeader';
 

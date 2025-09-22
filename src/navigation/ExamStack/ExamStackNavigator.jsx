@@ -1,9 +1,6 @@
-import {createNativeStackNavigator} from '@react-navigation/native-stack';
-import React from 'react';
-import TopTabNavigator from '../TopTabNavigator';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import MainTabExamScreen from '@screens/Main/MainTabExamScreen';
-import CommonHeader from '@components/CommonHeader';
-import StudyScreen from '@screens/Main/StudyScreen';
+import React from 'react';
 
 const Tab2Stack = createNativeStackNavigator();
 

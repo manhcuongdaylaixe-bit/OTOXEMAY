@@ -37,7 +37,7 @@ const AdminRoutesScreen = () => {
       <ScrollView style={{flex: 0.9}} bounces={false}>
         <SafeAreaView>
           <View style={styles.content}>
-            <Text style={styles.title}>GIẢ LẬP THI SÁT HACH LÁI XE</Text>
+            <Text style={styles.title}>GIẢ LẬP THI SÁT HẠCH LÁI XE</Text>
             <Text style={styles.subtitle}>BÀI THI SA HÌNH</Text>
             
             {/* Start Button */}

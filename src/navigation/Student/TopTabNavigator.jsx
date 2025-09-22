@@ -1,9 +1,9 @@
 import {createMaterialTopTabNavigator} from '@react-navigation/material-top-tabs';
 import React, {useEffect, useRef} from 'react';
 import {View, Text, TouchableOpacity, ScrollView, StyleSheet, Dimensions} from 'react-native';
-import DetailPage from '../components/DetailPage';
-import {PAGES_DATA} from '../data/Exam';
 import { COLORS } from '@utils/constants';
+import DetailPage from '@components/DetailPage';
+import { PAGES_DATA } from '@data/Exam';
 
 const TopTab = createMaterialTopTabNavigator();
 const {width: screenWidth} = Dimensions.get('window');

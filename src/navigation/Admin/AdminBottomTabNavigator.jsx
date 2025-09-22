@@ -18,7 +18,7 @@ const ADMIN_TAB_NAME = {
   PROFILE: 'AdminProfile',
 };
 
-export default function AdminNavigator() {
+export default function AdminBottomTabNavigator() {
   return (
     <Tab.Navigator
       tabBar={props => <CustomTabBar {...props} isAdmin={true} />}
