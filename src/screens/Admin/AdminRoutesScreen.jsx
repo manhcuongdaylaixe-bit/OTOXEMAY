@@ -12,9 +12,16 @@ import {COLORS, SOUND_FILES} from '@utils/constants';
 import Sound from 'react-native-sound';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import LogoText from '@assets/Logo_Text_White.svg';
+import { useNavigation } from '@react-navigation/native';
 
 const AdminRoutesScreen = () => {
   const insets = useSafeAreaInsets();
+  const navigation = useNavigation();
+
+  const handleStartExam = () => {
+    navigation.navigate('AdminSaHinhExam');
+  };
+
   return (
     <View style={styles.container}>
       <View
@@ -41,7 +48,7 @@ const AdminRoutesScreen = () => {
             <Text style={styles.subtitle}>BÀI THI SA HÌNH</Text>
             
             {/* Start Button */}
-            <TouchableOpacity style={styles.startButton}>
+            <TouchableOpacity style={styles.startButton} onPress={handleStartExam}>
               <Text style={styles.startButtonText}>BẮT ĐẦU THI</Text>
             </TouchableOpacity>
 

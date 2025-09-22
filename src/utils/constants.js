@@ -236,6 +236,122 @@ export const SOUND_FILES = {
   },
 };
 
+// --- Danh sách bài thi Sa Hình ---
+export const SA_HINH_EXAMS = [
+  {
+    id: 1,
+    shortName: 'XP',
+    fullName: 'Bài 1: Xuất phát',
+    isActive: true,
+    score: 100,
+    status: 'completed'
+  },
+  {
+    id: 2,
+    shortName: 'ĐB',
+    fullName: 'Bài 2: Dừng xe nhường đường cho người đi bộ',
+    isActive: false,
+    score: 0,
+    status: 'pending'
+  },
+  {
+    id: 3,
+    shortName: 'DD',
+    fullName: 'Bài 3: Dừng và khởi hành xe ngang dốc',
+    isActive: false,
+    score: 0,
+    status: 'pending'
+  },
+  {
+    id: 4,
+    shortName: 'VG',
+    fullName: 'Bài 4: Qua vệt bánh xe và đường vòng vuông góc',
+    isActive: false,
+    score: 0,
+    status: 'pending'
+  },
+  {
+    id: 5,
+    shortName: 'NT1',
+    fullName: 'Bài 5: Qua ngã tư có tín hiệu điều khiển giao thông 1',
+    isActive: false,
+    score: 0,
+    status: 'pending'
+  },
+  {
+    id: 6,
+    shortName: 'QC',
+    fullName: 'Bài 6: Qua đường vòng quanh co',
+    isActive: false,
+    score: 0,
+    status: 'pending'
+  },
+  {
+    id: 7,
+    shortName: 'NT2',
+    fullName: 'Bài 7: Qua ngã tư có tín hiệu điều khiển giao thông 2',
+    isActive: false,
+    score: 0,
+    status: 'pending'
+  },
+  {
+    id: 8,
+    shortName: 'GXD',
+    fullName: 'Bài 8: Ghép xe dọc vào nơi đỗ',
+    isActive: false,
+    score: 0,
+    status: 'pending'
+  },
+  {
+    id: 9,
+    shortName: 'NT3',
+    fullName: 'Bài 9: Qua ngã tư có tín hiệu điều khiển giao thông 3',
+    isActive: false,
+    score: 0,
+    status: 'pending'
+  },
+  {
+    id: 10,
+    shortName: 'ĐS',
+    fullName: 'Bài 10: Tạm dừng ở chỗ có đường sắt chạy qua',
+    isActive: false,
+    score: 0,
+    status: 'pending'
+  },
+  {
+    id: 11,
+    shortName: 'ĐSB',
+    fullName: 'Bài 11: Thay đổi số trên đường bằng',
+    isActive: false,
+    score: 0,
+    status: 'pending'
+  },
+  {
+    id: 12,
+    shortName: 'GN',
+    fullName: 'Bài 12: Ghép xe ngang vào nơi đỗ',
+    isActive: false,
+    score: 0,
+    status: 'pending'
+  },
+  {
+    id: 13,
+    shortName: 'NT4',
+    fullName: 'Bài 13: Qua ngã tư có tín hiệu điều khiển giao thông 4',
+    isActive: false,
+    score: 0,
+    status: 'pending'
+  },
+  {
+    id: 14,
+    shortName: 'KT',
+    fullName: 'Bài 14: Đi qua vạch kết thúc',
+    isActive: false,
+    score: 0,
+    status: 'pending'
+  }
+];
+
 // Helper functions for sound management
 export const getAllSounds = () => {
   return Object.values(SOUND_FILES);
