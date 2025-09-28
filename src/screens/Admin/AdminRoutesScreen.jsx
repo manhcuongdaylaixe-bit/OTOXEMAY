@@ -8,7 +8,7 @@ import {
   ScrollView,
   Alert,
 } from 'react-native';
-import {COLORS, SOUND_FILES} from '@utils/constants';
+import {COLORS} from '@utils/constants';
 import Sound from 'react-native-sound';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import LogoText from '@assets/Logo_Text_White.svg';

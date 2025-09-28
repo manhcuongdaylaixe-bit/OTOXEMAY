@@ -241,114 +241,184 @@ export const SA_HINH_EXAMS = [
   {
     id: 1,
     shortName: 'XP',
-    fullName: 'Bài 1: Xuất phát',
+    name: 'Bài 1: Xuất phát',
     isActive: true,
     score: 100,
-    status: 'completed'
+    status: 'completed',
+    sounds: [
+      SOUND_FILES.TD_BAT_DAU_THI,
+      SOUND_FILES.TD_TANG_SO,
+      SOUND_FILES.TD_XI_NHAN_PHAI,
+    ]
   },
   {
     id: 2,
     shortName: 'ĐB',
-    fullName: 'Bài 2: Dừng xe nhường đường cho người đi bộ',
+    name: 'Bài 2: Dừng xe nhường đường cho người đi bộ',
     isActive: false,
     score: 0,
-    status: 'pending'
+    status: 'pending',
+    sounds: [
+      SOUND_FILES.BT_DUNG_XE_NGUOI_DI_BO,
+      SOUND_FILES.TD_GIAM_SO,
+      SOUND_FILES.KHONG_XI_NHAN_TRAI,
+    ]
   },
   {
     id: 3,
     shortName: 'DD',
-    fullName: 'Bài 3: Dừng và khởi hành xe ngang dốc',
+    name: 'Bài 3: Dừng và khởi hành xe ngang dốc',
     isActive: false,
     score: 0,
-    status: 'pending'
+    status: 'pending',
+    sounds: [
+      SOUND_FILES.BT_DUNG_KHOI_HANH,
+      SOUND_FILES.CHET_MAY,
+      SOUND_FILES.TD_TANG_SO,
+    ]
   },
   {
     id: 4,
     shortName: 'VG',
-    fullName: 'Bài 4: Qua vệt bánh xe và đường vòng vuông góc',
+    name: 'Bài 4: Qua vệt bánh xe và đường vòng vuông góc',
     isActive: false,
     score: 0,
-    status: 'pending'
+    status: 'pending',
+    sounds: [
+      SOUND_FILES.BT_DUONG_VONG,
+      SOUND_FILES.TD_XI_NHAN_PHAI,
+      SOUND_FILES.TD_XI_NHAN_TRAI,
+    ]
   },
   {
     id: 5,
     shortName: 'NT1',
-    fullName: 'Bài 5: Qua ngã tư có tín hiệu điều khiển giao thông 1',
+    name: 'Bài 5: Qua ngã tư có tín hiệu điều khiển giao thông 1',
     isActive: false,
     score: 0,
-    status: 'pending'
+    status: 'pending',
+    sounds: [
+      SOUND_FILES.BT_QUA_NGA_TU,
+      SOUND_FILES.TD_TANG_SO,
+      SOUND_FILES.TD_GIAM_SO,
+    ]
   },
   {
     id: 6,
     shortName: 'QC',
-    fullName: 'Bài 6: Qua đường vòng quanh co',
+    name: 'Bài 6: Qua đường vòng quanh co',
     isActive: false,
     score: 0,
-    status: 'pending'
+    status: 'pending',
+    sounds: [
+      SOUND_FILES.BT_DUONG_VONG,
+      SOUND_FILES.TD_XI_NHAN_TRAI,
+      SOUND_FILES.KHONG_TAT_XI_NHAN,
+    ]
   },
   {
     id: 7,
     shortName: 'NT2',
-    fullName: 'Bài 7: Qua ngã tư có tín hiệu điều khiển giao thông 2',
+    name: 'Bài 7: Qua ngã tư có tín hiệu điều khiển giao thông 2',
     isActive: false,
     score: 0,
-    status: 'pending'
+    status: 'pending',
+    sounds: [
+      SOUND_FILES.BT_QUA_NGA_TU,
+      SOUND_FILES.KHONG_TUAN_THU_KHAN_CAP,
+      SOUND_FILES.TD_GIAM_SO,
+    ]
   },
   {
     id: 8,
     shortName: 'GXD',
-    fullName: 'Bài 8: Ghép xe dọc vào nơi đỗ',
+    name: 'Bài 8: Ghép xe dọc vào nơi đỗ',
     isActive: false,
     score: 0,
-    status: 'pending'
+    status: 'pending',
+    sounds: [
+      SOUND_FILES.BT_GHEP_XE_DOC,
+      SOUND_FILES.GHEP_XE_CHUA_DUNG_VI_TRI,
+      SOUND_FILES.TD_XI_NHAN_TRAI,
+    ]
   },
   {
     id: 9,
     shortName: 'NT3',
-    fullName: 'Bài 9: Qua ngã tư có tín hiệu điều khiển giao thông 3',
+    name: 'Bài 9: Qua ngã tư có tín hiệu điều khiển giao thông 3',
     isActive: false,
     score: 0,
-    status: 'pending'
+    status: 'pending',
+    sounds: [
+      SOUND_FILES.BT_QUA_NGA_TU,
+      SOUND_FILES.TD_TANG_SO,
+      SOUND_FILES.KHONG_XI_NHAN_PHAI,
+    ]
   },
   {
     id: 10,
     shortName: 'ĐS',
-    fullName: 'Bài 10: Tạm dừng ở chỗ có đường sắt chạy qua',
+    name: 'Bài 10: Tạm dừng ở chỗ có đường sắt chạy qua',
     isActive: false,
     score: 0,
-    status: 'pending'
+    status: 'pending',
+    sounds: [
+      SOUND_FILES.BT_DUONG_SAT,
+      SOUND_FILES.DUNG_XE_CHUA_DUNG_VI_TRI,
+      SOUND_FILES.DA_QUA_30_GIAY,
+    ]
   },
   {
     id: 11,
     shortName: 'ĐSB',
-    fullName: 'Bài 11: Thay đổi số trên đường bằng',
+    name: 'Bài 11: Thay đổi số trên đường bằng',
     isActive: false,
     score: 0,
-    status: 'pending'
+    status: 'pending',
+    sounds: [
+      SOUND_FILES.BT_THAY_DOI_SO,
+      SOUND_FILES.TD_TANG_SO,
+      SOUND_FILES.TANG_SO_SAI,
+    ]
   },
   {
     id: 12,
     shortName: 'GN',
-    fullName: 'Bài 12: Ghép xe ngang vào nơi đỗ',
+    name: 'Bài 12: Ghép xe ngang vào nơi đỗ',
     isActive: false,
     score: 0,
-    status: 'pending'
+    status: 'pending',
+    sounds: [
+      SOUND_FILES.BT_GHEP_XE_NGANG,
+      SOUND_FILES.GHEP_XE_CHUA_DUNG_VI_TRI,
+      SOUND_FILES.KHONG_XI_NHAN_TRAI,
+    ]
   },
   {
     id: 13,
     shortName: 'NT4',
-    fullName: 'Bài 13: Qua ngã tư có tín hiệu điều khiển giao thông 4',
+    name: 'Bài 13: Qua ngã tư có tín hiệu điều khiển giao thông 4',
     isActive: false,
     score: 0,
-    status: 'pending'
+    status: 'pending',
+    sounds: [
+      SOUND_FILES.BT_QUA_NGA_TU,
+      SOUND_FILES.KHONG_DUNG_TOC_DO,
+      SOUND_FILES.TD_KHONG_TANG_SO,
+    ]
   },
   {
     id: 14,
     shortName: 'KT',
-    fullName: 'Bài 14: Đi qua vạch kết thúc',
+    name: 'Bài 14: Đi qua vạch kết thúc',
     isActive: false,
     score: 0,
-    status: 'pending'
+    status: 'pending',
+    sounds: [
+      SOUND_FILES.BT_KET_THUC,
+      SOUND_FILES.TD_BAN_DA_THI_DAT,
+      SOUND_FILES.BAN_DA_THI_TRUOT,
+    ]
   }
 ];
 
