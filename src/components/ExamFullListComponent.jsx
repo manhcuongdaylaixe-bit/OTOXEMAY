@@ -11,7 +11,8 @@ import {
 import {COLORS, SA_HINH_EXAMS} from '@utils/constants';
 import Sound from 'react-native-sound';
 
-const { width: screenWidth } = Dimensions.get('window');
+const {width: screenWidth} = Dimensions.get('window');
+const CARD_HORIZONTAL_GAP = 20;
 
 const ExamFullListComponent = ({currentExamId, onExamPress, style}) => {
   const [currentSound, setCurrentSound] = useState(null);
@@ -119,7 +120,7 @@ const ExamFullListComponent = ({currentExamId, onExamPress, style}) => {
     }
   };
 
-  const renderSound = ({item: sound, index}) => (
+  const renderSound = ({item: sound}) => (
     <TouchableOpacity
       style={[
         styles.soundItem,
@@ -153,18 +154,29 @@ const ExamFullListComponent = ({currentExamId, onExamPress, style}) => {
   const renderExamItem = ({ item, index }) => {
     const isActive = item.id === currentExamId;
     return (
-      <View style={[styles.examItem, { width: screenWidth - 40 }]}> {/* 20px padding each side */}
-        <View style={styles.examHeader}>
+      <View
+        style={[
+          styles.examItem,
+          {width: screenWidth - 40},
+          isActive && styles.examItemActive,
+          index === examData.length - 1 && styles.examItemLast,
+        ]}
+      >
+        <TouchableOpacity
+          activeOpacity={0.8}
+          onPress={() => onExamPress?.(item.id)}
+          style={styles.examHeader}
+        >
           <Text style={styles.examName}>{item.name}</Text>
           <Text style={styles.examIndex}>{`${item.id}/${examData.length}`}</Text>
-        </View>
+        </TouchableOpacity>
         <View style={styles.soundsContainer}>
           <FlatList
             data={item.sounds}
             renderItem={renderSound}
             keyExtractor={(sound, index) => `sound-${item.id}-${index}`}
-            scrollEnabled={true}
-            nestedScrollEnabled={true}
+            scrollEnabled
+            nestedScrollEnabled
             showsVerticalScrollIndicator={false}
           />
         </View>
@@ -180,31 +192,40 @@ const ExamFullListComponent = ({currentExamId, onExamPress, style}) => {
       horizontal
       pagingEnabled
       showsHorizontalScrollIndicator={false}
-      contentContainerStyle={styles.container}
       style={style}
+      contentContainerStyle={styles.listContent}
       decelerationRate="fast"
-      snapToInterval={screenWidth - 40}
-    //   snapToAlignment="start"
+      snapToAlignment="start"
+      snapToInterval={screenWidth - 40 + CARD_HORIZONTAL_GAP}
     />
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
+  listContent: {
     paddingHorizontal: 20,
+    paddingVertical: 4,
   },
   examItem: {
     backgroundColor: '#fff',
     borderRadius: 16,
     padding: 18,
-    marginRight: 20, // Increased margin for better spacing
+    marginRight: CARD_HORIZONTAL_GAP,
     marginBottom: 10,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.08,
     shadowRadius: 2,
     elevation: 2,
-    minHeight: 200, // Ensure minimum height for content
+    minHeight: 220,
+  },
+  examItemActive: {
+    borderWidth: 1,
+    borderColor: COLORS.mainTabExamRed,
+    shadowOpacity: 0.15,
+  },
+  examItemLast: {
+    marginRight: 0,
   },
   examHeader: {
     flexDirection: 'row',
@@ -225,15 +246,13 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   soundsContainer: {
-    marginTop: 8,
-    flex: 1, // Allow container to expand
-    maxHeight: 150, // Limit height to prevent overflow
+    marginTop: 12,
   },
   soundItem: {
     backgroundColor: '#fff',
-    borderRadius: 8,
-    marginBottom: 8,
-    padding: 12,
+    borderRadius: 12,
+    marginBottom: 12,
+    padding: 14,
     shadowColor: '#000',
     shadowOffset: {
       width: 0,

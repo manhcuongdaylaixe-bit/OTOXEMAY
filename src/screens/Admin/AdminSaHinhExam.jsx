@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   examFullListContainer: {
-    width: '100%',
+    // width: '100%',
     marginTop: 20,
     height: 300, // Fixed height for horizontal scrolling
   },

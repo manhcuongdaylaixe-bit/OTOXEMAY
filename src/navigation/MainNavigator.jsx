@@ -92,13 +92,13 @@ const MainNavigator = () => {
     );
   }
 
-  // If authenticated and is admin, show AdminStack
-  if (user && userProfile && userProfile.type === USER_TYPES.ADMIN) {
-    return <AdminStackNavigator />;
-  }
+  // // If authenticated and is admin, show AdminStack
+  // if (user && userProfile && userProfile.type === USER_TYPES.ADMIN) {
+  //   return <AdminStackNavigator />;
+  // }
 
   // Default: show StudentStack (includes auth screens and student features)
-  return <StudentStackNavigator />;
+  return <AdminStackNavigator />;
 };
 
 export default MainNavigator;

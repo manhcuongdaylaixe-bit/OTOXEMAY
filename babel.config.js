@@ -15,6 +15,7 @@ module.exports = {
           '@hooks': './src/hooks',
           '@myrealm': './src/realm',
           '@myservice': './src/services',
+          '@services': './src/services',
         },
       },
     ],
