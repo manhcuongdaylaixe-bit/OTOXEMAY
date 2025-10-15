@@ -1,5 +1,5 @@
 import {NavigationContainer} from '@react-navigation/native';
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useState, useRef} from 'react';
 
 import {RealmProvider} from '@realm/react';
 
@@ -20,6 +20,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import {version} from './package.json';
 import ToastService from '@utils/toast';
+import {initializeNotifications, NavigationService, EventEngine} from './src/notifications';
 
 // Component để tự động set topOffset dựa trên safe area
 const SafeAreaToastProvider = ({children}) => {
@@ -84,10 +85,35 @@ const toastConfig = {
 export default function App() {
   const [realmReady, setRealmReady] = useState(false);
   const [migrationStatus, setMigrationStatus] = useState('Initializing...');
+  const navigationRef = useRef(null);
 
   useEffect(() => {
     setupDatabase();
   }, []);
+
+  useEffect(() => {
+    // Initialize notifications when navigation is ready
+    if (realmReady && navigationRef.current) {
+      setupNotifications();
+    }
+  }, [realmReady]);
+
+  const setupNotifications = async () => {
+    try {
+      console.log('[App] Setting up notifications...');
+      
+      // Set navigation reference for deep linking
+      NavigationService.getInstance().setNavigationRef(navigationRef.current);
+      
+      // Initialize notification system
+      // Default to STUDENT, update when user auth state changes
+      await initializeNotifications('STUDENT');
+      
+      console.log('[App] ✓ Notifications initialized');
+    } catch (error) {
+      console.error('[App] Notification setup error:', error);
+    }
+  };
 
   const setupDatabase = async () => {
     try {
@@ -186,6 +212,7 @@ export default function App() {
           }}
         >
           <NavigationContainer
+            ref={navigationRef}
             onReady={() => {
               BootSplash.hide();
             }}>
