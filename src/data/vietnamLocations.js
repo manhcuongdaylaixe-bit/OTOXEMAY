@@ -2,78 +2,351 @@
 export const VIETNAM_LOCATIONS = {
   'Hà Nội': [
     'Ba Đình', 'Hoàn Kiếm', 'Tây Hồ', 'Long Biên', 'Cầu Giấy', 'Đống Đa', 'Hai Bà Trưng',
-    'Hoàng Mai', 'Thanh Xuân', 'Sóc Sơn', 'Đông Anh', 'Gia Lâm', 'Nam Từ Liêm', 'Bắc Từ Liêm',
-    'Thanh Trì', 'Hà Đông', 'Sơn Tây', 'Ba Vì', 'Phúc Thọ', 'Đan Phượng', 'Hoài Đức',
+    'Hoàng Mai', 'Thanh Xuân', 'Hà Đông', 'Bắc Từ Liêm', 'Nam Từ Liêm', 'Sơn Tây', 'Sóc Sơn',
+    'Đông Anh', 'Gia Lâm', 'Thanh Trì', 'Ba Vì', 'Phúc Thọ', 'Đan Phượng', 'Hoài Đức',
     'Quốc Oai', 'Thạch Thất', 'Chương Mỹ', 'Thanh Oai', 'Thường Tín', 'Phú Xuyên',
     'Ứng Hòa', 'Mỹ Đức', 'Mê Linh'
   ],
+
   'TP. Hồ Chí Minh': [
-    'Quận 1', 'Quận 2', 'Quận 3', 'Quận 4', 'Quận 5', 'Quận 6', 'Quận 7', 'Quận 8',
-    'Quận 9', 'Quận 10', 'Quận 11', 'Quận 12', 'Bình Thạnh', 'Gò Vấp', 'Phú Nhuận',
-    'Tân Bình', 'Tân Phú', 'Bình Tân', 'Củ Chi', 'Hóc Môn', 'Bình Chánh', 'Nhà Bè',
-    'Cần Giờ', 'Thủ Đức'
+    'Thủ Đức', 'Quận 1', 'Quận 3', 'Quận 4', 'Quận 5', 'Quận 6', 'Quận 7', 'Quận 8',
+    'Quận 10', 'Quận 11', 'Quận 12', 'Bình Thạnh', 'Gò Vấp', 'Phú Nhuận',
+    'Tân Bình', 'Tân Phú', 'Bình Tân', 'Hóc Môn', 'Củ Chi', 'Nhà Bè', 'Bình Chánh', 'Cần Giờ'
   ],
-  'Đà Nẵng': ['Hải Châu', 'Thanh Khê', 'Sơn Trà', 'Ngũ Hành Sơn', 'Liên Chiểu', 'Cẩm Lệ', 'Hòa Vang', 'Hoàng Sa'],
-  'Hải Phòng': ['Hồng Bàng', 'Ngô Quyền', 'Lê Chân', 'Hải An', 'Kiến An', 'Đồ Sơn', 'Dương Kinh', 'Thuỷ Nguyên', 'An Dương', 'An Lão', 'Kiến Thuỵ', 'Tiên Lãng', 'Vĩnh Bảo', 'Cát Hải', 'Bạch Long Vĩ'],
-  'Cần Thơ': ['Ninh Kiều', 'Ô Môn', 'Bình Thuỷ', 'Cái Răng', 'Thốt Nốt', 'Vĩnh Thạnh', 'Cờ Đỏ', 'Phong Điền', 'Thới Lai'],
-  'An Giang': ['Long Xuyên', 'Châu Đốc', 'An Phú', 'Tân Châu', 'Phú Tân', 'Châu Phú', 'Tịnh Biên', 'Tri Tôn', 'Châu Thành', 'Chợ Mới', 'Thoại Sơn'],
-  'Bà Rịa - Vũng Tàu': ['Vũng Tàu', 'Bà Rịa', 'Châu Đức', 'Xuyên Mộc', 'Long Điền', 'Đất Đỏ', 'Tân Thành', 'Côn Đảo'],
-  'Bắc Giang': ['Bắc Giang', 'Hiệp Hòa', 'Lạng Giang', 'Lục Nam', 'Lục Ngạn', 'Sơn Động', 'Tân Yên', 'Việt Yên', 'Yên Dũng', 'Yên Thế'],
-  'Bắc Kạn': ['Bắc Kạn', 'Pác Nặm', 'Ba Bể', 'Ngân Sơn', 'Bạch Thông', 'Chợ Đồn', 'Chợ Mới', 'Na Rì'],
-  'Bạc Liêu': ['Bạc Liêu', 'Hồng Dân', 'Phước Long', 'Vĩnh Lợi', 'Giá Rai', 'Đông Hải', 'Hoà Bình'],
-  'Bắc Ninh': ['Bắc Ninh', 'Từ Sơn', 'Thuận Thành', 'Gia Bình', 'Lương Tài', 'Quế Võ', 'Tiên Du', 'Yên Phong'],
-  'Bến Tre': ['Bến Tre', 'Châu Thành', 'Chợ Lách', 'Mỏ Cày Nam', 'Giồng Trôm', 'Bình Đại', 'Ba Tri', 'Thạnh Phú', 'Mỏ Cày Bắc'],
-  'Bình Định': ['Quy Nhơn', 'An Lão', 'Hoài Nhơn', 'Hoài Ân', 'Phù Mỹ', 'Vĩnh Thạnh', 'Tây Sơn', 'Phù Cát', 'An Nhơn', 'Tuy Phước', 'Vân Canh'],
-  'Bình Dương': ['Thủ Dầu Một', 'Dĩ An', 'Thuận An', 'Bến Cát', 'Tân Uyên', 'Dầu Tiếng', 'Phú Giáo', 'Bàu Bàng', 'Bắc Tân Uyên'],
-  'Bình Phước': ['Đồng Xoài', 'Bình Long', 'Phước Long', 'Bù Đăng', 'Chơn Thành', 'Đồng Phú', 'Hớn Quản', 'Lộc Ninh', 'Bù Đốp', 'Bù Gia Mập', 'Phú Riềng'],
-  'Bình Thuận': ['Phan Thiết', 'La Gi', 'Tuy Phong', 'Bắc Bình', 'Hàm Thuận Bắc', 'Hàm Thuận Nam', 'Tánh Linh', 'Đức Linh', 'Hàm Tân', 'Phú Quý'],
-  'Cà Mau': ['Cà Mau', 'U Minh', 'Thới Bình', 'Trần Văn Thời', 'Cái Nước', 'Đầm Dơi', 'Năm Căn', 'Phú Tân', 'Ngọc Hiển'],
-  'Cao Bằng': ['Cao Bằng', 'Bảo Lâm', 'Bảo Lạc', 'Hà Quảng', 'Trùng Khánh', 'Hạ Lang', 'Quảng Hòa', 'Hoà An', 'Nguyên Bình', 'Thạch An', 'Thông Nông', 'Trà Lĩnh', 'Phục Hoà'],
-  'Đắk Lắk': ['Buôn Ma Thuột', 'Buôn Đôn', 'Cư Mgar', 'Ea Hleo', 'Ea Súp', 'Krông Ana', 'Krông Bông', 'Krông Búk', 'Krông Năng', 'Krông Pắc', 'Lắk', 'Mđrắk', 'Ea Kar', 'Krông Buk', 'Cư Kuin'],
-  'Đắk Nông': ['Gia Nghĩa', 'Đăk Glong', 'Cư Jút', 'Đắk Mil', 'Krông Nô', 'Đắk Song', 'Đắk R Lấp', 'Tuy Đức'],
-  'Điện Biên': ['Điện Biên Phủ', 'Mường Lay', 'Mường Nhé', 'Mường Chà', 'Tủa Chùa', 'Tuần Giáo', 'Điện Biên', 'Điện Biên Đông', 'Mường Ảng', 'Nậm Pồ'],
-  'Đồng Nai': ['Biên Hòa', 'Long Khánh', 'Tân Phú', 'Vĩnh Cửu', 'Định Quán', 'Trảng Bom', 'Thống Nhất', 'Cẩm Mỹ', 'Long Thành', 'Xuân Lộc', 'Nhơn Trạch'],
-  'Đồng Tháp': ['Cao Lãnh', 'Sa Đéc', 'Hồng Ngự', 'Tân Hồng', 'Hồng Ngự', 'Tam Nông', 'Tháp Mười', 'Cao Lãnh', 'Thanh Bình', 'Lấp Vò', 'Lai Vung', 'Châu Thành'],
-  'Gia Lai': ['Pleiku', 'An Khê', 'Ayun Pa', 'KBang', 'Đăk Đoa', 'Chư Păh', 'Ia Grai', 'Mang Yang', 'Kông Chro', 'Đức Cơ', 'Chư Prông', 'Chư Sê', 'Đăk Pơ', 'Ia Pa', 'Krông Pa', 'Phú Thiện', 'Chư Pưh'],
-  'Hà Giang': ['Hà Giang', 'Đồng Văn', 'Mèo Vạc', 'Yên Minh', 'Quản Bạ', 'Vị Xuyên', 'Bắc Mê', 'Hoàng Su Phì', 'Xín Mần', 'Bắc Quang', 'Quang Bình'],
-  'Hà Nam': ['Phủ Lý', 'Duy Tiên', 'Kim Bảng', 'Thanh Liêm', 'Bình Lục', 'Lý Nhân'],
-  'Hà Tĩnh': ['Hà Tĩnh', 'Hồng Lĩnh', 'Hương Sơn', 'Đức Thọ', 'Vũ Quang', 'Nghi Xuân', 'Can Lộc', 'Hương Khê', 'Thạch Hà', 'Cẩm Xuyên', 'Kỳ Anh', 'Lộc Hà', 'Cẩm Xuân'],
-  'Hải Dương': ['Hải Dương', 'Chí Linh', 'Nam Sách', 'Kinh Môn', 'Kim Thành', 'Thanh Hà', 'Cẩm Giàng', 'Bình Giang', 'Gia Lộc', 'Tứ Kỳ', 'Ninh Giang', 'Thanh Miện'],
-  'Hậu Giang': ['Vị Thanh', 'Ngã Bảy', 'Châu Thành A', 'Châu Thành', 'Phụng Hiệp', 'Vị Thuỷ', 'Long Mỹ', 'Long Mỹ'],
-  'Hòa Bình': ['Hòa Bình', 'Đà Bắc', 'Lương Sơn', 'Kim Bôi', 'Cao Phong', 'Tân Lạc', 'Mai Châu', 'Lạc Sơn', 'Yên Thủy', 'Lạc Thủy'],
-  'Hưng Yên': ['Hưng Yên', 'Văn Lâm', 'Văn Giang', 'Yên Mỹ', 'Mỹ Hào', 'Ân Thi', 'Khoái Châu', 'Kim Động', 'Tiên Lữ', 'Phù Cừ'],
-  'Khánh Hòa': ['Nha Trang', 'Cam Ranh', 'Cam Lâm', 'Vạn Ninh', 'Ninh Hòa', 'Khánh Vĩnh', 'Diên Khánh', 'Khánh Sơn', 'Trường Sa'],
-  'Kiên Giang': ['Rạch Giá', 'Hà Tiên', 'Kiên Lương', 'Hòn Đất', 'Tân Hiệp', 'Châu Thành', 'Giồng Riềng', 'Gò Quao', 'An Biên', 'An Minh', 'Vĩnh Thuận', 'Phú Quốc', 'Kiên Hải', 'U Minh Thượng', 'Giang Thành'],
-  'Kon Tum': ['Kon Tum', 'Đắk Glei', 'Ngọc Hồi', 'Đắk Tô', 'Kon Plông', 'Kon Rẫy', 'Đắk Hà', 'Sa Thầy', 'Tu Mơ Rông', 'Ia HDrai'],
-  'Lai Châu': ['Lai Châu', 'Tam Đường', 'Mường Tè', 'Sìn Hồ', 'Phong Thổ', 'Than Uyên', 'Tân Uyên', 'Nậm Nhùn'],
-  'Lâm Đồng': ['Đà Lạt', 'Bảo Lộc', 'Đam Rông', 'Lạc Dương', 'Lâm Hà', 'Đơn Dương', 'Đức Trọng', 'Di Linh', 'Bảo Lâm', 'Đạ Huoai', 'Đạ Tẻh', 'Cát Tiên'],
-  'Lạng Sơn': ['Lạng Sơn', 'Tràng Định', 'Bình Gia', 'Văn Lãng', 'Cao Lộc', 'Văn Quan', 'Bắc Sơn', 'Hữu Lũng', 'Chi Lăng', 'Lộc Bình', 'Đình Lập'],
-  'Lào Cai': ['Lào Cai', 'Sa Pa', 'Bát Xát', 'Mường Khương', 'Si Ma Cai', 'Bắc Hà', 'Bảo Thắng', 'Bảo Yên', 'Văn Bàn'],
-  'Long An': ['Tân An', 'Kiến Tường', 'Bến Lức', 'Thủ Thừa', 'Tân Hưng', 'Vĩnh Hưng', 'Mộc Hóa', 'Tân Thạnh', 'Thạnh Hóa', 'Đức Huệ', 'Đức Hòa', 'Châu Thành', 'Tân Trụ', 'Cần Đước', 'Cần Giuộc'],
-  'Nam Định': ['Nam Định', 'Mỹ Lộc', 'Vụ Bản', 'Ý Yên', 'Nghĩa Hưng', 'Nam Trực', 'Trực Ninh', 'Xuân Trường', 'Giao Thủy', 'Hải Hậu'],
-  'Nghệ An': ['Vinh', 'Cửa Lò', 'Thái Hòa', 'Quỳnh Lưu', 'Con Cuông', 'Tân Kỳ', 'Anh Sơn', 'Diễn Châu', 'Yên Thành', 'Đô Lương', 'Thanh Chương', 'Nghi Lộc', 'Nam Đàn', 'Hưng Nguyên', 'Hoàng Mai', 'Quỳ Hợp', 'Quế Phong', 'Kỳ Sơn', 'Tương Dương', 'Nghĩa Đàn', 'Quỳ Châu'],
-  'Ninh Bình': ['Ninh Bình', 'Tam Điệp', 'Nho Quan', 'Gia Viễn', 'Hoa Lư', 'Yên Khánh', 'Kim Sơn', 'Yên Mô'],
-  'Ninh Thuận': ['Phan Rang - Tháp Chàm', 'Bác Ái', 'Ninh Sơn', 'Ninh Hải', 'Ninh Phước', 'Thuận Bắc', 'Thuận Nam'],
-  'Phú Thọ': ['Việt Trì', 'Phú Thọ', 'Đoan Hùng', 'Hạ Hòa', 'Thanh Ba', 'Phù Ninh', 'Yên Lập', 'Cẩm Khê', 'Tam Nông', 'Lâm Thao', 'Thanh Sơn', 'Thanh Thủy', 'Tân Sơn'],
-  'Phú Yên': ['Tuy Hòa', 'Sông Cầu', 'Đồng Xuân', 'Tuy An', 'Sơn Hòa', 'Sông Hinh', 'Tây Hòa', 'Phú Hòa', 'Đông Hòa'],
-  'Quảng Bình': ['Đồng Hới', 'Ba Đồn', 'Quảng Trạch', 'Bố Trạch', 'Quảng Ninh', 'Lệ Thủy', 'Tuyên Hóa', 'Minh Hóa'],
-  'Quảng Nam': ['Tam Kỳ', 'Hội An', 'Tây Giang', 'Đông Giang', 'Đại Lộc', 'Điện Bàn', 'Duy Xuyên', 'Quế Sơn', 'Nam Giang', 'Phước Sơn', 'Hiệp Đức', 'Thăng Bình', 'Tiên Phước', 'Bắc Trà My', 'Nam Trà My', 'Núi Thành', 'Phú Ninh', 'Nông Sơn'],
-  'Quảng Ngãi': ['Quảng Ngãi', 'Bình Sơn', 'Trà Bồng', 'Sơn Tịnh', 'Tư Nghĩa', 'Sơn Hà', 'Sơn Tây', 'Minh Long', 'Nghĩa Hành', 'Mộ Đức', 'Đức Phổ', 'Ba Tơ', 'Lý Sơn', 'Sơn Tây'],
-  'Quảng Ninh': ['Hạ Long', 'Móng Cái', 'Cẩm Phả', 'Uông Bí', 'Quảng Yên', 'Đông Triều', 'Tiên Yên', 'Đầm Hà', 'Hải Hà', 'Ba Chẽ', 'Vân Đồn', 'Hoành Bồ', 'Cô Tô', 'Bình Liêu'],
-  'Quảng Trị': ['Đông Hà', 'Quảng Trị', 'Vĩnh Linh', 'Hướng Hóa', 'Gio Linh', 'Đa Krông', 'Cam Lộ', 'Triệu Phong', 'Hải Lăng', 'Cồn Cỏ'],
-  'Sóc Trăng': ['Sóc Trăng', 'Châu Thành', 'Kế Sách', 'Mỹ Tú', 'Cù Lao Dung', 'Long Phú', 'Mỹ Xuyên', 'Ngã Năm', 'Thạnh Trị', 'Vĩnh Châu', 'Trần Đề'],
-  'Sơn La': ['Sơn La', 'Quỳnh Nhai', 'Thuận Châu', 'Mường La', 'Bắc Yên', 'Phù Yên', 'Mộc Châu', 'Yên Châu', 'Mai Sơn', 'Sông Mã', 'Sốp Cộp', 'Vân Hồ'],
-  'Tây Ninh': ['Tây Ninh', 'Tân Biên', 'Tân Châu', 'Dương Minh Châu', 'Châu Thành', 'Hòa Thành', 'Gò Dầu', 'Bến Cầu', 'Trảng Bàng'],
-  'Thái Bình': ['Thái Bình', 'Quỳnh Phụ', 'Hưng Hà', 'Đông Hưng', 'Thái Thụy', 'Tiền Hải', 'Kiến Xương', 'Vũ Thư'],
-  'Thái Nguyên': ['Thái Nguyên', 'Sông Công', 'Định Hóa', 'Phú Lương', 'Đồng Hỷ', 'Võ Nhai', 'Đại Từ', 'Phổ Yên', 'Phú Bình'],
-  'Thanh Hóa': ['Thanh Hóa', 'Bỉm Sơn', 'Sầm Sơn', 'Mường Lát', 'Quan Hóa', 'Bá Thước', 'Quan Sơn', 'Lang Chánh', 'Ngọc Lặc', 'Cẩm Thủy', 'Thạch Thành', 'Hà Trung', 'Vĩnh Lộc', 'Yên Định', 'Thọ Xuân', 'Thường Xuân', 'Triệu Sơn', 'Thiệu Hóa', 'Hoằng Hóa', 'Hậu Lộc', 'Nga Sơn', 'Như Xuân', 'Như Thanh', 'Nông Cống', 'Đông Sơn', 'Quảng Xương', 'Tĩnh Gia'],
-  'Thừa Thiên Huế': ['Huế', 'Phong Điền', 'Quảng Điền', 'Phú Vang', 'Hương Thủy', 'Hương Trà', 'A Lưới', 'Phú Lộc', 'Nam Đông'],
-  'Tiền Giang': ['Mỹ Tho', 'Gò Công', 'Cai Lậy', 'Tân Phước', 'Cái Bè', 'Châu Thành', 'Chợ Gạo', 'Gò Công Tây', 'Gò Công Đông', 'Tân Phú Đông'],
-  'Trà Vinh': ['Trà Vinh', 'Càng Long', 'Cầu Kè', 'Tiểu Cần', 'Châu Thành', 'Cầu Ngang', 'Trà Cú', 'Duyên Hải', 'Duyên Hải'],
-  'Tuyên Quang': ['Tuyên Quang', 'Lâm Bình', 'Nà Hang', 'Chiêm Hóa', 'Hàm Yên', 'Yên Sơn', 'Sơn Dương'],
-  'Vĩnh Long': ['Vĩnh Long', 'Long Hồ', 'Mang Thít', 'Vũng Liêm', 'Tam Bình', 'Trà Ôn', 'Bình Minh', 'Bình Tân'],
-  'Vĩnh Phúc': ['Vĩnh Yên', 'Phúc Yên', 'Lập Thạch', 'Tam Dương', 'Tam Đảo', 'Bình Xuyên', 'Yên Lạc', 'Vĩnh Tường', 'Sông Lô'],
-  'Yên Bái': ['Yên Bái', 'Nghĩa Lộ', 'Lục Yên', 'Văn Yên', 'Mù Cang Chải', 'Trấn Yên', 'Trạm Tấu', 'Văn Chấn', 'Yên Bình']
+
+  'An Giang': [
+    'Long Xuyên', 'Châu Đốc', 'Tân Châu', 'Tịnh Biên', 'An Phú', 'Châu Phú',
+    'Châu Thành', 'Chợ Mới', 'Phú Tân', 'Thoại Sơn', 'Tri Tôn'
+  ],
+
+  'Bà Rịa - Vũng Tàu': [
+    'Vũng Tàu', 'Bà Rịa', 'Phú Mỹ', 'Châu Đức', 'Côn Đảo', 'Đất Đỏ', 'Long Điền', 'Xuyên Mộc'
+  ],
+
+  'Bạc Liêu': [
+    'Bạc Liêu', 'Giá Rai', 'Đông Hải', 'Hòa Bình', 'Hồng Dân', 'Phước Long', 'Vĩnh Lợi'
+  ],
+
+  'Bắc Giang': [
+    'Bắc Giang', 'Việt Yên', 'Hiệp Hòa', 'Lạng Giang', 'Lục Nam', 'Lục Ngạn',
+    'Sơn Động', 'Tân Yên', 'Yên Dũng', 'Yên Thế'
+  ],
+
+  'Bắc Kạn': [
+    'Bắc Kạn', 'Ba Bể', 'Bạch Thông', 'Chợ Đồn', 'Chợ Mới', 'Na Rì', 'Ngân Sơn', 'Pác Nặm'
+  ],
+
+  'Bắc Ninh': [
+    'Bắc Ninh', 'Từ Sơn', 'Quế Võ', 'Thuận Thành', 'Gia Bình', 'Lương Tài', 'Tiên Du', 'Yên Phong'
+  ],
+
+  'Bến Tre': [
+    'Bến Tre', 'Ba Tri', 'Bình Đại', 'Châu Thành', 'Chợ Lách', 'Giồng Trôm',
+    'Mỏ Cày Bắc', 'Mỏ Cày Nam', 'Thạnh Phú'
+  ],
+
+  'Bình Dương': [
+    'Thủ Dầu Một', 'Dĩ An', 'Thuận An', 'Tân Uyên', 'Bến Cát',
+    'Bàu Bàng', 'Bắc Tân Uyên', 'Dầu Tiếng', 'Phú Giáo'
+  ],
+
+  'Bình Định': [
+    'Quy Nhơn', 'An Nhơn', 'Hoài Nhơn', 'An Lão', 'Hoài Ân', 'Phù Cát', 'Phù Mỹ',
+    'Tây Sơn', 'Tuy Phước', 'Vân Canh', 'Vĩnh Thạnh'
+  ],
+
+  'Bình Phước': [
+    'Đồng Xoài', 'Bình Long', 'Phước Long', 'Chơn Thành',
+    'Bù Đăng', 'Bù Đốp', 'Bù Gia Mập', 'Đồng Phú',
+    'Hớn Quản', 'Lộc Ninh', 'Phú Riềng'
+  ],
+
+  'Bình Thuận': [
+    'Phan Thiết', 'La Gi', 'Bắc Bình', 'Đức Linh', 'Hàm Tân',
+    'Hàm Thuận Bắc', 'Hàm Thuận Nam', 'Phú Quý', 'Tánh Linh', 'Tuy Phong'
+  ],
+
+  'Cà Mau': [
+    'Cà Mau', 'Cái Nước', 'Đầm Dơi', 'Năm Căn', 'Ngọc Hiển',
+    'Phú Tân', 'Thới Bình', 'Trần Văn Thời', 'U Minh'
+  ],
+
+  'Cao Bằng': [
+    'Cao Bằng', 'Bảo Lâm', 'Bảo Lạc', 'Hà Quảng', 'Hạ Lang', 'Hòa An',
+    'Nguyên Bình', 'Quảng Hòa', 'Thạch An', 'Trùng Khánh'
+  ],
+
+  'Cần Thơ': [
+    'Ninh Kiều', 'Bình Thủy', 'Cái Răng', 'Ô Môn', 'Thốt Nốt',
+    'Cờ Đỏ', 'Phong Điền', 'Thới Lai', 'Vĩnh Thạnh'
+  ],
+
+  'Đà Nẵng': [
+    'Hải Châu', 'Thanh Khê', 'Sơn Trà', 'Ngũ Hành Sơn',
+    'Liên Chiểu', 'Cẩm Lệ', 'Hòa Vang', 'Hoàng Sa'
+  ],
+
+  'Đắk Lắk': [
+    'Buôn Ma Thuột', 'Buôn Hồ', 'Buôn Đôn', 'Cư Kuin', 'Cư Mgar',
+    'Ea Hleo', 'Ea Kar', 'Ea Súp', 'Krông Ana', 'Krông Bông',
+    'Krông Búk', 'Krông Năng', 'Krông Pắc', 'Lắk', 'MĐrắk'
+  ],
+
+  'Đắk Nông': [
+    'Gia Nghĩa', 'Cư Jút', 'Đắk Glong', 'Đắk Mil',
+    'Đắk RLấp', 'Đắk Song', 'Krông Nô', 'Tuy Đức'
+  ],
+
+  'Điện Biên': [
+    'Điện Biên Phủ', 'Mường Lay', 'Điện Biên', 'Điện Biên Đông',
+    'Mường Ảng', 'Mường Chà', 'Mường Nhé', 'Nậm Pồ', 'Tủa Chùa', 'Tuần Giáo'
+  ],
+
+  'Đồng Nai': [
+    'Biên Hòa', 'Long Khánh', 'Cẩm Mỹ', 'Định Quán', 'Long Thành',
+    'Nhơn Trạch', 'Tân Phú', 'Thống Nhất', 'Trảng Bom', 'Vĩnh Cửu', 'Xuân Lộc'
+  ],
+
+  'Đồng Tháp': [
+    'Cao Lãnh', 'Sa Đéc', 'Hồng Ngự',
+    'Cao Lãnh (huyện)', 'Châu Thành', 'Hồng Ngự (huyện)', 'Lai Vung',
+    'Lấp Vò', 'Tam Nông', 'Tân Hồng', 'Thanh Bình', 'Tháp Mười'
+  ],
+
+  'Gia Lai': [
+    'Pleiku', 'An Khê', 'Ayun Pa', 'Chư Păh', 'Chư Prông', 'Chư Pưh', 'Chư Sê',
+    'Đắk Đoa', 'Đắk Pơ', 'Đức Cơ', 'Ia Grai', 'Ia Pa',
+    'KBang', 'Kông Chro', 'Krông Pa', 'Mang Yang', 'Phú Thiện'
+  ],
+
+  'Hà Giang': [
+    'Hà Giang', 'Bắc Mê', 'Bắc Quang', 'Đồng Văn', 'Hoàng Su Phì',
+    'Mèo Vạc', 'Quản Bạ', 'Quang Bình', 'Vị Xuyên', 'Xín Mần', 'Yên Minh'
+  ],
+
+  'Hà Nam': [
+    'Phủ Lý', 'Duy Tiên', 'Kim Bảng', 'Bình Lục', 'Lý Nhân', 'Thanh Liêm'
+  ],
+
+  'Hà Tĩnh': [
+    'Hà Tĩnh', 'Hồng Lĩnh', 'Kỳ Anh (thị xã)', 'Cẩm Xuyên', 'Can Lộc',
+    'Đức Thọ', 'Hương Khê', 'Hương Sơn', 'Kỳ Anh', 'Lộc Hà', 'Nghi Xuân',
+    'Thạch Hà', 'Vũ Quang'
+  ],
+
+  'Hải Dương': [
+    'Hải Dương', 'Chí Linh', 'Kinh Môn',
+    'Bình Giang', 'Cẩm Giàng', 'Gia Lộc', 'Kim Thành', 'Nam Sách',
+    'Ninh Giang', 'Thanh Hà', 'Thanh Miện', 'Tứ Kỳ'
+  ],
+
+  'Hải Phòng': [
+    'Hồng Bàng', 'Ngô Quyền', 'Lê Chân', 'Hải An', 'Kiến An',
+    'Đồ Sơn', 'Dương Kinh',
+    'An Dương', 'An Lão', 'Bạch Long Vĩ', 'Cát Hải', 'Kiến Thụy',
+    'Tiên Lãng', 'Vĩnh Bảo', 'Thủy Nguyên'
+  ],
+
+  'Hậu Giang': [
+    'Vị Thanh', 'Ngã Bảy', 'Long Mỹ (thị xã)',
+    'Châu Thành', 'Châu Thành A', 'Long Mỹ', 'Phụng Hiệp', 'Vị Thủy'
+  ],
+
+  'Hòa Bình': [
+    'Hòa Bình', 'Cao Phong', 'Đà Bắc', 'Kim Bôi', 'Lạc Sơn',
+    'Lạc Thủy', 'Lương Sơn', 'Mai Châu', 'Tân Lạc', 'Yên Thủy'
+  ],
+
+  'Hưng Yên': [
+    'Hưng Yên', 'Mỹ Hào',
+    'Ân Thi', 'Khoái Châu', 'Kim Động', 'Phù Cừ',
+    'Tiên Lữ', 'Văn Giang', 'Văn Lâm', 'Yên Mỹ'
+  ],
+
+  'Khánh Hòa': [
+    'Nha Trang', 'Cam Ranh', 'Ninh Hòa',
+    'Cam Lâm', 'Diên Khánh', 'Khánh Sơn', 'Khánh Vĩnh', 'Trường Sa', 'Vạn Ninh'
+  ],
+
+  'Kiên Giang': [
+    'Rạch Giá', 'Hà Tiên', 'Phú Quốc',
+    'An Biên', 'An Minh', 'Châu Thành', 'Giang Thành', 'Giồng Riềng',
+    'Gò Quao', 'Hòn Đất', 'Kiên Hải', 'Kiên Lương',
+    'Tân Hiệp', 'U Minh Thượng', 'Vĩnh Thuận'
+  ],
+
+  'Kon Tum': [
+    'Kon Tum', 'Đắk Glei', 'Đắk Hà', 'Đắk Tô', 'Ia HĐrai',
+    'Kon Plông', 'Kon Rẫy', 'Ngọc Hồi', 'Sa Thầy', 'Tu Mơ Rông'
+  ],
+
+  'Lai Châu': [
+    'Lai Châu', 'Mường Tè', 'Nậm Nhùn', 'Phong Thổ',
+    'Sìn Hồ', 'Tam Đường', 'Tân Uyên', 'Than Uyên'
+  ],
+
+  'Lạng Sơn': [
+    'Lạng Sơn', 'Bắc Sơn', 'Bình Gia', 'Cao Lộc', 'Chi Lăng',
+    'Đình Lập', 'Hữu Lũng', 'Lộc Bình', 'Tràng Định',
+    'Văn Lãng', 'Văn Quan'
+  ],
+
+  'Lào Cai': [
+    'Lào Cai', 'Sa Pa', 'Bảo Thắng', 'Bảo Yên', 'Bát Xát',
+    'Bắc Hà', 'Mường Khương', 'Si Ma Cai', 'Văn Bàn'
+  ],
+
+  'Lâm Đồng': [
+    'Đà Lạt', 'Bảo Lộc', 'Bảo Lâm', 'Cát Tiên', 'Đạ Huoai',
+    'Đạ Tẻh', 'Đam Rông', 'Di Linh', 'Đơn Dương', 'Đức Trọng',
+    'Lạc Dương', 'Lâm Hà'
+  ],
+
+  'Long An': [
+    'Tân An', 'Kiến Tường', 'Bến Lức', 'Cần Đước', 'Cần Giuộc',
+    'Châu Thành', 'Đức Huệ', 'Đức Hòa', 'Mộc Hóa', 'Tân Hưng',
+    'Tân Thạnh', 'Tân Trụ', 'Thạnh Hóa', 'Thủ Thừa', 'Vĩnh Hưng'
+  ],
+
+  'Nam Định': [
+    'Nam Định', 'Giao Thủy', 'Hải Hậu', 'Mỹ Lộc', 'Nam Trực',
+    'Nghĩa Hưng', 'Trực Ninh', 'Vụ Bản', 'Xuân Trường', 'Ý Yên'
+  ],
+
+  'Nghệ An': [
+    'Vinh', 'Cửa Lò', 'Hoàng Mai', 'Thái Hòa',
+    'Anh Sơn', 'Con Cuông', 'Diễn Châu', 'Đô Lương', 'Hưng Nguyên',
+    'Kỳ Sơn', 'Nam Đàn', 'Nghi Lộc', 'Nghĩa Đàn', 'Quế Phong',
+    'Quỳ Châu', 'Quỳ Hợp', 'Quỳnh Lưu', 'Tân Kỳ', 'Thanh Chương',
+    'Tương Dương', 'Yên Thành'
+  ],
+
+  'Ninh Bình': [
+    'Ninh Bình', 'Tam Điệp', 'Gia Viễn', 'Hoa Lư',
+    'Kim Sơn', 'Nho Quan', 'Yên Khánh', 'Yên Mô'
+  ],
+
+  'Ninh Thuận': [
+    'Phan Rang - Tháp Chàm', 'Bác Ái', 'Ninh Hải',
+    'Ninh Phước', 'Ninh Sơn', 'Thuận Bắc', 'Thuận Nam'
+  ],
+
+  'Phú Thọ': [
+    'Việt Trì', 'Phú Thọ', 'Cẩm Khê', 'Đoan Hùng', 'Hạ Hòa',
+    'Lâm Thao', 'Phù Ninh', 'Tam Nông', 'Tân Sơn', 'Thanh Ba',
+    'Thanh Sơn', 'Thanh Thủy', 'Yên Lập'
+  ],
+
+  'Phú Yên': [
+    'Tuy Hòa', 'Sông Cầu', 'Đông Hòa',
+    'Đồng Xuân', 'Phú Hòa', 'Sơn Hòa', 'Sông Hinh', 'Tây Hòa', 'Tuy An'
+  ],
+
+  'Quảng Bình': [
+    'Đồng Hới', 'Ba Đồn', 'Bố Trạch', 'Lệ Thủy',
+    'Minh Hóa', 'Quảng Ninh', 'Quảng Trạch', 'Tuyên Hóa'
+  ],
+
+  'Quảng Nam': [
+    'Tam Kỳ', 'Hội An', 'Điện Bàn', 'Bắc Trà My', 'Duy Xuyên',
+    'Đại Lộc', 'Đông Giang', 'Hiệp Đức', 'Nam Giang', 'Nam Trà My',
+    'Nông Sơn', 'Núi Thành', 'Phú Ninh', 'Phước Sơn',
+    'Quế Sơn', 'Tây Giang', 'Thăng Bình', 'Tiên Phước'
+  ],
+
+  'Quảng Ngãi': [
+    'Quảng Ngãi', 'Đức Phổ', 'Ba Tơ', 'Bình Sơn', 'Lý Sơn',
+    'Minh Long', 'Mộ Đức', 'Nghĩa Hành', 'Sơn Hà',
+    'Sơn Tây', 'Sơn Tịnh', 'Trà Bồng', 'Tư Nghĩa'
+  ],
+
+  'Quảng Ninh': [
+    'Hạ Long', 'Móng Cái', 'Cẩm Phả', 'Uông Bí',
+    'Quảng Yên', 'Đông Triều', 'Ba Chẽ', 'Bình Liêu',
+    'Cô Tô', 'Đầm Hà', 'Hải Hà', 'Tiên Yên', 'Vân Đồn'
+  ],
+
+  'Quảng Trị': [
+    'Đông Hà', 'Quảng Trị', 'Cam Lộ', 'Cồn Cỏ',
+    'Đa Krông', 'Gio Linh', 'Hải Lăng', 'Hướng Hóa', 'Triệu Phong', 'Vĩnh Linh'
+  ],
+
+  'Sóc Trăng': [
+    'Sóc Trăng', 'Vĩnh Châu', 'Ngã Năm',
+    'Châu Thành', 'Cù Lao Dung', 'Kế Sách', 'Long Phú',
+    'Mỹ Tú', 'Mỹ Xuyên', 'Thạnh Trị', 'Trần Đề'
+  ],
+
+  'Sơn La': [
+    'Sơn La', 'Bắc Yên', 'Mai Sơn', 'Mộc Châu', 'Mường La',
+    'Phù Yên', 'Quỳnh Nhai', 'Sông Mã', 'Sốp Cộp',
+    'Thuận Châu', 'Vân Hồ', 'Yên Châu'
+  ],
+
+  'Tây Ninh': [
+    'Tây Ninh', 'Hòa Thành', 'Trảng Bàng',
+    'Bến Cầu', 'Châu Thành', 'Dương Minh Châu',
+    'Gò Dầu', 'Tân Biên', 'Tân Châu'
+  ],
+
+  'Thái Bình': [
+    'Thái Bình', 'Đông Hưng', 'Hưng Hà',
+    'Kiến Xương', 'Quỳnh Phụ', 'Thái Thụy', 'Tiền Hải', 'Vũ Thư'
+  ],
+
+  'Thái Nguyên': [
+    'Thái Nguyên', 'Sông Công', 'Phổ Yên',
+    'Đại Từ', 'Định Hóa', 'Đồng Hỷ',
+    'Phú Bình', 'Phú Lương', 'Võ Nhai'
+  ],
+
+  'Thanh Hóa': [
+    'Thanh Hóa', 'Sầm Sơn', 'Bỉm Sơn', 'Nghi Sơn',
+    'Bá Thước', 'Cẩm Thủy', 'Đông Sơn', 'Hà Trung', 'Hậu Lộc',
+    'Hoằng Hóa', 'Lang Chánh', 'Mường Lát', 'Nga Sơn', 'Ngọc Lặc',
+    'Như Thanh', 'Như Xuân', 'Nông Cống', 'Quan Hóa', 'Quan Sơn',
+    'Quảng Xương', 'Thạch Thành', 'Thiệu Hóa', 'Thọ Xuân',
+    'Thường Xuân', 'Triệu Sơn', 'Vĩnh Lộc', 'Yên Định'
+  ],
+
+  'Thừa Thiên Huế': [
+    'Phú Xuân', 'Thuận Hóa',
+    'Hương Thủy', 'Hương Trà', 'Phong Điền', 'Quảng Điền',
+    'A Lưới', 'Nam Đông', 'Phú Vang'
+  ],
+
+  'Tiền Giang': [
+    'Mỹ Tho', 'Gò Công', 'Cai Lậy',
+    'Cái Bè', 'Cai Lậy (huyện)', 'Châu Thành', 'Chợ Gạo',
+    'Gò Công Đông', 'Gò Công Tây', 'Tân Phước', 'Tân Phú Đông'
+  ],
+
+  'Trà Vinh': [
+    'Trà Vinh', 'Duyên Hải (thị xã)',
+    'Càng Long', 'Cầu Kè', 'Cầu Ngang', 'Châu Thành',
+    'Duyên Hải', 'Tiểu Cần', 'Trà Cú'
+  ],
+
+  'Tuyên Quang': [
+    'Tuyên Quang', 'Chiêm Hóa', 'Hàm Yên',
+    'Lâm Bình', 'Na Hang', 'Sơn Dương', 'Yên Sơn'
+  ],
+
+  'Vĩnh Long': [
+    'Vĩnh Long', 'Bình Minh',
+    'Bình Tân', 'Long Hồ', 'Mang Thít', 'Tam Bình', 'Trà Ôn', 'Vũng Liêm'
+  ],
+
+  'Vĩnh Phúc': [
+    'Vĩnh Yên', 'Phúc Yên',
+    'Bình Xuyên', 'Lập Thạch', 'Sông Lô', 'Tam Đảo',
+    'Tam Dương', 'Vĩnh Tường', 'Yên Lạc'
+  ],
+
+  'Yên Bái': [
+    'Yên Bái', 'Nghĩa Lộ', 'Lục Yên', 'Mù Cang Chải',
+    'Trạm Tấu', 'Trấn Yên', 'Văn Chấn', 'Văn Yên', 'Yên Bình'
+  ]
 };
 
 // Lấy danh sách tỉnh thành
