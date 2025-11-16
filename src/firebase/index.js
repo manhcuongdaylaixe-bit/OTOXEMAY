@@ -1,6 +1,5 @@
 // Firebase Services Exports
 export { default as app } from './config';
-export { default as AuthService } from './authService';
 export { default as MessagingService } from './messagingService';
 export { default as DatabaseService } from './databaseService';
 

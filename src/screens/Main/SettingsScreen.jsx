@@ -39,34 +39,7 @@ export default function SettingsScreen() {
   const [userProfile, setUserProfile] = useState(null);
 
   useEffect(() => {
-    const checkAuthState = async () => {
-      try {
-        const currentUser = AuthService.getCurrentUser();
-        if (currentUser) {
-          const profileResult = await PhoneAuthService.checkUserProfile(currentUser.uid);
-          if (profileResult.exists) {
-            setUser(currentUser);
-            setUserProfile(profileResult.userData);
-          }
-        }
-      } catch (error) {
-        console.error('Error checking auth state:', error);
-      }
-    };
 
-    checkAuthState();
-
-    // Listen for auth state changes
-    const unsubscribe = AuthService.onAuthStateChanged((user) => {
-      if (!user) {
-        setUser(null);
-        setUserProfile(null);
-      } else {
-        checkAuthState();
-      }
-    });
-
-    return unsubscribe;
   }, []);
 
   const handleDeleteAllData = async () => {
