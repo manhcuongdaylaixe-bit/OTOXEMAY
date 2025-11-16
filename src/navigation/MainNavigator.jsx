@@ -6,7 +6,7 @@ import AdminStackNavigator from './Admin/AdminStackNavigator';
 import {USER_TYPES} from '@utils/constants';
 
 const MainNavigator = () => {
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
   const [user, setUser] = useState(null);
   const [userProfile, setUserProfile] = useState(null);
 
@@ -60,29 +60,30 @@ const MainNavigator = () => {
   //   return unsubscribe;
   // }, []);
 
-  useEffect(() => {
-    const fakeCheckAuthState = async () => {
-      setIsLoading(true);
-      try {
-        // Giả lập user admin
-        const fakeUser = {uid: 'admin123', email: 'admin@example.com'};
-        const fakeProfile = {
-          type: USER_TYPES.ADMIN,
-          name: 'Admin User',
-          email: 'admin@example.com',
-        };
-        setUser(fakeUser);
-        setUserProfile(fakeProfile);
-      } catch (error) {
-        setUser(null);
-        setUserProfile(null);
-      } finally {
-        setIsLoading(false);
-      }
-    };
+  //FAKE
+  // useEffect(() => {
+  //   const fakeCheckAuthState = async () => {
+  //     setIsLoading(true);
+  //     try {
+  //       // // Giả lập user admin
+  //       // const fakeUser = {uid: 'admin123', email: 'admin@example.com'};
+  //       // const fakeProfile = {
+  //       //   type: USER_TYPES.ADMIN,
+  //       //   name: 'Admin User',
+  //       //   email: 'admin@example.com',
+  //       // };
+  //       // setUser(fakeUser);
+  //       // setUserProfile(fakeProfile);
+  //     } catch (error) {
+  //       setUser(null);
+  //       setUserProfile(null);
+  //     } finally {
+  //       setIsLoading(false);
+  //     }
+  //   };
 
-    fakeCheckAuthState();
-  }, []);
+  //   fakeCheckAuthState();
+  // }, []);
 
   if (isLoading) {
     return (
@@ -92,13 +93,13 @@ const MainNavigator = () => {
     );
   }
 
-  // // If authenticated and is admin, show AdminStack
-  // if (user && userProfile && userProfile.type === USER_TYPES.ADMIN) {
-  //   return <AdminStackNavigator />;
-  // }
+  // If authenticated and is admin, show AdminStack
+  if (user && userProfile && userProfile.type === USER_TYPES.ADMIN) {
+    return <AdminStackNavigator />;
+  }
 
   // Default: show StudentStack (includes auth screens and student features)
-  return <AdminStackNavigator />;
+  return <StudentStackNavigator />;
 };
 
 export default MainNavigator;

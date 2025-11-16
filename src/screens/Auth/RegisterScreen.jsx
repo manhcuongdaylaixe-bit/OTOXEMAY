@@ -1,4 +1,4 @@
-import React, {useState, useCallback, useMemo} from 'react';
+import React, {useState} from 'react';
 import {
   View,
   Text,
@@ -10,106 +10,128 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
-  FlatList,
-  Modal,
-  Dimensions,
   ActivityIndicator,
 } from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {useForm, Controller} from 'react-hook-form';
 import {zodResolver} from '@hookform/resolvers/zod';
-import {registerSchema} from '../../schemas/authSchema';
+import {z} from 'zod';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import {COLORS} from '@utils/constants';
 import LogoText from '@assets/Logo_Text.svg';
-import {PhoneAuthService} from '../../firebase';
+import {AuthService, DatabaseService} from '../../firebase';
+import YearPickerModal from '@components/YearPickerModal';
+import LocationPickerModal from '@components/LocationPickerModal';
 
-// Function to remove Vietnamese diacritics for better search
-const removeVietnameseDiacritics = str => {
-  return str
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '') // Remove diacritics
-    .replace(/đ/g, 'd')
-    .replace(/Đ/g, 'D')
-    .toLowerCase();
+// Account types
+const ACCOUNT_TYPES = [
+  {label: 'Học viên', value: 'student'},
+  {label: 'Giáo viên', value: 'teacher'},
+];
+
+// Generate years (current year - 18 to current year - 80)
+const generateYears = () => {
+  const currentYear = new Date().getFullYear();
+  const years = [];
+  for (let year = currentYear - 18; year >= currentYear - 80; year--) {
+    years.push(year.toString());
+  }
+  return years;
 };
+
+// Register schema
+const registerSchema = z
+  .object({
+    fullName: z
+      .string()
+      .min(2, 'Họ và tên phải có ít nhất 2 ký tự')
+      .trim(),
+    phoneNumber: z
+      .string()
+      .min(10, 'Số điện thoại phải có ít nhất 10 chữ số')
+      .max(11, 'Số điện thoại không được quá 11 chữ số')
+      .regex(/^[0-9]+$/, 'Số điện thoại chỉ được chứa các chữ số'),
+    password: z.string().min(6, 'Mật khẩu phải có ít nhất 6 ký tự'),
+    confirmPassword: z.string().min(1, 'Vui lòng xác nhận mật khẩu'),
+    accountType: z.string().min(1, 'Vui lòng chọn loại tài khoản'),
+    birthYear: z.string().optional(),
+    province: z.string().optional(),
+    district: z.string().optional(),
+  })
+  .refine(data => data.password === data.confirmPassword, {
+    message: 'Mật khẩu xác nhận không khớp',
+    path: ['confirmPassword'],
+  })
+  .refine(
+    data => {
+      if (data.accountType === 'teacher') {
+        return data.birthYear && data.birthYear.length > 0;
+      }
+      return true;
+    },
+    {
+      message: 'Vui lòng chọn năm sinh',
+      path: ['birthYear'],
+    },
+  )
+  .refine(
+    data => {
+      if (data.accountType === 'teacher') {
+        return data.province && data.province.length > 0;
+      }
+      return true;
+    },
+    {
+      message: 'Vui lòng chọn khu vực dạy',
+      path: ['province'],
+    },
+  )
+  .refine(
+    data => {
+      if (data.accountType === 'teacher') {
+        return data.district && data.district.length > 0;
+      }
+      return true;
+    },
+    {
+      message: 'Vui lòng chọn quận/huyện',
+      path: ['district'],
+    },
+  );
 
 const RegisterScreen = () => {
   const navigation = useNavigation();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-
-  // Picker states
   const [showYearPicker, setShowYearPicker] = useState(false);
-  const [showCityPicker, setShowCityPicker] = useState(false);
-  const [selectedYear, setSelectedYear] = useState(null);
-  const [selectedCity, setSelectedCity] = useState(null);
-  const [citySearch, setCitySearch] = useState('');
-
-  // Generate years from 1930 to current year
-  const currentYear = new Date().getFullYear();
-  const years = Array.from({length: currentYear - 1930 + 1}, (_, i) =>
-    (currentYear - i).toString(),
-  );
-
-  // Updated list of cities/provinces in Vietnam (2024) with latest administrative divisions
-  const cities = [
-    // Các thành phố trực thuộc trung ương và trung tâm lớn
-    'Thành phố Hồ Chí Minh',
-    'Thành phố Hà Nội',
-    'Thành phố Đà Nẵng',
-    'Thành phố Hải Phòng',
-    'Thành phố Cần Thơ',
-    'Thành phố Huế',
-    'Tỉnh Lâm Đồng', // Trung tâm du lịch Đà Lạt
-    'Tỉnh Khánh Hòa', // Trung tâm du lịch Nha Trang
-
-    // Các tỉnh thành còn lại (sắp xếp theo alphabet)
-    'Tỉnh An Giang',
-    'Tỉnh Bắc Ninh',
-    'Tỉnh Cà Mau',
-    'Tỉnh Cao Bằng',
-    'Tỉnh Đắk Lắk',
-    'Tỉnh Điện Biên',
-    'Tỉnh Đồng Nai',
-    'Tỉnh Đồng Tháp',
-    'Tỉnh Gia Lai',
-    'Tỉnh Hà Tĩnh',
-    'Tỉnh Hưng Yên',
-    'Tỉnh Lai Châu',
-    'Tỉnh Lạng Sơn',
-    'Tỉnh Lào Cai',
-    'Tỉnh Nghệ An',
-    'Tỉnh Ninh Bình',
-    'Tỉnh Phú Thọ',
-    'Tỉnh Quảng Ngãi',
-    'Tỉnh Quảng Ninh',
-    'Tỉnh Quảng Trị',
-    'Tỉnh Sơn La',
-    'Tỉnh Tây Ninh',
-    'Tỉnh Thái Nguyên',
-    'Tỉnh Thanh Hóa',
-    'Tỉnh Tuyên Quang',
-    'Tỉnh Vĩnh Long',
-  ];
+  const [showLocationModal, setShowLocationModal] = useState(false);
 
   const {
     control,
     handleSubmit,
     setValue,
+    watch,
     formState: {errors},
   } = useForm({
     resolver: zodResolver(registerSchema),
     defaultValues: {
       fullName: '',
-      birthDate: '',
-      city: '',
       phoneNumber: '',
       password: '',
       confirmPassword: '',
+      accountType: 'student',
+      birthYear: '',
+      province: '',
+      district: '',
     },
   });
+
+  const watchAccountType = watch('accountType');
+  const watchProvince = watch('province');
+  const watchDistrict = watch('district');
+  const watchBirthYear = watch('birthYear');
 
   const onSubmit = async data => {
     try {
@@ -123,37 +145,69 @@ const RegisterScreen = () => {
         phoneNumber = '+84' + phoneNumber;
       }
 
-      // Prepare registration data
-      const registrationData = {
-        phoneNumber,
-        fullName: data.fullName.trim(),
-        province: selectedCity,
-        birthYear: parseInt(selectedYear),
-        role: 'student', // Default role for registration
-      };
+      // Create fake email from phone number for Firebase Auth
+      const email = `${phoneNumber}@otoxemay.app`;
+      const password = data.password;
 
-      console.log('Registration data:', registrationData);
+      console.log('Registering with email:', email);
 
-      // Attempt registration with PhoneAuthService
-      const result = await PhoneAuthService.sendPhoneVerification(phoneNumber);
-      console.log('result', result);
-      
-      if (result.success) {
-        // Navigate to OTP verification screen
-        navigation.navigate('OTPVerificationScreen', {
-          phoneNumber,
-          registrationData,
-          isRegistration: true,
-          confirmationResult: result.confirmationResult,
-        });
+      // Create user in Firebase Auth
+      const authResult = await AuthService.createUserWithEmailAndPassword(
+        email,
+        password,
+      );
+
+      if (authResult.user) {
+        // Create user profile in Firestore
+        const userProfile = {
+          uid: authResult.user.uid,
+          fullName: data.fullName.trim(),
+          phoneNumber: phoneNumber,
+          accountType: data.accountType,
+          isPhoneVerified: true,
+          createdAt: new Date().toISOString(),
+        };
+
+        // Add teacher-specific fields
+        if (data.accountType === 'teacher') {
+          userProfile.birthYear = data.birthYear;
+          userProfile.teachingArea = {
+            province: data.province,
+            district: data.district,
+          };
+        }
+
+        // Save to Firestore
+        await DatabaseService.createDocument(
+          DatabaseService.COLLECTIONS.USERS,
+          authResult.user.uid,
+          userProfile,
+        );
+
+        console.log('Registration successful');
+        Alert.alert('Thành công', 'Đăng ký thành công! Vui lòng đăng nhập.', [
+          {
+            text: 'OK',
+            onPress: () => {
+              navigation.navigate('LoginScreen');
+            },
+          },
+        ]);
       }
     } catch (error) {
       console.error('Registration error:', error);
-      Alert.alert(
-        'Lỗi đăng ký',
-        error.message ||
-          'Đăng ký thất bại. Vui lòng kiểm tra thông tin và thử lại.',
-      );
+      let errorMessage =
+        'Đăng ký thất bại. Vui lòng kiểm tra thông tin và thử lại.';
+
+      if (error.code === 'auth/email-already-in-use') {
+        errorMessage = 'Số điện thoại này đã được đăng ký.';
+      } else if (error.code === 'auth/weak-password') {
+        errorMessage = 'Mật khẩu quá yếu. Vui lòng chọn mật khẩu mạnh hơn.';
+      } else if (error.code === 'auth/invalid-email') {
+        errorMessage = 'Email không hợp lệ.';
+      }
+
+      Alert.alert('Lỗi đăng ký', errorMessage);
     } finally {
       setIsLoading(false);
     }
@@ -163,42 +217,26 @@ const RegisterScreen = () => {
     navigation.navigate('LoginScreen');
   };
 
-  const formatDateInput = text => {
-    // Remove all non-digit characters
-    const cleanedText = text.replace(/\D/g, '');
-
-    // Add slashes automatically
-    let formattedText = cleanedText;
-    if (cleanedText.length >= 2) {
-      formattedText =
-        cleanedText.substring(0, 2) + '/' + cleanedText.substring(2);
+  const handleAccountTypeSelect = value => {
+    setValue('accountType', value);
+    // Reset conditional fields when switching account type
+    if (value === 'student') {
+      setValue('birthYear', '');
+      setValue('province', '');
+      setValue('district', '');
     }
-    if (cleanedText.length >= 4) {
-      formattedText =
-        cleanedText.substring(0, 2) +
-        '/' +
-        cleanedText.substring(2, 4) +
-        '/' +
-        cleanedText.substring(4, 8);
-    }
-
-    return formattedText;
   };
 
-  const handleYearSelection = year => {
-    setSelectedYear(year);
-    // Update form value with setValue method
-    setValue('birthDate', year);
-    setShowYearPicker(false);
+  const handleLocationConfirm = (province, district) => {
+    setValue('province', province);
+    setValue('district', district);
   };
 
-  const handleCitySelection = city => {
-    setSelectedCity(city);
-    // Update form value with setValue method
-    setValue('city', city);
-    setShowCityPicker(false);
-    setCitySearch(''); // Clear search when selection is made
+  const handleYearSelect = year => {
+    setValue('birthYear', year);
   };
+
+  const years = generateYears();
 
   return (
     <SafeAreaView style={styles.container}>
@@ -243,7 +281,6 @@ const RegisterScreen = () => {
                     value={value}
                     onChangeText={onChange}
                     onBlur={onBlur}
-                    autoCapitalize="words"
                     autoCorrect={false}
                   />
                 )}
@@ -251,91 +288,6 @@ const RegisterScreen = () => {
               {errors.fullName && (
                 <Text style={styles.errorText}>{errors.fullName.message}</Text>
               )}
-            </View>
-
-            {/* Birth Date and City Row */}
-            <View style={styles.rowContainer}>
-              {/* Birth Year Input */}
-              <View style={[styles.inputContainer, styles.halfWidth]}>
-                <Text style={styles.label}>Năm sinh</Text>
-                <Controller
-                  control={control}
-                  name="birthDate"
-                  render={({field: {onChange, onBlur, value}}) => {
-                    // Update local state to keep UI in sync
-                    if (value && value !== selectedYear) {
-                      setSelectedYear(value);
-                    }
-
-                    return (
-                      <TouchableOpacity
-                        style={[
-                          styles.input,
-                          styles.dropdownInput,
-                          errors.birthDate && styles.inputError,
-                        ]}
-                        onPress={() => setShowYearPicker(true)}>
-                        <Text
-                          style={
-                            value ? styles.inputText : styles.placeholderText
-                          }>
-                          {value || 'Chọn năm'}
-                        </Text>
-                        <Ionicons
-                          name="chevron-down-outline"
-                          size={20}
-                          color="#999"
-                        />
-                      </TouchableOpacity>
-                    );
-                  }}
-                />
-                {errors.birthDate && (
-                  <Text style={styles.errorText}>
-                    {errors.birthDate.message}
-                  </Text>
-                )}
-              </View>
-
-              {/* City/Province Input */}
-              <View style={[styles.inputContainer, styles.halfWidth]}>
-                <Text style={styles.label}>Tỉnh/thành:</Text>
-                <Controller
-                  control={control}
-                  name="city"
-                  render={({field: {onChange, onBlur, value}}) => {
-                    // Update local state to keep UI in sync
-                    if (value && value !== selectedCity) {
-                      setSelectedCity(value);
-                    }
-
-                    return (
-                      <TouchableOpacity
-                        style={[
-                          styles.input,
-                          styles.dropdownInput,
-                          errors.city && styles.inputError,
-                        ]}
-                        onPress={() => setShowCityPicker(true)}>
-                        <Text
-                          style={
-                            value ? styles.inputText : styles.placeholderText
-                          }>
-                          {value || 'Chọn tỉnh/thành'}
-                        </Text>
-                        <Ionicons
-                          name="chevron-down-outline"
-                          size={20}
-                          color="#999"
-                        />
-                      </TouchableOpacity>
-                    );
-                  }}
-                />
-                {errors.city && (
-                  <Text style={styles.errorText}>{errors.city.message}</Text>
-                )}
-              </View>
             </View>
 
             {/* Phone Number Input */}
@@ -360,14 +312,6 @@ const RegisterScreen = () => {
                       }
                       onChange(text);
                     }}
-                    onTextInput={event => {
-                      // Ngăn chặn nhập ký tự không phải số
-                      const inputChar = event.nativeEvent.text;
-                      if (!/^[0-9]*$/.test(inputChar)) {
-                        event.preventDefault();
-                        return;
-                      }
-                    }}
                     onBlur={onBlur}
                     keyboardType="numeric"
                     maxLength={11}
@@ -385,14 +329,13 @@ const RegisterScreen = () => {
             {/* Password Input */}
             <View style={styles.inputContainer}>
               <Text style={styles.label}>Mật khẩu *</Text>
-              <View style={styles.passwordContainer}>
-                <Controller
-                  control={control}
-                  name="password"
-                  render={({field: {onChange, onBlur, value}}) => (
+              <Controller
+                control={control}
+                name="password"
+                render={({field: {onChange, onBlur, value}}) => (
+                  <View style={styles.passwordContainer}>
                     <TextInput
                       style={[
-                        styles.input,
                         styles.passwordInput,
                         errors.password && styles.inputError,
                       ]}
@@ -402,22 +345,21 @@ const RegisterScreen = () => {
                       onChangeText={onChange}
                       onBlur={onBlur}
                       secureTextEntry={!showPassword}
-                      autoCapitalize="none"
                       autoCorrect={false}
-                      maxLength={20}
+                      autoCapitalize="none"
                     />
-                  )}
-                />
-                <TouchableOpacity
-                  style={styles.eyeButton}
-                  onPress={() => setShowPassword(!showPassword)}>
-                  <Ionicons
-                    name={showPassword ? 'eye-outline' : 'eye-off-outline'}
-                    size={20}
-                    color="#999"
-                  />
-                </TouchableOpacity>
-              </View>
+                    <TouchableOpacity
+                      style={styles.eyeIcon}
+                      onPress={() => setShowPassword(!showPassword)}>
+                      <Ionicons
+                        name={showPassword ? 'eye-outline' : 'eye-off-outline'}
+                        size={22}
+                        color="#666"
+                      />
+                    </TouchableOpacity>
+                  </View>
+                )}
+              />
               {errors.password && (
                 <Text style={styles.errorText}>{errors.password.message}</Text>
               )}
@@ -426,14 +368,13 @@ const RegisterScreen = () => {
             {/* Confirm Password Input */}
             <View style={styles.inputContainer}>
               <Text style={styles.label}>Xác nhận mật khẩu *</Text>
-              <View style={styles.passwordContainer}>
-                <Controller
-                  control={control}
-                  name="confirmPassword"
-                  render={({field: {onChange, onBlur, value}}) => (
+              <Controller
+                control={control}
+                name="confirmPassword"
+                render={({field: {onChange, onBlur, value}}) => (
+                  <View style={styles.passwordContainer}>
                     <TextInput
                       style={[
-                        styles.input,
                         styles.passwordInput,
                         errors.confirmPassword && styles.inputError,
                       ]}
@@ -443,23 +384,27 @@ const RegisterScreen = () => {
                       onChangeText={onChange}
                       onBlur={onBlur}
                       secureTextEntry={!showConfirmPassword}
-                      autoCapitalize="none"
                       autoCorrect={false}
+                      autoCapitalize="none"
                     />
-                  )}
-                />
-                <TouchableOpacity
-                  style={styles.eyeButton}
-                  onPress={() => setShowConfirmPassword(!showConfirmPassword)}>
-                  <Ionicons
-                    name={
-                      showConfirmPassword ? 'eye-outline' : 'eye-off-outline'
-                    }
-                    size={20}
-                    color="#999"
-                  />
-                </TouchableOpacity>
-              </View>
+                    <TouchableOpacity
+                      style={styles.eyeIcon}
+                      onPress={() =>
+                        setShowConfirmPassword(!showConfirmPassword)
+                      }>
+                      <Ionicons
+                        name={
+                          showConfirmPassword
+                            ? 'eye-outline'
+                            : 'eye-off-outline'
+                        }
+                        size={22}
+                        color="#666"
+                      />
+                    </TouchableOpacity>
+                  </View>
+                )}
+              />
               {errors.confirmPassword && (
                 <Text style={styles.errorText}>
                   {errors.confirmPassword.message}
@@ -467,127 +412,178 @@ const RegisterScreen = () => {
               )}
             </View>
 
+            {/* Account Type Radio Buttons */}
+            <View style={styles.inputContainer}>
+              <Text style={styles.label}>Chọn loại tài khoản *</Text>
+              <Controller
+                control={control}
+                name="accountType"
+                render={({field: {value}}) => (
+                  <View style={styles.radioContainer}>
+                    {ACCOUNT_TYPES.map(type => (
+                      <TouchableOpacity
+                        key={type.value}
+                        style={styles.radioButton}
+                        onPress={() => handleAccountTypeSelect(type.value)}>
+                        <MaterialIcons
+                          name={
+                            value === type.value
+                              ? 'radio-button-checked'
+                              : 'radio-button-unchecked'
+                          }
+                          size={24}
+                          color={
+                            value === type.value
+                              ? COLORS.mainTabExamRed
+                              : '#999'
+                          }
+                        />
+                        <Text
+                          style={[
+                            styles.radioLabel,
+                            value === type.value && styles.radioLabelActive,
+                          ]}>
+                          {type.label}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                )}
+              />
+              {errors.accountType && (
+                <Text style={styles.errorText}>
+                  {errors.accountType.message}
+                </Text>
+              )}
+            </View>
+
+            {/* Conditional Teacher Fields */}
+            {watchAccountType === 'teacher' && (
+              <>
+                {/* Birth Year Picker */}
+                <View style={styles.inputContainer}>
+                  <Text style={styles.label}>Năm sinh *</Text>
+                  <Controller
+                    control={control}
+                    name="birthYear"
+                    render={({field: {value}}) => (
+                      <TouchableOpacity
+                        style={[
+                          styles.pickerButton,
+                          errors.birthYear && styles.inputError,
+                        ]}
+                        onPress={() => setShowYearPicker(true)}>
+                        <Text
+                          style={[
+                            styles.pickerButtonText,
+                            !value && styles.placeholderText,
+                          ]}>
+                          {value || 'Chọn năm sinh'}
+                        </Text>
+                        <Ionicons
+                          name="chevron-down"
+                          size={20}
+                          color="#666"
+                        />
+                      </TouchableOpacity>
+                    )}
+                  />
+                  {errors.birthYear && (
+                    <Text style={styles.errorText}>
+                      {errors.birthYear.message}
+                    </Text>
+                  )}
+                </View>
+
+                {/* Teaching Area Picker */}
+                <View style={styles.inputContainer}>
+                  <Text style={styles.label}>Khu vực dạy *</Text>
+                  <Controller
+                    control={control}
+                    name="province"
+                    render={({field: {value}}) => (
+                      <TouchableOpacity
+                        activeOpacity={0.7}
+                        style={[
+                          styles.pickerButton,
+                          (errors.province || errors.district) &&
+                            styles.inputError,
+                        ]}
+                        onPress={() => {
+                          console.log('Opening location modal');
+                          setShowLocationModal(true);
+                        }}>
+                        <Text
+                          style={[
+                            styles.pickerButtonText,
+                            !value && styles.placeholderText,
+                          ]}>
+                          {value && watchDistrict
+                            ? `${watchDistrict} - ${value}`
+                            : 'Chọn khu vực dạy'}
+                        </Text>
+                        <Ionicons
+                          name="chevron-forward"
+                          size={20}
+                          color="#666"
+                        />
+                      </TouchableOpacity>
+                    )}
+                  />
+                  {errors.province && (
+                    <Text style={styles.errorText}>
+                      {errors.province.message}
+                    </Text>
+                  )}
+                  {errors.district && (
+                    <Text style={styles.errorText}>
+                      {errors.district.message}
+                    </Text>
+                  )}
+                </View>
+              </>
+            )}
+
             {/* Register Button */}
             <TouchableOpacity
-              style={[
-                styles.registerButton,
-                isLoading && styles.registerButtonDisabled,
-              ]}
+              style={[styles.registerButton, isLoading && styles.buttonDisabled]}
               onPress={handleSubmit(onSubmit)}
               disabled={isLoading}>
-              <Text style={styles.registerButtonText}>
-                {isLoading ? 'ĐANG ĐĂNG KÝ...' : 'ĐĂNG KÝ'}
-              </Text>
+              {isLoading ? (
+                <ActivityIndicator size="small" color="#FFF" />
+              ) : (
+                <Text style={styles.registerButtonText}>Đăng ký</Text>
+              )}
             </TouchableOpacity>
 
             {/* Login Link */}
-            <View style={styles.loginContainer}>
-              <Text style={styles.loginText}>Đã có tài khoản? </Text>
+            <View style={styles.loginLinkContainer}>
+              <Text style={styles.loginLinkText}>Đã có tài khoản? </Text>
               <TouchableOpacity onPress={handleGoToLogin}>
-                <Text style={styles.loginLink}>Đăng nhập ngay</Text>
+                <Text style={styles.loginLink}>Đăng nhập</Text>
               </TouchableOpacity>
             </View>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
+
       {/* Year Picker Modal */}
-      {showYearPicker && (
-        <TouchableOpacity
-          style={styles.modalOverlay}
-          activeOpacity={1}
-          onPress={() => setShowYearPicker(false)}>
-          <TouchableOpacity
-            style={[styles.pickerModal, {width: '40%', display: 'flex'}]}
-            activeOpacity={1}
-            onPress={e => e.stopPropagation()}>
-            <FlatList
-              data={years}
-              keyExtractor={item => item}
-              style={styles.pickerContent}
-              renderItem={({item: year}) => (
-                <TouchableOpacity
-                  style={[
-                    styles.pickerItem,
-                    selectedYear === year && styles.pickerItemSelected,
-                  ]}
-                  onPress={() => handleYearSelection(year)}>
-                  <Text
-                    style={[
-                      styles.pickerItemText,
-                      selectedYear === year && styles.pickerItemTextSelected,
-                    ]}>
-                    {year}
-                  </Text>
-                </TouchableOpacity>
-              )}
-              initialNumToRender={15}
-              maxToRenderPerBatch={10}
-              windowSize={10}
-            />
-          </TouchableOpacity>
-        </TouchableOpacity>
-      )}
+      <YearPickerModal
+        visible={showYearPicker}
+        onClose={() => setShowYearPicker(false)}
+        onSelect={handleYearSelect}
+        selectedYear={watchBirthYear}
+        years={years}
+      />
 
-      {/* City Picker Modal */}
-      {showCityPicker && (
-        <TouchableOpacity
-          style={styles.modalOverlay}
-          activeOpacity={1}
-          onPress={() => {
-            setShowCityPicker(false);
-            setCitySearch(''); // Clear search when closing
-          }}>
-          <TouchableOpacity
-            style={styles.pickerModal}
-            activeOpacity={1}
-            onPress={e => e.stopPropagation()}>
-            {/* Search input */}
-            <View style={styles.searchContainer}>
-              <TextInput
-                style={styles.searchInput}
-                placeholder="Tìm kiếm tỉnh/thành..."
-                value={citySearch}
-                onChangeText={setCitySearch}
-                autoCapitalize="none"
-                autoCorrect={false}
-                clearButtonMode="while-editing"
-              />
-            </View>
-
-            <FlatList
-              data={cities.filter(city => {
-                const normalizedCity = removeVietnameseDiacritics(city);
-                const normalizedSearch = removeVietnameseDiacritics(citySearch);
-                return normalizedCity.includes(normalizedSearch);
-              })}
-              keyExtractor={item => item}
-              style={styles.pickerContent}
-              renderItem={({item: city}) => (
-                <TouchableOpacity
-                  style={[
-                    styles.pickerItem,
-                    selectedCity === city && styles.pickerItemSelected,
-                  ]}
-                  onPress={() => {
-                    handleCitySelection(city);
-                    setCitySearch(''); // Clear search when selection is made
-                  }}>
-                  <Text
-                    style={[
-                      styles.pickerItemText,
-                      selectedCity === city && styles.pickerItemTextSelected,
-                    ]}>
-                    {city}
-                  </Text>
-                </TouchableOpacity>
-              )}
-              initialNumToRender={15}
-              maxToRenderPerBatch={10}
-              windowSize={10}
-            />
-          </TouchableOpacity>
-        </TouchableOpacity>
-      )}
+      {/* Location Picker Modal */}
+      <LocationPickerModal
+        visible={showLocationModal}
+        onClose={() => setShowLocationModal(false)}
+        onConfirm={handleLocationConfirm}
+        initialProvince={watchProvince}
+        initialDistrict={watchDistrict}
+      />
     </SafeAreaView>
   );
 };
@@ -603,6 +599,7 @@ const styles = StyleSheet.create({
   scrollContent: {
     flexGrow: 1,
     paddingHorizontal: 20,
+    paddingBottom: 30,
   },
   header: {
     marginVertical: 20,
@@ -617,11 +614,6 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     alignItems: 'center',
-  },
-  textHeader: {
-    color: COLORS.mainTabExamRed,
-    fontSize: 22,
-    fontWeight: 600,
   },
   formContainer: {
     flex: 1,
@@ -642,154 +634,102 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     fontSize: 16,
     color: '#333',
-    borderWidth: 0,
+    borderWidth: 1,
+    borderColor: 'transparent',
   },
   inputError: {
-    // borderWidth: 1,
     borderColor: COLORS.mainTabExamRed,
-    backgroundColor: '#FFF5F5',
   },
   passwordContainer: {
-    position: 'relative',
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#F5F5F5',
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: 'transparent',
   },
   passwordInput: {
-    paddingRight: 50,
+    flex: 1,
+    paddingHorizontal: 15,
+    paddingVertical: 12,
+    fontSize: 16,
+    color: '#333',
+    backgroundColor: 'transparent',
   },
-  eyeButton: {
-    position: 'absolute',
-    right: 15,
-    top: 12,
-    // padding: 5,
+  eyeIcon: {
+    paddingHorizontal: 15,
   },
   errorText: {
     color: COLORS.mainTabExamRed,
     fontSize: 12,
     marginTop: 5,
-    marginLeft: 5,
+  },
+  radioContainer: {
+    flexDirection: 'row',
+    gap: 30,
+  },
+  radioButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  radioLabel: {
+    fontSize: 16,
+    color: '#666',
+  },
+  radioLabelActive: {
+    color: '#333',
+    fontWeight: '600',
+  },
+  pickerButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#F5F5F5',
+    borderRadius: 8,
+    paddingHorizontal: 15,
+    paddingVertical: 12,
+    borderWidth: 1,
+    borderColor: 'transparent',
+  },
+  pickerButtonText: {
+    fontSize: 16,
+    color: '#333',
+  },
+  placeholderText: {
+    color: '#999',
   },
   registerButton: {
     backgroundColor: COLORS.mainTabExamRed,
-    borderRadius: 10,
+    borderRadius: 8,
     paddingVertical: 15,
     alignItems: 'center',
-    marginTop: 20,
-    marginBottom: 30,
-    shadowColor: COLORS.mainTabExamRed,
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 6,
-  },
-  registerButtonDisabled: {
-    opacity: 0.7,
+    marginTop: 10,
   },
   registerButtonText: {
-    color: '#fff',
+    color: '#FFF',
     fontSize: 16,
-    fontWeight: 'bold',
-    letterSpacing: 1,
+    fontWeight: '600',
   },
-  loginContainer: {
+  buttonDisabled: {
+    opacity: 0.6,
+  },
+  buttonDisabledLight: {
+    opacity: 0.5,
+  },
+  loginLinkContainer: {
     flexDirection: 'row',
     justifyContent: 'center',
-    alignItems: 'center',
-    paddingBottom: 20,
+    marginTop: 20,
   },
-  loginText: {
-    color: '#666',
+  loginLinkText: {
     fontSize: 14,
+    color: '#666',
   },
   loginLink: {
-    color: COLORS.mainTabExamRed,
     fontSize: 14,
-    fontWeight: 'bold',
-  },
-  rowContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  halfWidth: {
-    width: '48%',
-  },
-  dropdownInput: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  inputText: {
-    fontSize: 16,
-    color: '#333',
-    maxWidth: '80%',
-    overflow: 'hidden',
-  },
-  placeholderText: {
-    fontSize: 16,
-    color: '#999',
-  },
-  modalOverlay: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    zIndex: 1000,
-  },
-  pickerModal: {
-    backgroundColor: 'white',
-    borderRadius: 10,
-    width: '80%',
-    maxHeight: '70%',
-    padding: 15,
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
-    elevation: 5,
-  },
-  searchContainer: {
-    paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: '#eee',
-    marginBottom: 5,
-  },
-  searchInput: {
-    backgroundColor: '#f5f5f5',
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    fontSize: 14,
-    color: '#333',
-  },
-  pickerContent: {
-    maxHeight: 400,
-  },
-  pickerItem: {
-    paddingVertical: 12,
-    paddingHorizontal: 10,
-    alignItems: 'center',
-    // borderBottomWidth: 1,
-    // borderBottomColor: '#f0f0f0',
-  },
-  pickerItemSelected: {
-    backgroundColor: '#f8f8f8',
-  },
-  pickerItemText: {
-    fontSize: 16,
-    color: '#333',
-    textAlign: 'center',
-  },
-  pickerItemTextSelected: {
     color: COLORS.mainTabExamRed,
-    fontWeight: 'bold',
+    fontWeight: '600',
   },
 });
 

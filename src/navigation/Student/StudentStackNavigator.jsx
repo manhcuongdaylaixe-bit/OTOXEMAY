@@ -9,7 +9,6 @@ import StudyScreen from '@screens/Main/StudyScreen';
 import OnboardingScreen2 from '@screens/Onboarding/OnboardingScreen2';
 import LoginScreen from '@screens/Auth/LoginScreen';
 import RegisterScreen from '@screens/Auth/RegisterScreen';
-import OTPVerificationScreen from '@screens/Auth/OTPVerificationScreen';
 import CompleteProfileScreen from '@screens/Auth/CompleteProfileScreen';
 import BookmarkScreen from '@screens/Main/BookmarkScreen';
 import WrongScreen from '@screens/Main/WrongScreen';
@@ -56,14 +55,6 @@ const StudentStackNavigator = () => {
       <Stack.Screen
         name="RegisterScreen"
         component={RegisterScreen}
-        options={{
-          headerShown: false,
-          animation: animationScreen,
-        }}
-      />
-      <Stack.Screen
-        name="OTPVerificationScreen"
-        component={OTPVerificationScreen}
         options={{
           headerShown: false,
           animation: animationScreen,
