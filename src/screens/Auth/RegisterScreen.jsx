@@ -18,16 +18,18 @@ import {zodResolver} from '@hookform/resolvers/zod';
 import {z} from 'zod';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
-import {COLORS} from '@utils/constants';
+import {COLORS, COLLECTIONS, USER_ROLES, USER_STATUS} from '@utils/constants';
+import {hashPassword} from '@utils/passwordUtils';
+import ToastService from '@utils/toast';
 import LogoText from '@assets/Logo_Text.svg';
-import {AuthService, DatabaseService} from '../../firebase';
+import {DatabaseService} from '../../firebase';
 import YearPickerModal from '@components/YearPickerModal';
 import LocationPickerModal from '@components/LocationPickerModal';
 
 // Account types
 const ACCOUNT_TYPES = [
-  {label: 'Học viên', value: 'student'},
-  {label: 'Giáo viên', value: 'teacher'},
+  {label: 'Học viên', value: USER_ROLES.STUDENT},
+  {label: 'Giáo viên', value: USER_ROLES.TEACHER},
 ];
 
 // Generate years (current year - 18 to current year - 80)
@@ -65,7 +67,7 @@ const registerSchema = z
   })
   .refine(
     data => {
-      if (data.accountType === 'teacher') {
+      if (data.accountType === USER_ROLES.TEACHER) {
         return data.birthYear && data.birthYear.length > 0;
       }
       return true;
@@ -77,7 +79,7 @@ const registerSchema = z
   )
   .refine(
     data => {
-      if (data.accountType === 'teacher') {
+      if (data.accountType === USER_ROLES.TEACHER) {
         return data.province && data.province.length > 0;
       }
       return true;
@@ -89,7 +91,7 @@ const registerSchema = z
   )
   .refine(
     data => {
-      if (data.accountType === 'teacher') {
+      if (data.accountType === USER_ROLES.TEACHER) {
         return data.district && data.district.length > 0;
       }
       return true;
@@ -121,7 +123,7 @@ const RegisterScreen = () => {
       phoneNumber: '',
       password: '',
       confirmPassword: '',
-      accountType: 'student',
+      accountType: USER_ROLES.STUDENT,
       birthYear: '',
       province: '',
       district: '',
@@ -134,80 +136,75 @@ const RegisterScreen = () => {
   const watchBirthYear = watch('birthYear');
 
   const onSubmit = async data => {
+    console.log('data :>> ', data);
     try {
       setIsLoading(true);
 
-      // Format phone number to E.164 format
-      let phoneNumber = data.phoneNumber.trim();
-      if (phoneNumber.startsWith('0')) {
-        phoneNumber = '+84' + phoneNumber.substring(1);
-      } else if (!phoneNumber.startsWith('+84')) {
-        phoneNumber = '+84' + phoneNumber;
-      }
-
-      // Create fake email from phone number for Firebase Auth
-      const email = `${phoneNumber}@otoxemay.app`;
-      const password = data.password;
-
-      console.log('Registering with email:', email);
-
-      // Create user in Firebase Auth
-      const authResult = await AuthService.createUserWithEmailAndPassword(
-        email,
-        password,
+      // Check if phone number already exists
+      const existingUsers = await DatabaseService.queryDocuments(
+        COLLECTIONS.USERS,
+        [['phoneNumber', '==', data.phoneNumber.trim()]],
       );
 
-      if (authResult.user) {
-        // Create user profile in Firestore
-        const userProfile = {
-          uid: authResult.user.uid,
-          fullName: data.fullName.trim(),
-          phoneNumber: phoneNumber,
-          accountType: data.accountType,
-          isPhoneVerified: true,
-          createdAt: new Date().toISOString(),
-        };
-
-        // Add teacher-specific fields
-        if (data.accountType === 'teacher') {
-          userProfile.birthYear = data.birthYear;
-          userProfile.teachingArea = {
-            province: data.province,
-            district: data.district,
-          };
-        }
-
-        // Save to Firestore
-        await DatabaseService.createDocument(
-          DatabaseService.COLLECTIONS.USERS,
-          authResult.user.uid,
-          userProfile,
-        );
-
-        console.log('Registration successful');
-        Alert.alert('Thành công', 'Đăng ký thành công! Vui lòng đăng nhập.', [
-          {
-            text: 'OK',
-            onPress: () => {
-              navigation.navigate('LoginScreen');
-            },
-          },
-        ]);
+      if (existingUsers.length > 0) {
+        ToastService.showError('Số điện thoại đã được đăng ký');
+        return;
       }
+
+      // Hash password
+      const hashedPassword = hashPassword(data.password);
+
+      // Determine role and status
+      const role =
+        data.accountType === USER_ROLES.STUDENT ? USER_ROLES.STUDENT : USER_ROLES.TEACHER;
+      const status =
+        data.accountType === USER_ROLES.STUDENT
+          ? USER_STATUS.ACTIVE
+          : USER_STATUS.PENDING;
+
+      // Prepare user data
+      const userData = {
+        phoneNumber: data.phoneNumber.trim(),
+        fullName: data.fullName.trim(),
+        password: hashedPassword,
+        role,
+        status,
+        accountType: data.accountType,
+        createdAt: new Date().toISOString(),
+      };
+
+      // Add teacher-specific fields
+      if (data.accountType === USER_ROLES.TEACHER) {
+        userData.birthYear = data.birthYear;
+        userData.teachingArea = {
+          province: data.province,
+          district: data.district,
+        };
+      }
+
+      // Create user document with phoneNumber as docId
+      await DatabaseService.createDocument(
+        COLLECTIONS.USERS,
+        data.phoneNumber.trim(),
+        userData,
+      );
+
+      console.log('Registration successful');
+
+      const successMessage =
+        data.accountType === USER_ROLES.STUDENT
+          ? 'Đăng ký thành công!'
+          : 'Đăng ký thành công! Tài khoản đang chờ phê duyệt từ Admin.';
+
+      ToastService.showSuccess(successMessage);
+
+      // Navigate to login after a short delay
+      setTimeout(() => {
+        navigation.navigate('LoginScreen');
+      }, 1500);
     } catch (error) {
       console.error('Registration error:', error);
-      let errorMessage =
-        'Đăng ký thất bại. Vui lòng kiểm tra thông tin và thử lại.';
-
-      if (error.code === 'auth/email-already-in-use') {
-        errorMessage = 'Số điện thoại này đã được đăng ký.';
-      } else if (error.code === 'auth/weak-password') {
-        errorMessage = 'Mật khẩu quá yếu. Vui lòng chọn mật khẩu mạnh hơn.';
-      } else if (error.code === 'auth/invalid-email') {
-        errorMessage = 'Email không hợp lệ.';
-      }
-
-      Alert.alert('Lỗi đăng ký', errorMessage);
+      ToastService.showError('Đăng ký thất bại. Vui lòng thử lại.');
     } finally {
       setIsLoading(false);
     }
@@ -220,7 +217,7 @@ const RegisterScreen = () => {
   const handleAccountTypeSelect = value => {
     setValue('accountType', value);
     // Reset conditional fields when switching account type
-    if (value === 'student') {
+    if (value === USER_ROLES.STUDENT) {
       setValue('birthYear', '');
       setValue('province', '');
       setValue('district', '');
@@ -458,7 +455,7 @@ const RegisterScreen = () => {
             </View>
 
             {/* Conditional Teacher Fields */}
-            {watchAccountType === 'teacher' && (
+            {watchAccountType === USER_ROLES.TEACHER && (
               <>
                 {/* Birth Year Picker */}
                 <View style={styles.inputContainer}>

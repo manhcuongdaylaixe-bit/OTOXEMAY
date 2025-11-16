@@ -41,6 +41,22 @@ export const USER_TYPES = {
   TEACHER: 'Teacher',
 };
 
+export const COLLECTIONS = {
+  USERS: 'users',
+};
+
+export const USER_ROLES = {
+  STUDENT: 'student',
+  TEACHER: 'teacher',
+  ADMIN: 'admin',
+};
+
+export const USER_STATUS = {
+  ACTIVE: 'active',
+  PENDING: 'pending',
+  BLOCKED: 'blocked',
+};
+
 export const EXAM_STATUS = {
   NONE: 'none',
   PROGRESS: 'progress',

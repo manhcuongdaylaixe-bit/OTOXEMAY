@@ -17,10 +17,13 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import {useForm, Controller} from 'react-hook-form';
 import {zodResolver} from '@hookform/resolvers/zod';
 import {useNavigation} from '@react-navigation/native';
-import {COLORS} from '@utils/constants';
+import {COLORS, COLLECTIONS, USER_STATUS} from '@utils/constants';
+import {verifyPassword} from '@utils/passwordUtils';
+import ToastService from '@utils/toast';
 import LogoText from '@assets/Logo_Text.svg';
-import {AuthService} from '../../firebase';
+import {DatabaseService} from '../../firebase';
 import {z} from 'zod';
+import {storage, USER_DATA_KEY} from '../../storage';
 
 // Schema cho login với phone và password
 const loginSchema = z.object({
@@ -55,44 +58,60 @@ const LoginScreen = () => {
     try {
       setIsLoading(true);
 
-      // Format phone number to E.164 format for email login
-      let phoneNumber = data.phone.trim();
-      if (phoneNumber.startsWith('0')) {
-        phoneNumber = '+84' + phoneNumber.substring(1);
-      } else if (!phoneNumber.startsWith('+84')) {
-        phoneNumber = '+84' + phoneNumber;
+      const phoneNumber = data.phone.trim();
+
+      // Get user document from Firestore
+      const userDoc = await DatabaseService.getDocument(
+        COLLECTIONS.USERS,
+        phoneNumber,
+      );
+
+      if (!userDoc) {
+        ToastService.showError('Số điện thoại chưa được đăng ký');
+        return;
       }
 
-      // Create fake email from phone number for Firebase Auth
-      const email = `${phoneNumber}@otoxemay.app`;
-      const password = data.password;
+      // Check account status
+      if (userDoc.status === USER_STATUS.PENDING) {
+        ToastService.showError('Tài khoản đang chờ phê duyệt từ Admin');
+        return;
+      }
 
-      console.log('Logging in with email:', email);
+      if (userDoc.status === USER_STATUS.BLOCKED) {
+        ToastService.showError('Tài khoản đã bị khóa');
+        return;
+      }
 
-      // Sign in with email and password
-      const result = await AuthService.signInWithEmailAndPassword(email, password);
-      
-      if (result.user) {
-        console.log('Login successful');
-        // Navigation will be handled by MainNavigator based on auth state
+      // Verify password
+      const isPasswordValid = verifyPassword(data.password, userDoc.password);
+      if (!isPasswordValid) {
+        ToastService.showError('Mật khẩu không đúng');
+        return;
+      }
+
+      // Update last login time
+      await DatabaseService.updateDocument(COLLECTIONS.USERS, phoneNumber, {
+        lastLoginAt: new Date().toISOString(),
+      });
+
+      // Save user data to storage (excluding password)
+      const {password, ...userDataToStore} = userDoc;
+      storage.set(USER_DATA_KEY, JSON.stringify(userDataToStore));
+
+      console.log('Login successful');
+
+      ToastService.showSuccess('Đăng nhập thành công!');
+
+      // Navigate to main screen
+      setTimeout(() => {
         navigation.reset({
           index: 0,
           routes: [{name: 'Main'}],
         });
-      }
+      }, 500);
     } catch (error) {
       console.error('Login error:', error);
-      let errorMessage = 'Không thể đăng nhập. Vui lòng thử lại.';
-      
-      if (error.code === 'auth/user-not-found') {
-        errorMessage = 'Tài khoản không tồn tại. Vui lòng đăng ký.';
-      } else if (error.code === 'auth/wrong-password') {
-        errorMessage = 'Mật khẩu không chính xác.';
-      } else if (error.code === 'auth/invalid-email') {
-        errorMessage = 'Email không hợp lệ.';
-      }
-      
-      Alert.alert('Lỗi đăng nhập', errorMessage);
+      ToastService.showError('Không thể đăng nhập. Vui lòng thử lại.');
     } finally {
       setIsLoading(false);
     }

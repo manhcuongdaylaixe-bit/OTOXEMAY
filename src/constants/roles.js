@@ -1,13 +1,8 @@
-// User Role Constants
-export const USER_ROLES = {
-  USER: 'user',
-  ADMIN: 'admin', 
-  TEACHER: 'teacher'
-};
+import { USER_ROLES } from "@utils/constants";
 
 // Role permissions mapping
 export const ROLE_PERMISSIONS = {
-  [USER_ROLES.USER]: [
+  [USER_ROLES.STUDENT]: [
     'take_exams',
     'view_progress', 
     'course_materials',
@@ -40,14 +35,14 @@ export const ROLE_PERMISSIONS = {
 
 // Role display names for UI
 export const ROLE_DISPLAY_NAMES = {
-  [USER_ROLES.USER]: 'Học viên',
+  [USER_ROLES.STUDENT]: 'Học viên',
   [USER_ROLES.TEACHER]: 'Giáo viên', 
   [USER_ROLES.ADMIN]: 'Quản trị viên'
 };
 
 // Dashboard navigation config by role
 export const ROLE_NAVIGATION_CONFIG = {
-  [USER_ROLES.USER]: {
+  [USER_ROLES.STUDENT]: {
     mainTabs: ['Dashboard', 'Courses', 'Exams', 'Progress', 'Profile'],
     features: ['take_exams', 'view_progress', 'course_materials'],
     restrictions: ['cannot_manage_users', 'cannot_create_courses']
@@ -79,5 +74,5 @@ export const getRoleDisplayName = (role) => {
 };
 
 export const getNavigationConfig = (role) => {
-  return ROLE_NAVIGATION_CONFIG[role] || ROLE_NAVIGATION_CONFIG[USER_ROLES.USER];
+  return ROLE_NAVIGATION_CONFIG[role] || ROLE_NAVIGATION_CONFIG[USER_ROLES.STUDENT];
 };

@@ -49,13 +49,10 @@ class DatabaseService {
         .get();
 
       if (!doc.exists) {
-        return { exists: false, data: null };
+        return null;
       }
 
-      return {
-        exists: true,
-        data: { id: doc.id, ...doc.data() }
-      };
+      return { id: doc.id, ...doc.data() };
     } catch (error) {
       console.error(`Error getting document from ${collectionName}:`, error);
       throw error;
