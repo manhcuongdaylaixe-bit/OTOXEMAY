@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useState, useContext} from 'react';
 import {
   View,
   Text,
@@ -17,10 +17,11 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import {useForm, Controller} from 'react-hook-form';
 import {zodResolver} from '@hookform/resolvers/zod';
 import {useNavigation} from '@react-navigation/native';
-import {COLORS} from '@utils/constants';
+import {COLORS, USER_ROLES} from '@utils/constants';
 import ToastService from '@utils/toast';
 import LogoText from '@assets/Logo_Text.svg';
 import AuthApiService from '@services/AuthApiService';
+import {AuthContext} from '../../context/AuthContext';
 import {z} from 'zod';
 
 // Schema cho login với phone và password
@@ -30,15 +31,14 @@ const loginSchema = z.object({
     .min(10, 'Số điện thoại phải có ít nhất 10 chữ số')
     .max(11, 'Số điện thoại không được quá 11 chữ số')
     .regex(/^[0-9]+$/, 'Số điện thoại chỉ được chứa các chữ số'),
-  password: z
-    .string()
-    .min(6, 'Mật khẩu phải có ít nhất 6 ký tự'),
+  password: z.string().min(6, 'Mật khẩu phải có ít nhất 6 ký tự'),
 });
 
 const LoginScreen = () => {
   const navigation = useNavigation();
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const authContext = useContext(AuthContext);
 
   const {
     control,
@@ -62,17 +62,38 @@ const LoginScreen = () => {
       // Call login API
       const response = await AuthApiService.login(phoneNumber, password);
 
-      console.log('Login successful');
+      console.log('Login API response:', response);
+
+      const {user, token} = response;
+      console.log('response :>> ', response);
+
+      console.log('Extracted user and token:', {user, token});
+
+      // Update auth context
+      authContext.signIn({user, token});
+
+      console.log('Auth context signIn called');
 
       ToastService.showSuccess('Đăng nhập thành công!');
 
-      // Navigate to main screen
-      setTimeout(() => {
-        navigation.reset({
-          index: 0,
-          routes: [{name: 'Main'}],
-        });
-      }, 500);
+      // Navigate based on user role
+      if (user.role === USER_ROLES.TEACHER || user.role === USER_ROLES.ADMIN) {
+        console.log('User is teacher/admin, navigating to Main');
+        setTimeout(() => {
+          navigation.reset({
+            index: 0,
+            routes: [{name: 'Main'}],
+          });
+        }, 500);
+      } else {
+        console.log('User is student, navigating to StudentTabs');
+        setTimeout(() => {
+          navigation.reset({
+            index: 0,
+            routes: [{name: 'StudentTabs'}],
+          });
+        }, 500);
+      }
     } catch (error) {
       console.error('Login error:', error);
 

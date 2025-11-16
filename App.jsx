@@ -20,6 +20,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import {version} from './package.json';
 import ToastService from '@utils/toast';
+import {AuthProvider} from './src/context/AuthContext';
 
 // Component để tự động set topOffset dựa trên safe area
 const SafeAreaToastProvider = ({children}) => {
@@ -185,16 +186,18 @@ export default function App() {
             );
           }}
         >
-          <NavigationContainer
-            onReady={() => {
-              BootSplash.hide();
-            }}>
-            <SafeAreaProvider>
-              <SafeAreaToastProvider>
-                <RootStackNavigator />
-              </SafeAreaToastProvider>
-            </SafeAreaProvider>
-          </NavigationContainer>
+          <AuthProvider>
+            <NavigationContainer
+              onReady={() => {
+                BootSplash.hide();
+              }}>
+              <SafeAreaProvider>
+                <SafeAreaToastProvider>
+                  <RootStackNavigator />
+                </SafeAreaToastProvider>
+              </SafeAreaProvider>
+            </NavigationContainer>
+          </AuthProvider>
           <Toast config={toastConfig} />
         </RealmProvider>
       </BottomSheetModalProvider>

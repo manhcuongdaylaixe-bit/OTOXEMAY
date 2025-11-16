@@ -1,39 +1,15 @@
-import React, {useEffect, useState} from 'react';
+import React, {useContext} from 'react';
 import {ActivityIndicator, View} from 'react-native';
 import StudentStackNavigator from './Student/StudentStackNavigator';
 import AdminStackNavigator from './Admin/AdminStackNavigator';
-import {getAuthToken, getUserData} from '../storage';
+import {AuthContext} from '../context/AuthContext';
 import {USER_ROLES} from '@utils/constants';
 
 const MainNavigator = () => {
-  const [isLoading, setIsLoading] = useState(true);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [userRole, setUserRole] = useState(null);
+  const authContext = useContext(AuthContext);
+  const {isLoading, isSignout, user} = authContext;
 
-  useEffect(() => {
-    const checkAuth = () => {
-      try {
-        const token = getAuthToken();
-        const userData = getUserData();
-
-        if (token && userData) {
-          setIsAuthenticated(true);
-          setUserRole(userData.accountType || userData.role);
-        } else {
-          setIsAuthenticated(false);
-          setUserRole(null);
-        }
-      } catch (error) {
-        console.error('Auth check error:', error);
-        setIsAuthenticated(false);
-        setUserRole(null);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    checkAuth();
-  }, []);
+  console.log('MainNavigator render:', {isLoading, isSignout, user: user?.phone});
 
   if (isLoading) {
     return (
@@ -43,12 +19,20 @@ const MainNavigator = () => {
     );
   }
 
-  // If authenticated and is admin, show AdminStack
-  if (isAuthenticated && userRole === USER_ROLES.ADMIN) {
+  // Nếu chưa authenticate (isSignout = true) → show StudentStack (có login/register screens)
+  if (isSignout) {
+    console.log('Showing StudentStack (not authenticated)');
+    return <StudentStackNavigator />;
+  }
+
+  // Nếu authenticate và user role là teacher/admin → show AdminStack
+  if (user && (user.role === USER_ROLES.TEACHER || user.role === USER_ROLES.ADMIN)) {
+    console.log('Showing AdminStack - role:', user.role);
     return <AdminStackNavigator />;
   }
 
-  // Default: show StudentStack (includes auth screens and student features)
+  // Default: student → show StudentStack
+  console.log('Showing StudentStack (student)');
   return <StudentStackNavigator />;
 };
 

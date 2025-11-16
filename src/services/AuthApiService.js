@@ -32,17 +32,16 @@ class AuthApiService {
         payload,
       );
 
-      const {token, user} = response.data;
-      console.log('response.data :>> ', response.data);
-      // Lưu token vào storage
-      if (token) {
-        storage.set(AUTH_TOKEN_KEY, token);
-      }
+      const {token, user} = response.data.data;
+    //   // Lưu token vào storage
+    //   if (token) {
+    //     storage.set(AUTH_TOKEN_KEY, token);
+    //   }
 
-      // Lưu user data vào storage
-      if (user) {
-        storage.set(USER_DATA_KEY, JSON.stringify(user));
-      }
+    //   // Lưu user data vào storage
+    //   if (user) {
+    //     storage.set(USER_DATA_KEY, JSON.stringify(user));
+    //   }
 
       return response;
     } catch (error) {
@@ -64,7 +63,11 @@ class AuthApiService {
         password,
       });
 
-      const {token, user} = response.data;
+      console.log('API Response:', response);
+
+      const {token, user} = response.data.data;
+
+      console.log('Extracted from response.data:', {token, user});
 
       // Lưu token vào storage
       if (token) {

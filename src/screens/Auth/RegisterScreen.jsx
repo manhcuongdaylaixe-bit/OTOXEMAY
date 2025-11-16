@@ -135,7 +135,6 @@ const RegisterScreen = () => {
   const watchBirthYear = watch('birthYear');
 
   const onSubmit = async data => {
-    console.log('data :>> ', data);
     try {
       setIsLoading(true);
 

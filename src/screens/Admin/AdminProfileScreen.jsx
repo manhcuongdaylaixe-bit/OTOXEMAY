@@ -10,10 +10,12 @@ import {
 import {useNavigation} from '@react-navigation/native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import {COLORS} from '@utils/constants';
-import {AuthService} from '../../firebase';
+import AuthApiService from '@services/AuthApiService';
+import {AuthContext} from '../../context/AuthContext';
 
 const AdminProfileScreen = () => {
   const navigation = useNavigation();
+  const authContext = React.useContext(AuthContext);
 
   const handleLogout = () => {
     Alert.alert(
@@ -29,11 +31,11 @@ const AdminProfileScreen = () => {
           style: 'destructive',
           onPress: async () => {
             try {
-              await AuthService.signOut();
-              navigation.reset({
-                index: 0,
-                routes: [{name: 'Main'}],
-              });
+              await AuthApiService.logout();
+              
+              // Clear user data but stay in current navigator
+              // Admin will stay in AdminNavigator
+              authContext.logout();
             } catch (error) {
               console.error('Logout error:', error);
               Alert.alert('Lỗi', 'Không thể đăng xuất');

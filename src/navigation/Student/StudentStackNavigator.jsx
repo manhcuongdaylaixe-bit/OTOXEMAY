@@ -35,41 +35,49 @@ const StudentStackNavigator = () => {
       screenOptions={{
         animation: animationScreen,
       }}>
-      {/* Tab chính của Student */}
-      <Stack.Screen
-        options={{headerShown: false}}
-        name="StudentTabs"
-        component={StudentNavigator}
-      />
-      
-      {/* Auth Screens */}
-      <Stack.Screen
-        name="LoginScreen"
-        component={LoginScreen}
-        options={{
+      {/* Auth Group - shown first by default */}
+      <Stack.Group
+        screenOptions={{
           headerShown: false,
+        }}>
+        <Stack.Screen
+          name="LoginScreen"
+          component={LoginScreen}
+          options={{
+            animation: animationScreen,
+          }}
+        />
+        <Stack.Screen
+          name="RegisterScreen"
+          component={RegisterScreen}
+          options={{
+            animation: animationScreen,
+          }}
+        />
+      </Stack.Group>
+
+      {/* Main App Group */}
+      <Stack.Group
+        screenOptions={{
           animation: animationScreen,
-        }}
-      />
-      <Stack.Screen
-        name="RegisterScreen"
-        component={RegisterScreen}
-        options={{
-          headerShown: false,
-          animation: animationScreen,
-        }}
-      />
-      
-      {/* Các màn hình đơn lẻ của Student */}
-      <Stack.Screen
-        name="ExamScreen"
-        component={ExamScreen}
-        options={{
-          headerShown: false,
-          gestureEnabled: false, // chặn swipe back (iOS)
-          animation: animationScreen,
-        }}
-      />
+        }}>
+        {/* Tab chính của Student */}
+        <Stack.Screen
+          options={{headerShown: false}}
+          name="StudentTabs"
+          component={StudentNavigator}
+        />
+        
+        {/* Các màn hình đơn lẻ của Student */}
+        <Stack.Screen
+          name="ExamScreen"
+          component={ExamScreen}
+          options={{
+            headerShown: false,
+            gestureEnabled: false, // chặn swipe back (iOS)
+            animation: animationScreen,
+          }}
+        />
       <Stack.Screen
         name="PracticeTestScreen"
         component={PracticeTestScreen}
@@ -208,6 +216,7 @@ const StudentStackNavigator = () => {
           headerShown: false,
         }}
       />
+      </Stack.Group>
     </Stack.Navigator>
   );
 };

@@ -1,5 +1,5 @@
 import {COLORS} from '@utils/constants';
-import React, {useState, useEffect} from 'react';
+import React, {useState, useEffect, useContext} from 'react';
 import {
   Alert,
   Image,
@@ -25,7 +25,8 @@ import {useNavigation} from '@react-navigation/native';
 import {useRealm} from '@realm/react';
 import ToastService from '@utils/toast';
 import {useTypeHe} from '@hooks/useTypeHe';
-import {AuthService, PhoneAuthService} from '../../firebase';
+import AuthApiService from '@services/AuthApiService';
+import {AuthContext} from '../../context/AuthContext';
 
 export default function SettingsScreen() {
   const realm = useRealm();
@@ -33,14 +34,22 @@ export default function SettingsScreen() {
   const licenseValue = useLicense();
   const heValue = useTypeHe();
   const insets = useSafeAreaInsets();
+  const authContext = useContext(AuthContext);
 
   const [showDeleteAllData, setShowDeleteAllData] = useState(false);
   const [user, setUser] = useState(null);
   const [userProfile, setUserProfile] = useState(null);
 
   useEffect(() => {
-
-  }, []);
+    // Update user from auth context
+    if (authContext && authContext.user) {
+      setUser(authContext.user);
+      setUserProfile(authContext.user);
+    } else {
+      setUser(null);
+      setUserProfile(null);
+    }
+  }, [authContext.user]);
 
   const handleDeleteAllData = async () => {
     try {
@@ -107,14 +116,12 @@ export default function SettingsScreen() {
           style: 'destructive',
           onPress: async () => {
             try {
-              await AuthService.signOut();
+              await AuthApiService.logout();
               ToastService.showSuccess('Đăng xuất thành công');
               
-              // Reset navigation to root to ensure user goes back to initial state
-              navigation.reset({
-                index: 0,
-                routes: [{name: 'Main'}], // This will trigger MainNavigator to re-evaluate auth state
-              });
+              // Clear user data but stay in current navigator
+              // Student will stay in StudentNavigator, admin will stay in AdminNavigator
+              authContext.logout();
             } catch (error) {
               console.error('Logout error:', error);
               ToastService.showError('Không thể đăng xuất');
@@ -175,7 +182,7 @@ export default function SettingsScreen() {
         {/* Phần thông tin user */}
         <View style={styles.userInfo}>
           {user && userProfile && (
-            <Text style={styles.userName}>{userProfile.fullName || 'Người dùng'}</Text>
+            <Text style={styles.userName}>{userProfile.name || 'Người dùng'}</Text>
           )}
           <View style={styles.badge}>
             <Text style={styles.badgeText}>
