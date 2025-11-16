@@ -17,13 +17,11 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import {useForm, Controller} from 'react-hook-form';
 import {zodResolver} from '@hookform/resolvers/zod';
 import {useNavigation} from '@react-navigation/native';
-import {COLORS, COLLECTIONS, USER_STATUS} from '@utils/constants';
-import {verifyPassword} from '@utils/passwordUtils';
+import {COLORS} from '@utils/constants';
 import ToastService from '@utils/toast';
 import LogoText from '@assets/Logo_Text.svg';
-import {DatabaseService} from '../../firebase';
+import AuthApiService from '@services/AuthApiService';
 import {z} from 'zod';
-import {storage, USER_DATA_KEY} from '../../storage';
 
 // Schema cho login với phone và password
 const loginSchema = z.object({
@@ -59,44 +57,10 @@ const LoginScreen = () => {
       setIsLoading(true);
 
       const phoneNumber = data.phone.trim();
+      const password = data.password;
 
-      // Get user document from Firestore
-      const userDoc = await DatabaseService.getDocument(
-        COLLECTIONS.USERS,
-        phoneNumber,
-      );
-
-      if (!userDoc) {
-        ToastService.showError('Số điện thoại chưa được đăng ký');
-        return;
-      }
-
-      // Check account status
-      if (userDoc.status === USER_STATUS.PENDING) {
-        ToastService.showError('Tài khoản đang chờ phê duyệt từ Admin');
-        return;
-      }
-
-      if (userDoc.status === USER_STATUS.BLOCKED) {
-        ToastService.showError('Tài khoản đã bị khóa');
-        return;
-      }
-
-      // Verify password
-      const isPasswordValid = verifyPassword(data.password, userDoc.password);
-      if (!isPasswordValid) {
-        ToastService.showError('Mật khẩu không đúng');
-        return;
-      }
-
-      // Update last login time
-      await DatabaseService.updateDocument(COLLECTIONS.USERS, phoneNumber, {
-        lastLoginAt: new Date().toISOString(),
-      });
-
-      // Save user data to storage (excluding password)
-      const {password, ...userDataToStore} = userDoc;
-      storage.set(USER_DATA_KEY, JSON.stringify(userDataToStore));
+      // Call login API
+      const response = await AuthApiService.login(phoneNumber, password);
 
       console.log('Login successful');
 
@@ -111,7 +75,14 @@ const LoginScreen = () => {
       }, 500);
     } catch (error) {
       console.error('Login error:', error);
-      ToastService.showError('Không thể đăng nhập. Vui lòng thử lại.');
+
+      // Handle API error response
+      const errorMessage =
+        error.response?.data?.message ||
+        error.message ||
+        'Không thể đăng nhập. Vui lòng thử lại.';
+
+      ToastService.showError(errorMessage);
     } finally {
       setIsLoading(false);
     }

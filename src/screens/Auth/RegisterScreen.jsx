@@ -19,12 +19,11 @@ import {z} from 'zod';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import {COLORS, COLLECTIONS, USER_ROLES, USER_STATUS} from '@utils/constants';
-import {hashPassword} from '@utils/passwordUtils';
 import ToastService from '@utils/toast';
 import LogoText from '@assets/Logo_Text.svg';
-import {DatabaseService} from '../../firebase';
 import YearPickerModal from '@components/YearPickerModal';
 import LocationPickerModal from '@components/LocationPickerModal';
+import AuthApiService from '@services/AuthApiService';
 
 // Account types
 const ACCOUNT_TYPES = [
@@ -140,57 +139,28 @@ const RegisterScreen = () => {
     try {
       setIsLoading(true);
 
-      // Check if phone number already exists
-      const existingUsers = await DatabaseService.queryDocuments(
-        COLLECTIONS.USERS,
-        [['phoneNumber', '==', data.phoneNumber.trim()]],
-      );
-
-      if (existingUsers.length > 0) {
-        ToastService.showError('Số điện thoại đã được đăng ký');
-        return;
-      }
-
-      // Hash password
-      const hashedPassword = hashPassword(data.password);
-
-      // Determine role and status
-      const role =
-        data.accountType === USER_ROLES.STUDENT ? USER_ROLES.STUDENT : USER_ROLES.TEACHER;
-      const status =
-        data.accountType === USER_ROLES.STUDENT
-          ? USER_STATUS.ACTIVE
-          : USER_STATUS.PENDING;
-
-      // Prepare user data
-      const userData = {
-        phoneNumber: data.phoneNumber.trim(),
+      // Prepare registration data for API
+      const registrationData = {
         fullName: data.fullName.trim(),
-        password: hashedPassword,
-        role,
-        status,
+        phoneNumber: data.phoneNumber.trim(),
+        password: data.password,
+        confirmPassword: data.confirmPassword,
         accountType: data.accountType,
-        createdAt: new Date().toISOString(),
       };
 
-      // Add teacher-specific fields
+      // Add teacher-specific fields if applicable
       if (data.accountType === USER_ROLES.TEACHER) {
-        userData.birthYear = data.birthYear;
-        userData.teachingArea = {
-          province: data.province,
-          district: data.district,
-        };
+        registrationData.birthYear = data.birthYear;
+        registrationData.province = data.province;
+        registrationData.district = data.district;
       }
 
-      // Create user document with phoneNumber as docId
-      await DatabaseService.createDocument(
-        COLLECTIONS.USERS,
-        data.phoneNumber.trim(),
-        userData,
-      );
+      // Call API
+      const response = await AuthApiService.register(registrationData);
 
-      console.log('Registration successful');
-
+      if (!response || !response.data) {
+        throw new Error('Đăng ký thất bại. Vui lòng thử lại.');
+      }
       const successMessage =
         data.accountType === USER_ROLES.STUDENT
           ? 'Đăng ký thành công!'
@@ -204,7 +174,14 @@ const RegisterScreen = () => {
       }, 1500);
     } catch (error) {
       console.error('Registration error:', error);
-      ToastService.showError('Đăng ký thất bại. Vui lòng thử lại.');
+
+      // Handle API error response
+      const errorMessage =
+        error.response?.data?.message ||
+        error.message ||
+        'Đăng ký thất bại. Vui lòng thử lại.';
+
+      ToastService.showError(errorMessage);
     } finally {
       setIsLoading(false);
     }
