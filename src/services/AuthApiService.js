@@ -1,5 +1,5 @@
 import {axiosAuthClient} from './axiosClient';
-import {storage, AUTH_TOKEN_KEY, USER_DATA_KEY} from '../storage';
+import {storage, AUTH_TOKEN_KEY, USER_DATA_KEY, USER_ROLE_KEY} from '../storage';
 import {API_ENDPOINTS} from '../config/api';
 import {USER_ROLES} from '@utils/constants';
 
@@ -79,6 +79,11 @@ class AuthApiService {
         storage.set(USER_DATA_KEY, JSON.stringify(user));
       }
 
+      // Lưu role vào storage
+      if (user?.role) {
+        storage.set(USER_ROLE_KEY, user.role);
+      }
+
       return {token, user};
     } catch (error) {
       console.error('Login error:', error.response?.data || error.message);
@@ -97,6 +102,7 @@ class AuthApiService {
       // Xóa token và user data từ storage
       storage.delete(AUTH_TOKEN_KEY);
       storage.delete(USER_DATA_KEY);
+      storage.delete(USER_ROLE_KEY);
 
       return {success: true};
     } catch (error) {
@@ -104,6 +110,7 @@ class AuthApiService {
       // Vẫn xóa data local kể cả khi API gọi thất bại
       storage.delete(AUTH_TOKEN_KEY);
       storage.delete(USER_DATA_KEY);
+      storage.delete(USER_ROLE_KEY);
       throw error;
     }
   }

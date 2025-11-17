@@ -24,14 +24,22 @@ import TopTabNavigator from './TopTabNavigator';
 import StudentNavigator from './StudentBottomTabNavigator';
 import React from 'react';
 import {Platform} from 'react-native';
+import {AuthContext} from '../../context/AuthContext';
 
 const Stack = createNativeStackNavigator();
 
 const StudentStackNavigator = () => {
-  const animationScreen = Platform.OS === 'ios' ? 'ios_from_right' : 'slide_from_right';
+  const animationScreen =
+    Platform.OS === 'ios' ? 'ios_from_right' : 'slide_from_right';
+  
+  const authContext = React.useContext(AuthContext);
+
+  // Determine initial route: if shouldResetToHome, start with StudentTabs, otherwise LoginScreen
+  const initialRouteName = authContext?.shouldResetToHome ? 'StudentTabs' : 'LoginScreen';
 
   return (
     <Stack.Navigator
+      initialRouteName={initialRouteName}
       screenOptions={{
         animation: animationScreen,
       }}>
@@ -67,7 +75,7 @@ const StudentStackNavigator = () => {
           name="StudentTabs"
           component={StudentNavigator}
         />
-        
+
         {/* Các màn hình đơn lẻ của Student */}
         <Stack.Screen
           name="ExamScreen"
@@ -78,144 +86,144 @@ const StudentStackNavigator = () => {
             animation: animationScreen,
           }}
         />
-      <Stack.Screen
-        name="PracticeTestScreen"
-        component={PracticeTestScreen}
-        options={{
-          animation: animationScreen,
-          header: () => <CommonHeader centerContent={'Hướng dẫn thi'} />,
-        }}
-      />
-      <Stack.Screen
-        name="ResultScreen"
-        component={ResultScreen}
-        options={{
-          animation: animationScreen,
-          header: () => <CommonHeader centerContent={'Kết quả thi'} />,
-        }}
-      />
-      <Stack.Screen
-        name="LessonScreen"
-        component={LessonScreen}
-        options={{
-          animation: animationScreen,
-          header: () => <CommonHeader centerContent={'Video hướng dẫn'} />,
-        }}
-      />
-      <Stack.Screen
-        name="StudyScreen"
-        component={StudyScreen}
-        options={{
-          animation: animationScreen,
-          header: () => <CommonHeader centerContent={'Ôn theo chủ đề'} />,
-        }}
-      />
-      <Stack.Screen
-        name="StudyScreenOnboard"
-        component={StudyScreenOnboard}
-        options={{
-          animation: animationScreen,
-          header: () => <CommonHeader centerContent={'Ôn theo chủ đề'} />,
-        }}
-      />
-      <Stack.Screen
-        name="StudyDetail"
-        component={StudyDetail}
-        options={{
-          animation: animationScreen,
-          headerShown: false,
-        }}
-      />
-      <Stack.Screen
-        name="ReviewExam"
-        component={ReviewExam}
-        options={{
-          animation: animationScreen,
-          headerShown: false,
-        }}
-      />
-      <Stack.Screen
-        name="SummaryStudyScreen"
-        component={SummaryStudyScreen}
-        options={{
-          animation: animationScreen,
-          header: () => <CommonHeader centerContent={'TÓM TẮT LÝ THUYẾT'} />,
-        }}
-      />
-      <Stack.Screen
-        name="SupportScreen"
-        component={SupportScreen}
-        options={{
-          animation: animationScreen,
-          header: () => <CommonHeader centerContent={'Liên hệ hỗ trợ'} />,
-        }}
-      />
-      <Stack.Screen
-        name="BookmarkScreen"
-        component={BookmarkScreen}
-        options={{
-          animation: animationScreen,
-          headerShown: false,
-        }}
-      />
-      <Stack.Screen
-        name="WrongScreen"
-        component={WrongScreen}
-        options={{
-          animation: animationScreen,
-          headerShown: false,
-        }}
-      />
-      <Stack.Screen
-        name="HardScreen"
-        component={HardScreen}
-        options={{
-          animation: animationScreen,
-          headerShown: false,
-        }}
-      />
-      <Stack.Screen
-        name="ChangeLicense"
-        component={OnboardingScreen2}
-        options={{
-          header: () => <CommonHeader centerContent={'Đổi hạng GPLX'} />,
-        }}
-      />
-      <Stack.Screen
-        name="ChangeHE"
-        component={OnboardingScreen}
-        options={{
-          header: () => <CommonHeader centerContent={'Đổi hệ'} />,
-        }}
-      />
-      <Stack.Screen
-        name="ScheduleBookScreen"
-        component={ScheduleBookScreen}
-        options={{
-          header: () => <CommonHeader centerContent={'Đặt lịch học'} />,
-        }}
-      />
-      <Stack.Screen
-        name="SignTopTab"
-        component={TopTabNavigator}
-        options={{header: () => <CommonHeader centerContent={'Biển báo'} />}}
-      />
-      <Stack.Screen
-        name="TrafficViolationDetailScreen"
-        component={TrafficViolationDetailScreen}
-        options={{
-          animation: animationScreen,
-          headerShown: false,
-        }}
-      />
-      <Stack.Screen
-        name="TeacherProfileScreen"
-        component={TeacherProfileScreen}
-        options={{
-          animation: animationScreen,
-          headerShown: false,
-        }}
-      />
+        <Stack.Screen
+          name="PracticeTestScreen"
+          component={PracticeTestScreen}
+          options={{
+            animation: animationScreen,
+            header: () => <CommonHeader centerContent={'Hướng dẫn thi'} />,
+          }}
+        />
+        <Stack.Screen
+          name="ResultScreen"
+          component={ResultScreen}
+          options={{
+            animation: animationScreen,
+            header: () => <CommonHeader centerContent={'Kết quả thi'} />,
+          }}
+        />
+        <Stack.Screen
+          name="LessonScreen"
+          component={LessonScreen}
+          options={{
+            animation: animationScreen,
+            header: () => <CommonHeader centerContent={'Video hướng dẫn'} />,
+          }}
+        />
+        <Stack.Screen
+          name="StudyScreen"
+          component={StudyScreen}
+          options={{
+            animation: animationScreen,
+            header: () => <CommonHeader centerContent={'Ôn theo chủ đề'} />,
+          }}
+        />
+        <Stack.Screen
+          name="StudyScreenOnboard"
+          component={StudyScreenOnboard}
+          options={{
+            animation: animationScreen,
+            header: () => <CommonHeader centerContent={'Ôn theo chủ đề'} />,
+          }}
+        />
+        <Stack.Screen
+          name="StudyDetail"
+          component={StudyDetail}
+          options={{
+            animation: animationScreen,
+            headerShown: false,
+          }}
+        />
+        <Stack.Screen
+          name="ReviewExam"
+          component={ReviewExam}
+          options={{
+            animation: animationScreen,
+            headerShown: false,
+          }}
+        />
+        <Stack.Screen
+          name="SummaryStudyScreen"
+          component={SummaryStudyScreen}
+          options={{
+            animation: animationScreen,
+            header: () => <CommonHeader centerContent={'TÓM TẮT LÝ THUYẾT'} />,
+          }}
+        />
+        <Stack.Screen
+          name="SupportScreen"
+          component={SupportScreen}
+          options={{
+            animation: animationScreen,
+            header: () => <CommonHeader centerContent={'Liên hệ hỗ trợ'} />,
+          }}
+        />
+        <Stack.Screen
+          name="BookmarkScreen"
+          component={BookmarkScreen}
+          options={{
+            animation: animationScreen,
+            headerShown: false,
+          }}
+        />
+        <Stack.Screen
+          name="WrongScreen"
+          component={WrongScreen}
+          options={{
+            animation: animationScreen,
+            headerShown: false,
+          }}
+        />
+        <Stack.Screen
+          name="HardScreen"
+          component={HardScreen}
+          options={{
+            animation: animationScreen,
+            headerShown: false,
+          }}
+        />
+        <Stack.Screen
+          name="ChangeLicense"
+          component={OnboardingScreen2}
+          options={{
+            header: () => <CommonHeader centerContent={'Đổi hạng GPLX'} />,
+          }}
+        />
+        <Stack.Screen
+          name="ChangeHE"
+          component={OnboardingScreen}
+          options={{
+            header: () => <CommonHeader centerContent={'Đổi hệ'} />,
+          }}
+        />
+        <Stack.Screen
+          name="ScheduleBookScreen"
+          component={ScheduleBookScreen}
+          options={{
+            header: () => <CommonHeader centerContent={'Đặt lịch học'} />,
+          }}
+        />
+        <Stack.Screen
+          name="SignTopTab"
+          component={TopTabNavigator}
+          options={{header: () => <CommonHeader centerContent={'Biển báo'} />}}
+        />
+        <Stack.Screen
+          name="TrafficViolationDetailScreen"
+          component={TrafficViolationDetailScreen}
+          options={{
+            animation: animationScreen,
+            headerShown: false,
+          }}
+        />
+        <Stack.Screen
+          name="TeacherProfileScreen"
+          component={TeacherProfileScreen}
+          options={{
+            animation: animationScreen,
+            headerShown: false,
+          }}
+        />
       </Stack.Group>
     </Stack.Navigator>
   );

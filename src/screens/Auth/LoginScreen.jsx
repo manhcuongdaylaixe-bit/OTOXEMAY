@@ -65,35 +65,14 @@ const LoginScreen = () => {
       console.log('Login API response:', response);
 
       const {user, token} = response;
-      console.log('response :>> ', response);
+      if (!user || !token) {
+        throw new Error('Dữ liệu người dùng không hợp lệ');
+      }
 
-      console.log('Extracted user and token:', {user, token});
-
-      // Update auth context
+      // Update auth context - this will trigger MainNavigator to re-render and show correct navigator
       authContext.signIn({user, token});
 
-      console.log('Auth context signIn called');
-
       ToastService.showSuccess('Đăng nhập thành công!');
-
-      // Navigate based on user role
-      if (user.role === USER_ROLES.TEACHER || user.role === USER_ROLES.ADMIN) {
-        console.log('User is teacher/admin, navigating to Main');
-        setTimeout(() => {
-          navigation.reset({
-            index: 0,
-            routes: [{name: 'Main'}],
-          });
-        }, 500);
-      } else {
-        console.log('User is student, navigating to StudentTabs');
-        setTimeout(() => {
-          navigation.reset({
-            index: 0,
-            routes: [{name: 'StudentTabs'}],
-          });
-        }, 500);
-      }
     } catch (error) {
       console.error('Login error:', error);
 

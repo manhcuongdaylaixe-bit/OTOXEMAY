@@ -18,32 +18,25 @@ const AdminProfileScreen = () => {
   const authContext = React.useContext(AuthContext);
 
   const handleLogout = () => {
-    Alert.alert(
-      'Đăng xuất',
-      'Bạn có chắc muốn đăng xuất?',
-      [
-        {
-          text: 'Hủy',
-          style: 'cancel',
+    Alert.alert('Đăng xuất', 'Bạn có chắc muốn đăng xuất?', [
+      {
+        text: 'Hủy',
+        style: 'cancel',
+      },
+      {
+        text: 'Đăng xuất',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await AuthApiService.logout();
+            authContext.logout();
+          } catch (error) {
+            console.error('Logout error:', error);
+            Alert.alert('Lỗi', 'Không thể đăng xuất');
+          }
         },
-        {
-          text: 'Đăng xuất',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await AuthApiService.logout();
-              
-              // Clear user data but stay in current navigator
-              // Admin will stay in AdminNavigator
-              authContext.logout();
-            } catch (error) {
-              console.error('Logout error:', error);
-              Alert.alert('Lỗi', 'Không thể đăng xuất');
-            }
-          },
-        },
-      ]
-    );
+      },
+    ]);
   };
 
   const handleDeleteAccount = () => {
@@ -60,10 +53,13 @@ const AdminProfileScreen = () => {
           style: 'destructive',
           onPress: () => {
             // TODO: Implement delete account functionality
-            Alert.alert('Thông báo', 'Tính năng xóa tài khoản đang được phát triển');
+            Alert.alert(
+              'Thông báo',
+              'Tính năng xóa tài khoản đang được phát triển',
+            );
           },
         },
-      ]
+      ],
     );
   };
 
@@ -77,10 +73,18 @@ const AdminProfileScreen = () => {
 
         <View style={styles.menuContainer}>
           {/* Account Management */}
-          <TouchableOpacity style={styles.menuItem} onPress={handleDeleteAccount}>
+          <TouchableOpacity
+            style={styles.menuItem}
+            onPress={handleDeleteAccount}>
             <View style={styles.menuLeft}>
-              <Ionicons name="person-remove-outline" size={24} color="#FF6B6B" />
-              <Text style={[styles.menuText, {color: '#FF6B6B'}]}>Xóa tài khoản</Text>
+              <Ionicons
+                name="person-remove-outline"
+                size={24}
+                color="#FF6B6B"
+              />
+              <Text style={[styles.menuText, {color: '#FF6B6B'}]}>
+                Xóa tài khoản
+              </Text>
             </View>
             <Ionicons name="chevron-forward-outline" size={20} color="#999" />
           </TouchableOpacity>
@@ -88,8 +92,14 @@ const AdminProfileScreen = () => {
           {/* Logout */}
           <TouchableOpacity style={styles.menuItem} onPress={handleLogout}>
             <View style={styles.menuLeft}>
-              <Ionicons name="log-out-outline" size={24} color={COLORS.mainTabExamRed} />
-              <Text style={[styles.menuText, {color: COLORS.mainTabExamRed}]}>Đăng xuất</Text>
+              <Ionicons
+                name="log-out-outline"
+                size={24}
+                color={COLORS.mainTabExamRed}
+              />
+              <Text style={[styles.menuText, {color: COLORS.mainTabExamRed}]}>
+                Đăng xuất
+              </Text>
             </View>
             <Ionicons name="chevron-forward-outline" size={20} color="#999" />
           </TouchableOpacity>

@@ -16,6 +16,7 @@ export const DB_VERSION_KEY = 'db_version';
 // key để lưu Firebase auth data
 export const USER_DATA_KEY = 'user_data';
 export const AUTH_TOKEN_KEY = 'auth_token';
+export const USER_ROLE_KEY = 'user_role';
 export const FCM_TOKEN_KEY = 'fcm_token';
 
 //const INITIALIZE_DB = 'initializeDB';
@@ -96,6 +97,7 @@ export const getUserData = () => {
 export const clearUserData = () => {
   storage.delete(USER_DATA_KEY);
   storage.delete(AUTH_TOKEN_KEY);
+  storage.delete(USER_ROLE_KEY);
 };
 
 export const setAuthToken = (token) => {
@@ -104,6 +106,19 @@ export const setAuthToken = (token) => {
 
 export const getAuthToken = () => {
   return storage.getString(AUTH_TOKEN_KEY);
+};
+
+// User Role Storage Functions
+export const setUserRole = (role) => {
+  storage.set(USER_ROLE_KEY, role);
+};
+
+export const getUserRole = () => {
+  return storage.getString(USER_ROLE_KEY);
+};
+
+export const clearUserRole = () => {
+  storage.delete(USER_ROLE_KEY);
 };
 
 // FCM Token Storage Functions

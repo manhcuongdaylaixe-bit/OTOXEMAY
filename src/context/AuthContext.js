@@ -10,7 +10,14 @@ export const AuthProvider = ({children}) => {
     isSignout: false,
     user: null,
     token: null,
+    shouldResetToHome: false, // flag to reset to StudentTabs when switching from admin
   });
+  
+  const navigationRef = React.useRef(null);
+
+  const setNavigationRef = (ref) => {
+    navigationRef.current = ref;
+  };
 
   // Initialize auth state on mount
   React.useEffect(() => {
@@ -71,13 +78,21 @@ export const AuthProvider = ({children}) => {
 
   const logout = () => {
     console.log('AuthContext.logout called - user logout, clear user data');
-    // Clear user data but keep isSignout=false so we stay in StudentNavigator/AdminNavigator
+    // Clear user data but keep isSignout=false so we stay in StudentNavigator
     setAuthState({
       isLoading: false,
       isSignout: false,
       user: null,
       token: null,
+      shouldResetToHome: true, // signal to reset to home screen
     });
+  };
+  
+  const clearResetFlag = () => {
+    setAuthState(current => ({
+      ...current,
+      shouldResetToHome: false,
+    }));
   };
 
   const signUp = () => {
@@ -94,6 +109,8 @@ export const AuthProvider = ({children}) => {
     signOut,
     logout,
     signUp,
+    setNavigationRef,
+    clearResetFlag,
   };
 
   return (
