@@ -17,7 +17,7 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import {useForm, Controller} from 'react-hook-form';
 import {zodResolver} from '@hookform/resolvers/zod';
 import {useNavigation} from '@react-navigation/native';
-import {COLORS, USER_ROLES} from '@utils/constants';
+import {COLORS, TAB_NAME, USER_ROLES} from '@utils/constants';
 import ToastService from '@utils/toast';
 import LogoText from '@assets/Logo_Text.svg';
 import AuthApiService from '@services/AuthApiService';
@@ -71,16 +71,19 @@ const LoginScreen = () => {
 
       // Update auth context - this will trigger MainNavigator to re-render and show correct navigator
       authContext.signIn({user, token});
+      if (user?.role === USER_ROLES.STUDENT) {
+        navigation.reset({
+          index: 0,
+          routes: [{name: 'StudentTabs', params: {screen: TAB_NAME.HOME}}],
+        });
+      }
 
       ToastService.showSuccess('Đăng nhập thành công!');
     } catch (error) {
       console.error('Login error:', error);
 
-      // Handle API error response
-      const errorMessage =
-        error.response?.data?.message ||
-        error.message ||
-        'Không thể đăng nhập. Vui lòng thử lại.';
+      // Handle API error response with friendly message
+      let errorMessage = 'Đăng nhập thất bại!';
 
       ToastService.showError(errorMessage);
     } finally {
@@ -92,13 +95,26 @@ const LoginScreen = () => {
     navigation.navigate('RegisterScreen');
   };
 
+  const handleBackPress = () => {
+    // Try to go back if there's a previous screen, otherwise reset to Settings
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    } else {
+      // Reset to Settings screen if can't go back
+      navigation.reset({
+        index: 0,
+        routes: [{name: 'StudentTabs', params: {screen: TAB_NAME.SETTING}}],
+      });
+    }
+  };
+
   return (
     <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
       <SafeAreaView style={styles.container}>
         <View style={styles.header}>
           <View>
             <TouchableOpacity
-              onPress={() => navigation.goBack()}
+              onPress={handleBackPress}
               hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
               <Ionicons
                 name="chevron-back-outline"

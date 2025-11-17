@@ -45,7 +45,7 @@ class AuthApiService {
 
       return response;
     } catch (error) {
-      console.error('Register error:', error.response?.data || error.message);
+      // console.error('Register error:', error.response?.data || error.message);
       throw error;
     }
   }
@@ -86,7 +86,7 @@ class AuthApiService {
 
       return {token, user};
     } catch (error) {
-      console.error('Login error:', error.response?.data || error.message);
+      // console.error('Login error:', error.response?.data || error.message);
       throw error;
     }
   }

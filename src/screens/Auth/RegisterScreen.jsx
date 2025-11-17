@@ -167,18 +167,18 @@ const RegisterScreen = () => {
 
       ToastService.showSuccess(successMessage);
 
-      // Navigate to login after a short delay
+      // Navigate to login after a short delay with reset to prevent going back to register
       setTimeout(() => {
-        navigation.navigate('LoginScreen');
+        navigation.reset({
+          index: 0,
+          routes: [{name: 'LoginScreen'}],
+        });
       }, 1500);
     } catch (error) {
       console.error('Registration error:', error);
 
-      // Handle API error response
-      const errorMessage =
-        error.response?.data?.message ||
-        error.message ||
-        'Đăng ký thất bại. Vui lòng thử lại.';
+      // Handle API error response with friendly message
+      let errorMessage = 'Đăng ký thất bại!';
 
       ToastService.showError(errorMessage);
     } finally {
@@ -187,7 +187,10 @@ const RegisterScreen = () => {
   };
 
   const handleGoToLogin = () => {
-    navigation.navigate('LoginScreen');
+    navigation.reset({
+      index: 0,
+      routes: [{name: 'LoginScreen'}],
+    });
   };
 
   const handleAccountTypeSelect = value => {
