@@ -31,11 +31,11 @@ const Stack = createNativeStackNavigator();
 const StudentStackNavigator = () => {
   const animationScreen =
     Platform.OS === 'ios' ? 'ios_from_right' : 'slide_from_right';
-  
+
   const authContext = React.useContext(AuthContext);
 
   // Determine initial route: if shouldResetToHome, start with StudentTabs, otherwise LoginScreen
-  const initialRouteName = authContext?.shouldResetToHome ? 'StudentTabs' : 'LoginScreen';
+  const initialRouteName = 'StudentTabs';
 
   return (
     <Stack.Navigator
