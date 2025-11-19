@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useState, useContext} from 'react';
 import {
   View,
   Text,
@@ -6,11 +6,12 @@ import {
   TouchableOpacity,
   StyleSheet,
   SafeAreaView,
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
+  Keyboard,
+  TouchableWithoutFeedback,
   ScrollView,
+  Image,
   ActivityIndicator,
+  StatusBar,
 } from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {useForm, Controller} from 'react-hook-form';
@@ -216,6 +217,10 @@ const RegisterScreen = () => {
 
   return (
     <SafeAreaView style={styles.container}>
+      <StatusBar
+        barStyle="dark-content"
+        backgroundColor={COLORS.mainTabExamRed}
+      />
       {/* Header */}
       <View style={styles.header}>
         <View>

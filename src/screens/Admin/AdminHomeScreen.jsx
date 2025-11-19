@@ -1,44 +1,529 @@
-import React from 'react';
+import React, {useState} from 'react';
 import {
   View,
   Text,
   StyleSheet,
-  SafeAreaView,
+  ScrollView,
+  TouchableOpacity,
+  StatusBar,
+  Image,
 } from 'react-native';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {COLORS} from '@utils/constants';
+import LogoText from '@assets/Logo_Text_White.svg';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import NotificationModal from '@components/NotificationModal';
 
 const AdminHomeScreen = () => {
+  const insets = useSafeAreaInsets();
+  const [showNotifications, setShowNotifications] = useState(false);
+
+  // Mock notifications data
+  const notifications = [
+    {
+      id: 1,
+      type: 'request',
+      title: 'Yêu cầu đặt lịch mới',
+      message: 'Nguyễn Văn Cường đã gửi yêu cầu đặt lịch cho bạn',
+      time: '5 phút trước',
+      read: false,
+    },
+    {
+      id: 2,
+      type: 'schedule',
+      title: 'Lịch học mới',
+      message: 'Hoàng Thanh Lam đã đặt lịch ngày 12/08/2025',
+      time: '1 giờ trước',
+      read: false,
+    },
+    {
+      id: 3,
+      type: 'reminder',
+      title: 'Nhắc việc',
+      message: 'Bạn có 2 buổi chưa ghi số km học viên đã đi',
+      time: '2 giờ trước',
+      read: true,
+    },
+  ];
+
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.content}>
-        <Text style={styles.title}>Trang Chủ Admin</Text>
-        <Text style={styles.subtitle}>Chào mừng đến với trang quản trị</Text>
+    <View style={styles.safeArea}>
+      <StatusBar barStyle="light-content" backgroundColor={'#fff'} />
+
+      <NotificationModal
+        visible={showNotifications}
+        onClose={() => setShowNotifications(false)}
+        notifications={notifications}
+      />
+
+      {/* Fixed Header */}
+      <View style={[styles.fixedHeader, {paddingTop: insets.top}]}>
+        <View style={styles.headerContent}>
+          <View style={styles.mainHeader}>
+            <LogoText height={35} />
+          </View>
+          <View style={styles.headerIcons}>
+            <TouchableOpacity
+              style={styles.iconButton}
+              onPress={() => setShowNotifications(true)}>
+              <Ionicons name="notifications-outline" size={20} color={'#fff'} />
+              {notifications.filter(n => !n.read).length > 0 && (
+                <View style={styles.notificationBadge}>
+                  <Text style={styles.notificationBadgeText}>
+                    {notifications.filter(n => !n.read).length}
+                  </Text>
+                </View>
+              )}
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.iconButton}>
+              <Ionicons name="menu-outline" size={20} color={'#fff'} />
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        <View style={styles.profileSection}>
+          <View style={styles.profileInner}>
+            <Image
+              source={require('@assets/avatar/Thay-Cuong.png')}
+              style={styles.avatar}
+            />
+            <View style={styles.profileInfo}>
+              <Text
+                style={styles.profileName}
+                numberOfLines={1}
+                ellipsizeMode="tail">
+                Thầy Mạnh Cường
+              </Text>
+              <View style={styles.badge}>
+                <Text style={styles.badgeText}>GIÁO VIÊN DẠY LÁI</Text>
+              </View>
+            </View>
+          </View>
+        </View>
       </View>
-    </SafeAreaView>
+
+      {/* Profile Container with Rounded Top */}
+      <View style={styles.profileContainer}>
+        {/* Scrollable Content */}
+        <ScrollView
+          style={styles.content}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{paddingBottom: insets.bottom + 100}}>
+          {/* Stats Cards */}
+          <View style={styles.statsContainer}>
+            <View style={styles.statCard}>
+              <Text style={styles.statIcon}>👥</Text>
+              <Text style={styles.statLabel}>Tổng số học{'\n'}viên của bạn</Text>
+              <Text style={styles.statNumber}>70</Text>
+            </View>
+
+            <View style={styles.statCard}>
+              <Text style={styles.statIcon}>👤</Text>
+              <Text style={styles.statLabel}>Học viên{'\n'}đã thi đỗ</Text>
+              <Text style={styles.statNumber}>55</Text>
+            </View>
+
+            <View style={styles.statCard}>
+              <Text style={styles.statIcon}>📅</Text>
+              <Text style={styles.statLabel}>Số ca dạy{'\n'}tuần này</Text>
+              <Text style={styles.statNumber}>14/21</Text>
+            </View>
+          </View>
+
+
+          {/* Notifications Section */}
+          <View style={styles.notificationSection}>
+            <View style={styles.sectionTitleContainer}>
+              <Text style={styles.notificationIcon}>🔔</Text>
+              <Text style={styles.sectionTitle}>Thông báo & nhắc việc</Text>
+            </View>
+
+            <View style={styles.notificationItem}>
+              <Text style={styles.notificationIconSmall}>👤</Text>
+              <Text style={styles.notificationText}>
+                <Text style={styles.notificationBold}>Nguyễn Văn Cường</Text> đã
+                gửi yêu cầu đặt lịch cho bạn
+              </Text>
+            </View>
+
+            <View style={styles.notificationItem}>
+              <Text style={styles.notificationIconSmall}>📅</Text>
+              <Text style={styles.notificationText}>
+                <Text style={styles.notificationBold}>Hoàng Thanh Lam</Text> đã
+                đặt lịch ngày 12/08/2025
+              </Text>
+            </View>
+
+            <View style={styles.notificationItem}>
+              <Text style={styles.notificationIconSmall}>📋</Text>
+              <Text style={styles.notificationText}>
+                Bạn có 2 buổi chưa ghi số km học viên đã đi
+              </Text>
+            </View>
+          </View>
+        </ScrollView>
+      </View>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
+  safeArea: {
+    flex: 1,
+    backgroundColor: COLORS.mainTabExamRed,
+  },
+  fixedHeader: {
+    backgroundColor: COLORS.mainTabExamRed,
+  },
+  headerContent: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    // paddingVertical: 15,
+  },
+
+  logo: {
+    color: '#fff',
+    fontSize: 20,
+    fontWeight: 'bold',
+    letterSpacing: 2,
+  },
+  headerIcons: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  iconButton: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    position: 'relative',
+  },
+  notificationBadge: {
+    position: 'absolute',
+    top: -5,
+    right: -5,
+    backgroundColor: '#ff0000',
+    borderRadius: 10,
+    minWidth: 18,
+    height: 18,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 4,
+  },
+  notificationBadgeText: {
+    color: '#fff',
+    fontSize: 10,
+    fontWeight: 'bold',
+  },
+  profileContainer: {
     flex: 1,
     backgroundColor: '#fff',
+    borderTopLeftRadius: 30,
+    borderTopRightRadius: 30,
+    overflow: 'hidden',
+  },
+  profileSection: {
+    backgroundColor: COLORS.mainTabExamRed,
+    paddingHorizontal: 15,
+    paddingTop: 5,
+    paddingBottom: 15,
+  },
+  profileInner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    // flex: 1,
+  },
+  avatar: {
+    width: 70,
+    height: 70,
+    borderRadius: 35,
+    backgroundColor: '#fff',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'gray',
+  },
+  profileInfo: {
+    marginLeft: 10,
+    flex: 1,
+    // overflow: 'hidden',
+  },
+  profileName: {
+    color: '#fff',
+    fontSize: 20,
+    fontWeight: 'bold',
+    marginBottom: 5,
+    overflow: 'hidden',
+  },
+  badge: {
+    backgroundColor: '#ffd700',
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: 20,
+    alignSelf: 'flex-start',
+  },
+  badgeText: {
+    color: COLORS.mainTabExamRed,
+    fontSize: 11,
+    fontWeight: 'bold',
   },
   content: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 20,
+    backgroundColor: '#fff',
+    paddingTop: 10
   },
-  title: {
+  statsContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: 12,
+    marginTop: 15,
+    marginBottom: 20,
+  },
+  statCard: {
+    backgroundColor: '#f9f9f9',
+    borderRadius: 12,
+    padding: 12,
+    flex: 1,
+    marginHorizontal: 4,
+    alignItems: 'center',
+    shadowColor: COLORS.mainTabExamRedBorderColor,
+    shadowOffset: {width: 0, height: 2},
+    shadowOpacity: 0.4,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  statIcon: {
+    fontSize: 24,
+    marginBottom: 5,
+  },
+  statLabel: {
+    fontSize: 10,
+    color: '#666',
+    textAlign: 'center',
+    marginBottom: 5,
+    lineHeight: 13,
+  },
+  statNumber: {
     fontSize: 24,
     fontWeight: 'bold',
     color: COLORS.mainTabExamRed,
-    marginBottom: 10,
   },
-  subtitle: {
-    fontSize: 16,
-    color: '#666',
+  scheduleSection: {
+    backgroundColor: '#fff',
+    marginHorizontal: 12,
+    borderRadius: 12,
+    padding: 15,
+    marginBottom: 15,
+    shadowColor: '#000',
+    shadowOffset: {width: 0, height: 2},
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 15,
+  },
+  sectionTitleContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  calendarIcon: {
+    fontSize: 24,
+    marginRight: 8,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#333',
+  },
+  detailButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  detailText: {
+    color: '#333',
+    fontSize: 14,
+  },
+  arrow: {
+    fontSize: 20,
+    color: '#333',
+    marginLeft: 4,
+  },
+  tabs: {
+    flexDirection: 'row',
+    borderBottomWidth: 1,
+    borderBottomColor: '#eee',
+    marginBottom: 15,
+  },
+  tab: {
+    flex: 1,
+    paddingVertical: 8,
+    fontSize: 12,
+    color: '#999',
     textAlign: 'center',
+  },
+  tabActive: {
+    flex: 1,
+    paddingVertical: 8,
+    fontSize: 12,
+    color: COLORS.mainTabExamRed,
+    textAlign: 'center',
+    fontWeight: '600',
+  },
+  scheduleItem: {
+    flexDirection: 'row',
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#f0f0f0',
+    alignItems: 'center',
+  },
+  scheduleLeft: {
+    width: 50,
+  },
+  scheduleTime: {
+    fontSize: 11,
+    color: COLORS.mainTabExamRed,
+    fontWeight: '600',
+    lineHeight: 15,
+  },
+  scheduleMiddle: {
+    flex: 1,
+    marginLeft: 10,
+  },
+  studentName: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#333',
+  },
+  studentPhone: {
+    fontSize: 12,
+    color: '#999',
+  },
+  scheduleRight: {
+    alignItems: 'center',
+    marginHorizontal: 10,
+  },
+  levelBadge: {
+    backgroundColor: '#f0f0f0',
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: 4,
+    marginBottom: 4,
+  },
+  levelText: {
+    fontSize: 12,
+    fontWeight: 'bold',
+    color: '#333',
+  },
+  packageText: {
+    fontSize: 11,
+    color: '#666',
+  },
+  scheduleActions: {
+    alignItems: 'flex-end',
+  },
+  statusPending: {
+    backgroundColor: '#fff3cd',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+    marginBottom: 4,
+  },
+  statusPendingText: {
+    fontSize: 10,
+    color: '#856404',
+  },
+  statusInProgress: {
+    backgroundColor: '#d1ecf1',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+    marginBottom: 4,
+  },
+  statusInProgressText: {
+    fontSize: 10,
+    color: '#0c5460',
+  },
+  cancelButton: {
+    flexDirection: 'row',
+    backgroundColor: '#ff0000',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 15,
+    alignItems: 'center',
+    marginBottom: 4,
+  },
+  cancelIcon: {
+    color: '#fff',
+    fontSize: 14,
+    marginRight: 4,
+  },
+  cancelText: {
+    color: '#fff',
+    fontSize: 11,
+    fontWeight: 'bold',
+  },
+  completeButton: {
+    flexDirection: 'row',
+    backgroundColor: '#28a745',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 15,
+    alignItems: 'center',
+  },
+  completeIcon: {
+    color: '#fff',
+    fontSize: 14,
+    marginRight: 4,
+  },
+  completeText: {
+    color: '#fff',
+    fontSize: 11,
+    fontWeight: 'bold',
+  },
+  notificationSection: {
+    backgroundColor: '#fff',
+    marginHorizontal: 12,
+    borderRadius: 12,
+    padding: 15,
+    marginBottom: 20,
+    shadowColor: '#000',
+    shadowOffset: {width: 0, height: 2},
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  notificationIcon: {
+    fontSize: 24,
+    marginRight: 8,
+  },
+  notificationItem: {
+    flexDirection: 'row',
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#f0f0f0',
+    alignItems: 'center',
+  },
+  notificationIconSmall: {
+    fontSize: 20,
+    marginRight: 12,
+  },
+  notificationText: {
+    flex: 1,
+    fontSize: 13,
+    color: '#666',
+    lineHeight: 18,
+  },
+  notificationBold: {
+    fontWeight: 'bold',
+    color: '#333',
   },
 });
 

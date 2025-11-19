@@ -9,6 +9,7 @@ import React, {useEffect, useMemo, useState} from 'react';
 import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import ProgressBar from 'react-native-progress/Bar';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import NotificationModal from '@components/NotificationModal';
 
 const TopContainerTab2 = () => {
   const insets = useSafeAreaInsets();
@@ -17,6 +18,35 @@ const TopContainerTab2 = () => {
   const licenseValue = useLicense();
   const [containerWidth, setContainerWidth] = useState(0);
   const progressData = useCaculateProgress();
+  const [showNotifications, setShowNotifications] = useState(false);
+
+  // Mock notifications data for student
+  const notifications = [
+    {
+      id: 1,
+      type: 'info',
+      title: 'Chúc mừng!',
+      message: 'Bạn đã hoàn thành 50% chương trình học',
+      time: '1 giờ trước',
+      read: false,
+    },
+    {
+      id: 2,
+      type: 'reminder',
+      title: 'Nhắc nhở',
+      message: 'Bạn có 5 câu hỏi chưa hoàn thành trong chương 3',
+      time: '3 giờ trước',
+      read: false,
+    },
+    {
+      id: 3,
+      type: 'schedule',
+      title: 'Lịch thi',
+      message: 'Bạn có lịch thi ngày 15/08/2025',
+      time: 'Hôm qua',
+      read: true,
+    },
+  ];
 
   useEffect(() => {
     const caculateProgress = (
@@ -48,6 +78,12 @@ const TopContainerTab2 = () => {
 
   return (
     <View style={[styles.container, {paddingTop: insets.top + 5}]}>
+      <NotificationModal
+        visible={showNotifications}
+        onClose={() => setShowNotifications(false)}
+        notifications={notifications}
+      />
+
       <View style={styles.header}>
         <View></View>
         <View style={styles.mainHeader}>
@@ -58,22 +94,20 @@ const TopContainerTab2 = () => {
             flexDirection: 'row',
             alignItems: 'center',
             position: 'relative',
-          }}>
+          }}
+          onPress={() => setShowNotifications(true)}>
           <Ionicons
             name="notifications"
             size={26}
             color={COLORS.mainTabExamRed}
           />
-          {/* <Text
-            style={{
-              position: 'absolute',
-              top: -5,
-              right: 1,
-              color: 'black',
-              fontSize: 10,
-            }}>
-            {badgeNotification}
-          </Text> */}
+          {notifications.filter(n => !n.read).length > 0 && (
+            <View style={styles.notificationBadge}>
+              <Text style={styles.notificationBadgeText}>
+                {notifications.filter(n => !n.read).length}
+              </Text>
+            </View>
+          )}
         </TouchableOpacity>
       </View>
 
@@ -253,6 +287,23 @@ const styles = StyleSheet.create({
   progressStudy: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+  },
+  notificationBadge: {
+    position: 'absolute',
+    top: -5,
+    right: -5,
+    backgroundColor: '#ff0000',
+    borderRadius: 10,
+    minWidth: 18,
+    height: 18,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 4,
+  },
+  notificationBadgeText: {
+    color: '#fff',
+    fontSize: 10,
+    fontWeight: 'bold',
   },
 });
 

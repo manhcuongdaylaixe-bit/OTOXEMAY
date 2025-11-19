@@ -11,6 +11,7 @@ import {
   Alert,
   Image,
   ActivityIndicator,
+  StatusBar,
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
@@ -111,6 +112,10 @@ const LoginScreen = () => {
   return (
     <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
       <SafeAreaView style={styles.container}>
+        <StatusBar
+          barStyle="dark-content"
+          backgroundColor={COLORS.mainTabExamRed}
+        />
         <View style={styles.header}>
           <View>
             <TouchableOpacity

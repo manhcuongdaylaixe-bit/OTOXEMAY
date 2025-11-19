@@ -155,7 +155,7 @@ export default function SettingsScreen() {
 
   return (
     <View style={styles.safeArea}>
-      <StatusBar barStyle="dark-content" backgroundColor="#fff" />
+      <StatusBar barStyle="light-content" backgroundColor="#fff" />
       <DeleteAllDataModal
         visible={showDeleteAllData}
         onCancel={() => setShowDeleteAllData(false)}
