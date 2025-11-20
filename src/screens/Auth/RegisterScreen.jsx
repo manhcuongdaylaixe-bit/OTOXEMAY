@@ -12,6 +12,7 @@ import {
   Image,
   ActivityIndicator,
   StatusBar,
+  KeyboardAvoidingView,
 } from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {useForm, Controller} from 'react-hook-form';
@@ -48,6 +49,7 @@ const registerSchema = z
     fullName: z
       .string()
       .min(2, 'Họ và tên phải có ít nhất 2 ký tự')
+      .max(10, 'Họ và tên không được vượt quá 10 ký tự')
       .trim(),
     phoneNumber: z
       .string()
@@ -263,6 +265,7 @@ const RegisterScreen = () => {
                     onChangeText={onChange}
                     onBlur={onBlur}
                     autoCorrect={false}
+                    maxLength={10}
                   />
                 )}
               />

@@ -9,14 +9,18 @@ import {
   Image,
 } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {COLORS} from '@utils/constants';
+import {useNavigation} from '@react-navigation/native';
+import {COLORS, USER_ROLES} from '@utils/constants';
 import LogoText from '@assets/Logo_Text_White.svg';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import NotificationModal from '@components/NotificationModal';
+import {useAdminType} from '@hooks/useAdminType';
 
 const AdminHomeScreen = () => {
   const insets = useSafeAreaInsets();
+  const navigation = useNavigation();
   const [showNotifications, setShowNotifications] = useState(false);
+  const {isAdmin, isTeacher, adminName} = useAdminType();
 
   // Mock notifications data
   const notifications = [
@@ -92,10 +96,12 @@ const AdminHomeScreen = () => {
                 style={styles.profileName}
                 numberOfLines={1}
                 ellipsizeMode="tail">
-                Thầy Mạnh Cường
+                {`Thầy ${adminName}` || 'Xin chào thầy'}
               </Text>
               <View style={styles.badge}>
-                <Text style={styles.badgeText}>GIÁO VIÊN DẠY LÁI</Text>
+                <Text style={styles.badgeText}>
+                  {isAdmin ? 'QUẢN TRỊ VIÊN' : 'GIÁO VIÊN DẠY LÁI'}
+                </Text>
               </View>
             </View>
           </View>
@@ -111,23 +117,33 @@ const AdminHomeScreen = () => {
           contentContainerStyle={{paddingBottom: insets.bottom + 100}}>
           {/* Stats Cards */}
           <View style={styles.statsContainer}>
-            <View style={styles.statCard}>
+            <TouchableOpacity 
+              style={styles.statCard}
+              onPress={() => navigation.navigate('StudentList')}>
               <Text style={styles.statIcon}>👥</Text>
-              <Text style={styles.statLabel}>Tổng số học{'\n'}viên của bạn</Text>
+              <Text style={styles.statLabel}>Học viên</Text>
               <Text style={styles.statNumber}>70</Text>
-            </View>
+            </TouchableOpacity>
 
-            <View style={styles.statCard}>
+            <TouchableOpacity 
+              style={styles.statCard}
+              onPress={() => navigation.navigate('TeacherList')}>
               <Text style={styles.statIcon}>👤</Text>
-              <Text style={styles.statLabel}>Học viên{'\n'}đã thi đỗ</Text>
+              <Text style={styles.statLabel}>
+                {isAdmin ? 'Giáo viên' : 'HV thi đạt'}
+              </Text>
               <Text style={styles.statNumber}>55</Text>
-            </View>
+            </TouchableOpacity>
 
-            <View style={styles.statCard}>
+            <TouchableOpacity 
+              style={styles.statCard}
+              onPress={() => navigation.navigate('PendingProfileList')}>
               <Text style={styles.statIcon}>📅</Text>
-              <Text style={styles.statLabel}>Số ca dạy{'\n'}tuần này</Text>
-              <Text style={styles.statNumber}>14/21</Text>
-            </View>
+              <Text style={styles.statLabel}>
+                {isAdmin ? 'Số hồ sơ chờ duyệt' : 'HV phục hồi'}
+              </Text>
+              <Text style={styles.statNumber}>12</Text>
+            </TouchableOpacity>
           </View>
 
 

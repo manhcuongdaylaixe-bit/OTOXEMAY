@@ -6,6 +6,7 @@ import {
   SafeAreaView,
   TouchableOpacity,
   Alert,
+  StatusBar,
 } from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
@@ -65,6 +66,11 @@ const AdminProfileScreen = () => {
 
   return (
     <SafeAreaView style={styles.container}>
+      {/* <StatusBar
+        barStyle="dark-content"
+        backgroundColor={COLORS.mainTabExamRed}
+      /> */}
+
       <View style={styles.content}>
         <View style={styles.header}>
           <Text style={styles.title}>Cá Nhân</Text>

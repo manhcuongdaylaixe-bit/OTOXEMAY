@@ -36,14 +36,15 @@ const NotificationModal = ({visible, onClose, notifications = []}) => {
       animationType="slide"
       transparent={false}
       onRequestClose={onClose}>
-      <View style={[styles.container, {paddingTop: insets.top}]}>
+      <View style={styles.container}>
         <StatusBar
-          barStyle="dark-content"
+          barStyle="light-content"
           backgroundColor={COLORS.mainTabExamRed}
+          translucent={false}
         />
 
         {/* Header */}
-        <View style={styles.header}>
+        <View style={[styles.header, {paddingTop: insets.top}]}>
           <TouchableOpacity
             onPress={onClose}
             hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
@@ -127,7 +128,7 @@ const styles = StyleSheet.create({
   header: {
     backgroundColor: COLORS.mainTabExamRed,
     paddingHorizontal: 20,
-    paddingVertical: 15,
+    paddingVertical: 20,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
