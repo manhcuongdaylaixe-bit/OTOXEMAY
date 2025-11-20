@@ -11,14 +11,11 @@ import {
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
 import schemas from '@myrealm/schema';
-import {initializeRealm, realmPath} from '@myrealm/initializeRealmSafe';
-import MigrationManager from '@myrealm/migrationManager';
-import VersionManager from '@myrealm/versionManager';
+import MigrationManager, {realmPath} from '@myrealm/migrationManager';
 import Toast, {BaseToast, ErrorToast} from 'react-native-toast-message';
 import {COLORS, COLORS_EXAM} from '@utils/constants';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
-import {version} from './package.json';
 import ToastService from '@utils/toast';
 
 // Component để tự động set topOffset dựa trên safe area
@@ -91,34 +88,10 @@ export default function App() {
 
   const setupDatabase = async () => {
     try {
-      setMigrationStatus('Checking app version...');
-      
-      // Kiểm tra xem app có được update không
-      const isAppUpdated = await VersionManager.isAppUpdated(version);
-      if (isAppUpdated) {
-        console.log('📱 App has been updated');
-        await VersionManager.saveAppVersion(version);
-      }
-      
-      setMigrationStatus('Checking database...');
-      
-      // Kiểm tra database version
-      const isDbUpdateNeeded = await VersionManager.isDbUpdateNeeded(
-        MigrationManager.currentSchemaVersion
-      );
-      
-      if (isDbUpdateNeeded) {
-        setMigrationStatus('Updating database... Please wait');
-        console.log('💾 Database update needed');
-      }
-      
       setMigrationStatus('Initializing database...');
       
-      // Khởi tạo database với migration an toàn
-      await initializeRealm();
-      
-      // Lưu database version sau khi migration thành công
-      await VersionManager.saveDbVersion(MigrationManager.currentSchemaVersion);
+      // Realm tự động check version và chạy migration nếu cần
+      await MigrationManager.initialize();
       
       setMigrationStatus('Ready!');
       setRealmReady(true);
@@ -126,27 +99,13 @@ export default function App() {
     } catch (error) {
       console.error('❌ Database setup failed:', error);
       
-      // Hiển thị dialog cho người dùng
       Alert.alert(
         'Database Error',
-        'Unable to initialize database. Please try restarting the app. If the problem persists, you may need to reinstall the app.',
+        'Unable to initialize database. Please restart the app.',
         [
           {
             text: 'Retry',
             onPress: () => setupDatabase(),
-          },
-          {
-            text: 'Reset App Data',
-            onPress: async () => {
-              try {
-                // Reset version info và thử lại
-                await VersionManager.resetVersionInfo();
-                await setupDatabase();
-              } catch (resetError) {
-                console.error('Reset failed:', resetError);
-              }
-            },
-            style: 'destructive',
           },
         ]
       );
