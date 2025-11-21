@@ -24,6 +24,7 @@ import LogoText from '@assets/Logo_Text.svg';
 import AuthApiService from '@services/AuthApiService';
 import {AuthContext} from '../../context/AuthContext';
 import {z} from 'zod';
+import notificationScheduler from '../../services/notificationScheduler';
 
 // Schema cho login với phone và password
 const loginSchema = z.object({
@@ -72,6 +73,13 @@ const LoginScreen = () => {
 
       // Update auth context - this will trigger MainNavigator to re-render and show correct navigator
       authContext.signIn({user, token});
+      
+      // Xóa local notifications nếu role là admin hoặc teacher
+      if (user?.role === USER_ROLES.ADMIN || user?.role === USER_ROLES.TEACHER) {
+        console.log('🗑️ Cancelling local notifications for admin/teacher');
+        await notificationScheduler.cancelAll();
+      }
+      
       if (user?.role === USER_ROLES.STUDENT) {
         navigation.reset({
           index: 0,

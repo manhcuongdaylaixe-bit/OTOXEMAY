@@ -4,12 +4,13 @@ import {useCaculateProgress} from '@hooks/useCaculateProgress';
 import {useLicense} from '@hooks/useLicense';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
-import {COLORS} from '@utils/constants';
-import React, {useEffect, useMemo, useState} from 'react';
+import {COLORS, USER_ROLES} from '@utils/constants';
+import React, {useContext, useEffect, useMemo, useState} from 'react';
 import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import ProgressBar from 'react-native-progress/Bar';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import NotificationModal from '@components/NotificationModal';
+import {AuthContext} from '../context/AuthContext';
 
 const TopContainerTab2 = () => {
   const insets = useSafeAreaInsets();
@@ -19,34 +20,10 @@ const TopContainerTab2 = () => {
   const [containerWidth, setContainerWidth] = useState(0);
   const progressData = useCaculateProgress();
   const [showNotifications, setShowNotifications] = useState(false);
+  const {user} = useContext(AuthContext);
 
-  // Mock notifications data for student
-  const notifications = [
-    {
-      id: 1,
-      type: 'info',
-      title: 'Chúc mừng!',
-      message: 'Bạn đã hoàn thành 50% chương trình học',
-      time: '1 giờ trước',
-      read: false,
-    },
-    {
-      id: 2,
-      type: 'reminder',
-      title: 'Nhắc nhở',
-      message: 'Bạn có 5 câu hỏi chưa hoàn thành trong chương 3',
-      time: '3 giờ trước',
-      read: false,
-    },
-    {
-      id: 3,
-      type: 'schedule',
-      title: 'Lịch thi',
-      message: 'Bạn có lịch thi ngày 15/08/2025',
-      time: 'Hôm qua',
-      read: true,
-    },
-  ];
+  // Check if user is student
+  const isStudent = user?.role === USER_ROLES.STUDENT;
 
   useEffect(() => {
     const caculateProgress = (
@@ -78,37 +55,30 @@ const TopContainerTab2 = () => {
 
   return (
     <View style={[styles.container, {paddingTop: insets.top + 5}]}>
-      <NotificationModal
-        visible={showNotifications}
-        onClose={() => setShowNotifications(false)}
-        notifications={notifications}
-      />
-
       <View style={styles.header}>
         <View></View>
         <View style={styles.mainHeader}>
           <LogoText height={24} />
         </View>
-        <TouchableOpacity
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            position: 'relative',
-          }}
-          onPress={() => setShowNotifications(true)}>
-          <Ionicons
-            name="notifications"
-            size={26}
-            color={COLORS.mainTabExamRed}
-          />
-          {notifications.filter(n => !n.read).length > 0 && (
+        {isStudent && (
+          <TouchableOpacity
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              position: 'relative',
+            }}
+            onPress={() => setShowNotifications(true)}>
+            <Ionicons
+              name="notifications"
+              size={26}
+              color={COLORS.mainTabExamRed}
+            />
             <View style={styles.notificationBadge}>
-              <Text style={styles.notificationBadgeText}>
-                {notifications.filter(n => !n.read).length}
-              </Text>
+              {/* <Text style={styles.notificationBadgeText}>9+</Text> */}
             </View>
-          )}
-        </TouchableOpacity>
+          </TouchableOpacity>
+        )}
+        {!isStudent && <View style={{width: 26, height: 26}}></View>}
       </View>
 
       <View style={styles.centerTop}>

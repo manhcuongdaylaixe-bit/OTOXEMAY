@@ -98,8 +98,8 @@ class NotificationScheduler {
         body: 'Bắt đầu học lý thuyết và biển báo để lái xe an toàn. Học ngay!',
         data: {
           event: 'app_installed',
-          screen: 'Home',
-          action: 'show_tutorial',
+          screen: 'StudentTabs',
+          tab: 'exam',
         },
       });
     }
@@ -128,7 +128,7 @@ class NotificationScheduler {
           body: 'Chỉ với 10–15 phút luyện tập mỗi ngày, tỉ lệ đỗ tăng tới 95%! Học ngay hôm nay để giữ phong độ!',
           data: {
             event: 'daily_study_reminder',
-            screen: 'Practice',
+            screen: 'StudyScreen',
           },
           android: {
             channelId: this.channelId,
@@ -166,7 +166,7 @@ class NotificationScheduler {
         body: 'Ôn vài câu điểm liệt để tự tin hơn, chỉ 5 phút mỗi ngày!',
         data: {
           event: 'no_interaction',
-          screen: 'Topics',
+          screen: 'StudyScreen',
         },
         triggerDate,
       });
@@ -191,7 +191,7 @@ class NotificationScheduler {
         body: 'Làm đề thi thử để kiểm tra kiến thức & quen áp lực phòng thi. Thi thử ngay!',
         data: {
           event: 'no_mock_exam',
-          screen: 'MockExam',
+          screen: 'ExamScreen',
         },
         triggerDate,
       });
@@ -215,7 +215,7 @@ class NotificationScheduler {
         body: '70% người học mất điểm oan vì câu bẫy này. Bạn thì sao? Vào mục Câu hỏi khó để kiểm tra ngay!',
         data: {
           event: 'daily_hard_challenge',
-          screen: 'HardQuestions',
+          screen: 'HardScreen',
         },
         triggerDate,
       });
@@ -233,7 +233,7 @@ class NotificationScheduler {
         body: 'Bạn đã học đều 3 ngày - tuyệt vời! Giữ phong độ - thử ôn Câu hỏi khó hoặc câu điểm liệt để thi đạt chắc chắn. Bắt đầu ngay!',
         data: {
           event: 'three_days_streak',
-          screen: 'HardQuestions',
+          screen: 'HardScreen',
         },
       });
     }
@@ -256,7 +256,8 @@ class NotificationScheduler {
         body: 'Xem ngay video hướng dẫn thực hành từ thầy giáo🚗. Nắm chắc kỹ thuật sa hình và đường trường, học bất cứ khi nào bạn rảnh. Mở app và luyện ngay!',
         data: {
           event: 'course_video_promo',
-          screen: 'Courses',
+          screen: 'StudentTabs',
+          tab: 'course',
         },
         triggerDate,
       });
@@ -273,7 +274,8 @@ class NotificationScheduler {
         body: 'Tự do chọn giờ - chủ động lịch học - kết nối trực tiếp với thầy trên app',
         data: {
           event: 'course_booking_promo',
-          screen: 'Booking',
+          screen: 'StudentTabs',
+          tab: 'schedule',
         },
         triggerDate,
       });
@@ -292,7 +294,7 @@ class NotificationScheduler {
         body: 'Quay lại luyện vài câu - giữ đà thi đạt ngay lần đầu!',
         data: {
           event: 'inactive_5_days',
-          screen: 'Practice',
+          screen: 'StudyScreen',
         },
       });
     }
@@ -310,7 +312,8 @@ class NotificationScheduler {
         body: 'Luật mới, mức phạt mới đã cập nhật rồi! Đừng để quên kiến thức.',
         data: {
           event: 'inactive_7_days',
-          screen: 'Home',
+          screen: 'StudentTabs',
+          tab: 'exam',
         },
       });
     }

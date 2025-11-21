@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useState, useEffect, useContext} from 'react';
 import {
   View,
   Text,
@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   StatusBar,
   Image,
+  ActivityIndicator,
 } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {useNavigation} from '@react-navigation/native';
@@ -16,12 +17,36 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import NotificationModal from '@components/NotificationModal';
 import {useAdminType} from '@hooks/useAdminType';
 import localNotificationService from '../../services/localNotificationService';
+import {AuthContext} from '../../context/AuthContext';
+import NotificationApiService from '../../services/NotificationApiService';
 
 const AdminHomeScreen = () => {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
   const [showNotifications, setShowNotifications] = useState(false);
   const {isAdmin, isTeacher, adminName} = useAdminType();
+  const {user} = useContext(AuthContext);
+  const [notifications, setNotifications] = useState([]);
+  const [loadingNotifications, setLoadingNotifications] = useState(false);
+
+  // Fetch notifications when component mounts
+  useEffect(() => {
+    if (user) {
+      fetchNotifications();
+    }
+  }, [user]);
+
+  const fetchNotifications = async () => {
+    try {
+      setLoadingNotifications(true);
+      const data = await NotificationApiService.getNotifications();
+      setNotifications(data);
+    } catch (error) {
+      console.error('Failed to fetch notifications:', error);
+    } finally {
+      setLoadingNotifications(false);
+    }
+  };
 
   // Test notification function
   const testNotification = async () => {
@@ -31,34 +56,6 @@ const AdminHomeScreen = () => {
       data: { screen: 'AdminHome', type: 'test' },
     });
   };
-
-  // Mock notifications data
-  const notifications = [
-    {
-      id: 1,
-      type: 'request',
-      title: 'Yêu cầu đặt lịch mới',
-      message: 'Nguyễn Văn Cường đã gửi yêu cầu đặt lịch cho bạn',
-      time: '5 phút trước',
-      read: false,
-    },
-    {
-      id: 2,
-      type: 'schedule',
-      title: 'Lịch học mới',
-      message: 'Hoàng Thanh Lam đã đặt lịch ngày 12/08/2025',
-      time: '1 giờ trước',
-      read: false,
-    },
-    {
-      id: 3,
-      type: 'reminder',
-      title: 'Nhắc việc',
-      message: 'Bạn có 2 buổi chưa ghi số km học viên đã đi',
-      time: '2 giờ trước',
-      read: true,
-    },
-  ];
 
   return (
     <View style={styles.safeArea}>

@@ -21,6 +21,8 @@ import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import {version} from './package.json';
 import ToastService from '@utils/toast';
 import {AuthProvider} from './src/context/AuthContext';
+import localNotificationService from './src/services/localNotificationService';
+import {TAB_NAME} from '@utils/constants';
 
 // Component để tự động set topOffset dựa trên safe area
 const SafeAreaToastProvider = ({children}) => {
@@ -85,10 +87,32 @@ const toastConfig = {
 export default function App() {
   const [realmReady, setRealmReady] = useState(false);
   const [migrationStatus, setMigrationStatus] = useState('Initializing...');
+  const navigationRef = React.useRef();
 
   useEffect(() => {
     setupDatabase();
+    setupNotificationHandlers();
   }, []);
+
+  const setupNotificationHandlers = () => {
+    localNotificationService.setupHandlers((notification) => {
+      const { screen, tab } = notification.data || {};
+      console.log('📱 Navigating to:', screen, tab);
+      
+      if (navigationRef.current && screen) {
+        // Navigate with delay to ensure navigation is ready
+        setTimeout(() => {
+          if (screen === 'StudentTabs' && tab) {
+            // Navigate to specific tab
+            navigationRef.current.navigate('StudentTabs', { screen: tab });
+          } else {
+            // Navigate to screen directly
+            navigationRef.current.navigate(screen);
+          }
+        }, 200);
+      }
+    });
+  };
 
   const setupDatabase = async () => {
     try {
@@ -188,6 +212,7 @@ export default function App() {
         >
           <AuthProvider>
             <NavigationContainer
+              ref={navigationRef}
               onReady={() => {
                 BootSplash.hide();
               }}>

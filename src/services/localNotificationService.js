@@ -124,16 +124,27 @@ class LocalNotificationService {
   setupHandlers(onNotificationPress, onNotificationActionPress) {
     notifee.onForegroundEvent(async ({ type, detail }) => {
       if (type === 1) { // EventType.PRESS
-        console.log('Notification pressed:', detail.notification);
+        console.log('📱 Notification pressed (foreground):', detail.notification?.data);
         if (onNotificationPress) {
           onNotificationPress(detail.notification);
         }
       }
       
       if (type === 2) { // EventType.ACTION_PRESS
-        console.log('Notification action pressed:', detail.pressAction);
+        console.log('📱 Notification action pressed:', detail.pressAction);
         if (onNotificationActionPress) {
           onNotificationActionPress(detail.notification, detail.pressAction);
+        }
+      }
+    });
+
+    // Get initial notification (when app opened from killed state)
+    notifee.getInitialNotification().then(initial => {
+      if (initial && initial.notification) {
+        console.log('📱 App opened from notification:', initial.notification.data);
+        if (onNotificationPress) {
+          // Delay to ensure navigation is ready
+          setTimeout(() => onNotificationPress(initial.notification), 1000);
         }
       }
     });

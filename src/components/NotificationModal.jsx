@@ -68,7 +68,6 @@ const NotificationModal = ({visible, onClose, notifications = []}) => {
           showsVerticalScrollIndicator={false}>
           {notifications.length === 0 ? (
             <View style={styles.emptyContainer}>
-              <Text style={styles.emptyIcon}>🔔</Text>
               <Text style={styles.emptyText}>Chưa có thông báo mới</Text>
             </View>
           ) : (
