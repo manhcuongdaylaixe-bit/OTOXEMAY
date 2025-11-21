@@ -134,12 +134,12 @@ export default function SettingsScreen() {
         {/* QUẢN LÝ TÀI KHOẢN */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>QUẢN LÝ TÀI KHOẢN</Text>
-          <SettingItem
+          {/* <SettingItem
             label="Đăng nhập"
             icon="log-in-outline"
             handlePress={() => navigation.navigate('LoginScreen')}
             isFirst={true}
-          />
+          /> */}
           <SettingItem
             label="Đổi hệ"
             icon="sync-outline"
