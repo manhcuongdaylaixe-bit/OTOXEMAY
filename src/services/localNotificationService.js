@@ -1,0 +1,92 @@
+import notifee, { AndroidImportance, AuthorizationStatus } from '@notifee/react-native';
+import { Platform } from 'react-native';
+
+class LocalNotificationService {
+  constructor() {
+    this.channelId = 'default-channel';
+    this.initialize();
+  }
+
+  async initialize() {
+    try {
+      if (Platform.OS === 'android') {
+        await notifee.createChannel({
+          id: this.channelId,
+          name: 'Default Channel',
+          importance: AndroidImportance.HIGH,
+          sound: 'default',
+          vibration: true,
+        });
+      }
+      await this.requestPermission();
+    } catch (error) {
+      console.error('Error initializing local notification:', error);
+    }
+  }
+
+  async requestPermission() {
+    try {
+      const settings = await notifee.requestPermission();
+      
+      if (settings.authorizationStatus >= AuthorizationStatus.AUTHORIZED) {
+        console.log('✅ Local notification permission granted');
+        return true;
+      } else {
+        console.log('❌ Local notification permission denied');
+        return false;
+      }
+    } catch (error) {
+      console.error('Error requesting permission:', error);
+      return false;
+    }
+  }
+
+  async showNotification({ title, body, data = {} }) {
+    try {
+      await notifee.displayNotification({
+        title,
+        body,
+        data,
+        android: {
+          channelId: this.channelId,
+          smallIcon: 'ic_launcher',
+          importance: AndroidImportance.HIGH,
+          pressAction: {
+            id: 'default',
+          },
+        },
+        ios: {
+          sound: 'default',
+          foregroundPresentationOptions: {
+            alert: true,
+            badge: true,
+            sound: true,
+          },
+        },
+      });
+      console.log('✅ Notification displayed:', title);
+    } catch (error) {
+      console.error('Error showing notification:', error);
+    }
+  }
+
+  setupHandlers(onNotificationPress, onNotificationActionPress) {
+    notifee.onForegroundEvent(async ({ type, detail }) => {
+      if (type === 1) { // EventType.PRESS
+        console.log('Notification pressed:', detail.notification);
+        if (onNotificationPress) {
+          onNotificationPress(detail.notification);
+        }
+      }
+      
+      if (type === 2) { // EventType.ACTION_PRESS
+        console.log('Notification action pressed:', detail.pressAction);
+        if (onNotificationActionPress) {
+          onNotificationActionPress(detail.notification, detail.pressAction);
+        }
+      }
+    });
+  }
+}
+
+export default new LocalNotificationService();

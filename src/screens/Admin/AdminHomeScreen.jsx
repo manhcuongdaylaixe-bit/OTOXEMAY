@@ -15,12 +15,22 @@ import LogoText from '@assets/Logo_Text_White.svg';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import NotificationModal from '@components/NotificationModal';
 import {useAdminType} from '@hooks/useAdminType';
+import localNotificationService from '../../services/localNotificationService';
 
 const AdminHomeScreen = () => {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
   const [showNotifications, setShowNotifications] = useState(false);
   const {isAdmin, isTeacher, adminName} = useAdminType();
+
+  // Test notification function
+  const testNotification = async () => {
+    await localNotificationService.showNotification({
+      title: 'Thông báo test',
+      body: 'Đây là thông báo test từ AdminHomeScreen',
+      data: { screen: 'AdminHome', type: 'test' },
+    });
+  };
 
   // Mock notifications data
   const notifications = [
@@ -146,6 +156,13 @@ const AdminHomeScreen = () => {
             </TouchableOpacity>
           </View>
 
+          {/* Test Notification Button */}
+          <TouchableOpacity 
+            style={styles.testButton}
+            onPress={testNotification}>
+            <Ionicons name="notifications" size={20} color="#fff" />
+            <Text style={styles.testButtonText}>Test Notification</Text>
+          </TouchableOpacity>
 
           {/* Notifications Section */}
           <View style={styles.notificationSection}>
@@ -540,6 +557,27 @@ const styles = StyleSheet.create({
   notificationBold: {
     fontWeight: 'bold',
     color: '#333',
+  },
+  testButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: COLORS.mainTabExamRed,
+    marginHorizontal: 12,
+    marginBottom: 20,
+    paddingVertical: 12,
+    borderRadius: 12,
+    shadowColor: '#000',
+    shadowOffset: {width: 0, height: 2},
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  testButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
+    marginLeft: 8,
   },
 });
 
