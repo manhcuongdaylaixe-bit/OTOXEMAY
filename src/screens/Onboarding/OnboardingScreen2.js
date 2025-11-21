@@ -14,6 +14,7 @@ import {hasOnboarded, setLicenseOnboading} from '@storage/index';
 import {useRoute} from '@react-navigation/native';
 import {COLORS, TAB_NAME} from '@utils/constants';
 import {commonStyles} from './style/commonStyles';
+import notificationScheduler from '../../services/notificationScheduler';
 
 const OnboardingScreen2 = ({navigation}) => {
   const route = useRoute();
@@ -26,7 +27,7 @@ const OnboardingScreen2 = ({navigation}) => {
   const handleSelected = useCallback(value => {
     setSelectedLicense(value);
   });
-  const handleNext = () => {
+  const handleNext = async () => {
     try {
       if (!isButtonEnabled) return;
       setLicenseOnboading(selectedLicense);
@@ -35,6 +36,8 @@ const OnboardingScreen2 = ({navigation}) => {
         return;
       }
       if (hasOnboarded()) {
+        // Onboarding lần đầu xong → Schedule all notifications
+        await notificationScheduler.scheduleAll();
         navigation.replace('Main', {screen: TAB_NAME.EXAM});
       } else {
         Alert.alert('Thông báo', 'Vui lòng chọn đủ thông tin!');

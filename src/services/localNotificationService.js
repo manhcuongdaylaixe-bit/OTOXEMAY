@@ -1,4 +1,4 @@
-import notifee, { AndroidImportance, AuthorizationStatus } from '@notifee/react-native';
+import notifee, { AndroidImportance, AuthorizationStatus, TriggerType } from '@notifee/react-native';
 import { Platform } from 'react-native';
 
 class LocalNotificationService {
@@ -67,6 +67,57 @@ class LocalNotificationService {
       console.log('✅ Notification displayed:', title);
     } catch (error) {
       console.error('Error showing notification:', error);
+    }
+  }
+
+  async scheduleNotification({ id, title, body, data = {}, timestamp }) {
+    try {
+      const trigger = {
+        type: TriggerType.TIMESTAMP,
+        timestamp,
+      };
+
+      await notifee.createTriggerNotification(
+        {
+          id,
+          title,
+          body,
+          data,
+          android: {
+            channelId: this.channelId,
+            smallIcon: 'ic_launcher',
+            importance: AndroidImportance.HIGH,
+            pressAction: {
+              id: 'default',
+            },
+          },
+          ios: {
+            sound: 'default',
+          },
+        },
+        trigger,
+      );
+      console.log('✅ Notification scheduled:', title, 'at', new Date(timestamp));
+    } catch (error) {
+      console.error('Error scheduling notification:', error);
+    }
+  }
+
+  async cancelNotification(notificationId) {
+    try {
+      await notifee.cancelNotification(notificationId);
+      console.log('✅ Notification cancelled:', notificationId);
+    } catch (error) {
+      console.error('Error cancelling notification:', error);
+    }
+  }
+
+  async cancelAllNotifications() {
+    try {
+      await notifee.cancelAllNotifications();
+      console.log('✅ All notifications cancelled');
+    } catch (error) {
+      console.error('Error cancelling all notifications:', error);
     }
   }
 
