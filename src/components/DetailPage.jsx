@@ -11,7 +11,7 @@ const DetailPage = ({route}) => {
   const {categoryKey} = route.params;
   const [signs, setSigns] = useState([]);
   const license = useLicense();
-  const isMotoBike = license === 'A1' || license === 'A';
+  const isMotoBike = license === 'a1' || license === 'a';
 
   useEffect(() => {
     const signData = isMotoBike ? ALL_SIGN_DATA_MOTO : ALL_SIGN_DATA;

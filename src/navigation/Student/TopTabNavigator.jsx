@@ -108,7 +108,7 @@ const CustomTabBar = ({ state, descriptors, navigation }) => {
 
 const TopTabNavigator = () => {
   const license = useLicense();
-  const isMotoBike = license === 'A1' || license === 'A';
+  const isMotoBike = license === 'a1' || license === 'a';
   const pagesData = isMotoBike ? PAGES_DATA_MOTO : PAGES_DATA;
 
   return (
