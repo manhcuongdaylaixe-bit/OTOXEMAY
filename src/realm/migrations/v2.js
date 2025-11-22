@@ -5,11 +5,10 @@
  * Ngày tạo: 2025-01-20
  *
  * Thay đổi:
- * - Câu hỏi mô tô (a1, a, b1): Lấy từ CONGAN_ALL_QUESTIONS.moto
- * - Câu hỏi ô tô (còn lại): Lấy từ CONGAN_ALL_QUESTIONS.oto
+ * - Câu hỏi mô tô (a1, a, b1): Lấy từ ALL_QUESTIONS.moto
+ * - Câu hỏi ô tô (còn lại): Lấy từ ALL_QUESTIONS.oto
  */
-
-import { CONGAN_ALL_QUESTIONS } from '../DataMigration/CongAnUpdate';
+import {ALL_QUESTIONS} from '../DataMigration/ExplanationData';
 
 export default function migrateToV2(oldRealm, newRealm) {
   console.log('🔄 Migrating to version 2 - Updating explanation for Cong An questions');
@@ -26,6 +25,21 @@ export default function migrateToV2(oldRealm, newRealm) {
     const oldQ = oldQuestions[i];
     const newQ = newQuestions[i];
 
+    // Chỉ update câu hỏi dân sự (typeHe === 1)
+    if (oldQ.typeHe === 1) {
+      const source = ALL_QUESTIONS.dansu;
+      const index = oldQ.questionIndex;
+
+      // Lấy explanation từ index
+      if (source[index] && source[index].explanation) {
+        newQ.explanation = source[index].explanation;
+        updatedCount++;
+      } else {
+        console.warn(`⚠️  No explanation found for index ${index} in dansu`);
+      }
+      continue;
+    }
+
     // Chỉ update câu hỏi công an (typeHe === 2)
     if (oldQ.typeHe === 2) {
       const index = oldQ.questionIndex;
@@ -35,7 +49,7 @@ export default function migrateToV2(oldRealm, newRealm) {
       const isMoto = moToTargets.some(t => hangGPLX.includes(t));
 
       // Chọn nguồn dữ liệu
-      const source = isMoto ? CONGAN_ALL_QUESTIONS.moto : CONGAN_ALL_QUESTIONS.oto;
+      const source = isMoto ? ALL_QUESTIONS.congAnMoto : ALL_QUESTIONS.congAnOto;
 
       // Lấy explanation từ index
       if (source[index] && source[index].explanation) {
