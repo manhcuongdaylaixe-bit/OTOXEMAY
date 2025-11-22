@@ -45,10 +45,7 @@ export const useGetDiemLietQuestion = () => {
       // Query by questionIndex if available - using proper Realm syntax
       const indexString = `{${indexArray.join(',')}}`;
       questionDiemLiet = questions.filtered(
-        '$0 IN typeLicense AND typeHe == $1 AND isImportant == true AND questionIndex IN $2',
-        licenseValue,
-        heValue,
-        indexString,
+        `'${licenseValue}' IN typeLicense AND typeHe == ${heValue} AND isImportant == true AND questionIndex IN ${indexString}`
       );
     } else {
       // Query without index restriction for other licenses
