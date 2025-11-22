@@ -3,7 +3,8 @@ import React, {useEffect, useRef} from 'react';
 import {View, Text, TouchableOpacity, ScrollView, StyleSheet, Dimensions} from 'react-native';
 import { COLORS } from '@utils/constants';
 import DetailPage from '@components/DetailPage';
-import { PAGES_DATA } from '@data/Exam';
+import { PAGES_DATA, PAGES_DATA_MOTO } from '@data/Exam';
+import { useLicense } from '@hooks/useLicense';
 
 const TopTab = createMaterialTopTabNavigator();
 const {width: screenWidth} = Dimensions.get('window');
@@ -106,11 +107,15 @@ const CustomTabBar = ({ state, descriptors, navigation }) => {
 };
 
 const TopTabNavigator = () => {
+  const license = useLicense();
+  const isMotoBike = license === 'A1' || license === 'A';
+  const pagesData = isMotoBike ? PAGES_DATA_MOTO : PAGES_DATA;
+
   return (
     <TopTab.Navigator
       tabBar={props => <CustomTabBar {...props} />}
     >
-      {PAGES_DATA?.map(item => {
+      {pagesData?.map(item => {
         return (
           <TopTab.Screen
             key={item.id}

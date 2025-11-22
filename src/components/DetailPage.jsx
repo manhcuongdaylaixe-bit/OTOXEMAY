@@ -2,17 +2,22 @@ import {View, Text, FlatList, StyleSheet, Image} from 'react-native';
 import React, {useEffect, useRef, useState} from 'react';
 import {COLORS} from '../utils/constants';
 import ALL_SIGN_DATA from '@data/sign.json';
+import ALL_SIGN_DATA_MOTO from '@data/sign_moto.json';
 import IMAGE_MAP from '@data/imageMap';
 import IMAGE_DEFAULT from '@assets/logo.png';
+import { useLicense } from '@hooks/useLicense';
 
 const DetailPage = ({route}) => {
   const {categoryKey} = route.params;
   const [signs, setSigns] = useState([]);
+  const license = useLicense();
+  const isMotoBike = license === 'A1' || license === 'A';
 
   useEffect(() => {
-    const relevantSigns = ALL_SIGN_DATA[categoryKey] || [];
+    const signData = isMotoBike ? ALL_SIGN_DATA_MOTO : ALL_SIGN_DATA;
+    const relevantSigns = signData[categoryKey] || [];
     setSigns(relevantSigns);
-  }, [categoryKey]);
+  }, [categoryKey, isMotoBike]);
 
   const renderDetailPage = ({item}) => {
     const imageSource = IMAGE_MAP[item.img] || IMAGE_DEFAULT;
