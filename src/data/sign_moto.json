@@ -37,76 +37,136 @@
       "id": 6
     },
     {
+      "img": "P.109",
+      "name": "Cấm máy kéo",
+      "des": "Biển báo đường cấm tất cả các loại máy kéo, kể cả máy kéo bánh hơi và bánh xích đi qua.",
+      "id": 7
+    },
+    {
       "img": "P.111a",
       "name": "Cấm xe gắn máy",
       "des": "Biển báo đường cấm xe gắn máy đi qua. Biển không có giá trị cấm đối với xe đạp.",
-      "id": 7
+      "id": 8
     },
     {
       "img": "P.111b",
       "name": "Cấm xe ba bánh loại có động cơ",
       "des": "Để báo đường cấm xe ba bánh loại có động cơ như xe lam, xe xích lô máy, xe lôi máu, v.v…",
-      "id": 8
+      "id": 9
     },
     {
       "img": "P.111c",
       "name": "Cấm xe xích lô máy",
       "des": "",
-      "id": 9
+      "id": 10
     },
     {
       "img": "P.111d",
       "name": "Cấm xe ba bánh loại không có động cơ",
       "des": "Để báo đường cấm xe ba bánh loại không có động cơ như xe xích lô, xe lôi đạp, v.v…",
-      "id": 10
+      "id": 11
     },
     {
       "img": "P.112",
       "name": "Cấm người đi bộ",
       "des": "Biển báo đường cấm người đi bộ qua lại.",
-      "id": 11
+      "id": 12
     },
     {
       "img": "P.123a",
       "name": "Cấm rẽ trái",
       "des": "Biển báo đường cấm các loại phương tiện giao thông đường bộ (xe cơ giới và xe thô sơ) rẽ trái, trừ các xe được ưu tiên theo Luật Giao thông đường bộ. Biển không có giá trị cấm quay đầu xe.",
-      "id": 12
+      "id": 13
     },
     {
       "img": "P.124a",
       "name": "Cấm quay đầu xe",
       "des": "Biển báo đường cấm các loại phương tiện giao thông đường bộ quay đầu xe theo kiểu chữ U, trừ các xe được ưu tiên theo Luật Giao thông đường bộ. Biển không có giá trị cấm rẽ trái để sang hướng đường khác.",
-      "id": 13
+      "id": 14
+    },
+    {
+      "img": "P.124c",
+      "name": "Cấm rẽ trái và quay đầu xe",
+      "des": "Biển báo cấm các loại xe rẽ trái đồng thời cấm quay đầu, trừ các xe được ưu tiên theo Luật Giao thông đường bộ.",
+      "id": 15
+    },
+    {
+      "img": "P.124d",
+      "name": "Cấm rẽ phải và quay đầu xe",
+      "des": "Biển báo cấm các loại xe rẽ phải đồng thời cấm quay đầu, trừ các xe được ưu tiên theo Luật Giao thông đường bộ.",
+      "id": 16
+    },
+    {
+      "img": "P.124e",
+      "name": "Cấm ô tô rẽ trái và quay xe",
+      "des": "Biển báo cấm xe ôtô rẽ trái và đồng thời cấm quay đầu phải, trừ các xe được ưu tiên theo Luật Giao thông đường bộ.",
+      "id": 17
+    },
+    {
+      "img": "P.124f",
+      "name": "Cấm ô tô rẽ phải và quay xe",
+      "des": "Biển báo cấm xe ôtô rẽ phải và đồng thời cấm quay đầu phải, trừ các xe được ưu tiên theo Luật Giao thông đường bộ.",
+      "id": 18
+    },
+    {
+      "img": "P.127",
+      "name": "Tốc độ tối đa cho phép",
+      "des": "Biển có hiệu lực cấm tất cả các loại xe cơ giới đường bộ chạy với tốc độ tối đa vượt quá trị số ghi trên Biển (tính bằng km/h), trừ các xe được ưu tiên theo Luật Giao thông đường bộ.",
+      "id": 19
     },
     {
       "img": "P.127a",
       "name": "Tốc độ tối đa cho phép về ban đêm",
       "des": "Biển có hiệu lực cấm tất cả các loại xe cơ giới đường bộ chạy ban đêm với tốc độ tối đa vượt quá trị số ghi trên biển (tính bằng km/h), trừ một số trường hợp ưu tiên được quy định.",
-      "id": 14
+      "id": 20
+    },
+    {
+      "img": "DP.127b",
+      "name": "Biển hết tốc độ tối đa cho phép theo biển ghép",
+      "des": "Đến hết đoạn đường tốc độ tối đa cho phép theo biển ghép số P.127b, P.127c, đặt biển số DP.127 “Biển hết tốc độ tối đa cho phép theo biển ghép” tương ứng với các phương án tổ chức giao thông. ",
+      "id": 21
+    },
+    {
+      "img": "DP.127c",
+      "name": "Biển hết tốc độ tối đa cho phép theo biển ghép",
+      "des": "Đến hết đoạn đường tốc độ tối đa cho phép theo biển ghép số P.127b, P.127c, đặt biển số DP.127 “Biển hết tốc độ tối đa cho phép theo biển ghép” tương ứng với các phương án tổ chức giao thông. ",
+      "id": 22
     },
     {
       "img": "P.130",
       "name": "Cấm dừng và đỗ xe",
       "des": "Biển có hiệu lực cấm các loại xe cơ giới đường bộ dừng và đỗ lại ở phía đường có đặt biển,",
-      "id": 15
+      "id": 23
     },
     {
       "img": "P.131a",
       "name": "Cấm đỗ xe",
       "des": "Biển số 131a có hiệu lực cấm các loại xe cơ giới đỗ ở phía đường có đặt biển vào bất kể ngày nào.",
-      "id": 16
+      "id": 24
+    },
+    {
+      "img": "P.132",
+      "name": "Nhường đường cho xe ngược chiều qua đường hẹp",
+      "des": "Biển báo cho các loại phương tiện giao thông đường bộ (cơ giới và thô sơ), kể cả các xe được ưu tiên theo Luật Giao thông đường bộ đi theo chiều nhìn thấy biển phải nhường đường cho các loại xe cơ giới đi theo chiều ngược lại khi đi qua các đoạn đường và cầu hẹp.",
+      "id": 25
     },
     {
       "img": "DP.133",
       "name": "Hết cấm vượt",
       "des": "Biển báo cho người lái xe biết hiệu lực của biển số P.125 “Cấm vượt” và biển số P.126 “Cấm ô tô tải vượt” hết tác dụng.",
-      "id": 17
+      "id": 26
+    },
+    {
+      "img": "DP.134",
+      "name": "Hết hạn chế tốc độ tối đa",
+      "des": "Biển báo cho người lái xe biết hiệu lực của biển số P.127 “Hạn chế tốc độ tối đa” hết tác dụng. Kể từ biển này, các xe được phép chạy với tốc độ tối đa đã quy định trong Luật Giao thông đường bộ.",
+      "id": 27
     },
     {
       "img": "DP.135",
       "name": "Hết tất cả các lệnh cấm",
       "des": "Biển báo cho người lái xe biết hiệu lực của biển số P.121 “Cự ly tối thiểu giữa hai xe” và các biển từ biển số P.125 đến P.131 (a, b, c) được đặt trước đó cùng hết tác dụng.",
-      "id": 18
+      "id": 28
     }
   ],
   "nguyHiem": [
@@ -165,58 +225,148 @@
       "id": 9
     },
     {
+      "img": "W.212",
+      "name": "Cầu hẹp",
+      "des": "Biển báo hiệu sắp đến cầu hẹp (loại cầu có chiều rộng lòng cầu nhỏ hơn hoặc bằng 4,5 m). Khi qua cầu này, lái xe phải đi chậm, quan sát, nhường nhau và dừng lại chờ ở hai đầu cầu.",
+      "id": 10
+    },
+    {
+      "img": "W.213",
+      "name": "Cầu tạm",
+      "des": "Biển báo hiệu sắp đến cầu tạm (loại cầu được làm để sử dụng tạm thời cho xe qua lại). Khi gặp biển này lái xe cần thận trọng và lưu ý sau mỗi trận mưa lũ hoặc khi nước ngập nhất thiết không qua cầu.",
+      "id": 11
+    },
+    {
+      "img": "W.214",
+      "name": "Cầu xoay-cầu cất",
+      "des": "Biển báo hiệu sắp đến cầu xoay, cầu cất (loại cầu trong từng thời gian có cắt giao thông đường bộ để cho tàu thuyền qua lại). Các phương tiện đi trên đường bộ phải chờ đợi.",
+      "id": 12
+    },
+    {
+      "img": "W.218",
+      "name": "Cửa chui",
+      "des": "Biển báo hiệu sắp đến chỗ đường có cổng chui, kiểu cổng tò vò chắn ngang như cổng đường hầm, cổng thành, cầu vượt đường bộ dạng cầu vòm...",
+      "id": 13
+    },
+    {
+      "img": "W.219",
+      "name": "Dốc xuống nguy hiểm",
+      "des": "Biển báo hiệu sắp đến chỗ dốc xuống nguy hiểm. Trị số ghi trong biển chỉ độ dốc thực tế tính bằng %.",
+      "id": 14
+    },
+    {
+      "img": "W.220",
+      "name": "Dốc lên nguy hiểm",
+      "des": "Biển báo hiệu sắp đến chỗ dốc lên nguy hiểm. Trị số ghi trong biển chỉ độ dốc thực tế tính bằng %.",
+      "id": 15
+    },
+    {
+      "img": "W.221a",
+      "name": "Đường ổ gà, sống trâu",
+      "des": "Báo truóc sắp tới đoạn đường có mặt đường không bằng phẳng, lồi lõm gập ghềnh, ổ gà, lượn sóng.",
+      "id": 16
+    },
+    {
+      "img": "W.221b",
+      "name": "Đường có gồ giảm tốc",
+      "des": "Biển số W.221b báo hiệu đoạn “Đường có gồ giảm tốc” để cảnh báo xe đi chậm trước khi qua những điểm có gồ giảm tốc phía trước hoặc những vị trí tiếp giáp với đầu cầu, cống bị lún, võng;",
+      "id": 17
+    },
+    {
       "img": "W.224",
       "name": "Đường người đi bộ cắt ngang",
       "des": "Biển báo hiệu sắp đến phần đường ngang dành cho người đi bộ. Gặp biển này các lái xe phải nhường đường cho người đi bộ.",
-      "id": 10
+      "id": 18
     },
     {
       "img": "W.225",
       "name": "Trẻ em",
       "des": "Biển báo hiệu gần đến đoạn đường thường có trẻ em đi ngang qua hoặc tụ tập trên đường như ở vườn trẻ, trường học, câu lạc bộ đi ra. Chiều dài của đoạn đường này có thể được chỉ dẫn bằng biển phụ số 501 “Phạm vi tác dụng của biển” đặt bên dưới biển chính.",
-      "id": 11
+      "id": 19
     },
     {
       "img": "W.226",
       "name": "Đường người đi xe đạp cắt ngang",
       "des": "Biển báo hiệu gần đến chỗ thường có người đi xe đạp từ những đường nhỏ cắt ngang qua hoặc từ đường dành cho xe đạp đi nhập vào đường ô tô.",
-      "id": 12
+      "id": 20
     },
     {
       "img": "W.227",
       "name": "Công trường",
       "des": "Báo trước gần tới đoạn đường đang tiến hành thi công sửa chữa, cải tạo, nâng cấp có người và máy múc đang làm việc trên mặt đường. Khi gặp biển báo này tốc độ xe chạy phải giảm cho thích hợp, không gây nguy hiểm cho xe cộ và người đi đường và máy móc trên đoạn đường đó.",
-      "id": 13
+      "id": 21
+    },
+    {
+      "img": "W.228a",
+      "name": "Đá lở",
+      "des": "Báo trước gần tới đoạn đường có hiện tượng đất đá từ trên ta luy dương sụt lở bất ngờ gây nguy hiểm cho xe cộ và người đi đường, đặc biệt là ở những đoạn đường miền núi.",
+      "id": 22
+    },
+    {
+      "img": "W.228b",
+      "name": "Đá lở",
+      "des": "Báo trước gần tới đoạn đường có hiện tượng đất đá từ trên ta luy dương sụt lở bất ngờ gây nguy hiểm cho xe cộ và người đi đường, đặc biệt là ở những đoạn đường miền núi.",
+      "id": 23
     },
     {
       "img": "W.234",
       "name": "Giao nhau với đường hai chiều",
       "des": "Biển báo hiệu trên đường một chiều sắp đến chỗ giao nhau với đường hai chiều.",
-      "id": 14
+      "id": 24
     },
     {
       "img": "W.235",
       "name": "Đường đôi",
       "des": "Biển báo hiệu sắp đến đoạn đường đôi (chiều đi và chiều về phân biệt rõ ràng bằng giải phân cách cứng).",
-      "id": 15
+      "id": 25
     },
     {
       "img": "W.236",
       "name": "Hết đường đôi",
       "des": "Biển báo hiệu sắp kết thúc đoạn đường đôi (đoạn đường hết giải phân cách cứng).",
-      "id": 16
+      "id": 26
+    },
+    {
+      "img": "W.237",
+      "name": "Đường có độ vòng lớn",
+      "des": "Biển báo hiệu sắp đến chiếc cầu có độ vồng rất lớn ảnh hưởng tới tầm nhìn.",
+      "id": 27
+    },
+    {
+      "img": "W.240",
+      "name": "Đường hầm phía trước",
+      "des": "Biển báo hiệu sắp tới đường hầm (đường chạy hai chiều xe mà chiếu sáng lại không tốt).",
+      "id": 28
     },
     {
       "img": "W.242a",
       "name": "Nơi đường sắt giao vuông góc với đường bộ",
       "des": "Biển W.242a báo hiệu chỗ giao nhau chỉ có một đường sắt cắt ngang đường bộ.",
-      "id": 17
+      "id": 29
+    },
+    {
+      "img": "W.242b",
+      "name": "Nơi 2 đường sắt giao nhau với đường bộ",
+      "des": "Để báo hiệu chỗ giao nhau có 2 tuyến đường sắt cắt ngang vuông góc với đường bộ",
+      "id": 30
     },
     {
       "img": "W.246a",
       "name": "Chú ý chướng ngại vật: Vòng tránh sang hai bên",
       "des": "Biển báo hiệu phía trước có chướng ngại vật. người lái xe cần giảm tốc độ đi vòng tránh sang hai bên.",
-      "id": 18
+      "id": 31
+    },
+    {
+      "img": "W.246b",
+      "name": "Chú ý chướng ngại vật: Vòng tránh sang bên trái",
+      "des": "Biển báo hiệu phía trước có chướng ngại vật. người lái xe cần giảm tốc độ đi vòng tránh sang bên trái.",
+      "id": 32
+    },
+    {
+      "img": "W.246c",
+      "name": "Chú ý chướng ngại vật: Vòng tránh sang bên phải",
+      "des": "Biển báo hiệu phía trước có chướng ngại vật. người lái xe cần giảm tốc độ đi vòng tránh sang bên phải.",
+      "id": 33
     }
   ],
   "hieuLenh": [
@@ -239,94 +389,130 @@
       "id": 3
     },
     {
+      "img": "R.301e",
+      "name": "Các xe chỉ được rẽ trái",
+      "des": "Được đặt trước ngã ba, ngã tư. Các xe chỉ được rẽ trái ở phạm vi ngã ba, ngã tư đằng sau mặt biển.",
+      "id": 4
+    },
+    {
+      "img": "R.301f",
+      "name": "Các xe chỉ được đi thẳng và rẽ phải",
+      "des": "Được đặt trước ngã ba, ngã tư. Các xe chỉ được phép đi thẳng hay rẽ phải ở khu vực sau mặt biển.",
+      "id": 5
+    },
+    {
       "img": "R.301g",
       "name": "Các xe chỉ được đi thẳng và rẽ trái",
       "des": "Được đặt trước ngã ba, ngã tư. Các xe chỉ được phép đi thẳng hay rẽ trái ở khu vực sau mặt biển và được phép quay đầu xe để đi theo hướng ngược lại.",
-      "id": 4
+      "id": 6
     },
     {
       "img": "R.301h",
       "name": "Các xe chỉ được rẽ trái và phải",
       "des": "Được đặt sau ngã ba, ngã tư. Các xe chỉ được phép rẽ trái, quay đầu hoặc rẽ phải ở khu vực ngã ba, ngã tư trước mặt biển.",
-      "id": 5
+      "id": 7
     },
     {
       "img": "R.303",
       "name": "Nơi giao nhau chạy theo vòng xuyến",
       "des": "Biển có hiệu lực bắt buộc các xe muốn chuyển hướng phải chạy vòng theo đảo an toàn theo hướng mũi tên tại nơi đường giao nhau (ngã ba, ngã tư).",
-      "id": 6
+      "id": 8
+    },
+    {
+      "img": "R.304",
+      "name": "Đường dành cho xe thô sơ",
+      "des": "Biển báo đường dành cho xe thô sơ (kể cả xe của người khuyết tật) và người đi bộ, bắt buộc phải đi theo đường dành riêng này, cấm phương tiện giao thông cơ giới kể cả các xe được ưu tiên theo Luật Giao thông đường bộ đi vào đường đã đặt biển này, trừ trường hợp đi cắt ngang qua nhưng phải bảo đảm tuyệt đối an toàn cho người đi bộ.",
+      "id": 9
     },
     {
       "img": "R.305",
       "name": "Đường dành cho người đi bộ",
       "des": "Biển báo đường dành riêng cho người đi bộ.Các phương tiện giao thông đường bộ kể cả xe được ưu tiên theo Luật Giao thông đường bộ không được phép đi vào, trừ trường hợp đi cắt ngang qua, nhưng phải bảo đảm tuyệt đối an toàn cho người đi bộ.",
-      "id": 7
+      "id": 10
     },
     {
       "img": "R.306",
       "name": "Tốc độ tối thiểu cho phép",
       "des": "Biển báo tốc độ tối thiểu cho phép. Biển có hiệu lực bắt buộc các loại xe cơ giới chạy với tốc độ không nhỏ hơn trị số ghi trên biển trong điều kiện giao thông thuận lợi và an toàn. Các loại xe có tốc độ tối đa theo quy định của nhà sản xuất không đạt tốc độ tối thiểu đã ghi trên biển không được phép đi vào đường này.",
-      "id": 8
+      "id": 11
+    },
+    {
+      "img": "R.307",
+      "name": "Hết hạn chế tốc độ tối thiểu",
+      "des": "Biển báo hết đoạn đường hạn chế tốc độ tối thiểu. Kể từ biển này các xe được phép chạy chậm hơn trị số ghi trên biển nhưng không được gây cản trở các xe khác.",
+      "id": 12
     },
     {
       "img": "R.308a",
       "name": "Tuyến đường cầu vượt cắt qua",
       "des": "Biển số R.308a báo cho người lái xe chỉ được đi thẳng hoặc rẽ trái trên cầu vượt.",
-      "id": 9
+      "id": 13
     },
     {
       "img": "R.308b",
       "name": "Tuyến đường cầu vượt cắt qua",
       "des": "Biển số R.308b báo cho người lái xe chỉ được đi thẳng hoặc rẽ phải trên cầu vượt.",
-      "id": 10
+      "id": 14
     },
     {
       "img": "R.403b",
       "name": "Đường dành cho ôtô, xe máy",
       "des": "Biển báo hiệu bắt đầu đường dành cho các loại ôtô, xe máy (kể cả xe gắn máy).",
-      "id": 11
+      "id": 15
     },
     {
       "img": "R.403e",
       "name": "Đường dành cho xe máy",
       "des": "Để báo hiệu bắt đầu đường dành cho xe máy",
-      "id": 12
+      "id": 16
+    },
+    {
+      "img": "R.404b",
+      "name": "Hết đoạn đường dành cho ôtô và xe máy",
+      "des": "Đến hết đoạn đường dành cho ôtô, xe máy đi lại",
+      "id": 17
     },
     {
       "img": "R.411",
       "name": "Hướng đi trên mỗi làn đường phải theo",
       "des": "Biển báo hiệu cho người tham gia giao thông biết số lượng làn đường trên mặt đường và hướng đi trên mỗi làn đường theo vạch kẻ đường.",
-      "id": 13
+      "id": 18
     },
     {
       "img": "R.412d",
       "name": "Làn đường dành cho xe mô tô",
       "des": "Làn đường dành cho xe mô tô",
-      "id": 14
+      "id": 19
     },
     {
       "img": "R.412l",
       "name": "Kết thúc làn đường dành cho xe mô tô",
       "des": "Kết thúc làn đường dành cho xe mô tô",
-      "id": 15
+      "id": 20
     },
     {
       "img": "R.415a",
       "name": "Biển gộp làn đường theo phương tiện",
       "des": "Để báo hiệu cho người tham gia giao thông biết số lượng làn đường và loại xe được phép lưu thông trên từng làn đường theo quy định. Biển không áp dụng với các xe chuyển làn để ra vào",
-      "id": 16
+      "id": 21
     },
     {
       "img": "R.420",
       "name": "Bắt đầu khu dân cư",
       "des": "Biển báo hiệu bắt đầu đoạn đường vào phạm vi khu đông dân cư. Biển có tác dụng báo cho người tham gia giao thông biết phạm vi phải tuân theo những quy định đi đường được áp dụng ở khu đông dân cư.",
-      "id": 17
+      "id": 22
     },
     {
       "img": "R.421",
       "name": "Hết khu đông dân cư",
       "des": "Biển báo hiệu hết đoạn đường qua phạm vi khu đông dân cư. Biển có tác dụng báo cho người tham gia giao thông biết phạm vi phải tuân theo những quy định đi đường được áp dụng ở khu đông dân cư đã hết hiệu lực.",
-      "id": 18
+      "id": 23
+    },
+    {
+      "img": "R.E,10b",
+      "name": "Hết cấm đỗ xe theo giờ trong khu vực",
+      "des": "Để báo hiệu hết cấm đỗ xe theo giờ trong khu vực có hiệu lực cho tất cả các tuyến đường trong một khu vực (hiệu lực cho cả khu vực).",
+      "id": 24
     }
   ],
   "chiDan": [
@@ -349,34 +535,64 @@
       "id": 3
     },
     {
+      "img": "I.407a",
+      "name": "Đường một chiều",
+      "des": "Chỉ cho phép các loại phương tiệngiao thông đi vào theo chiều mũi tên chỉ, cấm quay đầu ngược lại (trừ các xe được quyền ưu tiên theo Luật Giao thông đường bộ).",
+      "id": 4
+    },
+    {
+      "img": "I.423c",
+      "name": "Điểm bắt đầu đường đi bộ",
+      "des": "Chỉ dẫn người đi bộ và người tham gia giao thông biết nơi dành cho người đi bộ",
+      "id": 5
+    },
+    {
       "img": "I.424a",
       "name": "Cầu vượt qua đường cho người đi bộ",
       "des": "Chỉ dẫn cho người đi bộ sử dụng cầu vượt qua đường",
-      "id": 4
+      "id": 6
     },
     {
       "img": "I.424d",
       "name": "Hầm chui qua đường cho người đi bộ",
       "des": "Chỉ dẫn cho người sử dụng hầm chui qua đường",
-      "id": 5
+      "id": 7
+    },
+    {
+      "img": "I.436",
+      "name": "Trạm cảnh sát giao thông",
+      "des": "Chỉ dẫn nơi đặt trạm cảnh sát giao thông. Các phương tiện phải giảm tốc độ đến mức an toàn và không được vượt khi đi qua khu vực này.",
+      "id": 8
+    },
+    {
+      "img": "I.446",
+      "name": "Nơi đỗ xe dành cho người tàn tật",
+      "des": "Biển chỉ dẫn vị trí thiết bị chuyên dùng cho người tàn tật.",
+      "id": 9
     },
     {
       "img": "I.447c",
       "name": "Cầu vượt liên thông",
       "des": "Chỉ dẫn sắp vào cầu vượt có tổ chức giao thông liên thông giữa các tuyến",
-      "id": 6
+      "id": 10
     },
     {
       "img": "I.447d",
       "name": "Cầu vượt liên thông",
       "des": "Chỉ đẫn sắp vào cầu vượt có tổ chức giao thông liên thông giữa các tuyển",
-      "id": 7
+      "id": 11
+    },
+    {
+      "img": "I.448",
+      "name": "Làn đường cứu nạn hay làn thoát xe khẩn cấp",
+      "des": "Biển chỉ dẫn gồm 3 cặp biển ở các cự ly 2 km, 1 km và 300 m nhằm chỉ dẫn cho người tham gia giao thông biết vị trí và khoảng cách có làn cứu nạn.",
+      "id": 12
     },
     {
       "img": "I.449",
       "name": "Biển tên đường",
       "des": "Biển báo tên đường cho các tuyến đường đối ngoại.",
-      "id": 8
+      "id": 13
     }
   ],
   "bienPhu": [
@@ -399,16 +615,48 @@
       "id": 3
     },
     {
+      "img": "S.505a",
+      "name": "Loại xe",
+      "des": "Để chỉ loại xe chịu hiệu lực của biển báo cấm, biển hiệu lệnh hay biển chỉ dẫn",
+      "id": 4
+    },
+    {
       "img": "S.506a",
       "name": "Hướng đường ưu tiên",
       "des": "Để chỉ dẫn cho người tham gia giao thông trên đường này biết hướng đường ưu tiên ở ngã tư",
-      "id": 4
+      "id": 5
     },
     {
       "img": "S.506b",
       "name": "Hướng đường ưu tiên",
       "des": "Để chỉ dẫn cho người tham gia giao thông trên đường này biết hướng đường ưu tiên ở ngã tư",
-      "id": 5
+      "id": 6
+    }
+  ],
+  "caoToc": [
+    {
+      "img": "IE.468a",
+      "name": "Chướng ngại vật phía trước",
+      "des": "Chỉ dẫn đi theo hướng bên trái",
+      "id": 1
+    },
+    {
+      "img": "IE.468b",
+      "name": "Chướng ngại vật phía trước",
+      "des": "Chỉ dẫn đi được cả hai hướng",
+      "id": 2
+    },
+    {
+      "img": "IE.468c",
+      "name": "Chướng ngại vật phía trước",
+      "des": "Chỉ dẫn đi theo hướng bên phải",
+      "id": 3
+    },
+    {
+      "img": "IE.469a",
+      "name": "Tiêu phản quang",
+      "des": "Chỉ dẫn hướng rẽ (bên phải) để nhắc người điều khiển phương tiện chuẩn bị đổi hướng đi khi sắp vào đường cong nguy hiểm, có bán kính cong nhỏ",
+      "id": 4
     }
   ],
   "vachKeDuong": [
