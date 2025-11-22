@@ -446,3 +446,12 @@ export const getAllSounds = () => {
 export const getSoundByName = (fileName) => {
   return Object.values(SOUND_FILES).find(sound => sound.file === fileName);
 };
+
+// ==================== NOTIFICATION CONFIG ====================
+export const NOTIFICATION_KEYS = {
+  DAILY_REMINDER_TIME: 'daily_reminder_time',
+};
+
+export const NOTIFICATION_DEFAULTS = {
+  DAILY_REMINDER_TIME: '20:00', // Default: 8 PM
+};

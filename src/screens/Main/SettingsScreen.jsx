@@ -15,8 +15,8 @@ import {
 } from 'react-native';
 import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
-
 import {licenseMapName} from '@data/Onboading';
+import DateTimePickerModal from 'react-native-modal-datetime-picker';
 
 import DeleteAllDataModal from '@components/DeleteAllDataModal';
 import {useLicense} from '@hooks/useLicense';
@@ -27,6 +27,9 @@ import ToastService from '@utils/toast';
 import {useTypeHe} from '@hooks/useTypeHe';
 import AuthApiService from '@services/AuthApiService';
 import {AuthContext} from '../../context/AuthContext';
+import {storage} from '../../storage/index';
+import notificationScheduler from '@services/notificationScheduler';
+import {NOTIFICATION_KEYS, NOTIFICATION_DEFAULTS} from '@utils/constants';
 
 export default function SettingsScreen() {
   const realm = useRealm();
@@ -39,7 +42,44 @@ export default function SettingsScreen() {
   const [showDeleteAllData, setShowDeleteAllData] = useState(false);
   const [user, setUser] = useState(null);
   const [userProfile, setUserProfile] = useState(null);
+  const [reminderTime, setReminderTime] = useState('20:00');
+  const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
+  const [selectedDate, setSelectedDate] = useState(() => {
+    const date = new Date();
+    date.setHours(20, 0, 0, 0);
+    return date;
+  });
 
+  const showDatePicker = () => {
+    setDatePickerVisibility(true);
+  };
+
+  const hideDatePicker = () => {
+    setDatePickerVisibility(false);
+  };
+
+  const handleConfirm = async (date) => {
+    try {
+      hideDatePicker();
+      const hours = date.getHours().toString().padStart(2, '0');
+      const minutes = date.getMinutes().toString().padStart(2, '0');
+      const timeString = `${hours}:${minutes}`;
+      
+      // Save to storage
+      storage.set(NOTIFICATION_KEYS.DAILY_REMINDER_TIME, timeString);
+      setReminderTime(timeString);
+      setSelectedDate(date);
+      
+      // Cancel existing schedule and re-schedule with new time
+      storage.set('daily_reminder_scheduled', false);
+      await notificationScheduler.scheduleDailyReminder();
+      
+      ToastService.showSuccess(`Đã đặt thời gian nhắc nhở: ${timeString}`);
+    } catch (error) {
+      console.error('Error saving reminder time:', error);
+      ToastService.showError('Không thể lưu thời gian nhắc nhở');
+    }
+  };
   useEffect(() => {
     // Update user from auth context
     if (authContext && authContext.user) {
@@ -49,7 +89,17 @@ export default function SettingsScreen() {
       setUser(null);
       setUserProfile(null);
     }
+
+    // Load reminder time from storage
+    loadReminderTime();
   }, [authContext.user]);
+
+  const loadReminderTime = () => {
+    const savedTime =
+      storage.getString(NOTIFICATION_KEYS.DAILY_REMINDER_TIME) ||
+      NOTIFICATION_DEFAULTS.DAILY_REMINDER_TIME;
+    setReminderTime(savedTime);
+  };
 
   const handleDeleteAllData = async () => {
     try {
@@ -103,33 +153,29 @@ export default function SettingsScreen() {
   };
 
   const handleLogout = () => {
-    Alert.alert(
-      'Đăng xuất',
-      'Bạn có chắc muốn đăng xuất?',
-      [
-        {
-          text: 'Hủy',
-          style: 'cancel',
+    Alert.alert('Đăng xuất', 'Bạn có chắc muốn đăng xuất?', [
+      {
+        text: 'Hủy',
+        style: 'cancel',
+      },
+      {
+        text: 'Đăng xuất',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await AuthApiService.logout();
+            ToastService.showSuccess('Đăng xuất thành công');
+
+            // Clear user data but stay in current navigator
+            // Student will stay in StudentNavigator, admin will stay in AdminNavigator
+            authContext.logout();
+          } catch (error) {
+            console.error('Logout error:', error);
+            ToastService.showError('Không thể đăng xuất');
+          }
         },
-        {
-          text: 'Đăng xuất',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await AuthApiService.logout();
-              ToastService.showSuccess('Đăng xuất thành công');
-              
-              // Clear user data but stay in current navigator
-              // Student will stay in StudentNavigator, admin will stay in AdminNavigator
-              authContext.logout();
-            } catch (error) {
-              console.error('Logout error:', error);
-              ToastService.showError('Không thể đăng xuất');
-            }
-          },
-        },
-      ]
-    );
+      },
+    ]);
   };
 
   const handleDeleteAccount = () => {
@@ -146,11 +192,27 @@ export default function SettingsScreen() {
           style: 'destructive',
           onPress: () => {
             // TODO: Implement delete account functionality
-            ToastService.showError('Tính năng xóa tài khoản đang được phát triển');
+            ToastService.showError(
+              'Tính năng xóa tài khoản đang được phát triển',
+            );
           },
         },
-      ]
+      ],
     );
+  };
+
+  const handleSaveReminderTime = async () => {
+    try {
+      storage.set(NOTIFICATION_KEYS.DAILY_REMINDER_TIME, reminderTime);
+
+      // Re-schedule the daily reminder with new time
+      await notificationScheduler.scheduleDailyReminder();
+
+      ToastService.showSuccess(`Lưu thời gian nhắc nhở: ${reminderTime}`);
+    } catch (error) {
+      console.error('Error saving reminder time:', error);
+      ToastService.showError('Không thể lưu thời gian nhắc nhở');
+    }
   };
 
   return (
@@ -182,7 +244,9 @@ export default function SettingsScreen() {
         {/* Phần thông tin user */}
         <View style={styles.userInfo}>
           {user && userProfile && (
-            <Text style={styles.userName}>{userProfile.name || 'Người dùng'}</Text>
+            <Text style={styles.userName}>
+              {userProfile.name || 'Người dùng'}
+            </Text>
           )}
           <View style={styles.badge}>
             <Text style={styles.badgeText}>
@@ -263,6 +327,18 @@ export default function SettingsScreen() {
           />
         </View>
 
+        {/* CÀI ĐẶT THÔNG BÁO */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>CÀI ĐẶT THÔNG BÁO</Text>
+          <SettingItem
+            label="Nhắc nhở thời gian học tập"
+            icon="time-outline"
+            value={reminderTime}
+            isFirst={true}
+            handlePress={showDatePicker}
+          />
+        </View>
+
         {/* HỖ TRỢ & CỘNG ĐỒNG */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>HỖ TRỢ & CỘNG ĐỒNG</Text>
@@ -286,6 +362,16 @@ export default function SettingsScreen() {
           />
         </View>
       </ScrollView>
+
+      <DateTimePickerModal
+        isVisible={isDatePickerVisible}
+        mode="time"
+        date={selectedDate}
+        onConfirm={handleConfirm}
+        onCancel={hideDatePicker}
+        is24Hour={true}
+        display="spinner"
+      />
     </View>
   );
 }

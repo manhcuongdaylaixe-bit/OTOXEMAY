@@ -1,6 +1,7 @@
 import notifee, { TriggerType, RepeatFrequency } from '@notifee/react-native';
 import localNotificationService from './localNotificationService';
 import { storage } from '../storage';
+import { NOTIFICATION_KEYS, NOTIFICATION_DEFAULTS } from '@utils/constants';
 
 // Storage keys
 const KEYS = {
@@ -94,8 +95,8 @@ class NotificationScheduler {
       this.setStorageDate(KEYS.FIRST_INSTALL_DATE);
       
       await localNotificationService.showNotification({
-        title: 'Chào mừng đến với OTOXEMAY!',
-        body: 'Bắt đầu học lý thuyết và biển báo để lái xe an toàn. Học ngay!',
+        title: 'OTOXEMAY say hi!',
+        body: 'Chào mừng đến với OTOXEMAY. Bắt đầu học lý thuyết và biển báo để lái xe an toàn nha!',
         data: {
           event: 'app_installed',
           screen: 'StudentTabs',
@@ -111,12 +112,18 @@ class NotificationScheduler {
     const isScheduled = storage.getBoolean(KEYS.DAILY_REMINDER_SCHEDULED);
     
     if (!isScheduled) {
-      // Schedule daily at 20:00
+      // Get reminder time from storage (default: 20:00)
+      const savedTime = storage.getString(NOTIFICATION_KEYS.DAILY_REMINDER_TIME) || NOTIFICATION_DEFAULTS.DAILY_REMINDER_TIME;
+      const [h, m] = savedTime.split(':').map(Number);
+      const hours = h;
+      const minutes = m;
+
+      // Schedule daily at user's selected time
       const now = new Date();
       const triggerDate = new Date();
-      triggerDate.setHours(20, 0, 0, 0);
+      triggerDate.setHours(hours, minutes, 0, 0);
       
-      // If 20:00 today has passed, schedule for tomorrow
+      // If the time today has passed, schedule for tomorrow
       if (triggerDate <= now) {
         triggerDate.setDate(triggerDate.getDate() + 1);
       }
@@ -146,7 +153,7 @@ class NotificationScheduler {
       );
 
       storage.set(KEYS.DAILY_REMINDER_SCHEDULED, true);
-      console.log('✅ Daily reminder scheduled at 20:00');
+      console.log(`✅ Daily reminder scheduled at ${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`);
     }
   }
 
@@ -183,7 +190,7 @@ class NotificationScheduler {
     if (daysActive >= 3 && completedTopics >= 50 && !hasTakenExam) {
       const triggerDate = new Date();
       triggerDate.setDate(triggerDate.getDate() + 1);
-      triggerDate.setHours(10, 0, 0, 0);
+      triggerDate.setHours(14, 0, 0, 0);
 
       await this.scheduleNotification({
         id: 'no_mock_exam',
