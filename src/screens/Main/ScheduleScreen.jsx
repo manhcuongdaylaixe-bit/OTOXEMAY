@@ -114,7 +114,7 @@ const ScheduleScreen = () => {
         </View>
 
         {/* Upcoming Schedules */}
-        <View style={styles.section}>
+        {/* <View style={styles.section}>
           <Text style={styles.sectionTitle}>Lịch trống sắp tới</Text>
 
           {consultations.map(consultation => (
@@ -130,7 +130,7 @@ const ScheduleScreen = () => {
               </View>
             </View>
           ))}
-        </View>
+        </View> */}
 
         {/* Book Appointment Button */}
         {/* <TouchableOpacity style={styles.bookButton}>
