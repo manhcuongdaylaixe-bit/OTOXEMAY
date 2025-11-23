@@ -1,0 +1,1801 @@
+{
+  "B": {
+    "description": "11 bài thi sa hình sát hạch lái xe ô tô hạng B (tốc độ tối đa 24 km/h trong sân, điểm đạt từ 80/100)",
+    "maxScore": 100,
+    "passScore": 80,
+    "tests": [
+      {
+        "id": 1,
+        "name": "Xuất phát",
+        "appliesTo": ["B", "C1", "C", "D1", "D2", "D"],
+        "errors": [
+          {
+            "code": "B1_E1",
+            "description": "Không thắt dây an toàn trước khi xuất phát",
+            "penalty": 5
+          },
+          {
+            "code": "B1_E2",
+            "description": "Không bật đèn xi nhan trái khi xuất phát",
+            "penalty": 5
+          },
+          {
+            "code": "B1_E3",
+            "description": "Không tắt đèn xi nhan trái ở khoảng cách 5 mét sau vạch xuất phát (đèn xanh trên xe tắt)",
+            "penalty": 5
+          },
+          {
+            "code": "B1_E4",
+            "description": "Không bật và tắt đèn xi nhan trái kịp thời",
+            "penalty": 5
+          },
+          {
+            "code": "B1_E5",
+            "description": "Quá 20 giây kể từ khi có lệnh xuất phát mà không đi qua vạch xuất phát",
+            "penalty": 5
+          },
+          {
+            "code": "B1_E6",
+            "description": "Quá 30 giây kể từ khi có lệnh xuất phát mà không đi qua vạch xuất phát",
+            "penalty": "fail"
+          },
+          {
+            "code": "B1_E7",
+            "description": "Lái xe lên vỉa hè",
+            "penalty": "fail"
+          },
+          {
+            "code": "B1_E8",
+            "description": "Xử lý tình huống không hợp lý gây tai nạn",
+            "penalty": "fail"
+          },
+          {
+            "code": "B1_E9",
+            "description": "Lái xe bị chết máy (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B1_E10",
+            "description": "Để tốc độ động cơ quá 4000 vòng/phút (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B1_E11",
+            "description": "Lái xe quá tốc độ quy định, cứ 3 giây bị trừ 1 điểm",
+            "penalty": 1
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "name": "Dừng xe nhường đường cho người đi bộ",
+        "appliesTo": ["B", "C1", "C", "D1", "D2", "D"],
+        "errors": [
+          {
+            "code": "B2_E1",
+            "description": "Không dừng xe ở vạch dừng quy định",
+            "penalty": 5
+          },
+          {
+            "code": "B2_E2",
+            "description": "Dừng xe chưa đến vạch dừng quy định (khoảng cách A > 500 mm)",
+            "penalty": 5
+          },
+          {
+            "code": "B2_E3",
+            "description": "Dừng xe quá vạch dừng quy định",
+            "penalty": 5
+          },
+          {
+            "code": "B2_E4",
+            "description": "Lái xe lên vỉa hè",
+            "penalty": "fail"
+          },
+          {
+            "code": "B2_E5",
+            "description": "Xử lý tình huống không hợp lý gây tai nạn",
+            "penalty": "fail"
+          },
+          {
+            "code": "B2_E6",
+            "description": "Lái xe bị chết máy (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B2_E7",
+            "description": "Để tốc độ động cơ quá 4000 vòng/phút (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B2_E8",
+            "description": "Lái xe quá tốc độ quy định, cứ 3 giây bị trừ 1 điểm",
+            "penalty": 1
+          },
+          {
+            "code": "B2_E9",
+            "description": "Tổng thời gian đến bài sát hạch đang thực hiện quá quy định, cứ 3 giây bị trừ 1 điểm",
+            "penalty": 1
+          },
+          {
+            "code": "B2_E10",
+            "description": "Điểm sát hạch dưới 80 điểm",
+            "penalty": "fail"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "name": "Dừng và khởi hành xe ngang dốc",
+        "appliesTo": ["B", "C1", "C", "D1", "D2", "D"],
+        "errors": [
+          {
+            "code": "B3_E1",
+            "description": "Không dừng xe ở vạch dừng quy định",
+            "penalty": "fail"
+          },
+          {
+            "code": "B3_E2",
+            "description": "Dừng xe chưa đến vạch dừng quy định (A > 500 mm)",
+            "penalty": 5
+          },
+          {
+            "code": "B3_E3",
+            "description": "Dừng xe quá vạch dừng quy định",
+            "penalty": "fail"
+          },
+          {
+            "code": "B3_E4",
+            "description": "Quá 30 giây kể từ khi dừng xe không khởi hành qua vạch dừng",
+            "penalty": "fail"
+          },
+          {
+            "code": "B3_E5",
+            "description": "Xe bị tụt dốc quá 50 cm kể từ khi dừng xe",
+            "penalty": "fail"
+          },
+          {
+            "code": "B3_E6",
+            "description": "Xử lý tình huống không hợp lý gây tai nạn",
+            "penalty": "fail"
+          },
+          {
+            "code": "B3_E7",
+            "description": "Xe bị chết máy (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B3_E8",
+            "description": "Để tốc độ động cơ quá 4000 vòng/phút (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B3_E9",
+            "description": "Lái xe quá tốc độ quy định, cứ 3 giây bị trừ 1 điểm",
+            "penalty": 1
+          },
+          {
+            "code": "B3_E10",
+            "description": "Tổng thời gian đến bài sát hạch đang thực hiện quá quy định, cứ 3 giây bị trừ 1 điểm",
+            "penalty": 1
+          },
+          {
+            "code": "B3_E11",
+            "description": "Điểm sát hạch dưới 80 điểm",
+            "penalty": "fail"
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "name": "Qua vệt bánh xe và đường vòng vuông góc",
+        "appliesTo": ["B", "C1", "C", "D1", "D2", "D"],
+        "errors": [
+          {
+            "code": "B4_E1",
+            "description": "Đi không đúng hình của hạng xe sát hạch",
+            "penalty": "fail"
+          },
+          {
+            "code": "B4_E2",
+            "description": "Bánh xe trước và bánh xe sau bên lái phụ không qua vùng giới hạn của hình vệt bánh xe",
+            "penalty": "fail"
+          },
+          {
+            "code": "B4_E3",
+            "description": "Bánh xe đè vào vạch giới hạn hình sát hạch (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B4_E4",
+            "description": "Bánh xe đè vào vạch giới hạn hình sát hạch, cứ quá 5 giây bị trừ 5 điểm",
+            "penalty": 5
+          },
+          {
+            "code": "B4_E5",
+            "description": "Thời gian thực hiện bài sát hạch, cứ quá 2 phút bị trừ 5 điểm",
+            "penalty": 5
+          },
+          {
+            "code": "B4_E6",
+            "description": "Lái xe lên vỉa hè",
+            "penalty": "fail"
+          },
+          {
+            "code": "B4_E7",
+            "description": "Xử lý tình huống không hợp lý gây tai nạn",
+            "penalty": "fail"
+          },
+          {
+            "code": "B4_E8",
+            "description": "Xe bị chết máy (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B4_E9",
+            "description": "Để tốc độ động cơ quá 4000 vòng/phút (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B4_E10",
+            "description": "Xe quá tốc độ quy định, cứ 3 giây bị trừ 1 điểm",
+            "penalty": 1
+          },
+          {
+            "code": "B4_E11",
+            "description": "Tổng thời gian đến bài sát hạch đang thực hiện quá quy định, cứ 3 giây bị trừ 1 điểm",
+            "penalty": 1
+          },
+          {
+            "code": "B4_E12",
+            "description": "Điểm sát hạch dưới 80 điểm",
+            "penalty": "fail"
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "name": "Qua ngã tư có tín hiệu điều khiển giao thông (lần 1)",
+        "appliesTo": ["B", "C1", "C", "D1", "D2", "D"],
+        "errors": [
+          {
+            "code": "B5_E1",
+            "description": "Vi phạm tín hiệu đèn điều khiển giao thông (đi khi đèn đỏ)",
+            "penalty": 10
+          },
+          {
+            "code": "B5_E2",
+            "description": "Dừng xe quá vạch dừng quy định",
+            "penalty": 5
+          },
+          {
+            "code": "B5_E3",
+            "description": "Dừng xe chưa đến vạch dừng quy định (A > 500 mm)",
+            "penalty": 5
+          },
+          {
+            "code": "B5_E4",
+            "description": "Không bật đèn xi nhan khi rẽ trái hoặc rẽ phải",
+            "penalty": 5
+          },
+          {
+            "code": "B5_E5",
+            "description": "Quá 20 giây từ khi đèn xanh bật sáng mà không qua được vạch kết thúc ngã tư",
+            "penalty": 5
+          },
+          {
+            "code": "B5_E6",
+            "description": "Quá 30 giây từ khi đèn xanh bật sáng mà không qua được vạch kết thúc ngã tư",
+            "penalty": "fail"
+          },
+          {
+            "code": "B5_E7",
+            "description": "Lái xe vi phạm vạch kẻ đường để thiết bị báo không thực hiện đúng trình tự bài thi",
+            "penalty": "fail"
+          },
+          {
+            "code": "B5_E8",
+            "description": "Lái xe lên vỉa hè",
+            "penalty": "fail"
+          },
+          {
+            "code": "B5_E9",
+            "description": "Xử lý tình huống không hợp lý gây tai nạn",
+            "penalty": "fail"
+          },
+          {
+            "code": "B5_E10",
+            "description": "Xe bị chết máy (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B5_E11",
+            "description": "Để tốc độ động cơ quá 4000 vòng/phút (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B5_E12",
+            "description": "Xe quá tốc độ quy định, cứ 3 giây bị trừ 1 điểm",
+            "penalty": 1
+          },
+          {
+            "code": "B5_E13",
+            "description": "Tổng thời gian đến bài sát hạch đang thực hiện quá quy định, cứ 3 giây bị trừ 1 điểm",
+            "penalty": 1
+          },
+          {
+            "code": "B5_E14",
+            "description": "Điểm sát hạch dưới 80 điểm",
+            "penalty": "fail"
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "name": "Qua đường vòng quanh co",
+        "appliesTo": ["B", "C1", "C", "D1", "D2", "D"],
+        "errors": [
+          {
+            "code": "B6_E1",
+            "description": "Đi không đúng hình của hạng xe sát hạch",
+            "penalty": "fail"
+          },
+          {
+            "code": "B6_E2",
+            "description": "Bánh xe đè vào vạch giới hạn hình sát hạch (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B6_E3",
+            "description": "Bánh xe đè vào vạch giới hạn hình sát hạch, cứ quá 5 giây bị trừ 5 điểm",
+            "penalty": 5
+          },
+          {
+            "code": "B6_E4",
+            "description": "Thời gian thực hiện bài sát hạch, cứ quá 2 phút bị trừ 5 điểm",
+            "penalty": 5
+          },
+          {
+            "code": "B6_E5",
+            "description": "Lái xe lên vỉa hè",
+            "penalty": "fail"
+          },
+          {
+            "code": "B6_E6",
+            "description": "Xử lý tình huống không hợp lý gây tai nạn",
+            "penalty": "fail"
+          },
+          {
+            "code": "B6_E7",
+            "description": "Xe bị chết máy (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B6_E8",
+            "description": "Để tốc độ động cơ quá 4000 vòng/phút (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B6_E9",
+            "description": "Lái xe quá tốc độ quy định, cứ 3 giây bị trừ 1 điểm",
+            "penalty": 1
+          },
+          {
+            "code": "B6_E10",
+            "description": "Tổng thời gian đến bài sát hạch đang thực hiện quá quy định, cứ 3 giây bị trừ 1 điểm",
+            "penalty": 1
+          },
+          {
+            "code": "B6_E11",
+            "description": "Điểm sát hạch dưới 80 điểm",
+            "penalty": "fail"
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "name": "Qua ngã tư có tín hiệu điều khiển giao thông (lần 2)",
+        "appliesTo": ["B", "C1", "C", "D1", "D2", "D"],
+        "errors": [
+          {
+            "code": "B7_E1",
+            "description": "Vi phạm tín hiệu đèn điều khiển giao thông (đi khi đèn đỏ)",
+            "penalty": 10
+          },
+          {
+            "code": "B7_E2",
+            "description": "Dừng xe quá vạch dừng quy định",
+            "penalty": 5
+          },
+          {
+            "code": "B7_E3",
+            "description": "Dừng xe chưa đến vạch dừng quy định (A > 500 mm)",
+            "penalty": 5
+          },
+          {
+            "code": "B7_E4",
+            "description": "Không bật đèn xi nhan khi rẽ trái hoặc rẽ phải",
+            "penalty": 5
+          },
+          {
+            "code": "B7_E5",
+            "description": "Quá 20 giây từ khi đèn xanh bật sáng không qua được vạch kết thúc ngã tư",
+            "penalty": 5
+          },
+          {
+            "code": "B7_E6",
+            "description": "Quá 30 giây từ khi đèn xanh bật sáng không qua được vạch kết thúc ngã tư",
+            "penalty": "fail"
+          },
+          {
+            "code": "B7_E7",
+            "description": "Lái xe vi phạm vạch kẻ đường để thiết bị báo không thực hiện đúng trình tự bài thi",
+            "penalty": "fail"
+          },
+          {
+            "code": "B7_E8",
+            "description": "Lái xe lên vỉa hè",
+            "penalty": "fail"
+          },
+          {
+            "code": "B7_E9",
+            "description": "Xử lý tình huống không hợp lý gây tai nạn",
+            "penalty": "fail"
+          },
+          {
+            "code": "B7_E10",
+            "description": "Xe bị chết máy (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B7_E11",
+            "description": "Để tốc độ động cơ quá 4000 vòng/phút (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B7_E12",
+            "description": "Xe quá tốc độ quy định, cứ 3 giây bị trừ 1 điểm",
+            "penalty": 1
+          },
+          {
+            "code": "B7_E13",
+            "description": "Tổng thời gian đến bài sát hạch đang thực hiện quá quy định, cứ 3 giây bị trừ 1 điểm",
+            "penalty": 1
+          },
+          {
+            "code": "B7_E14",
+            "description": "Điểm sát hạch dưới 80 điểm",
+            "penalty": "fail"
+          }
+        ]
+      },
+      {
+        "id": 8,
+        "name": "Ghép xe dọc vào nơi đỗ",
+        "appliesTo": ["B", "C1", "C", "D1", "D2", "D"],
+        "errors": [
+          {
+            "code": "B8_E1",
+            "description": "Đi không đúng hình của hạng xe thi",
+            "penalty": "fail"
+          },
+          {
+            "code": "B8_E2",
+            "description": "Bánh xe đè vào vạch giới hạn hình sát hạch (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B8_E3",
+            "description": "Bánh xe đè vào vạch giới hạn hình sát hạch, cứ quá 5 giây bị trừ 5 điểm",
+            "penalty": 5
+          },
+          {
+            "code": "B8_E4",
+            "description": "Ghép xe không đúng vị trí quy định (toàn bộ thân xe nằm trong khu vực ghép xe nhưng không có tín hiệu báo kết thúc)",
+            "penalty": 5
+          },
+          {
+            "code": "B8_E5",
+            "description": "Chưa ghép được xe vào nơi đỗ (còn một phần thân xe nằm ngoài khu vực ghép xe khi kết thúc bài)",
+            "penalty": "fail"
+          },
+          {
+            "code": "B8_E6",
+            "description": "Thời gian thực hiện bài sát hạch, cứ quá 2 phút bị trừ 5 điểm",
+            "penalty": 5
+          },
+          {
+            "code": "B8_E7",
+            "description": "Lái xe lên vỉa hè",
+            "penalty": "fail"
+          },
+          {
+            "code": "B8_E8",
+            "description": "Xử lý tình huống không hợp lý gây tai nạn",
+            "penalty": "fail"
+          },
+          {
+            "code": "B8_E9",
+            "description": "Xe bị chết máy (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B8_E10",
+            "description": "Để tốc độ động cơ quá 4000 vòng/phút (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B8_E11",
+            "description": "Xe quá tốc độ quy định, cứ 3 giây bị trừ 1 điểm",
+            "penalty": 1
+          },
+          {
+            "code": "B8_E12",
+            "description": "Tổng thời gian đến bài sát hạch đang thực hiện quá quy định, cứ 3 giây bị trừ 1 điểm",
+            "penalty": 1
+          },
+          {
+            "code": "B8_E13",
+            "description": "Điểm sát hạch dưới 80 điểm",
+            "penalty": "fail"
+          }
+        ]
+      },
+      {
+        "id": 9,
+        "name": "Qua ngã tư có tín hiệu điều khiển giao thông (lần 3)",
+        "appliesTo": ["B", "C1", "C", "D1", "D2", "D"],
+        "errors": [
+          {
+            "code": "B9_E1",
+            "description": "Vi phạm tín hiệu đèn điều khiển giao thông (đi khi đèn đỏ)",
+            "penalty": 10
+          },
+          {
+            "code": "B9_E2",
+            "description": "Dừng xe quá vạch dừng quy định",
+            "penalty": 5
+          },
+          {
+            "code": "B9_E3",
+            "description": "Dừng xe chưa đến vạch dừng quy định (A > 500 mm)",
+            "penalty": 5
+          },
+          {
+            "code": "B9_E4",
+            "description": "Không bật đèn xi nhan khi rẽ trái hoặc rẽ phải",
+            "penalty": 5
+          },
+          {
+            "code": "B9_E5",
+            "description": "Quá 20 giây từ khi đèn xanh bật sáng không qua được vạch kết thúc ngã tư",
+            "penalty": 5
+          },
+          {
+            "code": "B9_E6",
+            "description": "Quá 30 giây từ khi đèn xanh bật sáng không qua được vạch kết thúc ngã tư",
+            "penalty": "fail"
+          },
+          {
+            "code": "B9_E7",
+            "description": "Lái xe vi phạm vạch kẻ đường để thiết bị báo không thực hiện đúng trình tự bài thi",
+            "penalty": "fail"
+          },
+          {
+            "code": "B9_E8",
+            "description": "Lái xe lên vỉa hè",
+            "penalty": "fail"
+          },
+          {
+            "code": "B9_E9",
+            "description": "Xử lý tình huống không hợp lý gây tai nạn",
+            "penalty": "fail"
+          },
+          {
+            "code": "B9_E10",
+            "description": "Xe bị chết máy (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B9_E11",
+            "description": "Để tốc độ động cơ quá 4000 vòng/phút (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B9_E12",
+            "description": "Xe quá tốc độ quy định, cứ 3 giây bị trừ 1 điểm",
+            "penalty": 1
+          },
+          {
+            "code": "B9_E13",
+            "description": "Tổng thời gian đến bài sát hạch đang thực hiện quá quy định, cứ 3 giây bị trừ 1 điểm",
+            "penalty": 1
+          },
+          {
+            "code": "B9_E14",
+            "description": "Điểm sát hạch dưới 80 điểm",
+            "penalty": "fail"
+          }
+        ]
+      },
+      {
+        "id": 10,
+        "name": "Tạm dừng ở chỗ có đường sắt chạy qua",
+        "appliesTo": ["B", "C1", "C", "D1", "D2", "D"],
+        "errors": [
+          {
+            "code": "B10_E1",
+            "description": "Không dừng xe ở vạch dừng quy định",
+            "penalty": 5
+          },
+          {
+            "code": "B10_E2",
+            "description": "Dừng xe chưa đến vạch dừng quy định (A > 500 mm)",
+            "penalty": 5
+          },
+          {
+            "code": "B10_E3",
+            "description": "Dừng xe quá vạch dừng quy định",
+            "penalty": 5
+          },
+          {
+            "code": "B10_E4",
+            "description": "Lái xe lên vỉa hè",
+            "penalty": "fail"
+          },
+          {
+            "code": "B10_E5",
+            "description": "Xử lý tình huống không hợp lý gây tai nạn",
+            "penalty": "fail"
+          },
+          {
+            "code": "B10_E6",
+            "description": "Xe bị chết máy (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B10_E7",
+            "description": "Để tốc độ động cơ quá 4000 vòng/phút (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B10_E8",
+            "description": "Xe quá tốc độ quy định, cứ 3 giây bị trừ 1 điểm",
+            "penalty": 1
+          },
+          {
+            "code": "B10_E9",
+            "description": "Tổng thời gian đến bài sát hạch đang thực hiện quá quy định, cứ 3 giây bị trừ 1 điểm",
+            "penalty": 1
+          },
+          {
+            "code": "B10_E10",
+            "description": "Điểm sát hạch dưới 80 điểm",
+            "penalty": "fail"
+          }
+        ]
+      },
+      {
+        "id": 11,
+        "name": "Thay đổi số trên đường bằng",
+        "appliesTo": ["B", "C1", "C", "D1", "D2", "D"],
+        "errors": [
+          {
+            "code": "B11_E1",
+            "description": "Không thay đổi số theo quy định",
+            "penalty": 5
+          },
+          {
+            "code": "B11_E2",
+            "description": "Không thay đổi tốc độ theo quy định",
+            "penalty": 5
+          },
+          {
+            "code": "B11_E3",
+            "description": "Không thay đổi đúng số và đúng tốc độ quy định",
+            "penalty": 5
+          },
+          {
+            "code": "B11_E4",
+            "description": "Thời gian thực hiện bài sát hạch, cứ quá 2 phút bị trừ 5 điểm",
+            "penalty": 5
+          },
+          {
+            "code": "B11_E5",
+            "description": "Lái xe lên vỉa hè",
+            "penalty": "fail"
+          },
+          {
+            "code": "B11_E6",
+            "description": "Xử lý tình huống không hợp lý gây tai nạn",
+            "penalty": "fail"
+          },
+          {
+            "code": "B11_E7",
+            "description": "Xe bị chết máy (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B11_E8",
+            "description": "Để tốc độ động cơ quá 4000 vòng/phút (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B11_E9",
+            "description": "Tổng thời gian đến bài sát hạch đang thực hiện quá quy định, cứ 3 giây bị trừ 1 điểm",
+            "penalty": 1
+          },
+          {
+            "code": "B11_E10",
+            "description": "Điểm sát hạch dưới 80 điểm",
+            "penalty": "fail"
+          }
+        ]
+      },
+      {
+        "id": 12,
+        "name": "Ghép xe ngang vào nơi đỗ",
+        "appliesTo": ["B"],
+        "errors": [
+          {
+            "code": "B12_E1",
+            "description": "Đi không đúng hình của hạng xe thi",
+            "penalty": "fail"
+          },
+          {
+            "code": "B12_E2",
+            "description": "Bánh xe đè vào vạch giới hạn hình sát hạch (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B12_E3",
+            "description": "Bánh xe đè vào vạch giới hạn hình sát hạch, cứ quá 05 giây bị trừ 05 điểm",
+            "penalty": 5
+          },
+          {
+            "code": "B12_E4",
+            "description": "Ghép xe không đúng vị trí quy định (thân xe nằm trong khu vực ghép xe nhưng không có tín hiệu báo kết thúc)",
+            "penalty": 5
+          },
+          {
+            "code": "B12_E5",
+            "description": "Chưa ghép được xe vào nơi đỗ (còn một phần thân xe nằm ngoài khu vực ghép xe khi kết thúc bài)",
+            "penalty": "fail"
+          },
+          {
+            "code": "B12_E6",
+            "description": "Thời gian thực hiện bài sát hạch, cứ quá 02 phút bị trừ 05 điểm",
+            "penalty": 5
+          },
+          {
+            "code": "B12_E7",
+            "description": "Lái xe lên vỉa hè",
+            "penalty": "fail"
+          },
+          {
+            "code": "B12_E8",
+            "description": "Xử lý tình huống không hợp lý gây tai nạn",
+            "penalty": "fail"
+          },
+          {
+            "code": "B12_E9",
+            "description": "Xe bị chết máy (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B12_E10",
+            "description": "Để tốc độ động cơ quá 4000 vòng/phút (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B12_E11",
+            "description": "Xe quá tốc độ quy định, cứ 03 giây bị trừ 01 điểm",
+            "penalty": 1
+          },
+          {
+            "code": "B12_E12",
+            "description": "Tổng thời gian đến bài sát hạch đang thực hiện quá quy định, cứ 03 giây bị trừ 01 điểm",
+            "penalty": 1
+          },
+          {
+            "code": "B12_E13",
+            "description": "Điểm sát hạch dưới 80 điểm",
+            "penalty": "fail"
+          }
+        ]
+      },
+      {
+        "id": 13,
+        "name": "Qua ngã tư có tín hiệu điều khiển giao thông (lần 4)",
+        "appliesTo": ["B", "C1", "C", "D1", "D2", "D"],
+        "errors": [
+          {
+            "code": "B13_E1",
+            "description": "Vi phạm tín hiệu đèn điều khiển giao thông (đi khi đèn đỏ)",
+            "penalty": 10
+          },
+          {
+            "code": "B13_E2",
+            "description": "Dừng xe quá vạch dừng quy định",
+            "penalty": 5
+          },
+          {
+            "code": "B13_E3",
+            "description": "Dừng xe chưa đến vạch dừng quy định (A > 500 mm)",
+            "penalty": 5
+          },
+          {
+            "code": "B13_E4",
+            "description": "Không bật đèn xi nhan khi rẽ trái hoặc rẽ phải",
+            "penalty": 5
+          },
+          {
+            "code": "B13_E5",
+            "description": "Quá 20 giây từ khi đèn xanh bật sáng không qua được vạch kết thúc ngã tư",
+            "penalty": 5
+          },
+          {
+            "code": "B13_E6",
+            "description": "Quá 30 giây từ khi đèn xanh bật sáng không qua được vạch kết thúc ngã tư",
+            "penalty": "fail"
+          },
+          {
+            "code": "B13_E7",
+            "description": "Lái xe vi phạm vạch kẻ đường để thiết bị báo không thực hiện đúng trình tự bài thi",
+            "penalty": "fail"
+          },
+          {
+            "code": "B13_E8",
+            "description": "Lái xe lên vỉa hè",
+            "penalty": "fail"
+          },
+          {
+            "code": "B13_E9",
+            "description": "Xử lý tình huống không hợp lý gây tai nạn",
+            "penalty": "fail"
+          },
+          {
+            "code": "B13_E10",
+            "description": "Xe bị chết máy (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B13_E11",
+            "description": "Để tốc độ động cơ quá 4000 vòng/phút (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B13_E12",
+            "description": "Xe quá tốc độ quy định, cứ 3 giây bị trừ 1 điểm",
+            "penalty": 1
+          },
+          {
+            "code": "B13_E13",
+            "description": "Tổng thời gian đến bài sát hạch đang thực hiện quá quy định, cứ 3 giây bị trừ 1 điểm",
+            "penalty": 1
+          },
+          {
+            "code": "B13_E14",
+            "description": "Điểm sát hạch dưới 80 điểm",
+            "penalty": "fail"
+          }
+        ]
+      },
+      {
+        "id": 14,
+        "name": "Đi qua vạch kết thúc",
+        "appliesTo": ["B", "C1", "C", "D1", "D2", "D"],
+        "errors": [
+          {
+            "code": "B14_E1",
+            "description": "Không qua vạch kết thúc",
+            "penalty": "fail"
+          },
+          {
+            "code": "B14_E2",
+            "description": "Xử lý tình huống không hợp lý gây tai nạn",
+            "penalty": "fail"
+          },
+          {
+            "code": "B14_E3",
+            "description": "Lái xe lên vỉa hè",
+            "penalty": "fail"
+          },
+          {
+            "code": "B14_E4",
+            "description": "Điểm sát hạch dưới 80 điểm",
+            "penalty": "fail"
+          },
+          {
+            "code": "B14_E5a",
+            "description": "Khi xe qua vạch kết thúc: Không bật đèn xi nhan phải",
+            "penalty": 5
+          },
+          {
+            "code": "B14_E5b",
+            "description": "Khi xe qua vạch kết thúc: Xe bị chết máy (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B14_E5c",
+            "description": "Khi xe qua vạch kết thúc: Tốc độ động cơ quá 4000 vòng/phút (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B14_E5d",
+            "description": "Khi xe qua vạch kết thúc: Lái xe quá tốc độ quy định, cứ 03 giây bị trừ 01 điểm",
+            "penalty": 1
+          },
+          {
+            "code": "B14_E5e",
+            "description": "Tổng thời gian thực hiện các bài sát hạch quá quy định, cứ 03 giây bị trừ 01 điểm",
+            "penalty": 1
+          }
+        ]
+      }
+    ]
+  },
+
+  "C1_C_D_D1_D2": {
+    "description": "10 bài thi sa hình cho các hạng C1, C, D1, D2, D (nội dung lỗi và mức trừ điểm giống hạng B, khác về yêu cầu số và tốc độ trong bài thay đổi số)",
+    "maxScore": 100,
+    "passScore": 80,
+    "tests": [
+      {
+        "id": 1,
+        "name": "Xuất phát",
+        "appliesTo": ["B", "C1", "C", "D1", "D2", "D"],
+        "errors": [
+          {
+            "code": "B1_E1",
+            "description": "Không thắt dây an toàn trước khi xuất phát",
+            "penalty": 5
+          },
+          {
+            "code": "B1_E2",
+            "description": "Không bật đèn xi nhan trái khi xuất phát",
+            "penalty": 5
+          },
+          {
+            "code": "B1_E3",
+            "description": "Không tắt đèn xi nhan trái ở khoảng cách 5 mét sau vạch xuất phát (đèn xanh trên xe tắt)",
+            "penalty": 5
+          },
+          {
+            "code": "B1_E4",
+            "description": "Không bật và tắt đèn xi nhan trái kịp thời",
+            "penalty": 5
+          },
+          {
+            "code": "B1_E5",
+            "description": "Quá 20 giây kể từ khi có lệnh xuất phát mà không đi qua vạch xuất phát",
+            "penalty": 5
+          },
+          {
+            "code": "B1_E6",
+            "description": "Quá 30 giây kể từ khi có lệnh xuất phát mà không đi qua vạch xuất phát",
+            "penalty": "fail"
+          },
+          {
+            "code": "B1_E7",
+            "description": "Lái xe lên vỉa hè",
+            "penalty": "fail"
+          },
+          {
+            "code": "B1_E8",
+            "description": "Xử lý tình huống không hợp lý gây tai nạn",
+            "penalty": "fail"
+          },
+          {
+            "code": "B1_E9",
+            "description": "Lái xe bị chết máy (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B1_E10",
+            "description": "Để tốc độ động cơ quá 4000 vòng/phút (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B1_E11",
+            "description": "Lái xe quá tốc độ quy định, cứ 3 giây bị trừ 1 điểm",
+            "penalty": 1
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "name": "Dừng xe nhường đường cho người đi bộ",
+        "appliesTo": ["B", "C1", "C", "D1", "D2", "D"],
+        "errors": [
+          {
+            "code": "B2_E1",
+            "description": "Không dừng xe ở vạch dừng quy định",
+            "penalty": 5
+          },
+          {
+            "code": "B2_E2",
+            "description": "Dừng xe chưa đến vạch dừng quy định (khoảng cách A > 500 mm)",
+            "penalty": 5
+          },
+          {
+            "code": "B2_E3",
+            "description": "Dừng xe quá vạch dừng quy định",
+            "penalty": 5
+          },
+          {
+            "code": "B2_E4",
+            "description": "Lái xe lên vỉa hè",
+            "penalty": "fail"
+          },
+          {
+            "code": "B2_E5",
+            "description": "Xử lý tình huống không hợp lý gây tai nạn",
+            "penalty": "fail"
+          },
+          {
+            "code": "B2_E6",
+            "description": "Lái xe bị chết máy (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B2_E7",
+            "description": "Để tốc độ động cơ quá 4000 vòng/phút (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B2_E8",
+            "description": "Lái xe quá tốc độ quy định, cứ 3 giây bị trừ 1 điểm",
+            "penalty": 1
+          },
+          {
+            "code": "B2_E9",
+            "description": "Tổng thời gian đến bài sát hạch đang thực hiện quá quy định, cứ 3 giây bị trừ 1 điểm",
+            "penalty": 1
+          },
+          {
+            "code": "B2_E10",
+            "description": "Điểm sát hạch dưới 80 điểm",
+            "penalty": "fail"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "name": "Dừng và khởi hành xe ngang dốc",
+        "appliesTo": ["B", "C1", "C", "D1", "D2", "D"],
+        "errors": [
+          {
+            "code": "B3_E1",
+            "description": "Không dừng xe ở vạch dừng quy định",
+            "penalty": "fail"
+          },
+          {
+            "code": "B3_E2",
+            "description": "Dừng xe chưa đến vạch dừng quy định (A > 500 mm)",
+            "penalty": 5
+          },
+          {
+            "code": "B3_E3",
+            "description": "Dừng xe quá vạch dừng quy định",
+            "penalty": "fail"
+          },
+          {
+            "code": "B3_E4",
+            "description": "Quá 30 giây kể từ khi dừng xe không khởi hành qua vạch dừng",
+            "penalty": "fail"
+          },
+          {
+            "code": "B3_E5",
+            "description": "Xe bị tụt dốc quá 50 cm kể từ khi dừng xe",
+            "penalty": "fail"
+          },
+          {
+            "code": "B3_E6",
+            "description": "Xử lý tình huống không hợp lý gây tai nạn",
+            "penalty": "fail"
+          },
+          {
+            "code": "B3_E7",
+            "description": "Xe bị chết máy (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B3_E8",
+            "description": "Để tốc độ động cơ quá 4000 vòng/phút (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B3_E9",
+            "description": "Lái xe quá tốc độ quy định, cứ 3 giây bị trừ 1 điểm",
+            "penalty": 1
+          },
+          {
+            "code": "B3_E10",
+            "description": "Tổng thời gian đến bài sát hạch đang thực hiện quá quy định, cứ 3 giây bị trừ 1 điểm",
+            "penalty": 1
+          },
+          {
+            "code": "B3_E11",
+            "description": "Điểm sát hạch dưới 80 điểm",
+            "penalty": "fail"
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "name": "Qua vệt bánh xe và đường vòng vuông góc",
+        "appliesTo": ["B", "C1", "C", "D1", "D2", "D"],
+        "errors": [
+          {
+            "code": "B4_E1",
+            "description": "Đi không đúng hình của hạng xe sát hạch",
+            "penalty": "fail"
+          },
+          {
+            "code": "B4_E2",
+            "description": "Bánh xe trước và bánh xe sau bên lái phụ không qua vùng giới hạn của hình vệt bánh xe",
+            "penalty": "fail"
+          },
+          {
+            "code": "B4_E3",
+            "description": "Bánh xe đè vào vạch giới hạn hình sát hạch (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B4_E4",
+            "description": "Bánh xe đè vào vạch giới hạn hình sát hạch, cứ quá 5 giây bị trừ 5 điểm",
+            "penalty": 5
+          },
+          {
+            "code": "B4_E5",
+            "description": "Thời gian thực hiện bài sát hạch, cứ quá 2 phút bị trừ 5 điểm",
+            "penalty": 5
+          },
+          {
+            "code": "B4_E6",
+            "description": "Lái xe lên vỉa hè",
+            "penalty": "fail"
+          },
+          {
+            "code": "B4_E7",
+            "description": "Xử lý tình huống không hợp lý gây tai nạn",
+            "penalty": "fail"
+          },
+          {
+            "code": "B4_E8",
+            "description": "Xe bị chết máy (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B4_E9",
+            "description": "Để tốc độ động cơ quá 4000 vòng/phút (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B4_E10",
+            "description": "Xe quá tốc độ quy định, cứ 3 giây bị trừ 1 điểm",
+            "penalty": 1
+          },
+          {
+            "code": "B4_E11",
+            "description": "Tổng thời gian đến bài sát hạch đang thực hiện quá quy định, cứ 3 giây bị trừ 1 điểm",
+            "penalty": 1
+          },
+          {
+            "code": "B4_E12",
+            "description": "Điểm sát hạch dưới 80 điểm",
+            "penalty": "fail"
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "name": "Qua ngã tư có tín hiệu điều khiển giao thông (lần 1)",
+        "appliesTo": ["B", "C1", "C", "D1", "D2", "D"],
+        "errors": [
+          {
+            "code": "B5_E1",
+            "description": "Vi phạm tín hiệu đèn điều khiển giao thông (đi khi đèn đỏ)",
+            "penalty": 10
+          },
+          {
+            "code": "B5_E2",
+            "description": "Dừng xe quá vạch dừng quy định",
+            "penalty": 5
+          },
+          {
+            "code": "B5_E3",
+            "description": "Dừng xe chưa đến vạch dừng quy định (A > 500 mm)",
+            "penalty": 5
+          },
+          {
+            "code": "B5_E4",
+            "description": "Không bật đèn xi nhan khi rẽ trái hoặc rẽ phải",
+            "penalty": 5
+          },
+          {
+            "code": "B5_E5",
+            "description": "Quá 20 giây từ khi đèn xanh bật sáng mà không qua được vạch kết thúc ngã tư",
+            "penalty": 5
+          },
+          {
+            "code": "B5_E6",
+            "description": "Quá 30 giây từ khi đèn xanh bật sáng mà không qua được vạch kết thúc ngã tư",
+            "penalty": "fail"
+          },
+          {
+            "code": "B5_E7",
+            "description": "Lái xe vi phạm vạch kẻ đường để thiết bị báo không thực hiện đúng trình tự bài thi",
+            "penalty": "fail"
+          },
+          {
+            "code": "B5_E8",
+            "description": "Lái xe lên vỉa hè",
+            "penalty": "fail"
+          },
+          {
+            "code": "B5_E9",
+            "description": "Xử lý tình huống không hợp lý gây tai nạn",
+            "penalty": "fail"
+          },
+          {
+            "code": "B5_E10",
+            "description": "Xe bị chết máy (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B5_E11",
+            "description": "Để tốc độ động cơ quá 4000 vòng/phút (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B5_E12",
+            "description": "Xe quá tốc độ quy định, cứ 3 giây bị trừ 1 điểm",
+            "penalty": 1
+          },
+          {
+            "code": "B5_E13",
+            "description": "Tổng thời gian đến bài sát hạch đang thực hiện quá quy định, cứ 3 giây bị trừ 1 điểm",
+            "penalty": 1
+          },
+          {
+            "code": "B5_E14",
+            "description": "Điểm sát hạch dưới 80 điểm",
+            "penalty": "fail"
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "name": "Qua đường vòng quanh co",
+        "appliesTo": ["B", "C1", "C", "D1", "D2", "D"],
+        "errors": [
+          {
+            "code": "B6_E1",
+            "description": "Đi không đúng hình của hạng xe sát hạch",
+            "penalty": "fail"
+          },
+          {
+            "code": "B6_E2",
+            "description": "Bánh xe đè vào vạch giới hạn hình sát hạch (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B6_E3",
+            "description": "Bánh xe đè vào vạch giới hạn hình sát hạch, cứ quá 5 giây bị trừ 5 điểm",
+            "penalty": 5
+          },
+          {
+            "code": "B6_E4",
+            "description": "Thời gian thực hiện bài sát hạch, cứ quá 2 phút bị trừ 5 điểm",
+            "penalty": 5
+          },
+          {
+            "code": "B6_E5",
+            "description": "Lái xe lên vỉa hè",
+            "penalty": "fail"
+          },
+          {
+            "code": "B6_E6",
+            "description": "Xử lý tình huống không hợp lý gây tai nạn",
+            "penalty": "fail"
+          },
+          {
+            "code": "B6_E7",
+            "description": "Xe bị chết máy (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B6_E8",
+            "description": "Để tốc độ động cơ quá 4000 vòng/phút (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B6_E9",
+            "description": "Lái xe quá tốc độ quy định, cứ 3 giây bị trừ 1 điểm",
+            "penalty": 1
+          },
+          {
+            "code": "B6_E10",
+            "description": "Tổng thời gian đến bài sát hạch đang thực hiện quá quy định, cứ 3 giây bị trừ 1 điểm",
+            "penalty": 1
+          },
+          {
+            "code": "B6_E11",
+            "description": "Điểm sát hạch dưới 80 điểm",
+            "penalty": "fail"
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "name": "Qua ngã tư có tín hiệu điều khiển giao thông (lần 2)",
+        "appliesTo": ["B", "C1", "C", "D1", "D2", "D"],
+        "errors": [
+          {
+            "code": "B7_E1",
+            "description": "Vi phạm tín hiệu đèn điều khiển giao thông (đi khi đèn đỏ)",
+            "penalty": 10
+          },
+          {
+            "code": "B7_E2",
+            "description": "Dừng xe quá vạch dừng quy định",
+            "penalty": 5
+          },
+          {
+            "code": "B7_E3",
+            "description": "Dừng xe chưa đến vạch dừng quy định (A > 500 mm)",
+            "penalty": 5
+          },
+          {
+            "code": "B7_E4",
+            "description": "Không bật đèn xi nhan khi rẽ trái hoặc rẽ phải",
+            "penalty": 5
+          },
+          {
+            "code": "B7_E5",
+            "description": "Quá 20 giây từ khi đèn xanh bật sáng không qua được vạch kết thúc ngã tư",
+            "penalty": 5
+          },
+          {
+            "code": "B7_E6",
+            "description": "Quá 30 giây từ khi đèn xanh bật sáng không qua được vạch kết thúc ngã tư",
+            "penalty": "fail"
+          },
+          {
+            "code": "B7_E7",
+            "description": "Lái xe vi phạm vạch kẻ đường để thiết bị báo không thực hiện đúng trình tự bài thi",
+            "penalty": "fail"
+          },
+          {
+            "code": "B7_E8",
+            "description": "Lái xe lên vỉa hè",
+            "penalty": "fail"
+          },
+          {
+            "code": "B7_E9",
+            "description": "Xử lý tình huống không hợp lý gây tai nạn",
+            "penalty": "fail"
+          },
+          {
+            "code": "B7_E10",
+            "description": "Xe bị chết máy (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B7_E11",
+            "description": "Để tốc độ động cơ quá 4000 vòng/phút (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B7_E12",
+            "description": "Xe quá tốc độ quy định, cứ 3 giây bị trừ 1 điểm",
+            "penalty": 1
+          },
+          {
+            "code": "B7_E13",
+            "description": "Tổng thời gian đến bài sát hạch đang thực hiện quá quy định, cứ 3 giây bị trừ 1 điểm",
+            "penalty": 1
+          },
+          {
+            "code": "B7_E14",
+            "description": "Điểm sát hạch dưới 80 điểm",
+            "penalty": "fail"
+          }
+        ]
+      },
+      {
+        "id": 8,
+        "name": "Ghép xe dọc vào nơi đỗ",
+        "appliesTo": ["B", "C1", "C", "D1", "D2", "D"],
+        "errors": [
+          {
+            "code": "B8_E1",
+            "description": "Đi không đúng hình của hạng xe thi",
+            "penalty": "fail"
+          },
+          {
+            "code": "B8_E2",
+            "description": "Bánh xe đè vào vạch giới hạn hình sát hạch (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B8_E3",
+            "description": "Bánh xe đè vào vạch giới hạn hình sát hạch, cứ quá 5 giây bị trừ 5 điểm",
+            "penalty": 5
+          },
+          {
+            "code": "B8_E4",
+            "description": "Ghép xe không đúng vị trí quy định (toàn bộ thân xe nằm trong khu vực ghép xe nhưng không có tín hiệu báo kết thúc)",
+            "penalty": 5
+          },
+          {
+            "code": "B8_E5",
+            "description": "Chưa ghép được xe vào nơi đỗ (còn một phần thân xe nằm ngoài khu vực ghép xe khi kết thúc bài)",
+            "penalty": "fail"
+          },
+          {
+            "code": "B8_E6",
+            "description": "Thời gian thực hiện bài sát hạch, cứ quá 2 phút bị trừ 5 điểm",
+            "penalty": 5
+          },
+          {
+            "code": "B8_E7",
+            "description": "Lái xe lên vỉa hè",
+            "penalty": "fail"
+          },
+          {
+            "code": "B8_E8",
+            "description": "Xử lý tình huống không hợp lý gây tai nạn",
+            "penalty": "fail"
+          },
+          {
+            "code": "B8_E9",
+            "description": "Xe bị chết máy (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B8_E10",
+            "description": "Để tốc độ động cơ quá 4000 vòng/phút (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B8_E11",
+            "description": "Xe quá tốc độ quy định, cứ 3 giây bị trừ 1 điểm",
+            "penalty": 1
+          },
+          {
+            "code": "B8_E12",
+            "description": "Tổng thời gian đến bài sát hạch đang thực hiện quá quy định, cứ 3 giây bị trừ 1 điểm",
+            "penalty": 1
+          },
+          {
+            "code": "B8_E13",
+            "description": "Điểm sát hạch dưới 80 điểm",
+            "penalty": "fail"
+          }
+        ]
+      },
+      {
+        "id": 9,
+        "name": "Qua ngã tư có tín hiệu điều khiển giao thông (lần 3)",
+        "appliesTo": ["B", "C1", "C", "D1", "D2", "D"],
+        "errors": [
+          {
+            "code": "B9_E1",
+            "description": "Vi phạm tín hiệu đèn điều khiển giao thông (đi khi đèn đỏ)",
+            "penalty": 10
+          },
+          {
+            "code": "B9_E2",
+            "description": "Dừng xe quá vạch dừng quy định",
+            "penalty": 5
+          },
+          {
+            "code": "B9_E3",
+            "description": "Dừng xe chưa đến vạch dừng quy định (A > 500 mm)",
+            "penalty": 5
+          },
+          {
+            "code": "B9_E4",
+            "description": "Không bật đèn xi nhan khi rẽ trái hoặc rẽ phải",
+            "penalty": 5
+          },
+          {
+            "code": "B9_E5",
+            "description": "Quá 20 giây từ khi đèn xanh bật sáng không qua được vạch kết thúc ngã tư",
+            "penalty": 5
+          },
+          {
+            "code": "B9_E6",
+            "description": "Quá 30 giây từ khi đèn xanh bật sáng không qua được vạch kết thúc ngã tư",
+            "penalty": "fail"
+          },
+          {
+            "code": "B9_E7",
+            "description": "Lái xe vi phạm vạch kẻ đường để thiết bị báo không thực hiện đúng trình tự bài thi",
+            "penalty": "fail"
+          },
+          {
+            "code": "B9_E8",
+            "description": "Lái xe lên vỉa hè",
+            "penalty": "fail"
+          },
+          {
+            "code": "B9_E9",
+            "description": "Xử lý tình huống không hợp lý gây tai nạn",
+            "penalty": "fail"
+          },
+          {
+            "code": "B9_E10",
+            "description": "Xe bị chết máy (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B9_E11",
+            "description": "Để tốc độ động cơ quá 4000 vòng/phút (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B9_E12",
+            "description": "Xe quá tốc độ quy định, cứ 3 giây bị trừ 1 điểm",
+            "penalty": 1
+          },
+          {
+            "code": "B9_E13",
+            "description": "Tổng thời gian đến bài sát hạch đang thực hiện quá quy định, cứ 3 giây bị trừ 1 điểm",
+            "penalty": 1
+          },
+          {
+            "code": "B9_E14",
+            "description": "Điểm sát hạch dưới 80 điểm",
+            "penalty": "fail"
+          }
+        ]
+      },
+      {
+        "id": 10,
+        "name": "Tạm dừng ở chỗ có đường sắt chạy qua",
+        "appliesTo": ["B", "C1", "C", "D1", "D2", "D"],
+        "errors": [
+          {
+            "code": "B10_E1",
+            "description": "Không dừng xe ở vạch dừng quy định",
+            "penalty": 5
+          },
+          {
+            "code": "B10_E2",
+            "description": "Dừng xe chưa đến vạch dừng quy định (A > 500 mm)",
+            "penalty": 5
+          },
+          {
+            "code": "B10_E3",
+            "description": "Dừng xe quá vạch dừng quy định",
+            "penalty": 5
+          },
+          {
+            "code": "B10_E4",
+            "description": "Lái xe lên vỉa hè",
+            "penalty": "fail"
+          },
+          {
+            "code": "B10_E5",
+            "description": "Xử lý tình huống không hợp lý gây tai nạn",
+            "penalty": "fail"
+          },
+          {
+            "code": "B10_E6",
+            "description": "Xe bị chết máy (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B10_E7",
+            "description": "Để tốc độ động cơ quá 4000 vòng/phút (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B10_E8",
+            "description": "Xe quá tốc độ quy định, cứ 3 giây bị trừ 1 điểm",
+            "penalty": 1
+          },
+          {
+            "code": "B10_E9",
+            "description": "Tổng thời gian đến bài sát hạch đang thực hiện quá quy định, cứ 3 giây bị trừ 1 điểm",
+            "penalty": 1
+          },
+          {
+            "code": "B10_E10",
+            "description": "Điểm sát hạch dưới 80 điểm",
+            "penalty": "fail"
+          }
+        ]
+      },
+      {
+        "id": 11,
+        "name": "Thay đổi số trên đường bằng",
+        "appliesTo": ["B", "C1", "C", "D1", "D2", "D"],
+        "errors": [
+          {
+            "code": "B11_E1",
+            "description": "Không thay đổi số theo quy định",
+            "penalty": 5
+          },
+          {
+            "code": "B11_E2",
+            "description": "Không thay đổi tốc độ theo quy định",
+            "penalty": 5
+          },
+          {
+            "code": "B11_E3",
+            "description": "Không thay đổi đúng số và đúng tốc độ quy định",
+            "penalty": 5
+          },
+          {
+            "code": "B11_E4",
+            "description": "Thời gian thực hiện bài sát hạch, cứ quá 2 phút bị trừ 5 điểm",
+            "penalty": 5
+          },
+          {
+            "code": "B11_E5",
+            "description": "Lái xe lên vỉa hè",
+            "penalty": "fail"
+          },
+          {
+            "code": "B11_E6",
+            "description": "Xử lý tình huống không hợp lý gây tai nạn",
+            "penalty": "fail"
+          },
+          {
+            "code": "B11_E7",
+            "description": "Xe bị chết máy (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B11_E8",
+            "description": "Để tốc độ động cơ quá 4000 vòng/phút (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B11_E9",
+            "description": "Tổng thời gian đến bài sát hạch đang thực hiện quá quy định, cứ 3 giây bị trừ 1 điểm",
+            "penalty": 1
+          },
+          {
+            "code": "B11_E10",
+            "description": "Điểm sát hạch dưới 80 điểm",
+            "penalty": "fail"
+          }
+        ]
+      },
+      {
+        "id": 12,
+        "name": "Qua ngã tư có tín hiệu điều khiển giao thông (lần 4)",
+        "appliesTo": ["B", "C1", "C", "D1", "D2", "D"],
+        "errors": [
+          {
+            "code": "B12_E1",
+            "description": "Vi phạm tín hiệu đèn điều khiển giao thông (đi khi đèn đỏ)",
+            "penalty": 10
+          },
+          {
+            "code": "B12_E2",
+            "description": "Dừng xe quá vạch dừng quy định",
+            "penalty": 5
+          },
+          {
+            "code": "B12_E3",
+            "description": "Dừng xe chưa đến vạch dừng quy định (A > 500 mm)",
+            "penalty": 5
+          },
+          {
+            "code": "B12_E4",
+            "description": "Không bật đèn xi nhan khi rẽ trái hoặc rẽ phải",
+            "penalty": 5
+          },
+          {
+            "code": "B12_E5",
+            "description": "Quá 20 giây từ khi đèn xanh bật sáng không qua được vạch kết thúc ngã tư",
+            "penalty": 5
+          },
+          {
+            "code": "B12_E6",
+            "description": "Quá 30 giây từ khi đèn xanh bật sáng không qua được vạch kết thúc ngã tư",
+            "penalty": "fail"
+          },
+          {
+            "code": "B12_E7",
+            "description": "Lái xe vi phạm vạch kẻ đường để thiết bị báo không thực hiện đúng trình tự bài thi",
+            "penalty": "fail"
+          },
+          {
+            "code": "B12_E8",
+            "description": "Lái xe lên vỉa hè",
+            "penalty": "fail"
+          },
+          {
+            "code": "B12_E9",
+            "description": "Xử lý tình huống không hợp lý gây tai nạn",
+            "penalty": "fail"
+          },
+          {
+            "code": "B12_E10",
+            "description": "Xe bị chết máy (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B12_E11",
+            "description": "Để tốc độ động cơ quá 4000 vòng/phút (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B12_E12",
+            "description": "Xe quá tốc độ quy định, cứ 3 giây bị trừ 1 điểm",
+            "penalty": 1
+          },
+          {
+            "code": "B12_E13",
+            "description": "Tổng thời gian đến bài sát hạch đang thực hiện quá quy định, cứ 3 giây bị trừ 1 điểm",
+            "penalty": 1
+          },
+          {
+            "code": "B12_E14",
+            "description": "Điểm sát hạch dưới 80 điểm",
+            "penalty": "fail"
+          }
+        ]
+      },
+      {
+        "id": 13,
+        "name": "Đi qua vạch kết thúc",
+        "appliesTo": ["B", "C1", "C", "D1", "D2", "D"],
+        "errors": [
+          {
+            "code": "B13_E1",
+            "description": "Không qua vạch kết thúc",
+            "penalty": "fail"
+          },
+          {
+            "code": "B13_E2",
+            "description": "Xử lý tình huống không hợp lý gây tai nạn",
+            "penalty": "fail"
+          },
+          {
+            "code": "B13_E3",
+            "description": "Lái xe lên vỉa hè",
+            "penalty": "fail"
+          },
+          {
+            "code": "B13_E4",
+            "description": "Điểm sát hạch dưới 80 điểm",
+            "penalty": "fail"
+          },
+          {
+            "code": "B13_E5a",
+            "description": "Khi xe qua vạch kết thúc: Không bật đèn xi nhan phải",
+            "penalty": 5
+          },
+          {
+            "code": "B13_E5b",
+            "description": "Khi xe qua vạch kết thúc: Xe bị chết máy (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B13_E5c",
+            "description": "Khi xe qua vạch kết thúc: Tốc độ động cơ quá 4000 vòng/phút (mỗi lần)",
+            "penalty": 5
+          },
+          {
+            "code": "B13_E5d",
+            "description": "Khi xe qua vạch kết thúc: Lái xe quá tốc độ quy định, cứ 03 giây bị trừ 01 điểm",
+            "penalty": 1
+          },
+          {
+            "code": "B13_E5e",
+            "description": "Tổng thời gian thực hiện các bài sát hạch quá quy định, cứ 03 giây bị trừ 01 điểm",
+            "penalty": 1
+          }
+        ]
+      }
+    ]
+  }
+}

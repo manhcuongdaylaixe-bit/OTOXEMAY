@@ -49,19 +49,19 @@ const AdminSaHinhExam = () => {
             </View>
 
             {/* Exam Items List */}
-            <ExamListComponent
+            {/* <ExamListComponent
               examData={SA_HINH_EXAMS}
               onExamPress={handleExamPress}
               currentExamId={currentExamId}
               style={styles.examListContainer}
-            />
+            /> */}
 
             {/* Full Exam Display with Sounds */}
-            <ExamFullListComponent
+            {/* <ExamFullListComponent
               currentExamId={currentExamId}
               onExamPress={handleExamPress}
               style={styles.examFullListContainer}
-            />
+            /> */}
 
             {/* Error Card */}
             <View style={styles.errorCard}>
