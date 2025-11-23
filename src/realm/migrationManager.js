@@ -10,7 +10,7 @@ export const realmPath = `${RNFS.DocumentDirectoryPath}/${realmFileName}`;
 
 export class MigrationManager {
   // Tăng lên khi có thay đổi schema
-  static currentSchemaVersion = 3;
+  static currentSchemaVersion = 4;
 
   static async initialize() {
     const dbExists = await RNFS.exists(realmPath);
