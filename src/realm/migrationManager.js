@@ -10,7 +10,7 @@ export const realmPath = `${RNFS.DocumentDirectoryPath}/${realmFileName}`;
 
 export class MigrationManager {
   // Tăng lên khi có thay đổi schema
-  static currentSchemaVersion = 4;
+  static currentSchemaVersion = 5;
 
   static async initialize() {
     const dbExists = await RNFS.exists(realmPath);
@@ -19,7 +19,6 @@ export class MigrationManager {
       console.log('📦 Database does not exist. Copying bundled database...');
       Realm.copyBundledRealmFiles();
       console.log('✅ Database copied successfully');
-      return;
     }
 
     try {
