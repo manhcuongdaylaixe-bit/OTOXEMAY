@@ -2,6 +2,7 @@ import IMAGE_DEFAULT from '@assets/questions/36.webp';
 import QUESTION_MAP from '@data/questionMap';
 import QUESTION_NOIBO_MOTO_MAP from '@data/questionNoiBoMotoMap';
 import QUESTION_NOIBO_OTO_MAP from '@data/questionNoiBoOtoMap';
+import {getLicense} from '@storage/index';
 
 // Danh sách hạng mô tô
 const MOTO_LICENSES = ['a1', 'a', 'b1'];
@@ -20,13 +21,13 @@ const isMotoLicense = typeLicense => {
 };
 
 /**
- * Lấy ảnh cho câu hỏi dựa trên hệ và loại bằng lái
+ * Lấy ảnh cho câu hỏi dựa trên hệ
+ * Tự động lấy typeLicense từ storage để xác định mô tô hay ô tô
  * @param {string} imageName - Tên file ảnh
  * @param {number} heValue - Hệ (1: Dân sự, 2: Công an)
- * @param {Array|string} typeLicense - Loại bằng lái (để xác định mô tô hay ô tô cho hệ công an)
  * @returns {ImageSource}
  */
-export const getImageMap = (imageName, heValue, typeLicense) => {
+export const getImageMap = (imageName, heValue) => {
   if (!imageName || !heValue) return IMAGE_DEFAULT;
 
   // Hệ dân sự
@@ -35,7 +36,8 @@ export const getImageMap = (imageName, heValue, typeLicense) => {
   }
 
   // Hệ công an - phân biệt mô tô và ô tô
-  const isMoto = isMotoLicense(typeLicense);
+  const currentLicense = getLicense();
+  const isMoto = isMotoLicense(currentLicense);
   const imageMap = isMoto ? QUESTION_NOIBO_MOTO_MAP : QUESTION_NOIBO_OTO_MAP;
 
   return imageMap[imageName] || IMAGE_DEFAULT;
