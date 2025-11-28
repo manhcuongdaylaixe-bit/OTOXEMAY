@@ -77,7 +77,7 @@ const QuestionItem = ({
 
       {item.img && (
         <Image
-          source={getImageMap(item.img, heValue)}
+          source={getImageMap(item.img, heValue, item.typeLicense)}
           style={{width: 60, height: '100%'}}
           resizeMode="contain"
         />

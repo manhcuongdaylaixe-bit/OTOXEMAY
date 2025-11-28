@@ -154,7 +154,7 @@ const QuestionItem = React.memo(
           </View>
           {item.img && (
             <Image
-              source={getImageMap(item.img, heValue)}
+              source={getImageMap(item.img, heValue, item.typeLicense)}
               style={{width: '100%', height: 200, marginBottom: 20}}
               resizeMode="contain"
             />
