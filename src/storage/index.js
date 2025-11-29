@@ -133,3 +133,39 @@ export const getFCMToken = () => {
 export const clearFCMToken = () => {
   storage.delete(FCM_TOKEN_KEY);
 };
+
+// Sa Hinh Settings Storage
+export const SA_HINH_LICENSE_KEY = 'sa_hinh_license';
+export const SA_HINH_MODE_KEY = 'sa_hinh_mode';
+export const SA_HINH_EXAM_ORDER_KEY = 'sa_hinh_exam_order';
+
+export const setSaHinhLicense = (license) => {
+  storage.set(SA_HINH_LICENSE_KEY, license);
+};
+
+export const getSaHinhLicense = () => {
+  return storage.getString(SA_HINH_LICENSE_KEY) || 'B';
+};
+
+export const setSaHinhMode = (mode) => {
+  storage.set(SA_HINH_MODE_KEY, mode);
+};
+
+export const getSaHinhMode = () => {
+  return storage.getString(SA_HINH_MODE_KEY) || 'exam';
+};
+
+export const setSaHinhExamOrder = (examOrder) => {
+  storage.set(SA_HINH_EXAM_ORDER_KEY, JSON.stringify(examOrder));
+};
+
+export const getSaHinhExamOrder = () => {
+  const orderStr = storage.getString(SA_HINH_EXAM_ORDER_KEY);
+  return orderStr ? JSON.parse(orderStr) : null;
+};
+
+export const clearSaHinhSettings = () => {
+  storage.delete(SA_HINH_LICENSE_KEY);
+  storage.delete(SA_HINH_MODE_KEY);
+  storage.delete(SA_HINH_EXAM_ORDER_KEY);
+};

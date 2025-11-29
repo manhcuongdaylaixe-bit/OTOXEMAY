@@ -13,10 +13,48 @@ import Sound from 'react-native-sound';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import LogoText from '@assets/Logo_Text_White.svg';
 import { useNavigation } from '@react-navigation/native';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import SettingsModal from '@components/SaHinh/SettingsModal';
+import {
+  getSaHinhLicense,
+  getSaHinhMode,
+  getSaHinhExamOrder,
+  setSaHinhLicense,
+  setSaHinhMode,
+  setSaHinhExamOrder,
+} from '@storage/index';
 
 const AdminRoutesScreen = () => {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
+  
+  const [settingsVisible, setSettingsVisible] = useState(false);
+  const [currentLicense, setCurrentLicense] = useState('B');
+  const [currentMode, setCurrentMode] = useState('exam');
+  const [customExamOrder, setCustomExamOrder] = useState(null);
+
+  useEffect(() => {
+    // Load settings from storage
+    const license = getSaHinhLicense();
+    const mode = getSaHinhMode();
+    const examOrder = getSaHinhExamOrder();
+    
+    setCurrentLicense(license);
+    setCurrentMode(mode);
+    setCustomExamOrder(examOrder);
+  }, []);
+
+  const handleSaveSettings = (settings) => {
+    // Save to storage
+    setSaHinhLicense(settings.license);
+    setSaHinhMode(settings.mode);
+    setSaHinhExamOrder(settings.examOrder);
+    
+    // Update state
+    setCurrentLicense(settings.license);
+    setCurrentMode(settings.mode);
+    setCustomExamOrder(settings.examOrder);
+  };
 
   const handleStartExam = () => {
     navigation.navigate('AdminSaHinhExam');
@@ -89,6 +127,22 @@ const AdminRoutesScreen = () => {
           </View>
         </SafeAreaView>
       </ScrollView>
+
+      <TouchableOpacity 
+        style={[styles.settingsButton, {bottom: insets.bottom + 80}]}
+        onPress={() => setSettingsVisible(true)}
+      >
+        <MaterialIcons name="settings" size={28} color="#fff" />
+      </TouchableOpacity>
+
+      <SettingsModal
+        visible={settingsVisible}
+        onClose={() => setSettingsVisible(false)}
+        onSave={handleSaveSettings}
+        initialLicense={currentLicense}
+        initialMode={currentMode}
+        initialExamOrder={customExamOrder}
+      />
     </View>
   );
 };
@@ -200,6 +254,21 @@ const styles = StyleSheet.create({
   statusFail: {
     color: '#dc3545',
     fontWeight: 'bold',
+  },
+  settingsButton: {
+    position: 'absolute',
+    right: 20,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: COLORS.mainTabExamRed,
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: {width: 0, height: 2},
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
   },
 });
 
