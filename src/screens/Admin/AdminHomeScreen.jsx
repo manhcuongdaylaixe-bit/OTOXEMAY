@@ -48,15 +48,6 @@ const AdminHomeScreen = () => {
     }
   };
 
-  // Test notification function
-  const testNotification = async () => {
-    await localNotificationService.showNotification({
-      title: 'Thông báo test',
-      body: 'Đây là thông báo test từ AdminHomeScreen',
-      data: { screen: 'AdminHome', type: 'test' },
-    });
-  };
-
   return (
     <View style={styles.safeArea}>
       <StatusBar barStyle="light-content" backgroundColor={'#fff'} />
@@ -152,14 +143,6 @@ const AdminHomeScreen = () => {
               <Text style={styles.statNumber}>12</Text>
             </TouchableOpacity>
           </View>
-
-          {/* Test Notification Button */}
-          <TouchableOpacity 
-            style={styles.testButton}
-            onPress={testNotification}>
-            <Ionicons name="notifications" size={20} color="#fff" />
-            <Text style={styles.testButtonText}>Test Notification</Text>
-          </TouchableOpacity>
 
           {/* Notifications Section */}
           <View style={styles.notificationSection}>

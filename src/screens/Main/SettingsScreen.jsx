@@ -267,7 +267,7 @@ export default function SettingsScreen() {
         {/* QUẢN LÝ TÀI KHOẢN */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>QUẢN LÝ TÀI KHOẢN</Text>
-          {/* {!user ? (
+          {!user ? (
             <SettingItem
               label="Đăng nhập"
               icon="log-in-outline"
@@ -290,7 +290,7 @@ export default function SettingsScreen() {
                 isFirst={true}
               />
             </>
-          )} */}
+          )}
           <SettingItem
             label="Đổi hệ"
             icon="sync-outline"
