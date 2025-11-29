@@ -7771,12 +7771,23 @@ export const QuestionOto = {
     answerIndex: 2,
   },
   408: {
-    option1: "Vị trí A và B",
-    option2: "Vị trí A và B",
-    option3: "Vị trí B và C",
-    option4: "Cả 3 vị trí",
+    option1: 'Vị trí A và B',
+    option2: 'Vị trí A và B',
+    option3: 'Vị trí B và C',
+    option4: 'Cả 3 vị trí',
   },
   437: {
-    answerIndex: 1
-  }
+    answerIndex: 1,
+  },
+};
+
+export const QuestionMoto = {
+  213: {
+    answerIndex: 1,
+  },
+  189: {
+    option1: 'Xe ô tô khách, xe mô tô',
+    option2: 'Xe ô tô tải, xe mô tô',
+    option3: 'Xe ô tô con, xe ô tô tải',
+  },
 };
