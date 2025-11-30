@@ -87,7 +87,7 @@ const AdminRoutesScreen = () => {
             
             {/* Start Button */}
             <TouchableOpacity style={styles.startButton} onPress={handleStartExam}>
-              <Text style={styles.startButtonText}>BẮT ĐẦU THI</Text>
+              <Text style={styles.startButtonText}>BẮT ĐẦU CHẤM ĐIỂM</Text>
             </TouchableOpacity>
 
             {/* Stats Section */}

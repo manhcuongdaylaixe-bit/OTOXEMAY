@@ -22,7 +22,6 @@ export const COMMON_ERRORS = [
     name: 'Quá tốc độ',
     points: -1,
     disqualify: false,
-    perSeconds: 3,
     sound: 'di_qua_toc_do.wav',
   },
 ];
@@ -35,10 +34,10 @@ export const LICENSE_CONFIG = {
   d1: { totalTime: 15 * 60, hasGhepDoc: false, hasGhepNgang: true },
 };
 
-// Điểm truất quyền theo chế độ
+// Điểm truất quyền và điểm đạt theo chế độ
 export const MODE_CONFIG = {
-  practice: { disqualifyScore: 25, name: 'Tập' },
-  exam: { disqualifyScore: 80, name: 'Thi' },
+  practice: { disqualifyScore: 25, passScore: 25, name: 'Tập' },
+  exam: { disqualifyScore: 80, passScore: 80, name: 'Thi' },
 };
 
 // Timer type
@@ -53,7 +52,7 @@ export const TIMER_TYPE = {
 export const SA_HINH_EXAMS_B = [
   {
     id: 1,
-    shortName: 'XP',
+    shortName: '1',
     name: 'Bài 1: Xuất phát',
     timerType: TIMER_TYPE.COUNTDOWN_30S,
     duration: 30,
@@ -72,7 +71,7 @@ export const SA_HINH_EXAMS_B = [
   },
   {
     id: 2,
-    shortName: 'DB',
+    shortName: '2',
     name: 'Bài 2: Dừng xe nhường đường cho người đi bộ',
     timerType: TIMER_TYPE.NO_TIMER,
     sound: {
@@ -83,11 +82,12 @@ export const SA_HINH_EXAMS_B = [
       { id: 'dung_xe_qua_vach', name: 'Dừng xe quá vạch dừng', points: -5, sound: 'do_xe_qua_vach_dung.wav' },
       { id: 'khong_dung_xe', name: 'Không dừng xe', points: -5, sound: 'khong_dung_xe.wav' },
     ],
+    successAction: { id: 'dung_xe_dung_vi_tri', name: 'Dừng xe đúng vị trí', sound: 'nhan_bai.wav' },
     completionActions: [],
   },
   {
     id: 3,
-    shortName: 'DD',
+    shortName: '3',
     name: 'Bài 3: Dừng xe và khởi hành ngang dốc',
     timerType: TIMER_TYPE.COUNTDOWN_30S_FAIL,
     duration: 30,
@@ -96,15 +96,17 @@ export const SA_HINH_EXAMS_B = [
       fail: 'da_qua_30_giay.wav',
     },
     errors: [
-      { id: 'dung_xe_chua_den_vach', name: 'Dừng xe chưa đến vạch', points: -5, sound: 'do_xe_truoc_vach_dung_qua_khoang_cach_quy_dinh.wav' },
-      { id: 'dung_xe_qua_vach', name: 'Dừng xe quá vạch', points: -5, sound: 'do_xe_qua_vach_dung.wav' },
+      { id: 'dung_xe_chua_den_vi_tri', name: 'Dừng xe chưa đến vị trí', points: -5, sound: 'do_xe_truoc_vach_dung_qua_khoang_cach_quy_dinh.wav' },
+      { id: 'dung_xe_qua_vi_tri', name: 'Dừng xe quá vị trí', points: 0, disqualify: true, sound: 'ban_bi_truat_quyen_thi.wav' },
+      { id: 'khong_dung_xe', name: 'Không dừng xe', points: 0, disqualify: true, sound: 'ban_bi_truat_quyen_thi.wav' },
       { id: 'xe_tut_doc', name: 'Xe tụt dốc', points: 0, disqualify: true, sound: 'ban_bi_truat_quyen_thi.wav' },
     ],
+    successAction: { id: 'dung_xe_dung_vi_tri', name: 'Dừng xe đúng vị trí', sound: 'nhan_bai.wav' },
     completionActions: [],
   },
   {
     id: 4,
-    shortName: 'VG',
+    shortName: '4',
     name: 'Bài 4: Qua vệt bánh xe & đường vuông góc',
     timerType: TIMER_TYPE.COUNTDOWN_2MIN,
     duration: 120,
@@ -113,14 +115,14 @@ export const SA_HINH_EXAMS_B = [
       overtime: 'qua_thoi_gian_mot_bai.wav',
     },
     errors: [
-      { id: 'banh_xe_de_len_vach', name: 'Bánh xe đè lên vạch', points: -5, sound: 'banh_xe_de_vach.wav' },
-      { id: 'xe_cham_coc', name: 'Xe chạm cọc', points: 0, disqualify: true, sound: 'ban_bi_truat_quyen_thi.wav' },
+      { id: 'khong_di_qua_vet_banh_xe', name: 'Không đi qua vệt bánh xe', points: 0, disqualify: true, sound: 'ban_bi_truat_quyen_thi.wav' },
+      { id: 'banh_xe_de_len_vach', name: 'Bánh xe đè vạch', points: -5, sound: 'banh_xe_de_vach.wav' },
     ],
     completionActions: [],
   },
   {
     id: 5,
-    shortName: 'NT1',
+    shortName: '5',
     name: 'Bài 5: Qua ngã tư có tín hiệu giao thông (Lần 1)',
     timerType: TIMER_TYPE.COUNTDOWN_30S,
     duration: 30,
@@ -131,15 +133,15 @@ export const SA_HINH_EXAMS_B = [
       fail: 'da_qua_30_giay.wav',
     },
     errors: [
-      { id: 'vuot_den_do', name: 'Vượt đèn đỏ', points: 0, disqualify: true, sound: 'ban_bi_truat_quyen_thi.wav' },
-      { id: 'khong_bat_xi_nhan', name: 'Không bật xi-nhan', points: -5, sound: 'khong_bat_xi_nhan_phai.wav' },
-      { id: 'khong_tat_xi_nhan', name: 'Không tắt xi-nhan', points: -5, sound: 'khong_tat_xi_nhan.wav' },
+      { id: 'dung_xe_chua_den_vi_tri', name: 'Dừng xe chưa đến vị trí', points: -5, sound: 'do_xe_truoc_vach_dung_qua_khoang_cach_quy_dinh.wav' },
+      { id: 'dung_xe_qua_vi_tri', name: 'Dừng xe quá vị trí', points: -5, sound: 'do_xe_qua_vach_dung.wav' },
+      { id: 'vuot_den_do', name: 'Vượt đèn đỏ', points: -10, sound: 'vuot_den_do.wav' },
     ],
     completionActions: [],
   },
   {
     id: 6,
-    shortName: 'QC',
+    shortName: '6',
     name: 'Bài 6: Qua đường vòng quanh co',
     timerType: TIMER_TYPE.NO_TIMER,
     sound: {
@@ -147,13 +149,12 @@ export const SA_HINH_EXAMS_B = [
     },
     errors: [
       { id: 'banh_xe_de_len_vach', name: 'Bánh xe đè lên vạch', points: -5, sound: 'banh_xe_de_vach.wav' },
-      { id: 'xe_cham_coc', name: 'Xe chạm cọc', points: 0, disqualify: true, sound: 'ban_bi_truat_quyen_thi.wav' },
     ],
     completionActions: [],
   },
   {
     id: 7,
-    shortName: 'NT2',
+    shortName: '7',
     name: 'Bài 7: Qua ngã tư (Lần 2)',
     timerType: TIMER_TYPE.COUNTDOWN_30S,
     duration: 30,
@@ -164,15 +165,15 @@ export const SA_HINH_EXAMS_B = [
       fail: 'da_qua_30_giay.wav',
     },
     errors: [
-      { id: 'vuot_den_do', name: 'Vượt đèn đỏ', points: 0, disqualify: true, sound: 'ban_bi_truat_quyen_thi.wav' },
-      { id: 'khong_bat_xi_nhan', name: 'Không bật xi-nhan', points: -5, sound: 'khong_bat_xi_nhan_phai.wav' },
-      { id: 'khong_tat_xi_nhan', name: 'Không tắt xi-nhan', points: -5, sound: 'khong_tat_xi_nhan.wav' },
+      { id: 'dung_xe_chua_den_vi_tri', name: 'Dừng xe chưa đến vị trí', points: -5, sound: 'do_xe_truoc_vach_dung_qua_khoang_cach_quy_dinh.wav' },
+      { id: 'dung_xe_qua_vi_tri', name: 'Dừng xe quá vị trí', points: -5, sound: 'do_xe_qua_vach_dung.wav' },
+      { id: 'vuot_den_do', name: 'Vượt đèn đỏ', points: -10, sound: 'vuot_den_do.wav' },
     ],
     completionActions: [],
   },
   {
     id: 8,
-    shortName: 'GXD',
+    shortName: '8',
     name: 'Bài 8: Ghép xe dọc vào nơi đỗ',
     timerType: TIMER_TYPE.COUNTDOWN_2MIN,
     duration: 120,
@@ -181,16 +182,17 @@ export const SA_HINH_EXAMS_B = [
       overtime: 'qua_thoi_gian_mot_bai.wav',
     },
     errors: [
-      { id: 'banh_xe_de_len_vach', name: 'Bánh xe đè lên vạch', points: -5, sound: 'banh_xe_de_vach.wav' },
-      { id: 'xe_cham_coc', name: 'Xe chạm cọc/tường', points: 0, disqualify: true, sound: 'ban_bi_truat_quyen_thi.wav' },
       { id: 'ghep_xe_sai_vi_tri', name: 'Ghép xe sai vị trí', points: -5, sound: 'ghep_xe_chua_dung_vi_tri.wav' },
+      { id: 'khong_ghep_xe', name: 'Không ghép xe', points: 0, disqualify: true, sound: 'ban_bi_truat_quyen_thi.wav' },
+      { id: 'banh_xe_de_len_vach', name: 'Bánh xe đè vạch', points: -5, sound: 'banh_xe_de_vach.wav' },
     ],
+    successAction: { id: 'ghep_xe_dung_vi_tri', name: 'Ghép xe đúng vị trí', sound: 'nhan_bai.wav' },
     completionActions: [],
     licenseRequired: ['b', 'c1'],
   },
   {
     id: 9,
-    shortName: 'NT3',
+    shortName: '9',
     name: 'Bài 9: Qua ngã tư (Lần 3)',
     timerType: TIMER_TYPE.COUNTDOWN_30S,
     duration: 30,
@@ -201,15 +203,15 @@ export const SA_HINH_EXAMS_B = [
       fail: 'da_qua_30_giay.wav',
     },
     errors: [
-      { id: 'vuot_den_do', name: 'Vượt đèn đỏ', points: 0, disqualify: true, sound: 'ban_bi_truat_quyen_thi.wav' },
-      { id: 'khong_bat_xi_nhan', name: 'Không bật xi-nhan', points: -5, sound: 'khong_bat_xi_nhan_phai.wav' },
-      { id: 'khong_tat_xi_nhan', name: 'Không tắt xi-nhan', points: -5, sound: 'khong_tat_xi_nhan.wav' },
+      { id: 'dung_xe_chua_den_vi_tri', name: 'Dừng xe chưa đến vị trí', points: -5, sound: 'do_xe_truoc_vach_dung_qua_khoang_cach_quy_dinh.wav' },
+      { id: 'dung_xe_qua_vi_tri', name: 'Dừng xe quá vị trí', points: -5, sound: 'do_xe_qua_vach_dung.wav' },
+      { id: 'vuot_den_do', name: 'Vượt đèn đỏ', points: -10, sound: 'vuot_den_do.wav' },
     ],
     completionActions: [],
   },
   {
     id: 10,
-    shortName: 'DS',
+    shortName: '10',
     name: 'Bài 10: Tạm dừng ở nơi có đường sắt',
     timerType: TIMER_TYPE.COUNTDOWN_2MIN,
     duration: 120,
@@ -218,14 +220,16 @@ export const SA_HINH_EXAMS_B = [
       overtime: 'qua_thoi_gian_mot_bai.wav',
     },
     errors: [
+      { id: 'dung_xe_chua_den_vi_tri', name: 'Dừng xe chưa đến vị trí', points: -5, sound: 'do_xe_truoc_vach_dung_qua_khoang_cach_quy_dinh.wav' },
+      { id: 'dung_xe_qua_vi_tri', name: 'Dừng xe quá vị trí', points: 0, disqualify: true, sound: 'ban_bi_truat_quyen_thi.wav' },
       { id: 'khong_dung_xe', name: 'Không dừng xe', points: -5, sound: 'khong_dung_xe.wav' },
-      { id: 'dung_xe_sai_vi_tri', name: 'Dừng xe sai vị trí', points: -5, sound: 'dung_xe_chua_dung_vi_tri.wav' },
     ],
+    successAction: { id: 'dung_xe_dung_vi_tri', name: 'Dừng xe đúng vị trí', sound: 'nhan_bai.wav' },
     completionActions: [],
   },
   {
     id: 11,
-    shortName: 'TDS',
+    shortName: '11',
     name: 'Bài 11: Thay đổi số trên đường bằng',
     timerType: TIMER_TYPE.COUNTDOWN_2MIN,
     duration: 120,
@@ -234,14 +238,15 @@ export const SA_HINH_EXAMS_B = [
       overtime: 'qua_thoi_gian_mot_bai.wav',
     },
     errors: [
-      { id: 'thay_so_sai', name: 'Thay số sai', points: -5, sound: 'giam_so_sai.wav' },
-      { id: 'khong_dat_toc_do', name: 'Không đạt tốc độ yêu cầu', points: -5, sound: 'khong_dat_toc_do.wav' },
+      { id: 'tang_so_sai', name: 'Tăng số sai', points: -5, sound: 'tang_so_sai.wav' },
+      { id: 'giam_so_sai', name: 'Giảm số sai', points: -5, sound: 'giam_so_sai.wav' },
+      { id: 'khong_dat_toc_do', name: 'Không đạt tốc độ quy định', points: -5, sound: 'khong_dat_toc_do.wav' },
     ],
     completionActions: [],
   },
   {
     id: 12,
-    shortName: 'GXN',
+    shortName: '12',
     name: 'Bài 12: Ghép xe ngang vào nơi đỗ',
     timerType: TIMER_TYPE.COUNTDOWN_2MIN,
     duration: 120,
@@ -250,16 +255,17 @@ export const SA_HINH_EXAMS_B = [
       overtime: 'qua_thoi_gian_mot_bai.wav',
     },
     errors: [
-      { id: 'banh_xe_de_len_vach', name: 'Bánh xe đè lên vạch', points: -5, sound: 'banh_xe_de_vach.wav' },
-      { id: 'xe_cham_coc', name: 'Xe chạm cọc/tường', points: 0, disqualify: true, sound: 'ban_bi_truat_quyen_thi.wav' },
       { id: 'ghep_xe_sai_vi_tri', name: 'Ghép xe sai vị trí', points: -5, sound: 'ghep_xe_chua_dung_vi_tri.wav' },
+      { id: 'banh_xe_de_len_vach', name: 'Bánh xe đè vạch', points: -5, sound: 'banh_xe_de_vach.wav' },
+      { id: 'khong_ghep_xe', name: 'Không ghép xe', points: 0, disqualify: true, sound: 'ban_bi_truat_quyen_thi.wav' },
     ],
+    successAction: { id: 'ghep_xe_dung_vi_tri', name: 'Ghép xe đúng vị trí', sound: 'nhan_bai.wav' },
     completionActions: [],
     licenseRequired: ['b', 'c', 'd1'],
   },
   {
     id: 13,
-    shortName: 'NT4',
+    shortName: '13',
     name: 'Bài 13: Qua ngã tư (Lần 4)',
     timerType: TIMER_TYPE.COUNTDOWN_30S,
     duration: 30,
@@ -270,15 +276,15 @@ export const SA_HINH_EXAMS_B = [
       fail: 'da_qua_30_giay.wav',
     },
     errors: [
-      { id: 'vuot_den_do', name: 'Vượt đèn đỏ', points: 0, disqualify: true, sound: 'ban_bi_truat_quyen_thi.wav' },
-      { id: 'khong_bat_xi_nhan', name: 'Không bật xi-nhan', points: -5, sound: 'khong_bat_xi_nhan_phai.wav' },
-      { id: 'khong_tat_xi_nhan', name: 'Không tắt xi-nhan', points: -5, sound: 'khong_tat_xi_nhan.wav' },
+      { id: 'dung_xe_chua_den_vi_tri', name: 'Dừng xe chưa đến vị trí', points: -5, sound: 'do_xe_truoc_vach_dung_qua_khoang_cach_quy_dinh.wav' },
+      { id: 'dung_xe_qua_vi_tri', name: 'Dừng xe quá vị trí', points: -5, sound: 'do_xe_qua_vach_dung.wav' },
+      { id: 'vuot_den_do', name: 'Vượt đèn đỏ', points: -10, sound: 'vuot_den_do.wav' },
     ],
     completionActions: [],
   },
   {
     id: 14,
-    shortName: 'KT',
+    shortName: '14',
     name: 'Bài 14: Kết thúc bài thi',
     timerType: TIMER_TYPE.NO_TIMER,
     sound: {
@@ -316,6 +322,16 @@ export const INITIAL_SCORE = 100;
 export const getDisqualifyScoreByMode = (mode) => {
   const config = MODE_CONFIG[mode];
   return config ? config.disqualifyScore : 80;
+};
+
+/**
+ * Lấy điểm đạt theo chế độ
+ * @param {string} mode - Chế độ thi (practice, exam)
+ * @returns {number} - Điểm đạt
+ */
+export const getPassScoreByMode = (mode) => {
+  const config = MODE_CONFIG[mode];
+  return config ? config.passScore : 80;
 };
 
 /**
