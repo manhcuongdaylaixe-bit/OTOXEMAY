@@ -86,8 +86,8 @@ class AuthApiService {
 
       return {token, user};
     } catch (error) {
-      // console.error('Login error:', error.response?.data || error.message);
-      throw error;
+      // console.error('Login error:', error.response?.data);
+      throw error.response?.data;
     }
   }
 

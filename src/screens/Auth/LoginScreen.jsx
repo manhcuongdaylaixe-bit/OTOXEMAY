@@ -89,10 +89,10 @@ const LoginScreen = () => {
 
       ToastService.showSuccess('Đăng nhập thành công!');
     } catch (error) {
-      console.error('Login error:', error);
+      // console.error('Login error:', error);
 
       // Handle API error response with friendly message
-      let errorMessage = 'Đăng nhập thất bại!';
+      let errorMessage = error.message || error.error || 'Đăng nhập thất bại!';
 
       ToastService.showError(errorMessage);
     } finally {
