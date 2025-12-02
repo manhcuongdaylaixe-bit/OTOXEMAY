@@ -16,6 +16,7 @@ export const COMMON_ERRORS = [
     name: '>4000 vòng/phút',
     points: -5,
     disqualify: false,
+    sound: 'vong_tua_dong_co_qua_muc.wav',
   },
   {
     id: 'qua_toc_do',
