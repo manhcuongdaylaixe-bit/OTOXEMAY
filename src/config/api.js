@@ -7,7 +7,28 @@ export const API_ENDPOINTS = {
   AUTH: {
     LOGIN: '/auth/login',
     REGISTER: '/auth/register',
-    LOGOUT: '/auth/logout',
+    ME: '/auth/me',
+    FCM_TOKEN: '/auth/fcm-token',
+  },
+  USERS: {
+    LIST: '/users',
+    DETAIL: '/users', // + /:id
+  },
+  NOTIFICATIONS: {
+    LIST: '/notifications',
+    UNREAD_COUNT: '/notifications/unread/count',
+    MARK_READ: '/notifications', // + /:id/read
+    MARK_ALL_READ: '/notifications/read-all',
+    DELETE: '/notifications', // + /:id
+  },
+  ADMIN: {
+    PENDING_TEACHERS: '/admin/pending-teachers',
+    APPROVE_TEACHER: '/admin/approve-teacher', // + /:userId
+    REJECT_TEACHER: '/admin/reject-teacher', // + /:userId
+    USERS: '/admin/users',
+    UPDATE_USER_STATUS: '/admin/users', // + /:userId/status
+    SEND_NOTIFICATION: '/admin/send-notification',
+    STATS: '/admin/stats',
   },
 };
 

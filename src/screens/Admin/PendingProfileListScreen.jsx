@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useState, useEffect, useCallback} from 'react';
 import {
   View,
   Text,
@@ -8,71 +8,135 @@ import {
   SafeAreaView,
   StatusBar,
   Image,
+  ActivityIndicator,
+  Alert,
+  RefreshControl,
 } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {useFocusEffect} from '@react-navigation/native';
 import {COLORS} from '@utils/constants';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import AdminApiService from '../../services/AdminApiService';
 
 const PendingProfileListScreen = ({navigation}) => {
   const insets = useSafeAreaInsets();
-  const [profiles, setProfiles] = useState([
-    {
-      id: 1,
-      name: 'Ngô Văn Nam',
-      email: 'ngovannam@gmail.com',
-      phone: '0912345678',
-      submitDate: '19/11/2025',
-      type: 'Giáo viên',
-      avatar: 'https://via.placeholder.com/50',
-    },
-    {
-      id: 2,
-      name: 'Bùi Thị Hà',
-      email: 'buithiha@gmail.com',
-      phone: '0987654321',
-      submitDate: '18/11/2025',
-      type: 'Giáo viên',
-      avatar: 'https://via.placeholder.com/50',
-    },
-    {
-      id: 3,
-      name: 'Lý Quốc Anh',
-      email: 'lyquocanh@gmail.com',
-      phone: '0901234567',
-      submitDate: '17/11/2025',
-      type: 'Giáo viên',
-      avatar: 'https://via.placeholder.com/50',
-    },
-    {
-      id: 4,
-      name: 'Trương Gia Hân',
-      email: 'truonggiahan@gmail.com',
-      phone: '0934567890',
-      submitDate: '16/11/2025',
-      type: 'Giáo viên',
-      avatar: 'https://via.placeholder.com/50',
-    },
-  ]);
+  const [profiles, setProfiles] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const fetchPendingTeachers = useCallback(async (isRefresh = false) => {
+    try {
+      if (isRefresh) {
+        setRefreshing(true);
+      } else {
+        setLoading(true);
+      }
+      const response = await AdminApiService.getPendingTeachers();
+      setProfiles(response.data || []);
+    } catch (error) {
+      console.error('Fetch pending teachers error:', error);
+      Alert.alert('Lỗi', 'Không thể tải danh sách hồ sơ chờ duyệt');
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      fetchPendingTeachers();
+    }, [fetchPendingTeachers]),
+  );
+
+  const onRefresh = () => {
+    fetchPendingTeachers(true);
+  };
+
+  const handleApprove = async (userId) => {
+    try {
+      await AdminApiService.approveTeacher(userId);
+      Alert.alert('Thành công', 'Đã duyệt hồ sơ');
+      fetchPendingTeachers();
+    } catch (error) {
+      console.error('Approve teacher error:', error);
+      Alert.alert('Lỗi', 'Không thể thực hiện thao tác');
+    }
+  };
+
+  const handleReject = async (userId, reason = '') => {
+    try {
+      await AdminApiService.rejectTeacher(userId, reason);
+      Alert.alert('Thành công', 'Đã từ chối hồ sơ');
+      fetchPendingTeachers();
+    } catch (error) {
+      console.error('Reject teacher error:', error);
+      Alert.alert('Lỗi', 'Không thể thực hiện thao tác');
+    }
+  };
+
+  const confirmApprove = (item) => {
+    const userId = item.id || item._id;
+    const name = item.name || item.fullName;
+    Alert.alert(
+      'Xác nhận duyệt',
+      `Bạn có chắc chắn muốn duyệt hồ sơ của ${name}?`,
+      [
+        {text: 'Hủy', style: 'cancel'},
+        {
+          text: 'Duyệt',
+          onPress: () => handleApprove(userId),
+        },
+      ],
+    );
+  };
+
+  const confirmReject = (item) => {
+    const userId = item.id || item._id;
+    const name = item.name || item.fullName;
+    Alert.alert(
+      'Xác nhận từ chối',
+      `Bạn có chắc chắn muốn từ chối hồ sơ của ${name}?`,
+      [
+        {text: 'Hủy', style: 'cancel'},
+        {
+          text: 'Từ chối',
+          style: 'destructive',
+          onPress: () => handleReject(userId),
+        },
+      ],
+    );
+  };
 
   const renderProfileItem = ({item}) => (
-    <TouchableOpacity style={styles.itemContainer}>
+    <View style={styles.itemContainer}>
       <Image
-        source={{uri: item.avatar}}
+        source={{uri: item.avatar || 'https://via.placeholder.com/50'}}
         style={styles.avatar}
       />
       <View style={styles.itemContent}>
-        <Text style={styles.itemName}>{item.name}</Text>
+        <Text style={styles.itemName}>{item.name || item.fullName}</Text>
         <Text style={styles.itemSubtitle}>{item.email}</Text>
         <Text style={styles.itemPhone}>{item.phone}</Text>
         <View style={styles.detailsContainer}>
-          <Text style={styles.typeText}>{item.type}</Text>
-          <Text style={styles.dateText}>Ngày nộp: {item.submitDate}</Text>
+          <Text style={styles.typeText}>{item.type || 'Giáo viên'}</Text>
+          <Text style={styles.dateText}>
+            Ngày nộp: {item.submitDate || item.createdAt?.split('T')[0]}
+          </Text>
         </View>
       </View>
-      <TouchableOpacity style={styles.actionButton}>
-        <Ionicons name="chevron-forward-outline" size={20} color={COLORS.mainTabExamRed} />
-      </TouchableOpacity>
-    </TouchableOpacity>
+      <View style={styles.actionButtons}>
+        <TouchableOpacity
+          style={[styles.actionBtn, styles.approveBtn]}
+          onPress={() => confirmApprove(item)}>
+          <Ionicons name="checkmark" size={18} color="#fff" />
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.actionBtn, styles.rejectBtn]}
+          onPress={() => confirmReject(item)}>
+          <Ionicons name="close" size={18} color="#fff" />
+        </TouchableOpacity>
+      </View>
+    </View>
   );
 
   const renderEmptyList = () => (
@@ -81,6 +145,26 @@ const PendingProfileListScreen = ({navigation}) => {
       <Text style={styles.emptyText}>Chưa có hồ sơ chờ duyệt</Text>
     </View>
   );
+
+  if (loading) {
+    return (
+      <View style={styles.container}>
+        <StatusBar barStyle="light-content" backgroundColor={COLORS.mainTabExamRed} translucent={false} />
+        <View style={[styles.header, {paddingTop: insets.top}]}>
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
+            <Ionicons name="chevron-back-outline" size={24} color="#fff" />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>Hồ sơ chờ duyệt</Text>
+          <View style={{width: 24}} />
+        </View>
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color={COLORS.mainTabExamRed} />
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
@@ -105,11 +189,19 @@ const PendingProfileListScreen = ({navigation}) => {
       <FlatList
         data={profiles}
         renderItem={renderProfileItem}
-        keyExtractor={item => item.id.toString()}
+        keyExtractor={item => (item.id || item._id).toString()}
         contentContainerStyle={[styles.listContent, {paddingBottom: insets.bottom + 20}]}
         ListEmptyComponent={renderEmptyList}
         scrollEnabled={true}
         showsVerticalScrollIndicator={true}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            colors={[COLORS.mainTabExamRed]}
+            tintColor={COLORS.mainTabExamRed}
+          />
+        }
       />
     </View>
   );
@@ -197,6 +289,28 @@ const styles = StyleSheet.create({
   },
   actionButton: {
     padding: 8,
+  },
+  actionButtons: {
+    flexDirection: 'column',
+    gap: 8,
+  },
+  actionBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  approveBtn: {
+    backgroundColor: '#4CAF50',
+  },
+  rejectBtn: {
+    backgroundColor: '#F44336',
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   emptyContainer: {
     flex: 1,

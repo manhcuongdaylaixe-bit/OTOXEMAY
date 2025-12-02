@@ -1,0 +1,69 @@
+import axiosClient from './axiosClient';
+import {API_ENDPOINTS} from '../config/api';
+
+class AdminApiService {
+  async getPendingTeachers(page = 1, limit = 10) {
+    const response = await axiosClient.get(
+      API_ENDPOINTS.ADMIN.PENDING_TEACHERS,
+      {params: {page, limit}},
+    );
+    return response.data;
+  }
+
+  async approveTeacher(userId) {
+    const response = await axiosClient.post(
+      `${API_ENDPOINTS.ADMIN.APPROVE_TEACHER}/${userId}`,
+    );
+    return response.data;
+  }
+
+  async rejectTeacher(userId, reason = '') {
+    const response = await axiosClient.post(
+      `${API_ENDPOINTS.ADMIN.REJECT_TEACHER}/${userId}`,
+      {reason},
+    );
+    return response.data;
+  }
+
+  async getUsers(page = 1, limit = 10, role = '', status = '') {
+    const response = await axiosClient.get(API_ENDPOINTS.ADMIN.USERS, {
+      params: {page, limit, role, status},
+    });
+    return response.data;
+  }
+
+  async updateUserStatus(userId, status) {
+    const response = await axiosClient.put(
+      `${API_ENDPOINTS.ADMIN.UPDATE_USER_STATUS}/${userId}/status`,
+      {status},
+    );
+    return response.data;
+  }
+
+  async sendNotification(title, message, userId = null, type = 'info') {
+    const response = await axiosClient.post(
+      API_ENDPOINTS.ADMIN.SEND_NOTIFICATION,
+      {title, message, userId, type},
+    );
+    return response.data;
+  }
+
+  async getStats() {
+    const response = await axiosClient.get(API_ENDPOINTS.ADMIN.STATS);
+    return response.data;
+  }
+
+  async updateFcmToken(fcmToken) {
+    const response = await axiosClient.put(API_ENDPOINTS.AUTH.FCM_TOKEN, {
+      fcmToken,
+    });
+    return response.data;
+  }
+
+  async removeFcmToken() {
+    const response = await axiosClient.delete(API_ENDPOINTS.AUTH.FCM_TOKEN);
+    return response.data;
+  }
+}
+
+export default new AdminApiService();
