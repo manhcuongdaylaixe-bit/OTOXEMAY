@@ -26,6 +26,7 @@ import {
   TouchableOpacity,
   View,
   Alert,
+  BackHandler,
 } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
@@ -61,7 +62,6 @@ const AdminSaHinhExam = ({navigation}) => {
   const [isStarted, setIsStarted] = useState(false);
   const [totalScore, setTotalScore] = useState(INITIAL_SCORE);
   const [currentExamIndex, setCurrentExamIndex] = useState(0);
-  const [examTimeRemaining, setExamTimeRemaining] = useState(0);
   const [totalTimeElapsed, setTotalTimeElapsed] = useState(0);
   const [isDisqualified, setIsDisqualified] = useState(false);
   const [disqualifyReason, setDisqualifyReason] = useState('');
@@ -73,6 +73,9 @@ const AdminSaHinhExam = ({navigation}) => {
   const [showDangerScreen, setShowDangerScreen] = useState(false);
   const [dangerTimers, setDangerTimers] = useState({ brake: 3, signal: 5 });
   const [dangerErrors, setDangerErrors] = useState({ brake: false, signalOn: false, signalOff: false });
+  const [successActionPressed, setSuccessActionPressed] = useState(false);
+  const [showResultScreen, setShowResultScreen] = useState(false);
+  const [examElapsedTime, setExamElapsedTime] = useState(0);
 
   const timerRef = useRef(null);
   const dangerTimerRef = useRef(null);
@@ -95,36 +98,79 @@ const AdminSaHinhExam = ({navigation}) => {
     });
   }, []);
 
+  // Phát âm thanh thi trượt khi show màn hình kết quả
+  useEffect(() => {
+    if (showResultScreen) {
+      playSound('ban_da_thi_truot_ban_can_luyen_tap_them.wav');
+    }
+  }, [showResultScreen]);
+
+  // Block goBack khi đã bắt đầu thi (cả Android và iOS)
+  useEffect(() => {
+    if (!isStarted || showResultScreen) return;
+    
+    // Android: Block hardware back button
+    const backHandler = BackHandler.addEventListener('hardwareBackPress', () => {
+      return true; // Return true to prevent default behavior
+    });
+    
+    // iOS: Disable swipe gesture
+    navigation?.setOptions?.({
+      gestureEnabled: false,
+    });
+    
+    // Block navigation action
+    const unsubscribe = navigation?.addListener?.('beforeRemove', (e) => {
+      // Cho phép thoát khi đang ở màn kết quả
+      if (showResultScreen) return;
+      e.preventDefault();
+    });
+    
+    return () => {
+      backHandler.remove();
+      unsubscribe?.();
+      // Restore gesture khi unmount
+      navigation?.setOptions?.({
+        gestureEnabled: true,
+      });
+    };
+  }, [isStarted, showResultScreen, navigation]);
+
   useEffect(() => {
     if (timerRef.current) clearInterval(timerRef.current);
 
-    if (!isStarted || isDisqualified || showNextExamPreview || showDangerScreen) return;
+    if (!isStarted || showResultScreen) return;
 
     timerRef.current = setInterval(() => {
+      // Thời gian luôn chạy, không dừng lại
       setTotalTimeElapsed((prev) => {
         const newTotal = prev + 1;
-        if (newTotal >= totalTimeLimit) {
+        if (newTotal >= totalTimeLimit && !isDisqualified) {
           handleDisqualify('Hết tổng thời gian quy định');
         }
         return newTotal;
       });
 
-      if (hasTimer) {
-        setExamTimeRemaining((prev) => {
-          const newTime = prev - 1;
+      // Đếm xuôi thời gian bài thi
+      if (hasTimer && !showNextExamPreview && !showDangerScreen && !isDisqualified) {
+        setExamElapsedTime((prev) => {
+          const newTime = prev + 1;
+          const duration = currentExam?.duration || 30;
           
-          if (currentExam?.warningAt && newTime === currentExam.warningAt && !isWarningPlayed) {
+          // Cảnh báo khi còn 10 giây
+          if (currentExam?.warningAt && newTime === (duration - currentExam.warningAt) && !isWarningPlayed) {
             if (currentExam.sound?.warning) {
               playSound(currentExam.sound.warning);
             }
             setIsWarningPlayed(true);
           }
 
-          if (newTime <= 0 && (currentExam?.timerType === TIMER_TYPE.COUNTDOWN_30S_FAIL || currentExam?.timerType === TIMER_TYPE.COUNTDOWN_30S)) {
+          // Hết giờ
+          if (newTime >= duration && (currentExam?.timerType === TIMER_TYPE.COUNTDOWN_30S_FAIL || currentExam?.timerType === TIMER_TYPE.COUNTDOWN_30S)) {
             handleDisqualify(`Hết thời gian ${currentExam.name}`, currentExam.sound?.fail);
           }
 
-          return Math.max(0, newTime);
+          return newTime;
         });
       }
     }, 1000);
@@ -132,7 +178,7 @@ const AdminSaHinhExam = ({navigation}) => {
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
     };
-  }, [isStarted, isDisqualified, currentExamIndex, isWarningPlayed, showNextExamPreview, showDangerScreen, hasTimer]);
+  }, [isStarted, isDisqualified, currentExamIndex, isWarningPlayed, showNextExamPreview, showDangerScreen, hasTimer, showResultScreen]);
 
   const startExam = useCallback(() => {
     setIsStarted(true);
@@ -142,15 +188,17 @@ const AdminSaHinhExam = ({navigation}) => {
     setErrorHistory([]);
     setIsDisqualified(false);
     setDisqualifyReason('');
-    setShowNextExamPreview(false);
+    setShowNextExamPreview(true); // Show preview cho bài 1
+    setSuccessActionPressed(false);
+    setShowResultScreen(false);
+    setExamElapsedTime(0);
+    setPressedExamErrors({});
+    setIsDangerPlayed(false);
     
-    const firstExam = exams[0];
-    setExamTimeRemaining(firstExam?.duration || 0);
     setIsWarningPlayed(false);
     
-    if (firstExam?.sound?.start) {
-      playSound(firstExam.sound.start);
-    }
+    // Phát âm thanh bắt đầu bài thi
+    playSound('bai_thi_sat_hach_lai_xe_bat_dau.wav');
   }, [exams]);
 
   const showNextExamInfo = useCallback(() => {
@@ -162,25 +210,14 @@ const AdminSaHinhExam = ({navigation}) => {
     }
   }, [exams, currentExamIndex]);
 
-  const cancelExam = useCallback(() => {
-    Alert.alert(
-      'Xác nhận',
-      'Bạn có chắc muốn huỷ bài thi?',
-      [
-        {text: 'Không', style: 'cancel'},
-        {
-          text: 'Huỷ',
-          style: 'destructive',
-          onPress: () => {
-            stopSound();
-            if (timerRef.current) clearInterval(timerRef.current);
-            setIsStarted(false);
-            setShowNextExamPreview(false);
-            setIsDangerPlayed(false);
-          },
-        },
-      ]
-    );
+  const goToFirstExam = useCallback(() => {
+    // Bắt đầu bài 1
+    setShowNextExamPreview(false);
+    setExamElapsedTime(0);
+    setSuccessActionPressed(false);
+    
+    // Phát âm thanh xác nhận vào bài
+    playSound('dinh_dong.wav');
   }, []);
 
   const goToNextExam = useCallback(() => {
@@ -193,9 +230,13 @@ const AdminSaHinhExam = ({navigation}) => {
 
     const nextExam = exams[nextIndex];
     setCurrentExamIndex(nextIndex);
-    setExamTimeRemaining(nextExam?.duration || 0);
+    setExamElapsedTime(0);
     setIsWarningPlayed(false);
     setShowNextExamPreview(false);
+    setSuccessActionPressed(false);
+    
+    // Phát âm thanh xác nhận vào bài
+    playSound('dinh_dong.wav');
   }, [currentExamIndex, exams]);
 
   const handleDangerSituation = useCallback(() => {
@@ -322,7 +363,7 @@ const AdminSaHinhExam = ({navigation}) => {
         {
           text: 'Truất quyền',
           style: 'destructive',
-          onPress: () => handleDisqualify('Giám khảo truất quyền'),
+          onPress: () => handleDisqualify('Giám khảo truất quyền', 'ban_bi_truat_quyen_thi.wav'),
         },
       ]
     );
@@ -333,33 +374,35 @@ const AdminSaHinhExam = ({navigation}) => {
     
     setIsDisqualified(true);
     setDisqualifyReason(reason);
-    if (timerRef.current) clearInterval(timerRef.current);
+    setTotalScore(0); // Reset điểm về 0 khi bị truất quyền
     
     clearQueue();
     stopSound();
     
-    const soundToPlay = failSound || 'ban_da_thi_truot_ban_can_luyen_tap_them.wav';
-    playSound(soundToPlay, () => {
-      if (failSound) {
-        playSound('ban_da_thi_truot_ban_can_luyen_tap_them.wav', () => {
-          Alert.alert(
-            'Truất quyền thi',
-            `Lý do: ${reason}`,
-            [{text: 'OK', onPress: () => navigation?.goBack?.()}]
-          );
-        });
-      } else {
-        Alert.alert(
-          'Truất quyền thi',
-          `Lý do: ${reason}`,
-          [{text: 'OK', onPress: () => navigation?.goBack?.()}]
-        );
-      }
-    });
-  }, [navigation, isDisqualified]);
+    // Phát âm thanh lỗi nếu có, sau đó show màn hình kết quả
+    if (failSound) {
+      playSound(failSound, () => {
+        setShowResultScreen(true);
+      });
+    } else {
+      setShowResultScreen(true);
+    }
+  }, [isDisqualified]);
+
+  const handleSuccessAction = useCallback(() => {
+    if (successActionPressed || isDisqualified) return;
+    
+    setSuccessActionPressed(true);
+    if (currentExam?.successAction?.sound) {
+      playSound(currentExam.successAction.sound);
+    }
+  }, [successActionPressed, isDisqualified, currentExam]);
 
   const handleError = useCallback((error, isExamError = false) => {
     if (isDisqualified || !isStarted) return;
+    
+    // Nếu đã ấn successAction thì disable tất cả lỗi bài tập
+    if (isExamError && successActionPressed) return;
 
     // Nếu là lỗi bài tập và đã được ấn rồi thì không cho ấn nữa
     if (isExamError) {
@@ -390,12 +433,12 @@ const AdminSaHinhExam = ({navigation}) => {
       // Phát sound lỗi, sau đó check truất quyền
       playSound(error.sound, () => {
         if (shouldDisqualify && !isDisqualified) {
-          handleDisqualify(`Điểm dưới ${disqualifyScore} (${newScore} điểm)`);
+          handleDisqualify(`Điểm dưới ${disqualifyScore} (${newScore} điểm)`, 'ban_bi_truat_quyen_thi.wav');
         }
       });
     } else if (shouldDisqualify && !isDisqualified) {
       // Không có sound lỗi, truất quyền ngay
-      handleDisqualify(`Điểm dưới ${disqualifyScore} (${newScore} điểm)`);
+      handleDisqualify(`Điểm dưới ${disqualifyScore} (${newScore} điểm)`, 'ban_bi_truat_quyen_thi.wav');
     }
 
     setTotalScore(newScore);
@@ -405,23 +448,25 @@ const AdminSaHinhExam = ({navigation}) => {
     if (timerRef.current) clearInterval(timerRef.current);
     
     const passed = totalScore >= passScore && !isDisqualified;
-    const finalExam = exams[exams.length - 1];
     
-    if (passed && finalExam?.sound?.pass) {
-      playSound(finalExam.sound.pass);
-    } else if (!passed && finalExam?.sound?.fail) {
-      playSound(finalExam.sound.fail);
+    if (passed) {
+      // Đạt - hiển thị alert
+      playSound('chuc_mung_ban_da_hoan_thanh_bai_thi.wav');
+      Alert.alert(
+        '🎉 ĐẠT',
+        `Điểm số: ${totalScore}/100\nThời gian: ${formatTime(totalTimeElapsed)}`,
+        [
+          {text: 'Thi lại', onPress: () => startExam()},
+          {text: 'Thoát', onPress: () => navigation?.goBack?.()},
+        ]
+      );
+    } else {
+      // Không đạt - chuyển đến màn hình kết quả
+      playSound('ban_da_thi_truot_ban_can_luyen_tap_them.wav', () => {
+        setShowResultScreen(true);
+      });
     }
-
-    Alert.alert(
-      passed ? '🎉 ĐẠT' : '❌ KHÔNG ĐẠT',
-      `Điểm số: ${isDisqualified ? 0 : totalScore}/100\nĐiểm đạt: ${passScore}`,
-      [
-        {text: 'Thi lại', onPress: () => startExam()},
-        {text: 'Thoát', onPress: () => navigation?.goBack?.()},
-      ]
-    );
-  }, [totalScore, isDisqualified, exams, navigation, startExam, passScore]);
+  }, [totalScore, isDisqualified, navigation, startExam, passScore, totalTimeElapsed]);
 
   const handleBack = useCallback(() => {
     if (isStarted && !isDisqualified) {
@@ -485,7 +530,7 @@ const AdminSaHinhExam = ({navigation}) => {
             onPress={startExam}
             disabled={isIntroPlaying}
           >
-            <Text style={styles.startButtonText}>Bắt đầu chấm điểm</Text>
+            <Text style={styles.startButtonText}>VÀO THI</Text>
           </TouchableOpacity>
           
           <TouchableOpacity style={styles.backButton} onPress={handleBack}>
@@ -496,8 +541,77 @@ const AdminSaHinhExam = ({navigation}) => {
     );
   }
 
+  // Màn hình kết quả thi trượt
+  if (showResultScreen) {
+    return (
+      <View style={styles.container}>
+        <View style={styles.headerContainer}>
+          <View style={[styles.headerContent, {marginTop: insets.top}]}>
+            <LogoText height={24} />
+          </View>
+        </View>
+
+        <ScrollView style={styles.scrollContainer} bounces={false}>
+          <View style={styles.resultContent}>
+            <View style={styles.resultHeaderCard}>
+              <Text style={styles.resultTitle}>❌ TRƯỢT</Text>
+              <Text style={styles.resultReason}>{disqualifyReason}</Text>
+            </View>
+
+            <View style={styles.resultStatsRow}>
+              <View style={styles.resultStatBox}>
+                <Text style={styles.resultStatLabel}>Tổng điểm</Text>
+                <Text style={styles.resultStatValueFail}>{totalScore}/100</Text>
+              </View>
+              <View style={styles.resultStatBox}>
+                <Text style={styles.resultStatLabel}>Thời gian</Text>
+                <Text style={styles.resultStatValue}>{formatTime(totalTimeElapsed)}</Text>
+              </View>
+            </View>
+
+            <View style={styles.resultErrorsCard}>
+              <Text style={styles.resultErrorsTitle}>Các lỗi mắc phải ({errorHistory.length})</Text>
+              
+              {errorHistory.map((err, idx) => {
+                const exam = exams.find(e => e.id === err.examId) || { name: err.examId === 'danger' ? 'Tình huống nguy hiểm' : `Bài ${err.examId}` };
+                
+                return (
+                  <View key={`${err.id}-${idx}`} style={styles.resultErrorItem}>
+                    <View style={styles.resultErrorInfo}>
+                      <Text style={styles.resultErrorExam}>{exam.name}</Text>
+                      <Text style={styles.resultErrorName}>{err.name}</Text>
+                    </View>
+                    <Text style={styles.resultErrorPoints}>{err.points}</Text>
+                  </View>
+                );
+              })}
+              
+              {errorHistory.length === 0 && (
+                <Text style={styles.resultNoErrors}>Không có lỗi ghi nhận</Text>
+              )}
+            </View>
+          </View>
+        </ScrollView>
+
+        <View style={[styles.resultButtonsContainer, {paddingBottom: insets.bottom + 10}]}>
+          <TouchableOpacity style={styles.resultRetryButton} onPress={startExam}>
+            <Text style={styles.resultRetryButtonText}>Thi lại</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.resultExitButton} onPress={() => navigation?.goBack?.()}>
+            <Text style={styles.resultExitButtonText}>Thoát</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    );
+  }
+
   if (showNextExamPreview) {
-    const nextExam = exams[currentExamIndex + 1];
+    // N\u1ebfu currentExamIndex = 0 v\u00e0 ch\u01b0a b\u1eaft \u0111\u1ea7u (b\u00e0i 1), hi\u1ec3n th\u1ecb b\u00e0i hi\u1ec7n t\u1ea1i
+    // N\u1ebfu \u0111ang trong b\u00e0i thi, hi\u1ec3n th\u1ecb b\u00e0i ti\u1ebfp theo
+    const isFirstExamPreview = currentExamIndex === 0 && examElapsedTime === 0;
+    const previewExam = isFirstExamPreview ? exams[0] : exams[currentExamIndex + 1];
+    const previewIndex = isFirstExamPreview ? 0 : currentExamIndex + 1;
+    
     return (
       <View style={styles.container}>
         <View style={styles.headerContainer}>
@@ -520,7 +634,7 @@ const AdminSaHinhExam = ({navigation}) => {
             <View style={styles.statBoxTop}>
               <Text style={styles.statLabel}>Tổng thời gian</Text>
               <Text style={styles.statValueTime}>
-                {formatTime(totalTimeLimit - totalTimeElapsed)}
+                {formatTime(totalTimeElapsed)}
               </Text>
             </View>
           </View>
@@ -533,13 +647,13 @@ const AdminSaHinhExam = ({navigation}) => {
                 key={exam.id}
                 style={[
                   styles.examNavItem,
-                  idx < currentExamIndex + 1 && styles.examNavItemDone,
-                  idx === currentExamIndex + 1 && styles.examNavItemCurrent,
+                  idx < previewIndex && styles.examNavItemDone,
+                  idx === previewIndex && styles.examNavItemCurrent,
                 ]}
               >
                 <Text style={[
                   styles.examNavText,
-                  (idx < currentExamIndex + 1 || idx === currentExamIndex + 1) && styles.examNavTextActive,
+                  (idx < previewIndex || idx === previewIndex) && styles.examNavTextActive,
                 ]}>
                   {exam.shortName}
                 </Text>
@@ -548,12 +662,12 @@ const AdminSaHinhExam = ({navigation}) => {
           </View>
 
           <View style={styles.previewCard}>
-            <Text style={styles.previewLabel}>Bài thi tiếp theo:</Text>
-            <Text style={styles.previewExamName}>{nextExam?.name}</Text>
-            <Text style={styles.previewProgress}>{currentExamIndex + 2}/{exams.length}</Text>
+            <Text style={styles.previewLabel}>{isFirstExamPreview ? 'Bài thi:' : 'Bài thi tiếp theo:'}</Text>
+            <Text style={styles.previewExamName}>{previewExam?.name}</Text>
+            <Text style={styles.previewProgress}>{previewIndex + 1}/{exams.length}</Text>
           </View>
 
-          {!isDangerPlayed && (
+          {!isDangerPlayed && !isFirstExamPreview && (
             <TouchableOpacity 
               style={styles.dangerButton} 
               onPress={handleDangerSituation}
@@ -564,16 +678,9 @@ const AdminSaHinhExam = ({navigation}) => {
 
           <TouchableOpacity 
             style={styles.continueButton} 
-            onPress={goToNextExam}
+            onPress={isFirstExamPreview ? goToFirstExam : goToNextExam}
           >
-            <Text style={styles.continueButtonText}>Vào bài tiếp theo</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity 
-            style={styles.cancelButton} 
-            onPress={cancelExam}
-          >
-            <Text style={styles.cancelButtonText}>Huỷ bài thi</Text>
+            <Text style={styles.continueButtonText}>Vào bài</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -604,7 +711,7 @@ const AdminSaHinhExam = ({navigation}) => {
             <View style={styles.statBoxTop}>
               <Text style={styles.statLabel}>Tổng thời gian</Text>
               <Text style={styles.statValueTime}>
-                {formatTime(totalTimeLimit - totalTimeElapsed)}
+                {formatTime(totalTimeElapsed)}
               </Text>
             </View>
           </View>
@@ -722,7 +829,7 @@ const AdminSaHinhExam = ({navigation}) => {
           <View style={styles.statBoxTop}>
             <Text style={styles.statLabel}>Tổng thời gian</Text>
             <Text style={styles.statValueTime}>
-              {formatTime(totalTimeLimit - totalTimeElapsed)}
+              {formatTime(totalTimeElapsed)}
             </Text>
           </View>
         </View>
@@ -762,10 +869,10 @@ const AdminSaHinhExam = ({navigation}) => {
                 <Text style={styles.timerLabel}>Thời gian bài thi</Text>
                 <Text style={[
                   styles.timerValue,
-                  examTimeRemaining <= 10 && examTimeRemaining > 0 && styles.timerWarning,
-                  examTimeRemaining <= 0 && styles.timerFail,
+                  examElapsedTime >= (currentExam?.duration - 10) && examElapsedTime < currentExam?.duration && styles.timerWarning,
+                  examElapsedTime >= currentExam?.duration && styles.timerFail,
                 ]}>
-                  {formatTime(examTimeRemaining)}
+                  {formatTime(examElapsedTime)}
                 </Text>
               </View>
             )}
@@ -774,16 +881,17 @@ const AdminSaHinhExam = ({navigation}) => {
               <TouchableOpacity
                 style={[
                   styles.successActionButton,
-                  isDisqualified && styles.errorItemDisabled,
+                  (isDisqualified || successActionPressed) && styles.successActionButtonPressed,
                 ]}
-                onPress={() => {
-                  if (currentExam.successAction.sound) {
-                    playSound(currentExam.successAction.sound);
-                  }
-                }}
-                disabled={isDisqualified}
+                onPress={handleSuccessAction}
+                disabled={isDisqualified || successActionPressed}
               >
-                <Text style={styles.successActionText}>{currentExam.successAction.name}</Text>
+                <Text style={[
+                  styles.successActionText,
+                  successActionPressed && styles.successActionTextPressed,
+                ]}>
+                  {successActionPressed ? '✓ ' : ''}{currentExam.successAction.name}
+                </Text>
               </TouchableOpacity>
             )}
 
@@ -796,7 +904,8 @@ const AdminSaHinhExam = ({navigation}) => {
                   {currentExam.errors.map((error) => {
                     const errorKey = `${currentExam.id}_${error.id}`;
                     const isPressed = pressedExamErrors[errorKey];
-                    const isButtonDisabled = isDisqualified || isPressed;
+                    // Disable nếu đã truất quyền, đã ấn, hoặc đã ấn successAction
+                    const isButtonDisabled = isDisqualified || isPressed || successActionPressed;
                     return (
                       <TouchableOpacity
                         key={error.id}
@@ -903,14 +1012,14 @@ const AdminSaHinhExam = ({navigation}) => {
             onPress={showNextExamInfo}
             disabled={isDisqualified}
           >
-            <Text style={[styles.buttonPassText, isDisqualified && styles.buttonTextDisabled]}>Bài tiếp theo</Text>
+            <Text style={[styles.buttonPassText, isDisqualified && styles.buttonTextDisabled]}>Kết thúc bài thi</Text>
           </TouchableOpacity>
         ) : (
           <TouchableOpacity 
             style={styles.buttonPass} 
             onPress={endExam}
           >
-            <Text style={styles.buttonPassText}>Kết thúc</Text>
+            <Text style={styles.buttonPassText}>Kết thúc bài thi</Text>
           </TouchableOpacity>
         )}
       </View>
@@ -1331,10 +1440,17 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#22c55e',
   },
+  successActionButtonPressed: {
+    backgroundColor: '#bbf7d0',
+    borderColor: '#16a34a',
+  },
   successActionText: {
     fontSize: 16,
     fontWeight: 'bold',
     color: '#16a34a',
+  },
+  successActionTextPressed: {
+    color: '#15803d',
   },
   historyCard: {
     backgroundColor: '#fef2f2',
@@ -1505,6 +1621,158 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: 'bold',
     color: '#fff',
+  },
+  // Result screen styles
+  resultContent: {
+    padding: 20,
+  },
+  resultHeaderCard: {
+    backgroundColor: '#fef2f2',
+    borderRadius: 15,
+    padding: 25,
+    marginBottom: 20,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#fecaca',
+  },
+  resultTitle: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: COLORS.mainTabExamRed,
+    marginBottom: 10,
+  },
+  resultReason: {
+    fontSize: 16,
+    color: '#991b1b',
+    textAlign: 'center',
+  },
+  resultStatsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 20,
+    gap: 10,
+  },
+  resultStatBox: {
+    flex: 1,
+    backgroundColor: '#f8f9fa',
+    borderRadius: 12,
+    padding: 15,
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: {width: 0, height: 1},
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+  resultStatLabel: {
+    fontSize: 12,
+    color: '#666',
+    marginBottom: 5,
+  },
+  resultStatValue: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#333',
+  },
+  resultStatValueFail: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: COLORS.mainTabExamRed,
+  },
+  resultErrorsCard: {
+    backgroundColor: '#fff',
+    borderRadius: 15,
+    padding: 15,
+    shadowColor: '#000',
+    shadowOffset: {width: 0, height: 1},
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+  resultErrorsTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#333',
+    marginBottom: 15,
+  },
+  resultExamErrorGroup: {
+    marginBottom: 15,
+    borderBottomWidth: 1,
+    borderBottomColor: '#eee',
+    paddingBottom: 10,
+  },
+  resultExamName: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#3b82f6',
+    marginBottom: 8,
+  },
+  resultErrorItem: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    backgroundColor: '#fef2f2',
+    borderRadius: 8,
+    marginBottom: 8,
+  },
+  resultErrorInfo: {
+    flex: 1,
+  },
+  resultErrorExam: {
+    fontSize: 12,
+    color: '#3b82f6',
+    fontWeight: '600',
+    marginBottom: 2,
+  },
+  resultErrorName: {
+    fontSize: 13,
+    color: '#333',
+  },
+  resultErrorPoints: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: COLORS.mainTabExamRed,
+  },
+  resultNoErrors: {
+    fontSize: 14,
+    color: '#666',
+    textAlign: 'center',
+    padding: 20,
+  },
+  resultButtonsContainer: {
+    flexDirection: 'row',
+    paddingHorizontal: 20,
+    gap: 10,
+    paddingTop: 10,
+    backgroundColor: '#fff',
+    borderTopWidth: 1,
+    borderTopColor: '#eee',
+  },
+  resultRetryButton: {
+    flex: 1,
+    backgroundColor: COLORS.mainTabExamRed,
+    paddingVertical: 15,
+    borderRadius: 14,
+    alignItems: 'center',
+  },
+  resultRetryButtonText: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#fff',
+  },
+  resultExitButton: {
+    flex: 1,
+    backgroundColor: '#f3f4f6',
+    paddingVertical: 15,
+    borderRadius: 14,
+    alignItems: 'center',
+  },
+  resultExitButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#666',
   },
 });
 

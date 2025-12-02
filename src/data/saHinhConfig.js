@@ -97,10 +97,10 @@ export const SA_HINH_EXAMS_B = [
       fail: 'da_qua_30_giay.wav',
     },
     errors: [
-      { id: 'dung_xe_chua_den_vi_tri', name: 'Dừng xe chưa đến vị trí', points: -5, sound: 'do_xe_truoc_vach_dung_qua_khoang_cach_quy_dinh.wav' },
-      { id: 'dung_xe_qua_vi_tri', name: 'Dừng xe quá vị trí', points: 0, disqualify: true, sound: 'ban_bi_truat_quyen_thi.wav' },
-      { id: 'khong_dung_xe', name: 'Không dừng xe', points: 0, disqualify: true, sound: 'ban_bi_truat_quyen_thi.wav' },
-      { id: 'xe_tut_doc', name: 'Xe tụt dốc', points: 0, disqualify: true, sound: 'ban_bi_truat_quyen_thi.wav' },
+      { id: 'dung_xe_chua_den_vi_tri', name: 'Dừng xe chưa đến vị trí', points: -5, sound: 'dung_xe_chua_dung_vi_tri.wav' },
+      { id: 'dung_xe_qua_vi_tri', name: 'Dừng xe quá vị trí', points: 0, disqualify: true, sound: 'dung_xe_qua_vi_tri.wav' },
+      { id: 'khong_dung_xe', name: 'Không dừng xe', points: 0, disqualify: true, sound: 'khong_dung_xe.wav' },
+      { id: 'xe_tut_doc', name: 'Xe tụt dốc', points: 0, disqualify: true, sound: 'xe_tut_doc_qua_khoang_cach_quy_dinh.wav' },
     ],
     successAction: { id: 'dung_xe_dung_vi_tri', name: 'Dừng xe đúng vị trí', sound: 'nhan_bai.wav' },
     completionActions: [],
@@ -116,7 +116,7 @@ export const SA_HINH_EXAMS_B = [
       overtime: 'qua_thoi_gian_mot_bai.wav',
     },
     errors: [
-      { id: 'khong_di_qua_vet_banh_xe', name: 'Không đi qua vệt bánh xe', points: 0, disqualify: true, sound: 'ban_bi_truat_quyen_thi.wav' },
+      { id: 'khong_di_qua_vet_banh_xe', name: 'Không đi qua vệt bánh xe', points: 0, disqualify: true, sound: 'khong_di_qua_vet_banh_xe.wav' },
       { id: 'banh_xe_de_len_vach', name: 'Bánh xe đè vạch', points: -5, sound: 'banh_xe_de_vach.wav' },
     ],
     completionActions: [],
@@ -184,7 +184,7 @@ export const SA_HINH_EXAMS_B = [
     },
     errors: [
       { id: 'ghep_xe_sai_vi_tri', name: 'Ghép xe sai vị trí', points: -5, sound: 'ghep_xe_chua_dung_vi_tri.wav' },
-      { id: 'khong_ghep_xe', name: 'Không ghép xe', points: 0, disqualify: true, sound: 'ban_bi_truat_quyen_thi.wav' },
+      { id: 'khong_ghep_xe', name: 'Không ghép xe', points: 0, disqualify: true, sound: 'khong_ghep_xe.wav' },
       { id: 'banh_xe_de_len_vach', name: 'Bánh xe đè vạch', points: -5, sound: 'banh_xe_de_vach.wav' },
     ],
     successAction: { id: 'ghep_xe_dung_vi_tri', name: 'Ghép xe đúng vị trí', sound: 'nhan_bai.wav' },
@@ -222,7 +222,7 @@ export const SA_HINH_EXAMS_B = [
     },
     errors: [
       { id: 'dung_xe_chua_den_vi_tri', name: 'Dừng xe chưa đến vị trí', points: -5, sound: 'do_xe_truoc_vach_dung_qua_khoang_cach_quy_dinh.wav' },
-      { id: 'dung_xe_qua_vi_tri', name: 'Dừng xe quá vị trí', points: 0, disqualify: true, sound: 'ban_bi_truat_quyen_thi.wav' },
+      { id: 'dung_xe_qua_vi_tri', name: 'Dừng xe quá vị trí', points: 0, disqualify: true, sound: 'dung_xe_qua_vi_tri.wav' },
       { id: 'khong_dung_xe', name: 'Không dừng xe', points: -5, sound: 'khong_dung_xe.wav' },
     ],
     successAction: { id: 'dung_xe_dung_vi_tri', name: 'Dừng xe đúng vị trí', sound: 'nhan_bai.wav' },
