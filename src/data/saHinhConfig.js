@@ -13,7 +13,7 @@ export const COMMON_ERRORS = [
   },
   {
     id: 'dong_co_4000',
-    name: '>4000 vòng/phút',
+    name: 'Quá RPM',
     points: -5,
     disqualify: false,
     sound: 'vong_tua_dong_co_qua_muc.wav',
@@ -37,7 +37,7 @@ export const LICENSE_CONFIG = {
 
 // Điểm truất quyền và điểm đạt theo chế độ
 export const MODE_CONFIG = {
-  practice: { disqualifyScore: 25, passScore: 25, name: 'Tập' },
+  practice: { disqualifyScore: 0, passScore: 80, name: 'Tập' },
   exam: { disqualifyScore: 80, passScore: 80, name: 'Thi' },
 };
 
@@ -100,7 +100,7 @@ export const SA_HINH_EXAMS_B = [
       { id: 'dung_xe_chua_den_vi_tri', name: 'Dừng xe chưa đến vị trí', points: -5, sound: 'dung_xe_chua_dung_vi_tri.wav' },
       { id: 'dung_xe_qua_vi_tri', name: 'Dừng xe quá vị trí', points: 0, disqualify: true, sound: 'dung_xe_qua_vi_tri.wav' },
       { id: 'khong_dung_xe', name: 'Không dừng xe', points: 0, disqualify: true, sound: 'khong_dung_xe.wav' },
-      { id: 'xe_tut_doc', name: 'Xe tụt dốc', points: 0, disqualify: true, sound: 'xe_tut_doc_qua_khoang_cach_quy_dinh.wav' },
+      { id: 'xe_tut_doc', name: 'Xe tụt dốc', points: 0, disqualify: true, sound: 'xe_tut_doc_qua_khoang_cach_quy_dinh.wav', ignoreSuccessAction: true },
     ],
     successAction: { id: 'dung_xe_dung_vi_tri', name: 'Dừng xe đúng vị trí', sound: 'nhan_bai.wav' },
     completionActions: [],
@@ -116,8 +116,8 @@ export const SA_HINH_EXAMS_B = [
       overtime: 'qua_thoi_gian_mot_bai.wav',
     },
     errors: [
-      { id: 'khong_di_qua_vet_banh_xe', name: 'Không đi qua vệt bánh xe', points: 0, disqualify: true, sound: 'khong_di_qua_vet_banh_xe.wav' },
-      { id: 'banh_xe_de_len_vach', name: 'Bánh xe đè vạch', points: -5, sound: 'banh_xe_de_vach.wav' },
+      { id: 'khong_di_qua_vet_banh_xe', name: 'Không đi qua vết bánh xe', points: 0, disqualify: true, sound: 'khong_di_qua_vet_banh_xe.wav' },
+      { id: 'banh_xe_de_len_vach', name: 'Bánh xe đè vạch', points: -5, sound: 'banh_xe_de_vach.wav', repeatable: true },
     ],
     completionActions: [],
   },
@@ -149,7 +149,7 @@ export const SA_HINH_EXAMS_B = [
       start: 'bt_duong_vong_quanh_co.wav',
     },
     errors: [
-      { id: 'banh_xe_de_len_vach', name: 'Bánh xe đè lên vạch', points: -5, sound: 'banh_xe_de_vach.wav' },
+      { id: 'banh_xe_de_len_vach', name: 'Bánh xe đè lên vạch', points: -5, sound: 'banh_xe_de_vach.wav', repeatable: true },
     ],
     completionActions: [],
   },
@@ -185,7 +185,7 @@ export const SA_HINH_EXAMS_B = [
     errors: [
       { id: 'ghep_xe_sai_vi_tri', name: 'Ghép xe sai vị trí', points: -5, sound: 'ghep_xe_chua_dung_vi_tri.wav' },
       { id: 'khong_ghep_xe', name: 'Không ghép xe', points: 0, disqualify: true, sound: 'khong_ghep_xe.wav' },
-      { id: 'banh_xe_de_len_vach', name: 'Bánh xe đè vạch', points: -5, sound: 'banh_xe_de_vach.wav' },
+      { id: 'banh_xe_de_len_vach', name: 'Bánh xe đè vạch', points: -5, sound: 'banh_xe_de_vach.wav', repeatable: true },
     ],
     successAction: { id: 'ghep_xe_dung_vi_tri', name: 'Ghép xe đúng vị trí', sound: 'nhan_bai.wav' },
     completionActions: [],
@@ -257,7 +257,7 @@ export const SA_HINH_EXAMS_B = [
     },
     errors: [
       { id: 'ghep_xe_sai_vi_tri', name: 'Ghép xe sai vị trí', points: -5, sound: 'ghep_xe_chua_dung_vi_tri.wav' },
-      { id: 'banh_xe_de_len_vach', name: 'Bánh xe đè vạch', points: -5, sound: 'banh_xe_de_vach.wav' },
+      { id: 'banh_xe_de_len_vach', name: 'Bánh xe đè vạch', points: -5, sound: 'banh_xe_de_vach.wav', repeatable: true },
       { id: 'khong_ghep_xe', name: 'Không ghép xe', points: 0, disqualify: true, sound: 'ban_bi_truat_quyen_thi.wav' },
     ],
     successAction: { id: 'ghep_xe_dung_vi_tri', name: 'Ghép xe đúng vị trí', sound: 'nhan_bai.wav' },
@@ -293,7 +293,9 @@ export const SA_HINH_EXAMS_B = [
       pass: 'ban_da_thi_dat_phan_thi_sat_hach_lai_xe_trong_hinh.wav',
       fail: 'ban_da_thi_truot_ban_can_luyen_tap_them.wav',
     },
-    errors: [],
+    errors: [
+      { id: 'khong_xi_nhan_phai', name: 'Không xi-nhan phải', points: -5, sound: 'khong_bat_xi_nhan_phai.wav' },
+    ],
     completionActions: [],
     isFinal: true,
   },

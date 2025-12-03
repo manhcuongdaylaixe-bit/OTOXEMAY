@@ -68,6 +68,7 @@ const AdminSaHinhExam = ({navigation}) => {
   const [errorHistory, setErrorHistory] = useState([]);
   const [isWarningPlayed, setIsWarningPlayed] = useState(false);
   const [showNextExamPreview, setShowNextExamPreview] = useState(false);
+  const [isFirstExamPreview, setIsFirstExamPreview] = useState(false); // Preview bài 1 lần đầu
   const [isDangerPlayed, setIsDangerPlayed] = useState(false);
   const [pressedExamErrors, setPressedExamErrors] = useState({});
   const [showDangerScreen, setShowDangerScreen] = useState(false);
@@ -151,21 +152,33 @@ const AdminSaHinhExam = ({navigation}) => {
         return newTotal;
       });
 
-      // Đếm xuôi thời gian bài thi
-      if (hasTimer && !showNextExamPreview && !showDangerScreen && !isDisqualified) {
+      // Đếm xuôi thời gian bài thi - chạy cả khi showNextExamPreview với bài 1
+      const shouldCountExamTime = hasTimer && !showDangerScreen && !isDisqualified && (!showNextExamPreview || isFirstExamPreview);
+      
+      if (shouldCountExamTime) {
         setExamElapsedTime((prev) => {
           const newTime = prev + 1;
           const duration = currentExam?.duration || 30;
+          const warningTime = currentExam?.warningAt || 10; // Mặc định 10s = còn 10s = đã 20s
           
-          // Cảnh báo khi còn 10 giây
-          if (currentExam?.warningAt && newTime === (duration - currentExam.warningAt) && !isWarningPlayed) {
+          // Cảnh báo khi quá 20s (còn 10s) - trừ 5đ
+          if (newTime === (duration - warningTime) && !isWarningPlayed) {
             if (currentExam.sound?.warning) {
               playSound(currentExam.sound.warning);
             }
+            // Trừ 5 điểm khi quá 20s
+            setTotalScore(prevScore => Math.max(0, prevScore - 5));
+            setErrorHistory(prevErrors => [...prevErrors, {
+              id: 'qua_20s',
+              name: 'Quá 20 giây',
+              points: -5,
+              examId: currentExam?.id,
+              timestamp: Date.now(),
+            }]);
             setIsWarningPlayed(true);
           }
 
-          // Hết giờ
+          // Hết giờ 30s - trượt
           if (newTime >= duration && (currentExam?.timerType === TIMER_TYPE.COUNTDOWN_30S_FAIL || currentExam?.timerType === TIMER_TYPE.COUNTDOWN_30S)) {
             handleDisqualify(`Hết thời gian ${currentExam.name}`, currentExam.sound?.fail);
           }
@@ -178,7 +191,7 @@ const AdminSaHinhExam = ({navigation}) => {
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
     };
-  }, [isStarted, isDisqualified, currentExamIndex, isWarningPlayed, showNextExamPreview, showDangerScreen, hasTimer, showResultScreen]);
+  }, [isStarted, isDisqualified, currentExamIndex, isWarningPlayed, showNextExamPreview, showDangerScreen, hasTimer, showResultScreen, currentExam]);
 
   const startExam = useCallback(() => {
     setIsStarted(true);
@@ -189,6 +202,7 @@ const AdminSaHinhExam = ({navigation}) => {
     setIsDisqualified(false);
     setDisqualifyReason('');
     setShowNextExamPreview(true); // Show preview cho bài 1
+    setIsFirstExamPreview(true); // Đánh dấu đây là preview bài 1 lần đầu
     setSuccessActionPressed(false);
     setShowResultScreen(false);
     setExamElapsedTime(0);
@@ -211,9 +225,9 @@ const AdminSaHinhExam = ({navigation}) => {
   }, [exams, currentExamIndex]);
 
   const goToFirstExam = useCallback(() => {
-    // Bắt đầu bài 1
+    // Bắt đầu bài 1 - không reset examElapsedTime vì đã bắt đầu đếm từ lúc startExam
     setShowNextExamPreview(false);
-    setExamElapsedTime(0);
+    setIsFirstExamPreview(false); // Không còn là preview bài 1 nữa
     setSuccessActionPressed(false);
     
     // Phát âm thanh xác nhận vào bài
@@ -228,7 +242,6 @@ const AdminSaHinhExam = ({navigation}) => {
       return;
     }
 
-    const nextExam = exams[nextIndex];
     setCurrentExamIndex(nextIndex);
     setExamElapsedTime(0);
     setIsWarningPlayed(false);
@@ -237,7 +250,7 @@ const AdminSaHinhExam = ({navigation}) => {
     
     // Phát âm thanh xác nhận vào bài
     playSound('dinh_dong.wav');
-  }, [currentExamIndex, exams]);
+  }, [currentExamIndex, exams, endExam]);
 
   const handleDangerSituation = useCallback(() => {
     if (isDangerPlayed || showDangerScreen) return;
@@ -401,11 +414,11 @@ const AdminSaHinhExam = ({navigation}) => {
   const handleError = useCallback((error, isExamError = false) => {
     if (isDisqualified || !isStarted) return;
     
-    // Nếu đã ấn successAction thì disable tất cả lỗi bài tập
-    if (isExamError && successActionPressed) return;
+    // Nếu đã ấn successAction thì disable tất cả lỗi bài tập (trừ lỗi có ignoreSuccessAction)
+    if (isExamError && successActionPressed && !error.ignoreSuccessAction) return;
 
-    // Nếu là lỗi bài tập và đã được ấn rồi thì không cho ấn nữa
-    if (isExamError) {
+    // Nếu là lỗi bài tập và đã được ấn rồi thì không cho ấn nữa (trừ lỗi repeatable)
+    if (isExamError && !error.repeatable) {
       const errorKey = `${currentExam?.id}_${error.id}`;
       if (pressedExamErrors[errorKey]) return;
       
@@ -503,7 +516,7 @@ const AdminSaHinhExam = ({navigation}) => {
           <View style={styles.infoCard}>
             <Text style={styles.infoTitle}>Chấm điểm Sa Hình</Text>
             <View style={styles.infoRow}>
-              <Text style={styles.infoLabel}>Hạng bằng:</Text>
+              <Text style={styles.infoLabel}>Hạng GPLX:</Text>
               <Text style={styles.infoValue}>{currentLicense.toUpperCase()}</Text>
             </View>
             <View style={styles.infoRow}>
@@ -606,11 +619,16 @@ const AdminSaHinhExam = ({navigation}) => {
   }
 
   if (showNextExamPreview) {
-    // N\u1ebfu currentExamIndex = 0 v\u00e0 ch\u01b0a b\u1eaft \u0111\u1ea7u (b\u00e0i 1), hi\u1ec3n th\u1ecb b\u00e0i hi\u1ec7n t\u1ea1i
-    // N\u1ebfu \u0111ang trong b\u00e0i thi, hi\u1ec3n th\u1ecb b\u00e0i ti\u1ebfp theo
-    const isFirstExamPreview = currentExamIndex === 0 && examElapsedTime === 0;
+    // isFirstExamPreview là state, xác định đây là preview bài 1 lần đầu hay không
     const previewExam = isFirstExamPreview ? exams[0] : exams[currentExamIndex + 1];
     const previewIndex = isFirstExamPreview ? 0 : currentExamIndex + 1;
+    const previewHasTimer = previewExam?.timerType !== TIMER_TYPE.NO_TIMER;
+    
+    // Nếu không có bài tiếp theo, kết thúc bài thi
+    if (!previewExam && !isFirstExamPreview) {
+      endExam();
+      return null;
+    }
     
     return (
       <View style={styles.container}>
@@ -637,6 +655,18 @@ const AdminSaHinhExam = ({navigation}) => {
                 {formatTime(totalTimeElapsed)}
               </Text>
             </View>
+            {isFirstExamPreview && previewHasTimer && (
+              <View style={styles.statBoxTop}>
+                <Text style={styles.statLabel}>Thời gian bài</Text>
+                <Text style={[
+                  styles.statValueTime,
+                  examElapsedTime >= (previewExam?.duration - 10) && examElapsedTime < previewExam?.duration && styles.statValueWarning,
+                  examElapsedTime >= previewExam?.duration && styles.statValueFail,
+                ]}>
+                  {formatTime(examElapsedTime)}
+                </Text>
+              </View>
+            )}
           </View>
         </View>
 
@@ -832,6 +862,18 @@ const AdminSaHinhExam = ({navigation}) => {
               {formatTime(totalTimeElapsed)}
             </Text>
           </View>
+          {hasTimer && (
+            <View style={styles.statBoxTop}>
+              <Text style={styles.statLabel}>Thời gian bài</Text>
+              <Text style={[
+                styles.statValueTime,
+                examElapsedTime >= (currentExam?.duration - 10) && examElapsedTime < currentExam?.duration && styles.statValueWarning,
+                examElapsedTime >= currentExam?.duration && styles.statValueFail,
+              ]}>
+                {formatTime(examElapsedTime)}
+              </Text>
+            </View>
+          )}
         </View>
       </View>
 
@@ -864,19 +906,6 @@ const AdminSaHinhExam = ({navigation}) => {
               <Text style={styles.examProgress}>{currentExamIndex + 1}/{exams.length}</Text>
             </View>
 
-            {hasTimer && (
-              <View style={styles.timerCard}>
-                <Text style={styles.timerLabel}>Thời gian bài thi</Text>
-                <Text style={[
-                  styles.timerValue,
-                  examElapsedTime >= (currentExam?.duration - 10) && examElapsedTime < currentExam?.duration && styles.timerWarning,
-                  examElapsedTime >= currentExam?.duration && styles.timerFail,
-                ]}>
-                  {formatTime(examElapsedTime)}
-                </Text>
-              </View>
-            )}
-
             {currentExam?.successAction && (
               <TouchableOpacity
                 style={[
@@ -898,14 +927,18 @@ const AdminSaHinhExam = ({navigation}) => {
             {currentExam?.errors?.length > 0 && (
               <View style={styles.errorCard}>
                 <View style={styles.errorHeader}>
-                  <Text style={styles.errorTitle}>Lỗi của bài hiện tại</Text>
+                  <Text style={styles.errorTitle}>Lỗi bài thi</Text>
                 </View>
                 <View style={styles.errorItemsContainer}>
                   {currentExam.errors.map((error) => {
                     const errorKey = `${currentExam.id}_${error.id}`;
                     const isPressed = pressedExamErrors[errorKey];
-                    // Disable nếu đã truất quyền, đã ấn, hoặc đã ấn successAction
-                    const isButtonDisabled = isDisqualified || isPressed || successActionPressed;
+                    // Disable nếu đã truất quyền
+                    // Nếu repeatable thì không disable khi đã ấn
+                    // Nếu ignoreSuccessAction thì không disable khi đã ấn successAction
+                    const disabledByPressed = isPressed && !error.repeatable;
+                    const disabledBySuccess = successActionPressed && !error.ignoreSuccessAction;
+                    const isButtonDisabled = isDisqualified || disabledByPressed || disabledBySuccess;
                     return (
                       <TouchableOpacity
                         key={error.id}
@@ -936,92 +969,59 @@ const AdminSaHinhExam = ({navigation}) => {
                 </View>
               </View>
             )}
-
-            <View style={styles.errorCard}>
-              <View style={styles.errorHeader}>
-                <Text style={styles.errorTitle}>Lỗi chung</Text>
-                <Text style={styles.errorSubtitle}>Áp dụng cho mọi bài</Text>
-              </View>
-              <View style={styles.errorItemsContainer}>
-                {COMMON_ERRORS.map((error) => {
-                  const isButtonDisabled = isDisqualified;
-                  return (
-                    <TouchableOpacity
-                      key={error.id}
-                      style={[
-                        styles.errorItem,
-                        isButtonDisabled && styles.errorItemDisabled,
-                      ]}
-                      onPress={() => handleError(error, false)}
-                      disabled={isButtonDisabled}
-                    >
-                      <Text style={[
-                        styles.errorItemTitle,
-                        isButtonDisabled && styles.errorTextDisabled,
-                      ]}>{error.name}</Text>
-                      {error.perSeconds && (
-                        <Text style={[
-                          styles.errorItemSubtitle,
-                          isButtonDisabled && styles.errorTextDisabled,
-                        ]}>
-                          Mỗi {error.perSeconds}s trừ {Math.abs(error.points)}đ
-                        </Text>
-                      )}
-                      <View style={styles.errorScoreContainer}>
-                        <Text style={[
-                          styles.errorScoreText,
-                          isButtonDisabled && styles.errorTextDisabled,
-                        ]}>{error.points}</Text>
-                      </View>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            </View>
-
-            {errorHistory.length > 0 && (
-              <View style={styles.historyCard}>
-                <Text style={styles.historyTitle}>Lỗi đã ghi ({errorHistory.length})</Text>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-                  {errorHistory.slice(-5).reverse().map((err, idx) => (
-                    <View key={`${err.id}-${err.timestamp}`} style={styles.historyItem}>
-                      <Text style={styles.historyExam}>Bài {err.examId}</Text>
-                      <Text style={styles.historyError}>{err.name}</Text>
-                      <Text style={styles.historyPoints}>{err.points}</Text>
-                    </View>
-                  ))}
-                </ScrollView>
-              </View>
-            )}
           </View>
         </SafeAreaView>
       </ScrollView>
 
       <View style={[styles.bottomButtonsContainer, {paddingBottom: insets.bottom + 10}]}>
-        <TouchableOpacity 
-          style={[styles.buttonDisqualify, isDisqualified && styles.buttonDisabled]} 
-          onPress={handleManualDisqualify}
-          disabled={isDisqualified}
-        >
-          <Text style={[styles.buttonDisqualifyText, isDisqualified && styles.buttonTextDisabled]}>Truất quyền</Text>
-        </TouchableOpacity>
+        <View style={styles.commonErrorsRow}>
+          {COMMON_ERRORS.map((error) => {
+            const isButtonDisabled = isDisqualified;
+            return (
+              <TouchableOpacity
+                key={error.id}
+                style={[
+                  styles.commonErrorButton,
+                  isButtonDisabled && styles.commonErrorButtonDisabled,
+                ]}
+                onPress={() => handleError(error, false)}
+                disabled={isButtonDisabled}
+              >
+                <Text style={[
+                  styles.commonErrorButtonText,
+                  isButtonDisabled && styles.buttonTextDisabled,
+                ]}>{error.name}</Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
         
-        {currentExamIndex < exams.length - 1 ? (
+        <View style={styles.bottomMainButtons}>
           <TouchableOpacity 
-            style={[styles.buttonPass, isDisqualified && styles.buttonDisabled]} 
-            onPress={showNextExamInfo}
+            style={[styles.buttonDisqualify, isDisqualified && styles.buttonDisabled]} 
+            onPress={handleManualDisqualify}
             disabled={isDisqualified}
           >
-            <Text style={[styles.buttonPassText, isDisqualified && styles.buttonTextDisabled]}>Kết thúc bài thi</Text>
+            <Text style={[styles.buttonDisqualifyText, isDisqualified && styles.buttonTextDisabled]}>Truất quyền</Text>
           </TouchableOpacity>
-        ) : (
-          <TouchableOpacity 
-            style={styles.buttonPass} 
-            onPress={endExam}
-          >
-            <Text style={styles.buttonPassText}>Kết thúc bài thi</Text>
-          </TouchableOpacity>
-        )}
+          
+          {currentExamIndex < exams.length - 1 ? (
+            <TouchableOpacity 
+              style={[styles.buttonPass, isDisqualified && styles.buttonDisabled]} 
+              onPress={showNextExamInfo}
+              disabled={isDisqualified}
+            >
+              <Text style={[styles.buttonPassText, isDisqualified && styles.buttonTextDisabled]}>Kết thúc bài thi</Text>
+            </TouchableOpacity>
+          ) : (
+            <TouchableOpacity 
+              style={styles.buttonPass} 
+              onPress={endExam}
+            >
+              <Text style={styles.buttonPassText}>Kết thúc bài thi</Text>
+            </TouchableOpacity>
+          )}
+        </View>
       </View>
     </View>
   );
@@ -1488,13 +1488,39 @@ const styles = StyleSheet.create({
     color: COLORS.mainTabExamRed,
   },
   bottomButtonsContainer: {
-    flexDirection: 'row',
-    paddingHorizontal: 20,
-    gap: 10,
+    paddingHorizontal: 15,
     paddingTop: 10,
     backgroundColor: '#fff',
     borderTopWidth: 1,
     borderTopColor: '#eee',
+  },
+  commonErrorsRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginBottom: 10,
+  },
+  commonErrorButton: {
+    flex: 1,
+    backgroundColor: '#fef3c7',
+    paddingVertical: 10,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#f59e0b',
+  },
+  commonErrorButtonText: {
+    color: '#92400e',
+    fontSize: 12,
+    fontWeight: '600',
+    textAlign: 'center',
+  },
+  commonErrorButtonDisabled: {
+    backgroundColor: '#e5e7eb',
+    borderColor: '#d1d5db',
+    opacity: 0.6,
+  },
+  bottomMainButtons: {
+    flexDirection: 'row',
+    gap: 10,
   },
   buttonDisqualify: {
     backgroundColor: '#fee2e2',
