@@ -16,6 +16,7 @@ import {
   getSaHinhLicense,
   getSaHinhMode,
   getSaHinhExamOrder,
+  getSaHinhDangerAfterExam,
 } from '@storage/index';
 import React, {useState, useEffect, useRef, useCallback} from 'react';
 import {
@@ -27,6 +28,8 @@ import {
   View,
   Alert,
   BackHandler,
+  Animated,
+  Dimensions,
 } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
@@ -50,11 +53,18 @@ const AdminSaHinhExam = ({navigation}) => {
   const disqualifyScore = getDisqualifyScoreByMode(currentMode);
   const passScore = getPassScoreByMode(currentMode);
   
+  // Tìm vị trí KC trong examOrder để xác định bài nào trigger khẩn cấp
+  const DANGER_EXAM_ID = 'danger';
+  const kcIndex = customExamOrder ? customExamOrder.findIndex(e => e.id === DANGER_EXAM_ID) : -1;
+  const dangerAfterExamId = kcIndex > 0 ? customExamOrder[kcIndex - 1]?.id : getSaHinhDangerAfterExam();
+  
   const exams = customExamOrder && customExamOrder.length > 0 
-    ? customExamOrder.map(orderItem => {
-        const originalExam = SA_HINH_EXAMS_B.find(e => e.id === orderItem.id);
-        return originalExam;
-      }).filter(Boolean)
+    ? customExamOrder
+        .filter(orderItem => orderItem.id !== DANGER_EXAM_ID) // Loại bỏ KC khỏi danh sách bài thi
+        .map(orderItem => {
+          const originalExam = SA_HINH_EXAMS_B.find(e => e.id === orderItem.id);
+          return originalExam;
+        }).filter(Boolean)
     : getExamsByLicense(currentLicense);
   const totalTimeLimit = getTotalTimeByLicense(currentLicense);
 
@@ -69,23 +79,129 @@ const AdminSaHinhExam = ({navigation}) => {
   const [showNextExamPreview, setShowNextExamPreview] = useState(false);
   const [isFirstExamPreview, setIsFirstExamPreview] = useState(false); // Preview bài 1 lần đầu
   const [isDangerPlayed, setIsDangerPlayed] = useState(false);
+  const [isDangerPending, setIsDangerPending] = useState(false); // Đang chờ 5s để vào bài khẩn cấp
+  const [dangerCountdown, setDangerCountdown] = useState(0); // Đếm ngược 5s
   const [pressedExamErrors, setPressedExamErrors] = useState({});
   const [showDangerScreen, setShowDangerScreen] = useState(false);
-  const [dangerTimers, setDangerTimers] = useState({ brake: 3, signal: 5 });
-  const [dangerErrors, setDangerErrors] = useState({ brake: false, signalOn: false, signalOff: false });
+  const [dangerTimer, setDangerTimer] = useState(5); // Timer 5s cho dừng xe
+  const [dangerErrors, setDangerErrors] = useState({ stopped: false, signal: false });
   const [successActionPressed, setSuccessActionPressed] = useState(false);
   const [showResultScreen, setShowResultScreen] = useState(false);
   const [examElapsedTime, setExamElapsedTime] = useState(0);
 
   const timerRef = useRef(null);
   const dangerTimerRef = useRef(null);
+  const dangerCountdownRef = useRef(null);
+  const blinkAnim = useRef(new Animated.Value(1)).current;
+  const blinkKCAnim = useRef(new Animated.Value(1)).current; // Animation riêng cho KC
+  const examNavScrollRef = useRef(null);
+  const ITEM_WIDTH = 27; // width của mỗi examNavItem
+  const screenWidth = Dimensions.get('window').width;
   const currentExam = exams[currentExamIndex];
   const hasTimer = currentExam?.timerType !== TIMER_TYPE.NO_TIMER;
+  
+  // Tìm index của bài mà sau đó sẽ có khẩn cấp
+  const dangerAfterExamIndex = exams.findIndex(e => e.id === dangerAfterExamId);
+
+  // Tạo danh sách examNav gộp 4 bài ngã tư thành 1 nút CR + nút KC (Khẩn cấp)
+  const NGA_TU_IDS = [5, 7, 9, 13]; // ID của 4 bài qua ngã tư
+  const examNavItems = React.useMemo(() => {
+    const items = [];
+    let crAdded = false;
+    let kcInsertAfterIdx = -1; // Index trong items[] để chèn KC sau
+    
+    exams.forEach((exam, idx) => {
+      if (NGA_TU_IDS.includes(exam.id)) {
+        if (!crAdded) {
+          items.push({ abbr: 'CR', indices: [idx], isNgaTu: true });
+          crAdded = true;
+        } else {
+          items[items.findIndex(i => i.isNgaTu)].indices.push(idx);
+        }
+      } else {
+        items.push({ abbr: exam.abbr || exam.shortName, indices: [idx], isNgaTu: false });
+      }
+      
+      // Đánh dấu vị trí chèn KC (sau bài trigger khẩn cấp)
+      if (exam.id === dangerAfterExamId) {
+        kcInsertAfterIdx = items.length - 1;
+      }
+    });
+    
+    // Chèn KC vào đúng vị trí (sau bài trigger) hoặc cuối nếu không tìm thấy
+    const kcItem = { abbr: 'KC', indices: [], isKhanCap: true };
+    if (kcInsertAfterIdx >= 0) {
+      items.splice(kcInsertAfterIdx + 1, 0, kcItem);
+    } else {
+      items.push(kcItem);
+    }
+    return items;
+  }, [exams, dangerAfterExamId]);
+
+  // Tìm index của nav item tương ứng với currentExamIndex
+  const getNavItemIndex = (examIdx) => {
+    return examNavItems.findIndex(item => item.indices.includes(examIdx));
+  };
+
+  // Animation nhấp nháy cho radio button - restart khi đổi bài hoặc vào màn preview
+  useEffect(() => {
+    blinkAnim.setValue(1);
+    const blink = Animated.loop(
+      Animated.sequence([
+        Animated.timing(blinkAnim, {
+          toValue: 0.3,
+          duration: 500,
+          useNativeDriver: true,
+        }),
+        Animated.timing(blinkAnim, {
+          toValue: 1,
+          duration: 500,
+          useNativeDriver: true,
+        }),
+      ])
+    );
+    blink.start();
+    return () => blink.stop();
+  }, [blinkAnim, currentExamIndex, showNextExamPreview]);
+
+  // Animation nhấp nháy cho nút KC khi đang chờ khẩn cấp
+  useEffect(() => {
+    if (isDangerPending) {
+      blinkKCAnim.setValue(1);
+      const blink = Animated.loop(
+        Animated.sequence([
+          Animated.timing(blinkKCAnim, {
+            toValue: 0.2,
+            duration: 300,
+            useNativeDriver: true,
+          }),
+          Animated.timing(blinkKCAnim, {
+            toValue: 1,
+            duration: 300,
+            useNativeDriver: true,
+          }),
+        ])
+      );
+      blink.start();
+      return () => blink.stop();
+    }
+  }, [blinkKCAnim, isDangerPending]);
+
+  // Scroll examNav đến item hiện tại ở giữa màn hình
+  useEffect(() => {
+    if (examNavScrollRef.current) {
+      const activeExamIdx = showNextExamPreview ? (currentExamIndex + 1) : currentExamIndex;
+      const navItemIdx = getNavItemIndex(activeExamIdx);
+      const scrollX = (navItemIdx * ITEM_WIDTH) - (screenWidth / 2) + (ITEM_WIDTH / 2) + 15;
+      examNavScrollRef.current.scrollTo({ x: Math.max(0, scrollX), animated: true });
+    }
+  }, [currentExamIndex, showNextExamPreview, screenWidth, ITEM_WIDTH]);
 
   useEffect(() => {
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
       if (dangerTimerRef.current) clearInterval(dangerTimerRef.current);
+      if (dangerCountdownRef.current) clearInterval(dangerCountdownRef.current);
       stopSound();
     };
   }, []);
@@ -203,6 +319,9 @@ const AdminSaHinhExam = ({navigation}) => {
     setExamElapsedTime(0);
     setPressedExamErrors({});
     setIsDangerPlayed(false);
+    setIsDangerPending(false);
+    setDangerCountdown(0);
+    setDangerErrors({ stopped: false, signal: false });
     
     setIsWarningPlayed(false);
     
@@ -210,14 +329,60 @@ const AdminSaHinhExam = ({navigation}) => {
     playSound('bai_thi_sat_hach_lai_xe_bat_dau.wav');
   }, [exams]);
 
+  // Bắt đầu countdown 5s cho khẩn cấp
+  const startDangerCountdown = useCallback(() => {
+    if (isDangerPlayed || isDangerPending) return;
+    
+    setIsDangerPending(true);
+    setDangerCountdown(DANGER_SITUATION.delaySeconds || 5);
+    
+    dangerCountdownRef.current = setInterval(() => {
+      setDangerCountdown(prev => {
+        if (prev <= 1) {
+          // Hết 5s - vào bài khẩn cấp
+          clearInterval(dangerCountdownRef.current);
+          dangerCountdownRef.current = null;
+          triggerDangerScreen();
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+  }, [isDangerPlayed, isDangerPending]);
+
+  // Trigger màn hình khẩn cấp
+  const triggerDangerScreen = useCallback(() => {
+    setIsDangerPending(false);
+    setIsDangerPlayed(true);
+    setShowDangerScreen(true);
+    setDangerTimer(5);
+    setDangerErrors({ stopped: false, signal: false });
+    
+    // Phát sound khẩn cấp
+    if (DANGER_SITUATION?.sound) {
+      playSound(DANGER_SITUATION.sound);
+    }
+    
+    // Start danger timer - đếm ngược 5s
+    dangerTimerRef.current = setInterval(() => {
+      setDangerTimer(prev => Math.max(0, prev - 1));
+    }, 1000);
+  }, []);
+
   const showNextExamInfo = useCallback(() => {
+    // Kiểm tra nếu bài hiện tại là bài cấu hình cho khẩn cấp và chưa chơi khẩn cấp
+    if (currentExam?.id === dangerAfterExamId && !isDangerPlayed && !isDangerPending) {
+      // Bắt đầu countdown 5s cho khẩn cấp
+      startDangerCountdown();
+    }
+    
     setShowNextExamPreview(true);
     
     const nextExam = exams[currentExamIndex + 1];
     if (nextExam?.sound?.start) {
       playSound(nextExam.sound.start);
     }
-  }, [exams, currentExamIndex]);
+  }, [exams, currentExamIndex, currentExam, dangerAfterExamId, isDangerPlayed, isDangerPending, startDangerCountdown]);
 
   const goToFirstExam = useCallback(() => {
     // Bắt đầu bài 1 - không reset examElapsedTime vì đã bắt đầu đếm từ lúc startExam
@@ -247,65 +412,31 @@ const AdminSaHinhExam = ({navigation}) => {
     playSound('dinh_dong.wav');
   }, [currentExamIndex, exams, endExam]);
 
-  const handleDangerSituation = useCallback(() => {
-    if (isDangerPlayed || showDangerScreen) return;
+  // Xử lý dừng xe trong bài khẩn cấp
+  const handleDangerStopped = useCallback(() => {
+    if (dangerErrors.stopped) return;
     
-    if (DANGER_SITUATION?.sound) {
-      playSound(DANGER_SITUATION.sound);
-    }
-    setIsDangerPlayed(true);
-    setShowDangerScreen(true);
-    setDangerTimers({ brake: 3, signal: 5 });
-    setDangerErrors({ brake: false, signalOn: false, signalOff: false });
-    
-    // Start danger timer
-    dangerTimerRef.current = setInterval(() => {
-      setDangerTimers(prev => ({
-        brake: Math.max(0, prev.brake - 1),
-        signal: Math.max(0, prev.signal - 1),
-      }));
-    }, 1000);
-  }, [isDangerPlayed, showDangerScreen]);
-
-  const handleDangerBrake = useCallback(() => {
-    if (dangerErrors.brake) return;
-    
-    if (dangerTimers.brake <= 0) {
-      // Quá 3s - trừ 10 điểm
-      setTotalScore(prev => Math.max(0, prev - 10));
+    if (dangerTimer <= 0) {
+      // Quá 5s - trừ 5 điểm
+      setTotalScore(prev => Math.max(0, prev - 5));
       setErrorHistory(prev => [...prev, {
-        id: 'khong_phanh_3s',
-        name: 'Không phanh trong 3s',
-        points: -10,
+        id: 'qua_5s_chua_dung_xe',
+        name: 'Quá 5s chưa dừng được xe',
+        points: -5,
         examId: 'danger',
         timestamp: Date.now(),
       }]);
     }
-    setDangerErrors(prev => ({ ...prev, brake: true }));
-  }, [dangerTimers.brake, dangerErrors.brake]);
+    setDangerErrors(prev => ({ ...prev, stopped: true }));
+  }, [dangerTimer, dangerErrors.stopped]);
 
-  const handleDangerSignalOn = useCallback(() => {
-    if (dangerErrors.signalOn) return;
-    
-    if (dangerTimers.signal <= 0) {
-      // Quá 5s - trừ 10 điểm
-      setTotalScore(prev => Math.max(0, prev - 10));
-      setErrorHistory(prev => [...prev, {
-        id: 'khong_bat_tin_hieu_5s',
-        name: 'Không bật tín hiệu trong 5s',
-        points: -10,
-        examId: 'danger',
-        timestamp: Date.now(),
-      }]);
-    }
-    setDangerErrors(prev => ({ ...prev, signalOn: true }));
-  }, [dangerTimers.signal, dangerErrors.signalOn]);
+  // Xử lý tuân thủ tín hiệu khẩn cấp
+  const handleDangerSignal = useCallback(() => {
+    if (dangerErrors.signal) return;
+    setDangerErrors(prev => ({ ...prev, signal: true }));
+  }, [dangerErrors.signal]);
 
-  const handleDangerSignalOff = useCallback(() => {
-    if (dangerErrors.signalOff) return;
-    setDangerErrors(prev => ({ ...prev, signalOff: true }));
-  }, [dangerErrors.signalOff]);
-
+  // Hoàn thành bài khẩn cấp
   const handleDangerComplete = useCallback(() => {
     if (dangerTimerRef.current) {
       clearInterval(dangerTimerRef.current);
@@ -315,42 +446,30 @@ const AdminSaHinhExam = ({navigation}) => {
     let penalty = 0;
     const newErrors = [];
     
-    // Nếu không phanh trong 3s
-    if (!dangerErrors.brake) {
-      penalty += 10;
+    // Nếu chưa dừng xe
+    if (!dangerErrors.stopped) {
+      penalty += 5;
       newErrors.push({
-        id: 'khong_phanh_3s',
-        name: 'Không phanh trong 3s',
-        points: -10,
+        id: 'qua_5s_chua_dung_xe',
+        name: 'Quá 5s chưa dừng được xe',
+        points: -5,
         examId: 'danger',
         timestamp: Date.now(),
       });
     }
     
-    // Nếu không bật tín hiệu trong 5s
-    if (!dangerErrors.signalOn) {
-      penalty += 10;
+    // Nếu không tuân thủ tín hiệu
+    if (!dangerErrors.signal) {
+      penalty += 5;
       newErrors.push({
-        id: 'khong_bat_tin_hieu_5s',
-        name: 'Không bật tín hiệu trong 5s',
-        points: -10,
+        id: 'khong_tuan_thu_tin_hieu',
+        name: 'Không tuân thủ tín hiệu khẩn cấp',
+        points: -5,
         examId: 'danger',
         timestamp: Date.now(),
       });
-    }
-    
-    // Nếu không tắt tín hiệu trước khi đi tiếp
-    if (!dangerErrors.signalOff) {
-      penalty += 10;
-      newErrors.push({
-        id: 'khong_tat_tin_hieu',
-        name: 'Không tắt tín hiệu trước khi đi tiếp',
-        points: -10,
-        examId: 'danger',
-        timestamp: Date.now(),
-      });
-      if (DANGER_SITUATION?.rules?.[2]?.sound) {
-        playSound(DANGER_SITUATION.rules[2].sound);
+      if (DANGER_SITUATION?.rules?.[1]?.sound) {
+        playSound(DANGER_SITUATION.rules[1].sound);
       }
     }
     
@@ -434,8 +553,11 @@ const AdminSaHinhExam = ({navigation}) => {
     }
 
     // Tính điểm mới trước
-    const newScore = Math.max(0, totalScore + error.points);
+    const newScore = totalScore + error.points;
     const shouldDisqualify = newScore < disqualifyScore;
+    
+    // Set điểm mới (giữ nguyên điểm, không về 0 - chỉ truất quyền mới về 0)
+    setTotalScore(newScore);
     
     if (error.sound) {
       // Phát sound lỗi, sau đó check truất quyền
@@ -448,8 +570,6 @@ const AdminSaHinhExam = ({navigation}) => {
       // Không có sound lỗi, truất quyền ngay
       handleDisqualify(`Điểm dưới ${disqualifyScore} (${newScore} điểm)`, 'ban_bi_truat_quyen_thi.wav');
     }
-
-    setTotalScore(newScore);
   }, [isDisqualified, isStarted, currentExam, disqualifyScore, handleDisqualify, totalScore, pressedExamErrors]);
 
   const endExam = useCallback(() => {
@@ -458,23 +578,12 @@ const AdminSaHinhExam = ({navigation}) => {
     const passed = totalScore >= passScore && !isDisqualified;
     
     if (passed) {
-      // Đạt - hiển thị alert
       playSound('chuc_mung_ban_da_hoan_thanh_bai_thi.wav');
-      Alert.alert(
-        '🎉 ĐẠT',
-        `Điểm số: ${totalScore}/100\nThời gian: ${formatTime(totalTimeElapsed)}`,
-        [
-          {text: 'Thi lại', onPress: () => startExam()},
-          {text: 'Thoát', onPress: () => navigation?.goBack?.()},
-        ]
-      );
-    } else {
-      // Không đạt - chuyển đến màn hình kết quả
-      playSound('ban_da_thi_truot_ban_can_luyen_tap_them.wav', () => {
-        setShowResultScreen(true);
-      });
     }
-  }, [totalScore, isDisqualified, navigation, startExam, passScore, totalTimeElapsed]);
+    
+    // Chuyển đến màn hình kết quả
+    setShowResultScreen(true);
+  }, [totalScore, isDisqualified, passScore]);
 
   const handleBack = useCallback(() => {
     if (isStarted && !isDisqualified) {
@@ -548,8 +657,10 @@ const AdminSaHinhExam = ({navigation}) => {
     );
   }
 
-  // Màn hình kết quả thi trượt
+  // Màn hình kết quả
   if (showResultScreen) {
+    const passed = totalScore >= passScore && !isDisqualified;
+    
     return (
       <View style={styles.container}>
         <View style={styles.headerContainer}>
@@ -560,15 +671,17 @@ const AdminSaHinhExam = ({navigation}) => {
 
         <ScrollView style={styles.scrollContainer} bounces={false}>
           <View style={styles.resultContent}>
-            <View style={styles.resultHeaderCard}>
-              <Text style={styles.resultTitle}>❌ TRƯỢT</Text>
-              <Text style={styles.resultReason}>{disqualifyReason}</Text>
+            <View style={[styles.resultHeaderCard, passed && styles.resultHeaderCardPass]}>
+              <Text style={[styles.resultTitle, passed && styles.resultTitlePass]}>{passed ? '🎉 ĐẠT' : '❌ TRƯỢT'}</Text>
+              {!passed && disqualifyReason ? (
+                <Text style={styles.resultReason}>{disqualifyReason}</Text>
+              ) : null}
             </View>
 
             <View style={styles.resultStatsRow}>
               <View style={styles.resultStatBox}>
                 <Text style={styles.resultStatLabel}>Tổng điểm</Text>
-                <Text style={styles.resultStatValueFail}>{totalScore}/100</Text>
+                <Text style={passed ? styles.resultStatValuePass : styles.resultStatValueFail}>{totalScore}/100</Text>
               </View>
               <View style={styles.resultStatBox}>
                 <Text style={styles.resultStatLabel}>Thời gian</Text>
@@ -634,7 +747,7 @@ const AdminSaHinhExam = ({navigation}) => {
 
         <View style={styles.fixedStatsContainer}>
           <View style={styles.statsContainerTop}>
-            <View style={styles.statBoxTop}>
+            <View style={(isFirstExamPreview && previewHasTimer) ? styles.statBoxTopSmall : styles.statBoxTop}>
               <Text style={styles.statLabel}>Tổng điểm:</Text>
               <Text style={[
                 styles.statValue,
@@ -664,33 +777,49 @@ const AdminSaHinhExam = ({navigation}) => {
           </View>
         </View>
 
-        <View style={styles.previewContent}>
+        <View style={styles.examNavWrapper}>
           <View style={styles.examNavContainer}>
-            {exams.map((exam, idx) => (
-              <View
-                key={exam.id}
-                style={[
-                  styles.examNavItem,
-                  idx < previewIndex && styles.examNavItemDone,
-                  idx === previewIndex && styles.examNavItemCurrent,
-                ]}
-              >
-                <Text style={[
-                  styles.examNavText,
-                  (idx < previewIndex || idx === previewIndex) && styles.examNavTextActive,
-                ]}>
-                  {exam.shortName}
-                </Text>
-              </View>
-            ))}
+            {examNavItems.map((navItem, navIdx) => {
+              const isCurrent = navItem.indices.includes(previewIndex);
+              const isKC = navItem.isKhanCap;
+              const isKCBlinking = isKC && (isDangerPending || showDangerScreen);
+              return (
+                <View key={navIdx} style={styles.examNavItem}>
+                  <Animated.Text style={[
+                    styles.examNavText,
+                    isCurrent && styles.examNavTextCurrent,
+                    isKC && styles.examNavTextKC,
+                    isKCBlinking && {opacity: blinkKCAnim},
+                  ]}>
+                    {navItem.abbr}
+                  </Animated.Text>
+                  <Animated.View style={[
+                    styles.radioOuter, 
+                    isKC && styles.radioOuterKC,
+                    isKCBlinking && {opacity: blinkKCAnim},
+                  ]}>
+                    {isCurrent ? (
+                      <Animated.View style={[styles.radioInnerCurrent, {opacity: blinkAnim}]} />
+                    ) : isKCBlinking ? (
+                      <View style={styles.radioInnerKC} />
+                    ) : (
+                      <View style={styles.radioInnerEmpty} />
+                    )}
+                  </Animated.View>
+                </View>
+              );
+            })}
           </View>
+        </View>
 
+        <View style={styles.previewContent}>
           <View style={styles.previewCard}>
             <Text style={styles.previewLabel}>{isFirstExamPreview ? 'Bài thi:' : 'Bài thi tiếp theo:'}</Text>
             <Text style={styles.previewExamName}>{previewExam?.name}</Text>
             <Text style={styles.previewProgress}>{previewIndex + 1}/{exams.length}</Text>
           </View>
 
+          {/* Tạm thời ẩn nút tình huống nguy hiểm
           {!isDangerPlayed && !isFirstExamPreview && (
             <TouchableOpacity 
               style={styles.dangerButton} 
@@ -699,6 +828,7 @@ const AdminSaHinhExam = ({navigation}) => {
               <Text style={styles.dangerButtonText}>🚨 Vào bài tình huống nguy hiểm</Text>
             </TouchableOpacity>
           )}
+          */}
 
           <TouchableOpacity 
             style={styles.continueButton} 
@@ -743,7 +873,7 @@ const AdminSaHinhExam = ({navigation}) => {
 
         <View style={styles.dangerContent}>
           <View style={styles.dangerCard}>
-            <Text style={styles.dangerTitle}>🚨 Tình huống nguy hiểm</Text>
+            <Text style={styles.dangerTitle}>🚨 Tình huống khẩn cấp</Text>
             <Text style={styles.dangerSubtitle}>Thí sinh cần thực hiện các thao tác sau:</Text>
           </View>
 
@@ -751,49 +881,24 @@ const AdminSaHinhExam = ({navigation}) => {
             <TouchableOpacity
               style={[
                 styles.dangerActionItem,
-                dangerErrors.brake && styles.dangerActionDone,
-                !dangerErrors.brake && dangerTimers.brake <= 0 && styles.dangerActionFail,
+                dangerErrors.stopped && styles.dangerActionDone,
+                !dangerErrors.stopped && dangerTimer <= 0 && styles.dangerActionFail,
               ]}
-              onPress={handleDangerBrake}
-              disabled={dangerErrors.brake}
+              onPress={handleDangerStopped}
+              disabled={dangerErrors.stopped}
             >
               <View style={styles.dangerActionContent}>
                 <Text style={styles.dangerActionTitle}>
-                  {dangerErrors.brake ? '✓' : '1.'} Phanh dừng xe
-                </Text>
-                <Text style={styles.dangerActionDesc}>Trong vòng 3 giây</Text>
-              </View>
-              <View style={styles.dangerTimerBox}>
-                <Text style={[
-                  styles.dangerTimerText,
-                  dangerTimers.brake <= 0 && !dangerErrors.brake && styles.dangerTimerFail,
-                ]}>
-                  {dangerErrors.brake ? 'OK' : `${dangerTimers.brake}s`}
-                </Text>
-              </View>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[
-                styles.dangerActionItem,
-                dangerErrors.signalOn && styles.dangerActionDone,
-                !dangerErrors.signalOn && dangerTimers.signal <= 0 && styles.dangerActionFail,
-              ]}
-              onPress={handleDangerSignalOn}
-              disabled={dangerErrors.signalOn}
-            >
-              <View style={styles.dangerActionContent}>
-                <Text style={styles.dangerActionTitle}>
-                  {dangerErrors.signalOn ? '✓' : '2.'} Bật tín hiệu nguy hiểm
+                  {dangerErrors.stopped ? '✓' : '1.'} Dừng xe
                 </Text>
                 <Text style={styles.dangerActionDesc}>Trong vòng 5 giây</Text>
               </View>
               <View style={styles.dangerTimerBox}>
                 <Text style={[
                   styles.dangerTimerText,
-                  dangerTimers.signal <= 0 && !dangerErrors.signalOn && styles.dangerTimerFail,
+                  dangerTimer <= 0 && !dangerErrors.stopped && styles.dangerTimerFail,
                 ]}>
-                  {dangerErrors.signalOn ? 'OK' : `${dangerTimers.signal}s`}
+                  {dangerErrors.stopped ? 'OK' : `${dangerTimer}s`}
                 </Text>
               </View>
             </TouchableOpacity>
@@ -801,20 +906,20 @@ const AdminSaHinhExam = ({navigation}) => {
             <TouchableOpacity
               style={[
                 styles.dangerActionItem,
-                dangerErrors.signalOff && styles.dangerActionDone,
+                dangerErrors.signal && styles.dangerActionDone,
               ]}
-              onPress={handleDangerSignalOff}
-              disabled={dangerErrors.signalOff}
+              onPress={handleDangerSignal}
+              disabled={dangerErrors.signal}
             >
               <View style={styles.dangerActionContent}>
                 <Text style={styles.dangerActionTitle}>
-                  {dangerErrors.signalOff ? '✓' : '3.'} Tắt tín hiệu trước khi đi tiếp
+                  {dangerErrors.signal ? '✓' : '2.'} Tuân thủ tín hiệu khẩn cấp
                 </Text>
-                <Text style={styles.dangerActionDesc}>Trước khi tiếp tục di chuyển</Text>
+                <Text style={styles.dangerActionDesc}>Bật đèn cảnh báo, quan sát</Text>
               </View>
               <View style={styles.dangerTimerBox}>
                 <Text style={styles.dangerTimerText}>
-                  {dangerErrors.signalOff ? 'OK' : '-10đ'}
+                  {dangerErrors.signal ? 'OK' : '-5đ'}
                 </Text>
               </View>
             </TouchableOpacity>
@@ -841,7 +946,7 @@ const AdminSaHinhExam = ({navigation}) => {
 
       <View style={styles.fixedStatsContainer}>
         <View style={styles.statsContainerTop}>
-          <View style={styles.statBoxTop}>
+          <View style={hasTimer ? styles.statBoxTopSmall : styles.statBoxTop}>
             <Text style={styles.statLabel}>Tổng điểm:</Text>
             <Text style={[
               styles.statValue,
@@ -871,29 +976,44 @@ const AdminSaHinhExam = ({navigation}) => {
         </View>
       </View>
 
+      <View style={styles.examNavWrapper}>
+        <View style={styles.examNavContainer}>
+          {examNavItems.map((navItem, navIdx) => {
+            const isCurrent = navItem.indices.includes(currentExamIndex);
+            const isKC = navItem.isKhanCap;
+            const isKCBlinking = isKC && (isDangerPending || showDangerScreen);
+            return (
+              <View key={navIdx} style={styles.examNavItem}>
+                <Animated.Text style={[
+                  styles.examNavText,
+                  isCurrent && styles.examNavTextCurrent,
+                  isKC && styles.examNavTextKC,
+                  isKCBlinking && {opacity: blinkKCAnim},
+                ]}>
+                  {navItem.abbr}
+                </Animated.Text>
+                <Animated.View style={[
+                  styles.radioOuter, 
+                  isKC && styles.radioOuterKC,
+                  isKCBlinking && {opacity: blinkKCAnim},
+                ]}>
+                  {isCurrent ? (
+                    <Animated.View style={[styles.radioInnerCurrent, {opacity: blinkAnim}]} />
+                  ) : isKCBlinking ? (
+                    <View style={styles.radioInnerKC} />
+                  ) : (
+                    <View style={styles.radioInnerEmpty} />
+                  )}
+                </Animated.View>
+              </View>
+            );
+          })}
+        </View>
+      </View>
+
       <ScrollView style={styles.scrollContainer} bounces={false}>
         <SafeAreaView>
           <View style={styles.content}>
-
-            <View style={styles.examNavContainer}>
-              {exams.map((exam, idx) => (
-                <View
-                  key={exam.id}
-                  style={[
-                    styles.examNavItem,
-                    idx < currentExamIndex && styles.examNavItemDone,
-                    idx === currentExamIndex && styles.examNavItemCurrent,
-                  ]}
-                >
-                  <Text style={[
-                    styles.examNavText,
-                    (idx < currentExamIndex || idx === currentExamIndex) && styles.examNavTextActive,
-                  ]}>
-                    {exam.shortName}
-                  </Text>
-                </View>
-              ))}
-            </View>
 
             <View style={styles.examHeaderRow}>
               <Text style={styles.examName}>{currentExam?.name}</Text>
@@ -1039,7 +1159,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
-    paddingHorizontal: 20,
+    paddingHorizontal: 15,
     // paddingTop: 10,
     paddingBottom: 20,
   },
@@ -1239,34 +1359,73 @@ const styles = StyleSheet.create({
     shadowRadius: 2,
     elevation: 2,
   },
+  statBoxTopSmall: {
+    backgroundColor: '#f8f9fa',
+    padding: 12,
+    borderRadius: 12,
+    alignItems: 'center',
+    flex: 0.75,
+    shadowColor: '#000',
+    shadowOffset: {width: 0, height: 1},
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+  examNavWrapper: {
+    paddingVertical: 10,
+    backgroundColor: '#fff',
+    marginBottom: 5,
+  },
   examNavContainer: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
     justifyContent: 'center',
-    marginBottom: 15,
-    gap: 6,
+    alignItems: 'center',
+    paddingHorizontal: 15,
   },
   examNavItem: {
-    backgroundColor: '#e5e7eb',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 8,
-    minWidth: 32,
     alignItems: 'center',
-  },
-  examNavItemDone: {
-    backgroundColor: '#28a745',
-  },
-  examNavItemCurrent: {
-    backgroundColor: '#3b82f6',
+    width: 27,
   },
   examNavText: {
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '600',
-    color: '#6b7280',
+    color: '#9ca3af',
+    marginBottom: 5,
   },
-  examNavTextActive: {
-    color: '#fff',
+  examNavTextCurrent: {
+    color: '#3b82f6',
+    fontWeight: '700',
+  },
+  radioOuter: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    borderWidth: 2,
+    borderColor: '#d1d5db',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  radioOuterKC: {
+    borderColor: '#f59e0b',
+  },
+  radioInnerEmpty: {
+    width: 0,
+    height: 0,
+  },
+  radioInnerCurrent: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: '#ef4444',
+  },
+  radioInnerKC: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: '#f59e0b',
+  },
+  examNavTextKC: {
+    color: '#f59e0b',
   },
   timerCard: {
     backgroundColor: '#f0f9ff',
@@ -1655,11 +1814,18 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#fecaca',
   },
+  resultHeaderCardPass: {
+    backgroundColor: '#ecfdf5',
+    borderColor: '#a7f3d0',
+  },
   resultTitle: {
     fontSize: 28,
     fontWeight: 'bold',
     color: COLORS.mainTabExamRed,
     marginBottom: 10,
+  },
+  resultTitlePass: {
+    color: '#10b981',
   },
   resultReason: {
     fontSize: 16,
@@ -1693,6 +1859,11 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: 'bold',
     color: '#333',
+  },
+  resultStatValuePass: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#10b981',
   },
   resultStatValueFail: {
     fontSize: 18,

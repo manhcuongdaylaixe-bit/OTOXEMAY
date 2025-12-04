@@ -138,6 +138,7 @@ export const clearFCMToken = () => {
 export const SA_HINH_LICENSE_KEY = 'sa_hinh_license';
 export const SA_HINH_MODE_KEY = 'sa_hinh_mode';
 export const SA_HINH_EXAM_ORDER_KEY = 'sa_hinh_exam_order';
+export const SA_HINH_DANGER_AFTER_EXAM_KEY = 'sa_hinh_danger_after_exam';
 
 export const setSaHinhLicense = (license) => {
   storage.set(SA_HINH_LICENSE_KEY, license);
@@ -164,8 +165,18 @@ export const getSaHinhExamOrder = () => {
   return orderStr ? JSON.parse(orderStr) : null;
 };
 
+// Danger exam config - mặc định sau bài ngã tư lần 3 (id: 9)
+export const setSaHinhDangerAfterExam = (examId) => {
+  storage.set(SA_HINH_DANGER_AFTER_EXAM_KEY, examId);
+};
+
+export const getSaHinhDangerAfterExam = () => {
+  return storage.getNumber(SA_HINH_DANGER_AFTER_EXAM_KEY) || 9; // Mặc định sau bài 9 (ngã tư lần 3)
+};
+
 export const clearSaHinhSettings = () => {
   storage.delete(SA_HINH_LICENSE_KEY);
   storage.delete(SA_HINH_MODE_KEY);
   storage.delete(SA_HINH_EXAM_ORDER_KEY);
+  storage.delete(SA_HINH_DANGER_AFTER_EXAM_KEY);
 };

@@ -10,8 +10,13 @@ import {
   Animated,
 } from 'react-native';
 import {COLORS} from '@utils/constants';
-import {getExamsByLicense, MODE_CONFIG} from '@data/saHinhConfig';
+import {getExamsByLicense, MODE_CONFIG, DANGER_SITUATION} from '@data/saHinhConfig';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+
+// ID đặc biệt cho bài Khẩn cấp
+const DANGER_EXAM_ID = 'danger';
+// ID bài mặc định đặt sau (ngã tư lần 3)
+const DEFAULT_DANGER_AFTER_EXAM_ID = 9;
 
 const LICENSES = [
   ['B', 'C1'],
@@ -38,12 +43,32 @@ const SettingsModal = ({
 
   const getDefaultExamOrder = (license) => {
     const exams = getExamsByLicense(license);
-    return exams.map((exam, idx) => ({
+    const examList = exams.map((exam, idx) => ({
       id: exam.id,
       shortName: exam.shortName,
       name: exam.name.replace(/^Bài \d+: /, ''),
       originalIndex: idx,
+      isDanger: false,
     }));
+    
+    // Tìm vị trí bài ngã tư lần 3 (id: 9) và chèn bài Khẩn cấp sau đó
+    const dangerAfterIndex = examList.findIndex(e => e.id === DEFAULT_DANGER_AFTER_EXAM_ID);
+    const dangerExam = {
+      id: DANGER_EXAM_ID,
+      shortName: 'KC',
+      name: 'Tình huống khẩn cấp',
+      isDanger: true,
+    };
+    
+    if (dangerAfterIndex !== -1) {
+      examList.splice(dangerAfterIndex + 1, 0, dangerExam);
+    } else {
+      // Nếu không tìm thấy, thêm vào cuối trước bài Kết thúc
+      const lastIndex = examList.length - 1;
+      examList.splice(lastIndex, 0, dangerExam);
+    }
+    
+    return examList;
   };
 
   useEffect(() => {
@@ -210,14 +235,17 @@ const SettingsModal = ({
                     key={`${exam.id}-${idx}`} 
                     style={[
                       styles.examItem,
+                      exam.isDanger && styles.examItemDanger,
                       dragOverIndex === idx && styles.examItemDragOver,
                     ]}
                   >
-                    <View style={styles.examIndexContainer}>
-                      <Text style={styles.examIndex}>{idx + 1}</Text>
+                    <View style={[styles.examIndexContainer, exam.isDanger && styles.examIndexContainerDanger]}>
+                      <Text style={[styles.examIndex, exam.isDanger && styles.examIndexDanger]}>
+                        {exam.isDanger ? '🚨' : idx + 1}
+                      </Text>
                     </View>
                     <View style={styles.examNameContainer}>
-                      <Text style={styles.examItemName} numberOfLines={1}>
+                      <Text style={[styles.examItemName, exam.isDanger && styles.examItemNameDanger]} numberOfLines={1}>
                         {exam.name}
                       </Text>
                     </View>
@@ -469,6 +497,22 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
     color: '#fff',
+  },
+  examItemDanger: {
+    backgroundColor: '#fef3c7',
+    borderColor: '#f59e0b',
+  },
+  examIndexContainerDanger: {
+    backgroundColor: '#f59e0b',
+    borderRightColor: '#f59e0b',
+  },
+  examIndexDanger: {
+    color: '#fff',
+    fontSize: 14,
+  },
+  examItemNameDanger: {
+    color: '#b45309',
+    fontWeight: '600',
   },
 });
 
