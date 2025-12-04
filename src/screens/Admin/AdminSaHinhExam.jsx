@@ -58,7 +58,6 @@ const AdminSaHinhExam = ({navigation}) => {
     : getExamsByLicense(currentLicense);
   const totalTimeLimit = getTotalTimeByLicense(currentLicense);
 
-  const [isIntroPlaying, setIsIntroPlaying] = useState(true);
   const [isStarted, setIsStarted] = useState(false);
   const [totalScore, setTotalScore] = useState(INITIAL_SCORE);
   const [currentExamIndex, setCurrentExamIndex] = useState(0);
@@ -92,11 +91,7 @@ const AdminSaHinhExam = ({navigation}) => {
   }, []);
 
   useEffect(() => {
-    playSound('Intro_Otoxemay.mp3', () => {
-      setIsIntroPlaying(false);
-    }, () => {
-      setIsIntroPlaying(false);
-    });
+    playSound('Intro_Otoxemay.mp3');
   }, []);
 
   // Phát âm thanh thi trượt khi show màn hình kết quả
@@ -539,9 +534,8 @@ const AdminSaHinhExam = ({navigation}) => {
 
 
           <TouchableOpacity 
-            style={[styles.startButton, isIntroPlaying && styles.buttonDisabled]} 
+            style={styles.startButton} 
             onPress={startExam}
-            disabled={isIntroPlaying}
           >
             <Text style={styles.startButtonText}>VÀO THI</Text>
           </TouchableOpacity>
