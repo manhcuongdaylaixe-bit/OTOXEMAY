@@ -83,14 +83,21 @@ const AdminSaHinhExam = ({navigation}) => {
   const [dangerCountdown, setDangerCountdown] = useState(0); // Đếm ngược 5s
   const [pressedExamErrors, setPressedExamErrors] = useState({});
   const [showDangerScreen, setShowDangerScreen] = useState(false);
-  const [dangerTimer, setDangerTimer] = useState(5); // Timer 5s cho dừng xe
-  const [dangerErrors, setDangerErrors] = useState({ stopped: false, signal: false });
+  const [dangerSoundPlaying, setDangerSoundPlaying] = useState(false); // Sound đang phát
+  const [dangerBrakeTimer, setDangerBrakeTimer] = useState(3); // Timer 3s cho phanh
+  const [dangerSignalTimer, setDangerSignalTimer] = useState(5); // Timer 5s cho bật tín hiệu
+  const [dangerBrakePressed, setDangerBrakePressed] = useState(false); // Đã ấn phanh
+  const [dangerSignalOnPressed, setDangerSignalOnPressed] = useState(false); // Đã ấn bật tín hiệu
+  const [dangerSignalOffPressed, setDangerSignalOffPressed] = useState(false); // Đã ấn lỗi tắt tín hiệu
+  const [dangerBrakeFailed, setDangerBrakeFailed] = useState(false); // Đã bị trừ điểm phanh
+  const [dangerSignalOnFailed, setDangerSignalOnFailed] = useState(false); // Đã bị trừ điểm tín hiệu
   const [successActionPressed, setSuccessActionPressed] = useState(false);
   const [showResultScreen, setShowResultScreen] = useState(false);
   const [examElapsedTime, setExamElapsedTime] = useState(0);
 
   const timerRef = useRef(null);
-  const dangerTimerRef = useRef(null);
+  const dangerBrakeTimerRef = useRef(null);
+  const dangerSignalTimerRef = useRef(null);
   const dangerCountdownRef = useRef(null);
   const blinkAnim = useRef(new Animated.Value(1)).current;
   const blinkKCAnim = useRef(new Animated.Value(1)).current; // Animation riêng cho KC
@@ -103,40 +110,42 @@ const AdminSaHinhExam = ({navigation}) => {
   // Tìm index của bài mà sau đó sẽ có khẩn cấp
   const dangerAfterExamIndex = exams.findIndex(e => e.id === dangerAfterExamId);
 
-  // Tạo danh sách examNav gộp 4 bài ngã tư thành 1 nút CR + nút KC (Khẩn cấp)
+  // Tạo danh sách examNav theo thứ tự cố định: ST, CW, SL, D, T, P, Z, S, RA, GE, CR, FI
   const NGA_TU_IDS = [5, 7, 9, 13]; // ID của 4 bài qua ngã tư
+  
+  // Thứ tự cố định của examNav theo ảnh
+  const EXAM_NAV_ORDER = [
+    { abbr: 'ST', examId: 1 },      // 1. Xuất phát
+    { abbr: 'CW', examId: 2 },      // 2. Dừng xe nhường đường
+    { abbr: 'SL', examId: 3 },      // 3. Dừng khởi hành ngang dốc
+    { abbr: 'D', isKhanCap: true }, // 4. Nguy hiểm (Danger)
+    { abbr: 'T', examId: 8 },       // 5. Ghép dọc
+    { abbr: 'P', examId: 12 },      // 6. Ghép ngang
+    { abbr: 'Z', examId: 4 },       // 7. Qua vệt bánh xe
+    { abbr: 'S', examId: 6 },       // 8. Đường vòng quanh co
+    { abbr: 'RA', examId: 10 },     // 9. Đường sắt
+    { abbr: 'GE', examId: 11 },     // 10. Thay đổi số
+    { abbr: 'CR', isNgaTu: true },  // 11. Qua ngã tư (gộp 4 lần)
+    { abbr: 'FI', examId: 14 },     // 12. Kết thúc
+  ];
+  
   const examNavItems = React.useMemo(() => {
-    const items = [];
-    let crAdded = false;
-    let kcInsertAfterIdx = -1; // Index trong items[] để chèn KC sau
-    
-    exams.forEach((exam, idx) => {
-      if (NGA_TU_IDS.includes(exam.id)) {
-        if (!crAdded) {
-          items.push({ abbr: 'CR', indices: [idx], isNgaTu: true });
-          crAdded = true;
-        } else {
-          items[items.findIndex(i => i.isNgaTu)].indices.push(idx);
-        }
-      } else {
-        items.push({ abbr: exam.abbr || exam.shortName, indices: [idx], isNgaTu: false });
+    return EXAM_NAV_ORDER.map(navItem => {
+      if (navItem.isKhanCap) {
+        return { abbr: navItem.abbr, indices: [], isKhanCap: true };
       }
-      
-      // Đánh dấu vị trí chèn KC (sau bài trigger khẩn cấp)
-      if (exam.id === dangerAfterExamId) {
-        kcInsertAfterIdx = items.length - 1;
+      if (navItem.isNgaTu) {
+        // Gộp các bài ngã tư
+        const indices = exams
+          .map((exam, idx) => NGA_TU_IDS.includes(exam.id) ? idx : -1)
+          .filter(idx => idx !== -1);
+        return { abbr: navItem.abbr, indices, isNgaTu: true };
       }
+      // Bài thường
+      const examIdx = exams.findIndex(e => e.id === navItem.examId);
+      return { abbr: navItem.abbr, indices: examIdx >= 0 ? [examIdx] : [], isNgaTu: false };
     });
-    
-    // Chèn KC vào đúng vị trí (sau bài trigger) hoặc cuối nếu không tìm thấy
-    const kcItem = { abbr: 'KC', indices: [], isKhanCap: true };
-    if (kcInsertAfterIdx >= 0) {
-      items.splice(kcInsertAfterIdx + 1, 0, kcItem);
-    } else {
-      items.push(kcItem);
-    }
-    return items;
-  }, [exams, dangerAfterExamId]);
+  }, [exams]);
 
   // Tìm index của nav item tương ứng với currentExamIndex
   const getNavItemIndex = (examIdx) => {
@@ -200,7 +209,8 @@ const AdminSaHinhExam = ({navigation}) => {
   useEffect(() => {
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
-      if (dangerTimerRef.current) clearInterval(dangerTimerRef.current);
+      if (dangerBrakeTimerRef.current) clearInterval(dangerBrakeTimerRef.current);
+      if (dangerSignalTimerRef.current) clearInterval(dangerSignalTimerRef.current);
       if (dangerCountdownRef.current) clearInterval(dangerCountdownRef.current);
       stopSound();
     };
@@ -210,12 +220,49 @@ const AdminSaHinhExam = ({navigation}) => {
     playSound('Intro_Otoxemay.mp3');
   }, []);
 
-  // Phát âm thanh thi trượt khi show màn hình kết quả
+  // Phát âm thanh kết quả khi show màn hình kết quả
   useEffect(() => {
     if (showResultScreen) {
-      playSound('ban_da_thi_truot_ban_can_luyen_tap_them.wav');
+      const passed = totalScore >= passScore && !isDisqualified;
+      if (passed) {
+        playSound('ban_da_thi_dat_phan_thi_sat_hach_lai_xe_trong_hinh.wav');
+      } else {
+        playSound('ban_da_thi_truot_ban_can_luyen_tap_them.wav');
+      }
     }
-  }, [showResultScreen]);
+  }, [showResultScreen, totalScore, passScore, isDisqualified]);
+
+  // Tự động trừ điểm khi timer phanh về 0 mà chưa ấn
+  useEffect(() => {
+    if (showDangerScreen && dangerBrakeTimer === 0 && !dangerBrakePressed && !dangerBrakeFailed && dangerSoundPlaying) {
+      setTotalScore(prev => prev - 10);
+      setErrorHistory(prev => [...prev, {
+        id: 'khong_phanh_3s',
+        name: 'Không phanh dừng xe trong 3 giây',
+        points: -10,
+        examId: 'danger',
+        timestamp: Date.now(),
+      }]);
+      // Đánh dấu đã bị trừ điểm
+      setDangerBrakeFailed(true);
+    }
+  }, [dangerBrakeTimer, dangerBrakePressed, dangerBrakeFailed, showDangerScreen, dangerSoundPlaying]);
+
+  // Tự động trừ điểm khi timer tín hiệu về 0 mà chưa ấn
+  useEffect(() => {
+    if (showDangerScreen && dangerSignalTimer === 0 && !dangerSignalOnPressed && !dangerSignalOnFailed && dangerSoundPlaying) {
+      setTotalScore(prev => prev - 10);
+      setErrorHistory(prev => [...prev, {
+        id: 'khong_bat_tin_hieu_5s',
+        name: 'Không bật tín hiệu nguy hiểm trong 5 giây',
+        points: -10,
+        examId: 'danger',
+        timestamp: Date.now(),
+      }]);
+      // Đánh dấu đã bị trừ điểm
+      setDangerSignalOnFailed(true);
+    }
+  }, [dangerSignalTimer, dangerSignalOnPressed, dangerSignalOnFailed, showDangerScreen, dangerSoundPlaying]);
 
   // Block goBack khi đã bắt đầu thi (cả Android và iOS)
   useEffect(() => {
@@ -321,7 +368,14 @@ const AdminSaHinhExam = ({navigation}) => {
     setIsDangerPlayed(false);
     setIsDangerPending(false);
     setDangerCountdown(0);
-    setDangerErrors({ stopped: false, signal: false });
+    setDangerSoundPlaying(false);
+    setDangerBrakeTimer(3);
+    setDangerSignalTimer(5);
+    setDangerBrakePressed(false);
+    setDangerSignalOnPressed(false);
+    setDangerSignalOffPressed(false);
+    setDangerBrakeFailed(false);
+    setDangerSignalOnFailed(false);
     
     setIsWarningPlayed(false);
     
@@ -350,22 +404,60 @@ const AdminSaHinhExam = ({navigation}) => {
     }, 1000);
   }, [isDangerPlayed, isDangerPending]);
 
-  // Trigger màn hình khẩn cấp
+  // Trigger màn hình khẩn cấp - show ngay và phát sound
   const triggerDangerScreen = useCallback(() => {
     setIsDangerPending(false);
     setIsDangerPlayed(true);
     setShowDangerScreen(true);
-    setDangerTimer(5);
-    setDangerErrors({ stopped: false, signal: false });
+    setShowNextExamPreview(false); // Ẩn màn preview nếu đang hiện
+    setDangerSoundPlaying(true);
+    setDangerBrakeTimer(DANGER_SITUATION.brakeTimeLimit || 3);
+    setDangerSignalTimer(DANGER_SITUATION.signalOnTimeLimit || 5);
+    setDangerBrakePressed(false);
+    setDangerSignalOnPressed(false);
+    setDangerSignalOffPressed(false);
+    setDangerBrakeFailed(false);
+    setDangerSignalOnFailed(false);
     
-    // Phát sound khẩn cấp
+    // Phát sound khẩn cấp với callback khi kết thúc
     if (DANGER_SITUATION?.sound) {
-      playSound(DANGER_SITUATION.sound);
+      playSound(DANGER_SITUATION.sound, () => {
+        setDangerSoundPlaying(false);
+        
+        // Clear timers khi sound tắt
+        if (dangerBrakeTimerRef.current) {
+          clearInterval(dangerBrakeTimerRef.current);
+          dangerBrakeTimerRef.current = null;
+        }
+        if (dangerSignalTimerRef.current) {
+          clearInterval(dangerSignalTimerRef.current);
+          dangerSignalTimerRef.current = null;
+        }
+      });
     }
     
-    // Start danger timer - đếm ngược 5s
-    dangerTimerRef.current = setInterval(() => {
-      setDangerTimer(prev => Math.max(0, prev - 1));
+    // Start brake timer - đếm ngược 3s, hết giờ tự động trừ điểm nếu chưa ấn
+    dangerBrakeTimerRef.current = setInterval(() => {
+      setDangerBrakeTimer(prev => {
+        if (prev <= 1) {
+          clearInterval(dangerBrakeTimerRef.current);
+          dangerBrakeTimerRef.current = null;
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    
+    // Start signal timer - đếm ngược 5s, hết giờ tự động trừ điểm nếu chưa ấn
+    dangerSignalTimerRef.current = setInterval(() => {
+      setDangerSignalTimer(prev => {
+        if (prev <= 1) {
+          clearInterval(dangerSignalTimerRef.current);
+          dangerSignalTimerRef.current = null;
+          return 0;
+        }
+        return prev - 1;
+      });
     }, 1000);
   }, []);
 
@@ -412,74 +504,110 @@ const AdminSaHinhExam = ({navigation}) => {
     playSound('dinh_dong.wav');
   }, [currentExamIndex, exams, endExam]);
 
-  // Xử lý dừng xe trong bài khẩn cấp
-  const handleDangerStopped = useCallback(() => {
-    if (dangerErrors.stopped) return;
+  // Xử lý ấn nút Phanh dừng xe
+  const handleDangerBrake = useCallback(() => {
+    if (dangerBrakePressed || !dangerSoundPlaying || isDisqualified) return;
     
-    if (dangerTimer <= 0) {
-      // Quá 5s - trừ 5 điểm
-      setTotalScore(prev => Math.max(0, prev - 5));
+    setDangerBrakePressed(true);
+    // Clear timer phanh
+    if (dangerBrakeTimerRef.current) {
+      clearInterval(dangerBrakeTimerRef.current);
+      dangerBrakeTimerRef.current = null;
+    }
+  }, [dangerBrakePressed, dangerSoundPlaying, isDisqualified]);
+
+  // Xử lý ấn nút Bật tín hiệu nguy hiểm
+  const handleDangerSignalOn = useCallback(() => {
+    if (dangerSignalOnPressed || !dangerSoundPlaying || isDisqualified) return;
+    
+    setDangerSignalOnPressed(true);
+    // Clear timer tín hiệu
+    if (dangerSignalTimerRef.current) {
+      clearInterval(dangerSignalTimerRef.current);
+      dangerSignalTimerRef.current = null;
+    }
+  }, [dangerSignalOnPressed, dangerSoundPlaying, isDisqualified]);
+
+  // Xử lý ấn nút lỗi "Không tắt tín hiệu nguy hiểm"
+  const handleDangerSignalOffError = useCallback(() => {
+    if (dangerSignalOffPressed || isDisqualified) return;
+    
+    setDangerSignalOffPressed(true);
+    
+    const error = DANGER_SITUATION.errors.find(e => e.id === 'khong_tat_tin_hieu');
+    if (error) {
+      setTotalScore(prev => prev + error.points);
       setErrorHistory(prev => [...prev, {
-        id: 'qua_5s_chua_dung_xe',
-        name: 'Quá 5s chưa dừng được xe',
-        points: -5,
+        ...error,
         examId: 'danger',
         timestamp: Date.now(),
       }]);
     }
-    setDangerErrors(prev => ({ ...prev, stopped: true }));
-  }, [dangerTimer, dangerErrors.stopped]);
+  }, [dangerSignalOffPressed, isDisqualified]);
 
-  // Xử lý tuân thủ tín hiệu khẩn cấp
-  const handleDangerSignal = useCallback(() => {
-    if (dangerErrors.signal) return;
-    setDangerErrors(prev => ({ ...prev, signal: true }));
-  }, [dangerErrors.signal]);
-
-  // Hoàn thành bài khẩn cấp
+  // Hoàn thành bài nguy hiểm - tính điểm trừ cho các action chưa thực hiện
   const handleDangerComplete = useCallback(() => {
-    if (dangerTimerRef.current) {
-      clearInterval(dangerTimerRef.current);
-      dangerTimerRef.current = null;
+    if (isDisqualified) return;
+    
+    // Clear all timers
+    if (dangerBrakeTimerRef.current) {
+      clearInterval(dangerBrakeTimerRef.current);
+      dangerBrakeTimerRef.current = null;
+    }
+    if (dangerSignalTimerRef.current) {
+      clearInterval(dangerSignalTimerRef.current);
+      dangerSignalTimerRef.current = null;
     }
     
     let penalty = 0;
     const newErrors = [];
     
-    // Nếu chưa dừng xe
-    if (!dangerErrors.stopped) {
-      penalty += 5;
+    // Nếu không phanh dừng xe trong 3s và chưa bị trừ điểm tự động
+    if (!dangerBrakePressed && !dangerBrakeFailed && dangerBrakeTimer <= 0) {
+      penalty += 10;
       newErrors.push({
-        id: 'qua_5s_chua_dung_xe',
-        name: 'Quá 5s chưa dừng được xe',
-        points: -5,
+        id: 'khong_phanh_3s',
+        name: 'Không phanh dừng xe trong 3 giây',
+        points: -10,
         examId: 'danger',
         timestamp: Date.now(),
       });
     }
     
-    // Nếu không tuân thủ tín hiệu
-    if (!dangerErrors.signal) {
-      penalty += 5;
+    // Nếu không bật tín hiệu nguy hiểm trong 5s và chưa bị trừ điểm tự động
+    if (!dangerSignalOnPressed && !dangerSignalOnFailed && dangerSignalTimer <= 0) {
+      penalty += 10;
       newErrors.push({
-        id: 'khong_tuan_thu_tin_hieu',
-        name: 'Không tuân thủ tín hiệu khẩn cấp',
-        points: -5,
+        id: 'khong_bat_tin_hieu_5s',
+        name: 'Không bật tín hiệu nguy hiểm trong 5 giây',
+        points: -10,
         examId: 'danger',
         timestamp: Date.now(),
       });
-      if (DANGER_SITUATION?.rules?.[1]?.sound) {
-        playSound(DANGER_SITUATION.rules[1].sound);
-      }
     }
+    
+    // Không cần kiểm tra tắt tín hiệu ở đây - đã chuyển sang error button
     
     if (newErrors.length > 0) {
       setErrorHistory(prev => [...prev, ...newErrors]);
-      setTotalScore(prev => Math.max(0, prev - penalty));
+      setTotalScore(prev => prev - penalty);
     }
     
     setShowDangerScreen(false);
-  }, [dangerErrors]);
+    
+    // Chuyển sang bài tiếp theo
+    const nextIndex = currentExamIndex + 1;
+    if (nextIndex >= exams.length) {
+      endExam();
+    } else {
+      setCurrentExamIndex(nextIndex);
+      setExamElapsedTime(0);
+      setIsWarningPlayed(false);
+      setShowNextExamPreview(false);
+      setSuccessActionPressed(false);
+      playSound('dinh_dong.wav');
+    }
+  }, [isDisqualified, dangerBrakePressed, dangerSignalOnPressed, dangerBrakeTimer, dangerSignalTimer, dangerSoundPlaying, dangerBrakeFailed, dangerSignalOnFailed, currentExamIndex, exams, endExam]);
 
   const handleManualDisqualify = useCallback(() => {
     Alert.alert(
@@ -554,36 +682,31 @@ const AdminSaHinhExam = ({navigation}) => {
 
     // Tính điểm mới trước
     const newScore = totalScore + error.points;
-    const shouldDisqualify = newScore < disqualifyScore;
+    const shouldFail = newScore < disqualifyScore;
     
     // Set điểm mới (giữ nguyên điểm, không về 0 - chỉ truất quyền mới về 0)
     setTotalScore(newScore);
     
     if (error.sound) {
-      // Phát sound lỗi, sau đó check truất quyền
+      // Phát sound lỗi, sau đó check điểm dưới ngưỡng
       playSound(error.sound, () => {
-        if (shouldDisqualify && !isDisqualified) {
-          handleDisqualify(`Điểm dưới ${disqualifyScore} (${newScore} điểm)`, 'ban_bi_truat_quyen_thi.wav');
+        if (shouldFail && !isDisqualified) {
+          // Điểm dưới ngưỡng - chuyển sang màn kết quả (không truất quyền, giữ nguyên điểm)
+          setShowResultScreen(true);
         }
       });
-    } else if (shouldDisqualify && !isDisqualified) {
-      // Không có sound lỗi, truất quyền ngay
-      handleDisqualify(`Điểm dưới ${disqualifyScore} (${newScore} điểm)`, 'ban_bi_truat_quyen_thi.wav');
+    } else if (shouldFail && !isDisqualified) {
+      // Không có sound lỗi, chuyển màn kết quả ngay
+      setShowResultScreen(true);
     }
   }, [isDisqualified, isStarted, currentExam, disqualifyScore, handleDisqualify, totalScore, pressedExamErrors]);
 
   const endExam = useCallback(() => {
     if (timerRef.current) clearInterval(timerRef.current);
     
-    const passed = totalScore >= passScore && !isDisqualified;
-    
-    if (passed) {
-      playSound('chuc_mung_ban_da_hoan_thanh_bai_thi.wav');
-    }
-    
     // Chuyển đến màn hình kết quả
     setShowResultScreen(true);
-  }, [totalScore, isDisqualified, passScore]);
+  }, []);
 
   const handleBack = useCallback(() => {
     if (isStarted && !isDisqualified) {
@@ -831,18 +954,25 @@ const AdminSaHinhExam = ({navigation}) => {
           */}
 
           <TouchableOpacity 
-            style={styles.continueButton} 
+            style={[styles.continueButton, isDangerPending && styles.continueButtonDisabled]} 
             onPress={isFirstExamPreview ? goToFirstExam : goToNextExam}
+            disabled={isDangerPending}
           >
-            <Text style={styles.continueButtonText}>Vào bài</Text>
+            <Text style={[styles.continueButtonText, isDangerPending && styles.continueButtonTextDisabled]}>
+              {isDangerPending ? `Chờ tín hiệu (${dangerCountdown}s)` : 'Vào bài'}
+            </Text>
           </TouchableOpacity>
         </View>
       </View>
     );
   }
 
-  // Màn hình tình huống nguy hiểm
+  // Màn hình tình huống nguy hiểm - tương tự các bài khác
   if (showDangerScreen) {
+    // Xác định trạng thái các action button
+    const brakeDisabled = dangerBrakePressed || !dangerSoundPlaying || isDisqualified;
+    const signalOnDisabled = dangerSignalOnPressed || !dangerSoundPlaying || isDisqualified;
+    
     return (
       <View style={styles.container}>
         <View style={styles.headerContainer}>
@@ -871,66 +1001,150 @@ const AdminSaHinhExam = ({navigation}) => {
           </View>
         </View>
 
-        <View style={styles.dangerContent}>
-          <View style={styles.dangerCard}>
-            <Text style={styles.dangerTitle}>🚨 Tình huống khẩn cấp</Text>
-            <Text style={styles.dangerSubtitle}>Thí sinh cần thực hiện các thao tác sau:</Text>
+        <View style={styles.examNavWrapper}>
+          <View style={styles.examNavContainer}>
+            {examNavItems.map((navItem, navIdx) => {
+              const isKC = navItem.isKhanCap;
+              return (
+                <View key={navIdx} style={styles.examNavItem}>
+                  <Animated.Text style={[
+                    styles.examNavText,
+                    isKC && styles.examNavTextCurrent,
+                  ]}>
+                    {navItem.abbr}
+                  </Animated.Text>
+                  <View style={styles.radioOuter}>
+                    {isKC ? (
+                      <Animated.View style={[styles.radioInnerCurrent, {opacity: blinkAnim}]} />
+                    ) : (
+                      <View style={styles.radioInnerEmpty} />
+                    )}
+                  </View>
+                </View>
+              );
+            })}
           </View>
+        </View>
 
-          <View style={styles.dangerActionsContainer}>
-            <TouchableOpacity
-              style={[
-                styles.dangerActionItem,
-                dangerErrors.stopped && styles.dangerActionDone,
-                !dangerErrors.stopped && dangerTimer <= 0 && styles.dangerActionFail,
-              ]}
-              onPress={handleDangerStopped}
-              disabled={dangerErrors.stopped}
-            >
-              <View style={styles.dangerActionContent}>
-                <Text style={styles.dangerActionTitle}>
-                  {dangerErrors.stopped ? '✓' : '1.'} Dừng xe
-                </Text>
-                <Text style={styles.dangerActionDesc}>Trong vòng 5 giây</Text>
+        <ScrollView style={styles.scrollContainer} bounces={false}>
+          <SafeAreaView>
+            <View style={styles.content}>
+              <View style={styles.examHeaderRow}>
+                <Text style={styles.examName}>{DANGER_SITUATION.name}</Text>
               </View>
-              <View style={styles.dangerTimerBox}>
+
+              {/* 3 Action Buttons */}
+              <TouchableOpacity
+                style={[
+                  styles.successActionButton,
+                  dangerBrakePressed && styles.successActionButtonPressed,
+                  dangerBrakeFailed && styles.successActionButtonFailed,
+                  brakeDisabled && !dangerBrakePressed && !dangerBrakeFailed && styles.successActionButtonDisabled,
+                ]}
+                onPress={handleDangerBrake}
+                disabled={brakeDisabled || dangerBrakeFailed}
+              >
                 <Text style={[
-                  styles.dangerTimerText,
-                  dangerTimer <= 0 && !dangerErrors.stopped && styles.dangerTimerFail,
+                  styles.successActionText,
+                  dangerBrakePressed && styles.successActionTextPressed,
+                  dangerBrakeFailed && styles.successActionTextFailed,
                 ]}>
-                  {dangerErrors.stopped ? 'OK' : `${dangerTimer}s`}
+                  {dangerBrakePressed ? '✓ ' : dangerBrakeFailed ? '✗ ' : dangerSoundPlaying ? `(${dangerBrakeTimer}s) ` : ''}Phanh dừng xe
                 </Text>
-              </View>
-            </TouchableOpacity>
+              </TouchableOpacity>
 
-            <TouchableOpacity
-              style={[
-                styles.dangerActionItem,
-                dangerErrors.signal && styles.dangerActionDone,
-              ]}
-              onPress={handleDangerSignal}
-              disabled={dangerErrors.signal}
+              <TouchableOpacity
+                style={[
+                  styles.successActionButton,
+                  dangerSignalOnPressed && styles.successActionButtonPressed,
+                  dangerSignalOnFailed && styles.successActionButtonFailed,
+                  signalOnDisabled && !dangerSignalOnPressed && !dangerSignalOnFailed && styles.successActionButtonDisabled,
+                ]}
+                onPress={handleDangerSignalOn}
+                disabled={signalOnDisabled || dangerSignalOnFailed}
+              >
+                <Text style={[
+                  styles.successActionText,
+                  dangerSignalOnPressed && styles.successActionTextPressed,
+                  dangerSignalOnFailed && styles.successActionTextFailed,
+                ]}>
+                  {dangerSignalOnPressed ? '✓ ' : dangerSignalOnFailed ? '✗ ' : dangerSoundPlaying ? `(${dangerSignalTimer}s) ` : ''}Bật tín hiệu nguy hiểm
+                </Text>
+              </TouchableOpacity>
+
+              {/* 1 Error Button - Không tắt tín hiệu nguy hiểm */}
+              <View style={styles.errorCard}>
+                <View style={styles.errorHeader}>
+                  <Text style={styles.errorTitle}>Lỗi bài thi</Text>
+                </View>
+                <View style={styles.errorItemsContainer}>
+                  <TouchableOpacity
+                    style={[
+                      styles.errorItem,
+                      (dangerSignalOffPressed || isDisqualified) && styles.errorItemDisabled,
+                    ]}
+                    onPress={handleDangerSignalOffError}
+                    disabled={dangerSignalOffPressed || isDisqualified}
+                  >
+                    <Text style={[
+                      styles.errorItemTitle,
+                      dangerSignalOffPressed && styles.errorTextDisabled,
+                    ]}>Không tắt tín hiệu nguy hiểm</Text>
+                    <View style={styles.errorScoreContainer}>
+                      <Text style={[
+                        styles.errorScoreText,
+                        dangerSignalOffPressed && styles.errorTextDisabled,
+                      ]}>
+                        -10
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            </View>
+          </SafeAreaView>
+        </ScrollView>
+
+        <View style={[styles.bottomButtonsContainer, {paddingBottom: insets.bottom + 10}]}>
+          <View style={styles.commonErrorsRow}>
+            {COMMON_ERRORS.map((error) => {
+              const isButtonDisabled = isDisqualified;
+              return (
+                <TouchableOpacity
+                  key={error.id}
+                  style={[
+                    styles.commonErrorButton,
+                    isButtonDisabled && styles.commonErrorButtonDisabled,
+                  ]}
+                  onPress={() => handleError(error, false)}
+                  disabled={isButtonDisabled}
+                >
+                  <Text style={[
+                    styles.commonErrorButtonText,
+                    isButtonDisabled && styles.buttonTextDisabled,
+                  ]}>{error.name}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+          
+          <View style={styles.bottomMainButtons}>
+            <TouchableOpacity 
+              style={[styles.buttonDisqualify, isDisqualified && styles.buttonDisabled]} 
+              onPress={handleManualDisqualify}
+              disabled={isDisqualified}
             >
-              <View style={styles.dangerActionContent}>
-                <Text style={styles.dangerActionTitle}>
-                  {dangerErrors.signal ? '✓' : '2.'} Tuân thủ tín hiệu khẩn cấp
-                </Text>
-                <Text style={styles.dangerActionDesc}>Bật đèn cảnh báo, quan sát</Text>
-              </View>
-              <View style={styles.dangerTimerBox}>
-                <Text style={styles.dangerTimerText}>
-                  {dangerErrors.signal ? 'OK' : '-5đ'}
-                </Text>
-              </View>
+              <Text style={[styles.buttonDisqualifyText, isDisqualified && styles.buttonTextDisabled]}>Truất quyền</Text>
+            </TouchableOpacity>
+            
+            <TouchableOpacity 
+              style={[styles.buttonPass, (isDisqualified || dangerSoundPlaying) && styles.buttonDisabled]} 
+              onPress={handleDangerComplete}
+              disabled={isDisqualified || dangerSoundPlaying}
+            >
+              <Text style={[styles.buttonPassText, (isDisqualified || dangerSoundPlaying) && styles.buttonTextDisabled]}>Kết thúc bài thi</Text>
             </TouchableOpacity>
           </View>
-
-          <TouchableOpacity
-            style={styles.dangerCompleteButton}
-            onPress={handleDangerComplete}
-          >
-            <Text style={styles.dangerCompleteButtonText}>Hoàn thành tình huống</Text>
-          </TouchableOpacity>
         </View>
       </View>
     );
@@ -1121,18 +1335,19 @@ const AdminSaHinhExam = ({navigation}) => {
           
           {currentExamIndex < exams.length - 1 ? (
             <TouchableOpacity 
-              style={[styles.buttonPass, isDisqualified && styles.buttonDisabled]} 
+              style={[styles.buttonPass, (isDisqualified || (currentExam?.successAction && !successActionPressed && !Object.keys(pressedExamErrors).some(k => k.startsWith(`${currentExam?.id}_`)))) && styles.buttonDisabled]} 
               onPress={showNextExamInfo}
-              disabled={isDisqualified}
+              disabled={isDisqualified || (currentExam?.successAction && !successActionPressed && !Object.keys(pressedExamErrors).some(k => k.startsWith(`${currentExam?.id}_`)))}
             >
-              <Text style={[styles.buttonPassText, isDisqualified && styles.buttonTextDisabled]}>Kết thúc bài thi</Text>
+              <Text style={[styles.buttonPassText, (isDisqualified || (currentExam?.successAction && !successActionPressed && !Object.keys(pressedExamErrors).some(k => k.startsWith(`${currentExam?.id}_`)))) && styles.buttonTextDisabled]}>Kết thúc bài thi</Text>
             </TouchableOpacity>
           ) : (
             <TouchableOpacity 
-              style={styles.buttonPass} 
+              style={[styles.buttonPass, (currentExam?.successAction && !successActionPressed && !Object.keys(pressedExamErrors).some(k => k.startsWith(`${currentExam?.id}_`))) && styles.buttonDisabled]} 
               onPress={endExam}
+              disabled={currentExam?.successAction && !successActionPressed && !Object.keys(pressedExamErrors).some(k => k.startsWith(`${currentExam?.id}_`))}
             >
-              <Text style={styles.buttonPassText}>Kết thúc bài thi</Text>
+              <Text style={[styles.buttonPassText, (currentExam?.successAction && !successActionPressed && !Object.keys(pressedExamErrors).some(k => k.startsWith(`${currentExam?.id}_`))) && styles.buttonTextDisabled]}>Kết thúc bài thi</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -1322,11 +1537,17 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     marginBottom: 12,
   },
+  continueButtonDisabled: {
+    backgroundColor: '#9ca3af',
+  },
   continueButtonText: {
     fontSize: 18,
     fontWeight: 'bold',
     color: '#fff',
     textAlign: 'center',
+  },
+  continueButtonTextDisabled: {
+    color: '#e5e7eb',
   },
   cancelButton: {
     backgroundColor: '#f3f4f6',
@@ -1462,9 +1683,24 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 15,
   },
-  examProgress: {
+  dangerTimerRow: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  dangerTimerLabel: {
     fontSize: 13,
+    color: '#ff6b35',
+    fontWeight: '600',
+    backgroundColor: '#fff3e0',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 4,
+  },
+  examProgress: {
+    fontSize: 18,
+    fontWeight: 'bold',
     color: '#666',
+    marginLeft: 15,
   },
   examName: {
     fontSize: 18,
@@ -1597,6 +1833,10 @@ const styles = StyleSheet.create({
     backgroundColor: '#bbf7d0',
     borderColor: '#16a34a',
   },
+  successActionButtonDisabled: {
+    backgroundColor: '#f3f4f6',
+    borderColor: '#d1d5db',
+  },
   successActionText: {
     fontSize: 16,
     fontWeight: 'bold',
@@ -1604,6 +1844,16 @@ const styles = StyleSheet.create({
   },
   successActionTextPressed: {
     color: '#15803d',
+  },
+  successActionTextDisabled: {
+    color: '#9ca3af',
+  },
+  successActionButtonFailed: {
+    backgroundColor: '#fee2e2',
+    borderColor: '#ef4444',
+  },
+  successActionTextFailed: {
+    color: '#dc2626',
   },
   historyCard: {
     backgroundColor: '#fef2f2',
@@ -1761,6 +2011,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#fef2f2',
     borderColor: COLORS.mainTabExamRed,
   },
+  dangerActionDisabled: {
+    backgroundColor: '#f3f4f6',
+    borderColor: '#d1d5db',
+    opacity: 0.6,
+  },
   dangerActionContent: {
     flex: 1,
   },
@@ -1769,6 +2024,12 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#333',
     marginBottom: 4,
+  },
+  dangerActionTitleDone: {
+    color: '#22c55e',
+  },
+  dangerActionTitleDisabled: {
+    color: '#9ca3af',
   },
   dangerActionDesc: {
     fontSize: 13,
@@ -1782,19 +2043,56 @@ const styles = StyleSheet.create({
     minWidth: 60,
     alignItems: 'center',
   },
+  dangerTimerBoxDone: {
+    backgroundColor: '#22c55e',
+  },
+  dangerTimerBoxFail: {
+    backgroundColor: COLORS.mainTabExamRed,
+  },
+  dangerTimerBoxDisabled: {
+    backgroundColor: '#d1d5db',
+  },
   dangerTimerText: {
     fontSize: 16,
     fontWeight: 'bold',
     color: '#333',
   },
+  dangerTimerTextDone: {
+    color: '#fff',
+  },
   dangerTimerFail: {
     color: COLORS.mainTabExamRed,
+  },
+  dangerSectionTitle: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#666',
+    marginBottom: 12,
+    marginTop: 8,
+  },
+  dangerErrorButton: {
+    backgroundColor: '#fef2f2',
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: COLORS.mainTabExamRed,
+    marginBottom: 20,
+  },
+  dangerErrorButtonText: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: COLORS.mainTabExamRed,
+    textAlign: 'center',
   },
   dangerCompleteButton: {
     backgroundColor: COLORS.mainTabExamRed,
     paddingVertical: 16,
     borderRadius: 12,
     alignItems: 'center',
+  },
+  dangerCompleteButtonDisabled: {
+    backgroundColor: '#9ca3af',
   },
   dangerCompleteButtonText: {
     fontSize: 18,

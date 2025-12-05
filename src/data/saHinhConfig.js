@@ -54,7 +54,7 @@ export const SA_HINH_EXAMS_B = [
   {
     id: 1,
     shortName: '1',
-    abbr: 'XP',
+    abbr: 'ST',
     name: 'Bài 1: Xuất phát',
     timerType: TIMER_TYPE.COUNTDOWN_30S,
     duration: 30,
@@ -74,7 +74,7 @@ export const SA_HINH_EXAMS_B = [
   {
     id: 2,
     shortName: '2',
-    abbr: 'NĐ',
+    abbr: 'CW',
     name: 'Bài 2: Dừng xe nhường đường cho người đi bộ',
     timerType: TIMER_TYPE.NO_TIMER,
     sound: {
@@ -91,7 +91,7 @@ export const SA_HINH_EXAMS_B = [
   {
     id: 3,
     shortName: '3',
-    abbr: 'DC',
+    abbr: 'SL',
     name: 'Bài 3: Dừng và khởi hành xe ngang dốc',
     timerType: TIMER_TYPE.COUNTDOWN_30S_FAIL,
     duration: 30,
@@ -111,7 +111,7 @@ export const SA_HINH_EXAMS_B = [
   {
     id: 4,
     shortName: '4',
-    abbr: 'VG',
+    abbr: 'Z',
     name: 'Bài 4: Qua vệt bánh xe đường vòng vuông góc',
     timerType: TIMER_TYPE.COUNTDOWN_2MIN,
     duration: 120,
@@ -120,7 +120,7 @@ export const SA_HINH_EXAMS_B = [
       overtime: 'qua_thoi_gian_mot_bai.wav',
     },
     errors: [
-      { id: 'khong_di_qua_vet_banh_xe', name: 'Không đi qua vết bánh xe', points: 0, disqualify: true, sound: 'khong_di_qua_vet_banh_xe.wav' },
+      { id: 'khong_di_qua_vet_banh_xe', name: 'Không đi qua vệt bánh xe', points: 0, disqualify: true, sound: 'khong_di_qua_vet_banh_xe.wav' },
       { id: 'banh_xe_de_len_vach', name: 'Bánh xe đè vạch', points: -5, sound: 'banh_xe_de_vach.wav', repeatable: true },
     ],
     completionActions: [],
@@ -128,7 +128,7 @@ export const SA_HINH_EXAMS_B = [
   {
     id: 5,
     shortName: '5',
-    abbr: 'N1',
+    abbr: 'CR1',
     name: 'Bài 5: Qua ngã tư có tín hiệu điều khiển giao thông (Lần 1)',
     timerType: TIMER_TYPE.COUNTDOWN_30S,
     duration: 30,
@@ -148,7 +148,7 @@ export const SA_HINH_EXAMS_B = [
   {
     id: 6,
     shortName: '6',
-    abbr: 'QC',
+    abbr: 'S',
     name: 'Bài 6: Đường vòng quanh co',
     timerType: TIMER_TYPE.NO_TIMER,
     sound: {
@@ -162,7 +162,7 @@ export const SA_HINH_EXAMS_B = [
   {
     id: 7,
     shortName: '7',
-    abbr: 'N2',
+    abbr: 'CR2',
     name: 'Bài 7: Qua ngã tư có tín hiệu điều khiển giao thông (Lần 2)',
     timerType: TIMER_TYPE.COUNTDOWN_30S,
     duration: 30,
@@ -182,7 +182,7 @@ export const SA_HINH_EXAMS_B = [
   {
     id: 8,
     shortName: '8',
-    abbr: 'GD',
+    abbr: 'T',
     name: 'Bài 8: Ghép xe dọc vào nơi đỗ',
     timerType: TIMER_TYPE.COUNTDOWN_2MIN,
     duration: 120,
@@ -202,7 +202,7 @@ export const SA_HINH_EXAMS_B = [
   {
     id: 9,
     shortName: '9',
-    abbr: 'N3',
+    abbr: 'CR3',
     name: 'Bài 9: Qua ngã tư có tín hiệu điều khiển giao thông (Lần 3)',
     timerType: TIMER_TYPE.COUNTDOWN_30S,
     duration: 30,
@@ -222,7 +222,7 @@ export const SA_HINH_EXAMS_B = [
   {
     id: 10,
     shortName: '10',
-    abbr: 'ĐS',
+    abbr: 'RA',
     name: 'Bài 10: Tạm dừng ở chỗ có đường sắt chạy qua',
     timerType: TIMER_TYPE.COUNTDOWN_2MIN,
     duration: 120,
@@ -241,7 +241,7 @@ export const SA_HINH_EXAMS_B = [
   {
     id: 11,
     shortName: '11',
-    abbr: 'TĐ',
+    abbr: 'GE',
     name: 'Bài 11: Thay đổi số trên đường thẳng',
     timerType: TIMER_TYPE.COUNTDOWN_2MIN,
     duration: 120,
@@ -259,7 +259,7 @@ export const SA_HINH_EXAMS_B = [
   {
     id: 12,
     shortName: '12',
-    abbr: 'GN',
+    abbr: 'P',
     name: 'Bài 12: Ghép xe ngang vào nơi đỗ',
     timerType: TIMER_TYPE.COUNTDOWN_2MIN,
     duration: 120,
@@ -279,7 +279,7 @@ export const SA_HINH_EXAMS_B = [
   {
     id: 13,
     shortName: '13',
-    abbr: 'N4',
+    abbr: 'CR4',
     name: 'Bài 13: Qua ngã tư có tín hiệu điều khiển giao thông (Lần 4)',
     timerType: TIMER_TYPE.COUNTDOWN_30S,
     duration: 30,
@@ -299,7 +299,7 @@ export const SA_HINH_EXAMS_B = [
   {
     id: 14,
     shortName: '14',
-    abbr: 'KT',
+    abbr: 'FI',
     name: 'Bài 14: Kết thúc',
     timerType: TIMER_TYPE.NO_TIMER,
     sound: {
@@ -317,14 +317,18 @@ export const SA_HINH_EXAMS_B = [
 
 // Tình huống nguy hiểm (có thể xuất hiện bất kỳ lúc nào)
 export const DANGER_SITUATION = {
-  id: 'tinh_huong_nguy_hiem',
-  name: 'Tình huống khẩn cấp',
+  id: 'danger',
+  name: 'Tình huống nguy hiểm',
   sound: 'khan_cap.wav',
-  delaySeconds: 5, // Delay 5s sau bài được cấu hình
-  rules: [
-    { id: 'qua_5s_chua_dung_xe', name: 'Quá 5s chưa dừng được xe', points: -5, timeLimit: 5 },
-    { id: 'khong_tuan_thu_tin_hieu', name: 'Không tuân thủ tín hiệu khẩn cấp', points: -5, sound: 'khong_tuan_thu_dung_tin_hieu_khan_cap.wav' },
+  delaySeconds: 5, // Delay 5s sau bài được cấu hình trước khi phát sound
+  brakeTimeLimit: 3, // Phải phanh trong 3s
+  signalOnTimeLimit: 5, // Phải bật tín hiệu trong 5s
+  errors: [
+    { id: 'khong_phanh_3s', name: 'Không phanh dừng xe trong 3 giây', points: -10 },
+    { id: 'khong_bat_tin_hieu_5s', name: 'Không bật tín hiệu nguy hiểm trong 5 giây', points: -10 },
+    { id: 'khong_tat_tin_hieu', name: 'Không tắt tín hiệu nguy hiểm', points: -10 },
   ],
+  successAction: { id: 'hoan_thanh', name: 'Hoàn thành bài nguy hiểm', sound: 'nhan_bai.wav' },
 };
 
 // Điểm đỗ/trượt

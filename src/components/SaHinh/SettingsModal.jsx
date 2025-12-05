@@ -51,12 +51,12 @@ const SettingsModal = ({
       isDanger: false,
     }));
     
-    // Tìm vị trí bài ngã tư lần 3 (id: 9) và chèn bài Khẩn cấp sau đó
+    // Tìm vị trí bài ngã tư lần 3 (id: 9) và chèn bài Nguy hiểm sau đó
     const dangerAfterIndex = examList.findIndex(e => e.id === DEFAULT_DANGER_AFTER_EXAM_ID);
     const dangerExam = {
       id: DANGER_EXAM_ID,
-      shortName: 'KC',
-      name: 'Tình huống khẩn cấp',
+      shortName: 'D',
+      name: 'Tình huống nguy hiểm',
       isDanger: true,
     };
     
