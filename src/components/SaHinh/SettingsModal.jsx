@@ -230,7 +230,13 @@ const SettingsModal = ({
               </Text>
 
               <View style={styles.examList}>
-                {examOrder.map((exam, idx) => (
+                {examOrder.map((exam, idx) => {
+                  // Đếm số bài không phải khẩn cấp trước vị trí hiện tại
+                  const examNumber = exam.isDanger 
+                    ? null 
+                    : examOrder.slice(0, idx + 1).filter(e => !e.isDanger).length;
+                  
+                  return (
                   <View 
                     key={`${exam.id}-${idx}`} 
                     style={[
@@ -241,7 +247,7 @@ const SettingsModal = ({
                   >
                     <View style={[styles.examIndexContainer, exam.isDanger && styles.examIndexContainerDanger]}>
                       <Text style={[styles.examIndex, exam.isDanger && styles.examIndexDanger]}>
-                        {exam.isDanger ? '🚨' : idx + 1}
+                        {exam.isDanger ? '🚨' : examNumber}
                       </Text>
                     </View>
                     <View style={styles.examNameContainer}>
@@ -274,7 +280,8 @@ const SettingsModal = ({
                       </TouchableOpacity>
                     </View>
                   </View>
-                ))}
+                  );
+                })}
               </View>
             </View>
           </ScrollView>
