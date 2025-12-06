@@ -143,6 +143,7 @@ export const SA_HINH_EXAMS_B = [
       { id: 'dung_xe_qua_vi_tri', name: 'Dừng xe quá vị trí', points: -5, sound: 'do_xe_qua_vach_dung.wav' },
       { id: 'vuot_den_do', name: 'Vượt đèn đỏ', points: -10, sound: 'vuot_den_do.wav' },
     ],
+    successAction: { id: 'dung_xe_dung_vi_tri', name: 'Dừng xe đúng vị trí', sound: 'nhan_bai.wav' },
     completionActions: [],
   },
   {
@@ -179,6 +180,7 @@ export const SA_HINH_EXAMS_B = [
       { id: 'dung_xe_qua_vi_tri', name: 'Dừng xe quá vị trí', points: -5, sound: 'do_xe_qua_vach_dung.wav' },
       { id: 'vuot_den_do', name: 'Vượt đèn đỏ', points: -10, sound: 'vuot_den_do.wav' },
     ],
+    successAction: { id: 'dung_xe_dung_vi_tri', name: 'Dừng xe đúng vị trí', sound: 'nhan_bai.wav' },
     completionActions: [],
   },
   {
@@ -219,6 +221,7 @@ export const SA_HINH_EXAMS_B = [
       { id: 'dung_xe_qua_vi_tri', name: 'Dừng xe quá vị trí', points: -5, sound: 'do_xe_qua_vach_dung.wav' },
       { id: 'vuot_den_do', name: 'Vượt đèn đỏ', points: -10, sound: 'vuot_den_do.wav' },
     ],
+    successAction: { id: 'dung_xe_dung_vi_tri', name: 'Dừng xe đúng vị trí', sound: 'nhan_bai.wav' },
     completionActions: [],
   },
   {
@@ -296,6 +299,7 @@ export const SA_HINH_EXAMS_B = [
       { id: 'dung_xe_qua_vi_tri', name: 'Dừng xe quá vị trí', points: -5, sound: 'do_xe_qua_vach_dung.wav' },
       { id: 'vuot_den_do', name: 'Vượt đèn đỏ', points: -10, sound: 'vuot_den_do.wav' },
     ],
+    successAction: { id: 'dung_xe_dung_vi_tri', name: 'Dừng xe đúng vị trí', sound: 'nhan_bai.wav' },
     completionActions: [],
   },
   {
@@ -324,14 +328,9 @@ export const DANGER_SITUATION = {
   name: 'Tình huống nguy hiểm',
   sound: 'khan_cap.wav',
   delaySeconds: 5, // Delay 5s sau bài được cấu hình trước khi phát sound
-  brakeTimeLimit: 3, // Phải phanh trong 3s
-  signalOnTimeLimit: 5, // Phải bật tín hiệu trong 5s
   errors: [
-    { id: 'khong_phanh_3s', name: 'Không phanh dừng xe trong 3 giây', points: -10 },
-    { id: 'khong_bat_tin_hieu_5s', name: 'Không bật tín hiệu nguy hiểm trong 5 giây', points: -10 },
-    { id: 'khong_tat_tin_hieu', name: 'Không tắt tín hiệu nguy hiểm', points: -10 },
+    { id: 'khong_tuan_thu_tin_hieu_khan_cap', name: 'Không tuân thủ tín hiệu khẩn cấp', points: -10, sound: 'khong_tuan_thu_dung_tin_hieu_khan_cap.wav' },
   ],
-  successAction: { id: 'hoan_thanh', name: 'Hoàn thành bài nguy hiểm', sound: 'nhan_bai.wav' },
 };
 
 // Điểm đỗ/trượt
