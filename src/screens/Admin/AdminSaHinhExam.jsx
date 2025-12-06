@@ -361,7 +361,8 @@ const AdminSaHinhExam = ({navigation}) => {
       });
 
       // Đếm xuôi thời gian bài thi - chạy cả khi showNextExamPreview với bài 1
-      const shouldCountExamTime = hasTimer && !showDangerScreen && !isDisqualified && (!showNextExamPreview || isFirstExamPreview);
+      // KHÔNG chạy khi đang chờ bài nguy hiểm (isDangerPending)
+      const shouldCountExamTime = hasTimer && !showDangerScreen && !isDisqualified && !isDangerPending && (!showNextExamPreview || isFirstExamPreview);
       
       if (shouldCountExamTime) {
         setExamElapsedTime((prev) => {
@@ -393,9 +394,10 @@ const AdminSaHinhExam = ({navigation}) => {
             }
           }
           
-          // Bài 2 phút: Cứ quá 2 phút trừ 5đ (trừ lần đầu khi đúng 120s, sau đó cứ 120s trừ thêm)
+          // Bài 2 phút: Trừ 5đ khi quá 2 phút lần đầu, sau đó cứ mỗi 2 phút tiếp theo trừ thêm 5đ
           if (currentExam?.timerType === TIMER_TYPE.COUNTDOWN_2MIN) {
-            if (newTime > duration && (newTime - duration) % 120 === 0) {
+            // Trừ điểm khi vừa vượt quá duration (lần đầu) hoặc cứ mỗi 120s sau đó
+            if (newTime > duration && (newTime - duration) % 120 === 1) {
               if (currentExam.sound?.overtime) {
                 playSound(currentExam.sound.overtime);
               }
@@ -418,7 +420,7 @@ const AdminSaHinhExam = ({navigation}) => {
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
     };
-  }, [isStarted, isDisqualified, currentExamIndex, isWarningPlayed, showNextExamPreview, showDangerScreen, hasTimer, showResultScreen, currentExam]);
+  }, [isStarted, isDisqualified, currentExamIndex, isWarningPlayed, showNextExamPreview, showDangerScreen, isDangerPending, hasTimer, showResultScreen, currentExam]);
 
   const startExam = useCallback(() => {
     // Phát âm thanh bắt đầu bài thi
