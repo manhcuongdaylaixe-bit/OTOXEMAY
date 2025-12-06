@@ -150,9 +150,11 @@ export const SA_HINH_EXAMS_B = [
     shortName: '6',
     abbr: 'S',
     name: 'Bài 6: Đường vòng quanh co',
-    timerType: TIMER_TYPE.NO_TIMER,
+    timerType: TIMER_TYPE.COUNTDOWN_2MIN,
+    duration: 120,
     sound: {
       start: 'bt_duong_vong_quanh_co.wav',
+      overtime: 'qua_thoi_gian_mot_bai.wav',
     },
     errors: [
       { id: 'banh_xe_de_len_vach', name: 'Bánh xe đè lên vạch', points: -5, sound: 'banh_xe_de_vach.wav', repeatable: true },
@@ -309,6 +311,7 @@ export const SA_HINH_EXAMS_B = [
     },
     errors: [
       { id: 'khong_xi_nhan_phai', name: 'Không xi-nhan phải', points: -5, sound: 'khong_bat_xi_nhan_phai.wav' },
+      { id: 'khong_qua_vach_ket_thuc', name: 'Không qua vạch kết thúc', points: 0, disqualify: true, sound: 'ban_bi_truat_quyen_thi.wav' },
     ],
     completionActions: [],
     isFinal: true,

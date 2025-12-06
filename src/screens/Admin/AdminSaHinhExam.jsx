@@ -30,6 +30,7 @@ import {
   BackHandler,
   Animated,
   Dimensions,
+  AppState,
 } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
@@ -99,6 +100,8 @@ const AdminSaHinhExam = ({navigation}) => {
   const dangerBrakeTimerRef = useRef(null);
   const dangerSignalTimerRef = useRef(null);
   const dangerCountdownRef = useRef(null);
+  const backgroundTimeRef = useRef(null); // Thời điểm vào background
+  const appStateRef = useRef(AppState.currentState);
   const blinkAnim = useRef(new Animated.Value(1)).current;
   const blinkKCAnim = useRef(new Animated.Value(1)).current; // Animation riêng cho KC
   const examNavScrollRef = useRef(null);
@@ -216,6 +219,33 @@ const AdminSaHinhExam = ({navigation}) => {
     };
   }, []);
 
+  // Xử lý khi app vào background/foreground - cộng thêm thời gian đã trôi qua
+  useEffect(() => {
+    const handleAppStateChange = (nextAppState) => {
+      if (appStateRef.current.match(/active/) && nextAppState.match(/inactive|background/)) {
+        // App vào background - lưu thời điểm
+        backgroundTimeRef.current = Date.now();
+      } else if (appStateRef.current.match(/inactive|background/) && nextAppState === 'active') {
+        // App quay lại foreground - tính thời gian đã trôi qua
+        if (backgroundTimeRef.current && isStarted && !showResultScreen) {
+          const elapsedSeconds = Math.floor((Date.now() - backgroundTimeRef.current) / 1000);
+          if (elapsedSeconds > 0) {
+            setTotalTimeElapsed(prev => prev + elapsedSeconds);
+            // Cũng cộng thêm cho thời gian bài thi nếu đang có timer
+            if (hasTimer && !showDangerScreen && !isDisqualified && (!showNextExamPreview || isFirstExamPreview)) {
+              setExamElapsedTime(prev => prev + elapsedSeconds);
+            }
+          }
+          backgroundTimeRef.current = null;
+        }
+      }
+      appStateRef.current = nextAppState;
+    };
+
+    const subscription = AppState.addEventListener('change', handleAppStateChange);
+    return () => subscription?.remove();
+  }, [isStarted, showResultScreen, hasTimer, showDangerScreen, isDisqualified, showNextExamPreview, isFirstExamPreview]);
+
   useEffect(() => {
     playSound('Intro_Otoxemay.mp3');
   }, []);
@@ -304,9 +334,22 @@ const AdminSaHinhExam = ({navigation}) => {
       // Thời gian luôn chạy, không dừng lại
       setTotalTimeElapsed((prev) => {
         const newTotal = prev + 1;
-        if (newTotal >= totalTimeLimit && !isDisqualified) {
-          handleDisqualify('Hết tổng thời gian quy định');
+        
+        // Quá tổng thời gian quy định: cứ 3 giây trừ 1 điểm
+        if (newTotal > totalTimeLimit && !isDisqualified) {
+          const overTime = newTotal - totalTimeLimit;
+          if (overTime > 0 && overTime % 3 === 0) {
+            setTotalScore(prevScore => Math.max(0, prevScore - 1));
+            setErrorHistory(prevErrors => [...prevErrors, {
+              id: 'qua_tong_thoi_gian',
+              name: 'Quá tổng thời gian (3s = -1đ)',
+              points: -1,
+              examId: 'total',
+              timestamp: Date.now(),
+            }]);
+          }
         }
+        
         return newTotal;
       });
 
@@ -319,26 +362,45 @@ const AdminSaHinhExam = ({navigation}) => {
           const duration = currentExam?.duration || 30;
           const warningTime = currentExam?.warningAt || 10; // Mặc định 10s = còn 10s = đã 20s
           
-          // Cảnh báo khi quá 20s (còn 10s) - trừ 5đ
-          if (newTime === (duration - warningTime) && !isWarningPlayed) {
-            if (currentExam.sound?.warning) {
-              playSound(currentExam.sound.warning);
+          // Bài 30s (xuất phát, ngã tư): Cảnh báo khi quá 20s - trừ 5đ
+          if (currentExam?.timerType === TIMER_TYPE.COUNTDOWN_30S || currentExam?.timerType === TIMER_TYPE.COUNTDOWN_30S_FAIL) {
+            if (newTime === (duration - warningTime) && !isWarningPlayed) {
+              if (currentExam.sound?.warning) {
+                playSound(currentExam.sound.warning);
+              }
+              // Trừ 5 điểm khi quá 20s
+              setTotalScore(prevScore => Math.max(0, prevScore - 5));
+              setErrorHistory(prevErrors => [...prevErrors, {
+                id: 'qua_20s',
+                name: 'Quá 20 giây',
+                points: -5,
+                examId: currentExam?.id,
+                timestamp: Date.now(),
+              }]);
+              setIsWarningPlayed(true);
             }
-            // Trừ 5 điểm khi quá 20s
-            setTotalScore(prevScore => Math.max(0, prevScore - 5));
-            setErrorHistory(prevErrors => [...prevErrors, {
-              id: 'qua_20s',
-              name: 'Quá 20 giây',
-              points: -5,
-              examId: currentExam?.id,
-              timestamp: Date.now(),
-            }]);
-            setIsWarningPlayed(true);
+            
+            // Hết giờ 30s - đình chỉ
+            if (newTime >= duration) {
+              handleDisqualify(`Hết thời gian ${currentExam.name}`, currentExam.sound?.fail);
+            }
           }
-
-          // Hết giờ 30s - trượt
-          if (newTime >= duration && (currentExam?.timerType === TIMER_TYPE.COUNTDOWN_30S_FAIL || currentExam?.timerType === TIMER_TYPE.COUNTDOWN_30S)) {
-            handleDisqualify(`Hết thời gian ${currentExam.name}`, currentExam.sound?.fail);
+          
+          // Bài 2 phút: Cứ quá 2 phút trừ 5đ (trừ lần đầu khi đúng 120s, sau đó cứ 120s trừ thêm)
+          if (currentExam?.timerType === TIMER_TYPE.COUNTDOWN_2MIN) {
+            if (newTime > duration && (newTime - duration) % 120 === 0) {
+              if (currentExam.sound?.overtime) {
+                playSound(currentExam.sound.overtime);
+              }
+              setTotalScore(prevScore => Math.max(0, prevScore - 5));
+              setErrorHistory(prevErrors => [...prevErrors, {
+                id: 'qua_2_phut',
+                name: 'Quá 2 phút',
+                points: -5,
+                examId: currentExam?.id,
+                timestamp: Date.now(),
+              }]);
+            }
           }
 
           return newTime;
