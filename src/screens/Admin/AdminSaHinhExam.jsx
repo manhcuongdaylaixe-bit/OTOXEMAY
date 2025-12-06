@@ -109,7 +109,7 @@ const AdminSaHinhExam = ({navigation}) => {
   const blinkAnim = useRef(new Animated.Value(1)).current;
   const blinkKCAnim = useRef(new Animated.Value(1)).current; // Animation riêng cho KC
   const examNavScrollRef = useRef(null);
-  const ITEM_WIDTH = 27; // width của mỗi examNavItem
+  const ITEM_WIDTH = 28; // width của mỗi examNavItem
   const screenWidth = Dimensions.get('window').width;
   const currentExam = exams[currentExamIndex];
   const hasTimer = currentExam?.timerType !== TIMER_TYPE.NO_TIMER;
@@ -1720,13 +1720,15 @@ const styles = StyleSheet.create({
   },
   examNavItem: {
     alignItems: 'center',
-    width: 27,
+    minWidth: 24,
+    paddingHorizontal: 2,
   },
   examNavText: {
-    fontSize: 13,
+    fontSize: 11,
     fontWeight: '600',
     color: '#9ca3af',
     marginBottom: 5,
+    textAlign: 'center',
   },
   examNavTextCurrent: {
     color: '#3b82f6',
@@ -1836,7 +1838,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
   },
   statLabel: {
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: '600',
     color: '#666',
     marginBottom: 4,
