@@ -18,6 +18,7 @@ export const USER_DATA_KEY = 'user_data';
 export const AUTH_TOKEN_KEY = 'auth_token';
 export const USER_ROLE_KEY = 'user_role';
 export const FCM_TOKEN_KEY = 'fcm_token';
+export const SUBSCRIPTION_DATA_KEY = 'subscription_data';
 
 //const INITIALIZE_DB = 'initializeDB';
 
@@ -132,6 +133,20 @@ export const getFCMToken = () => {
 
 export const clearFCMToken = () => {
   storage.delete(FCM_TOKEN_KEY);
+};
+
+// Subscription Data Storage Functions
+export const setSubscriptionData = (subscriptionData) => {
+  storage.set(SUBSCRIPTION_DATA_KEY, JSON.stringify(subscriptionData));
+};
+
+export const getSubscriptionData = () => {
+  const subscriptionData = storage.getString(SUBSCRIPTION_DATA_KEY);
+  return subscriptionData ? JSON.parse(subscriptionData) : null;
+};
+
+export const clearSubscriptionData = () => {
+  storage.delete(SUBSCRIPTION_DATA_KEY);
 };
 
 // Sa Hinh Settings Storage

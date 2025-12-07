@@ -1,7 +1,8 @@
 import {axiosAuthClient} from './axiosClient';
-import {storage, AUTH_TOKEN_KEY, USER_DATA_KEY, USER_ROLE_KEY} from '../storage';
+import {storage, AUTH_TOKEN_KEY, USER_DATA_KEY, USER_ROLE_KEY, SUBSCRIPTION_DATA_KEY} from '../storage';
 import {API_ENDPOINTS} from '../config/api';
 import {USER_ROLES} from '@utils/constants';
+import axiosClient from './axiosClient';
 
 /**
  * AuthService - Xử lý authentication qua backend API
@@ -54,7 +55,7 @@ class AuthApiService {
    * Đăng nhập với số điện thoại và mật khẩu
    * @param {string} phoneNumber - Số điện thoại
    * @param {string} password - Mật khẩu
-   * @returns {Promise<{token, user}>}
+   * @returns {Promise<{token, user, subscription}>}
    */
   async login(phoneNumber, password) {
     try {
@@ -65,9 +66,9 @@ class AuthApiService {
 
       console.log('API Response:', response);
 
-      const {token, user} = response.data.data;
+      const {token, user, subscription} = response.data.data;
 
-      console.log('Extracted from response.data:', {token, user});
+      console.log('Extracted from response.data:', {token, user, subscription});
 
       // Lưu token vào storage
       if (token) {
@@ -84,9 +85,40 @@ class AuthApiService {
         storage.set(USER_ROLE_KEY, user.role);
       }
 
-      return {token, user};
+      // Lưu subscription data vào storage (nếu có)
+      if (subscription) {
+        storage.set(SUBSCRIPTION_DATA_KEY, JSON.stringify(subscription));
+      }
+
+      return {token, user, subscription};
     } catch (error) {
       // console.error('Login error:', error.response?.data);
+      throw error.response?.data;
+    }
+  }
+
+  /**
+   * Lấy thông tin user hiện tại với subscription realtime
+   * @returns {Promise<{user, subscription}>}
+   */
+  async getCurrentUserWithSubscription() {
+    try {
+      const response = await axiosClient.get(API_ENDPOINTS.AUTH.ME);
+      const {user, subscription} = response.data.data;
+
+      // Lưu user data vào storage
+      if (user) {
+        storage.set(USER_DATA_KEY, JSON.stringify(user));
+      }
+
+      // Lưu subscription data vào storage
+      if (subscription) {
+        storage.set(SUBSCRIPTION_DATA_KEY, JSON.stringify(subscription));
+      }
+
+      return {user, subscription};
+    } catch (error) {
+      console.error('Get current user error:', error.response?.data);
       throw error.response?.data;
     }
   }
@@ -103,6 +135,7 @@ class AuthApiService {
       storage.delete(AUTH_TOKEN_KEY);
       storage.delete(USER_DATA_KEY);
       storage.delete(USER_ROLE_KEY);
+      storage.delete(SUBSCRIPTION_DATA_KEY);
 
       return {success: true};
     } catch (error) {
@@ -111,6 +144,7 @@ class AuthApiService {
       storage.delete(AUTH_TOKEN_KEY);
       storage.delete(USER_DATA_KEY);
       storage.delete(USER_ROLE_KEY);
+      storage.delete(SUBSCRIPTION_DATA_KEY);
       throw error;
     }
   }

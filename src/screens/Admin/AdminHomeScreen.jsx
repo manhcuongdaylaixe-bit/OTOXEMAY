@@ -19,13 +19,14 @@ import {useAdminType} from '@hooks/useAdminType';
 import localNotificationService from '../../services/localNotificationService';
 import {AuthContext} from '../../context/AuthContext';
 import NotificationApiService from '../../services/NotificationApiService';
+import {calculateTimeRemaining} from '../../utils/subscriptionHelper';
 
 const AdminHomeScreen = () => {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
   const [showNotifications, setShowNotifications] = useState(false);
   const {isAdmin, isTeacher, adminName} = useAdminType();
-  const {user} = useContext(AuthContext);
+  const {user, subscription} = useContext(AuthContext);
   const [notifications, setNotifications] = useState([]);
   const [loadingNotifications, setLoadingNotifications] = useState(false);
 
@@ -96,11 +97,30 @@ const AdminHomeScreen = () => {
                 ellipsizeMode="tail">
                 {`Thầy ${adminName}` || 'Xin chào thầy'}
               </Text>
-              <View style={styles.badge}>
+              <View style={[styles.badge, isTeacher && subscription && styles.badgeWithSubscription]}>
                 <Text style={styles.badgeText}>
                   {isAdmin ? 'QUẢN TRỊ VIÊN' : 'GIÁO VIÊN DẠY LÁI'}
                 </Text>
               </View>
+
+              {/* Subscription info for teacher */}
+              {isTeacher && subscription && (
+                <View style={styles.subscriptionRow}>
+                  <Text style={styles.subscriptionText}>
+                    Gói hiện tại:{' '}
+                    <Text style={styles.subscriptionBold}>
+                      {subscription.type === 'trial' ? 'Dùng thử' : 'PRO'}
+                    </Text>
+                  </Text>
+                  {subscription.endDate && (
+                    <View style={styles.daysRemainingBadge}>
+                      <Text style={styles.daysRemainingText}>
+                        {calculateTimeRemaining(subscription.endDate)?.text || 'Đã hết hạn'}
+                      </Text>
+                    </View>
+                  )}
+                </View>
+              )}
             </View>
           </View>
         </View>
@@ -115,7 +135,7 @@ const AdminHomeScreen = () => {
           contentContainerStyle={{paddingBottom: insets.bottom + 100}}>
           {/* Stats Cards */}
           <View style={styles.statsContainer}>
-            <TouchableOpacity 
+            <TouchableOpacity
               style={styles.statCard}
               onPress={() => navigation.navigate('StudentList')}>
               <Text style={styles.statIcon}>👥</Text>
@@ -123,7 +143,7 @@ const AdminHomeScreen = () => {
               <Text style={styles.statNumber}>70</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity 
+            <TouchableOpacity
               style={styles.statCard}
               onPress={() => navigation.navigate('TeacherList')}>
               <Text style={styles.statIcon}>👤</Text>
@@ -133,7 +153,7 @@ const AdminHomeScreen = () => {
               <Text style={styles.statNumber}>55</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity 
+            <TouchableOpacity
               style={styles.statCard}
               onPress={() => navigation.navigate('PendingProfileList')}>
               <Text style={styles.statIcon}>📅</Text>
@@ -279,15 +299,45 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     alignSelf: 'flex-start',
   },
+  badgeWithSubscription: {
+    marginVertical: 2,
+  },
   badgeText: {
     color: COLORS.mainTabExamRed,
     fontSize: 11,
     fontWeight: 'bold',
   },
+  subscriptionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 4,
+  },
+  subscriptionText: {
+    color: '#fff',
+    fontSize: 12,
+    fontWeight: '500',
+  },
+  subscriptionBold: {
+    fontWeight: '700',
+    fontSize: 13,
+    color: '#ffd700',
+  },
+  daysRemainingBadge: {
+    backgroundColor: '#fff',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 10,
+  },
+  daysRemainingText: {
+    color: COLORS.mainTabExamRed,
+    fontSize: 11,
+    fontWeight: '700',
+  },
   content: {
     flex: 1,
     backgroundColor: '#fff',
-    paddingTop: 10
+    paddingTop: 10,
   },
   statsContainer: {
     flexDirection: 'row',

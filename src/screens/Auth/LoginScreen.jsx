@@ -25,6 +25,7 @@ import AuthApiService from '@services/AuthApiService';
 import {AuthContext} from '../../context/AuthContext';
 import {z} from 'zod';
 import notificationScheduler from '../../services/notificationScheduler';
+import SubscriptionExpiredModal from '../../components/SubscriptionExpiredModal';
 
 // Schema cho login với phone và password
 const loginSchema = z.object({
@@ -40,6 +41,7 @@ const LoginScreen = () => {
   const navigation = useNavigation();
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [showExpiredModal, setShowExpiredModal] = useState(false);
   const authContext = useContext(AuthContext);
 
   const {
@@ -66,13 +68,19 @@ const LoginScreen = () => {
 
       console.log('Login API response:', response);
 
-      const {user, token} = response;
+      const {user, token, subscription} = response;
       if (!user || !token) {
         throw new Error('Dữ liệu người dùng không hợp lệ');
       }
 
+      // Check if teacher account has expired subscription
+      if (user.role === USER_ROLES.TEACHER && subscription && !subscription.isActive) {
+        setShowExpiredModal(true);
+        return;
+      }
+
       // Update auth context - this will trigger MainNavigator to re-render and show correct navigator
-      authContext.signIn({user, token});
+      authContext.signIn({user, token, subscription});
       
       // Xóa local notifications nếu role là admin hoặc teacher
       if (user?.role === USER_ROLES.ADMIN || user?.role === USER_ROLES.TEACHER) {
@@ -244,6 +252,11 @@ const LoginScreen = () => {
             </TouchableOpacity>
           </View>
         </View>
+        
+        <SubscriptionExpiredModal 
+          visible={showExpiredModal}
+          onClose={() => setShowExpiredModal(false)}
+        />
       </SafeAreaView>
     </TouchableWithoutFeedback>
   );
@@ -364,4 +377,12 @@ const styles = StyleSheet.create({
   },
 });
 
-export default LoginScreen;
+const LoginScreenWithModal = () => {
+  return (
+    <>
+      <LoginScreen />
+    </>
+  );
+};
+
+export default LoginScreenWithModal;
