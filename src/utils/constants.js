@@ -51,6 +51,8 @@ export const USER_ROLES = {
   ADMIN: 'admin',
 };
 
+export const ADMIN_PHONE = '0365666006';
+
 export const USER_STATUS = {
   ACTIVE: 'active',
   PENDING: 'pending',

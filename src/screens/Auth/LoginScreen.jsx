@@ -69,25 +69,22 @@ const LoginScreen = () => {
       console.log('Login API response:', response);
 
       const {user, token, subscription} = response;
-      if (!user || !token) {
+      if (!user || !token || !subscription) {
         throw new Error('Dữ liệu người dùng không hợp lệ');
-      }
-
-      // Check if teacher account has expired subscription
-      if (user.role === USER_ROLES.TEACHER && subscription && !subscription.isActive) {
-        setShowExpiredModal(true);
-        return;
       }
 
       // Update auth context - this will trigger MainNavigator to re-render and show correct navigator
       authContext.signIn({user, token, subscription});
-      
+
       // Xóa local notifications nếu role là admin hoặc teacher
-      if (user?.role === USER_ROLES.ADMIN || user?.role === USER_ROLES.TEACHER) {
+      if (
+        user?.role === USER_ROLES.ADMIN ||
+        user?.role === USER_ROLES.TEACHER
+      ) {
         console.log('🗑️ Cancelling local notifications for admin/teacher');
         await notificationScheduler.cancelAll();
       }
-      
+
       if (user?.role === USER_ROLES.STUDENT) {
         navigation.reset({
           index: 0,
@@ -98,6 +95,11 @@ const LoginScreen = () => {
       ToastService.showSuccess('Đăng nhập thành công!');
     } catch (error) {
       // console.error('Login error:', error);
+
+      if (error?.error === 'Subscription expired') {
+        setShowExpiredModal(true);
+        return;
+      }
 
       // Handle API error response with friendly message
       let errorMessage = error.message || error.error || 'Đăng nhập thất bại!';
@@ -252,8 +254,8 @@ const LoginScreen = () => {
             </TouchableOpacity>
           </View>
         </View>
-        
-        <SubscriptionExpiredModal 
+
+        <SubscriptionExpiredModal
           visible={showExpiredModal}
           onClose={() => setShowExpiredModal(false)}
         />

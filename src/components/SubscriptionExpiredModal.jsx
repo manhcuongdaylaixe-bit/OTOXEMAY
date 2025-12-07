@@ -6,21 +6,19 @@ import {
   StyleSheet,
   TouchableOpacity,
   Linking,
+  Image,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {COLORS} from '@utils/constants';
+import {COLORS, ADMIN_PHONE} from '@utils/constants';
 
-const SubscriptionExpiredModal = ({visible, onClose}) => {
-  const ADMIN_PHONE = '0388096589'; // Số điện thoại admin
-  const ADMIN_ZALO = '0388096589'; // Số Zalo admin
-
+const SubscriptionExpiredModal = ({visible, onClose, isExpired = true}) => {
   const handleCallAdmin = () => {
     Linking.openURL(`tel:${ADMIN_PHONE}`);
   };
 
   const handleContactZalo = () => {
-    // Zalo deep link format: https://zalo.me/[phone_number]
-    Linking.openURL(`https://zalo.me/${ADMIN_ZALO}`);
+    // Zalo deep link - open chat with phone number directly
+    Linking.openURL(`https://zalo.me/${ADMIN_PHONE}`);
   };
 
   return (
@@ -29,20 +27,29 @@ const SubscriptionExpiredModal = ({visible, onClose}) => {
       transparent={true}
       animationType="fade"
       onRequestClose={onClose}>
-      <View style={styles.overlay}>
-        <View style={styles.modalContainer}>
+      <TouchableOpacity
+        style={styles.overlay}
+        activeOpacity={1}
+        onPress={onClose}>
+        <View
+          style={styles.modalContainer}
+          onStartShouldSetResponder={() => true}
+          onTouchEnd={e => e.stopPropagation()}>
           {/* Icon */}
           <View style={styles.iconContainer}>
             <Icon name="lock-closed" size={60} color={COLORS.mainTabExamRed} />
           </View>
 
           {/* Title */}
-          <Text style={styles.title}>Tài khoản bị khoá</Text>
+          <Text style={styles.title}>
+            {isExpired ? 'Tài khoản đã bị khoá' : 'Tài khoản sắp bị khoá'}
+          </Text>
 
           {/* Message */}
           <Text style={styles.message}>
-            Tài khoản của bạn đã bị khoá do gói bạn đăng ký đã hết hạn. Vui
-            lòng liên hệ Admin để tiếp tục sử dụng các tính năng nhé!
+            {isExpired
+              ? 'Tài khoản của bạn đã bị khoá do gói bạn đăng ký đã hết hạn. Vui lòng liên hệ Admin để tiếp tục sử dụng các tính năng nhé!'
+              : 'Tài khoản của bạn sắp hết hạn. Vui lòng liên hệ Admin để gia hạn và tiếp tục sử dụng các tính năng nhé!'}
           </Text>
 
           {/* Buttons */}
@@ -57,12 +64,17 @@ const SubscriptionExpiredModal = ({visible, onClose}) => {
             <TouchableOpacity
               style={[styles.button, styles.zaloButton]}
               onPress={handleContactZalo}>
-              <Icon name="chatbubble-ellipses" size={20} color="#fff" />
+              <View style={styles.zaloIconWrapper}>
+                <Image
+                  source={require('@assets/social/zalo_icon.png')}
+                  style={styles.zaloIcon}
+                />
+              </View>
               <Text style={styles.buttonText}>Liên hệ Zalo</Text>
             </TouchableOpacity>
           </View>
         </View>
-      </View>
+      </TouchableOpacity>
     </Modal>
   );
 };
@@ -129,6 +141,18 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 15,
     fontWeight: '600',
+  },
+  zaloIconWrapper: {
+    width: 20,
+    height: 20,
+    borderRadius: 4,
+    backgroundColor: '#fff',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  zaloIcon: {
+    width: 20,
+    height: 20,
   },
 });
 
