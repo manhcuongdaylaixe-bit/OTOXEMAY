@@ -85,8 +85,8 @@ class AuthApiService {
         storage.set(USER_ROLE_KEY, user.role);
       }
 
-      // Lưu subscription data vào storage (nếu có)
-      if (subscription) {
+      // Lưu subscription data vào storage (chỉ cho teacher)
+      if (subscription && user?.role === 'teacher') {
         storage.set(SUBSCRIPTION_DATA_KEY, JSON.stringify(subscription));
       }
 
@@ -111,8 +111,8 @@ class AuthApiService {
         storage.set(USER_DATA_KEY, JSON.stringify(user));
       }
 
-      // Lưu subscription data vào storage
-      if (subscription) {
+      // Lưu subscription data vào storage (chỉ cho teacher)
+      if (subscription && user?.role === 'teacher') {
         storage.set(SUBSCRIPTION_DATA_KEY, JSON.stringify(subscription));
       }
 

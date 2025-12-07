@@ -69,8 +69,14 @@ const LoginScreen = () => {
       console.log('Login API response:', response);
 
       const {user, token, subscription} = response;
-      if (!user || !token || !subscription) {
+      if (!user || !token) {
         throw new Error('Dữ liệu người dùng không hợp lệ');
+      }
+
+      // Check if teacher account has expired subscription
+      if (user.role === USER_ROLES.TEACHER && subscription && !subscription.isActive) {
+        setShowExpiredModal(true);
+        return;
       }
 
       // Update auth context - this will trigger MainNavigator to re-render and show correct navigator

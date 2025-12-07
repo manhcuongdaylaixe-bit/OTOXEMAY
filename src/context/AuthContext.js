@@ -1,6 +1,12 @@
 import React, {createContext, useState, useEffect, useRef} from 'react';
 import {AppState} from 'react-native';
-import {getAuthToken, getUserData, getSubscriptionData} from '../storage';
+import {
+  getAuthToken,
+  getUserData,
+  getSubscriptionData,
+  clearUserData,
+  clearSubscriptionData,
+} from '../storage';
 import {USER_ROLES} from '@utils/constants';
 import AuthApiService from '../services/AuthApiService';
 import SubscriptionExpiredModal from '../components/SubscriptionExpiredModal';
@@ -99,6 +105,10 @@ export const AuthProvider = ({children}) => {
 
   const signOut = () => {
     console.log('AuthContext.signOut called - session expired, redirect to login');
+    // Clear storage data
+    clearUserData();
+    clearSubscriptionData();
+    
     setAuthState({
       isLoading: false,
       isSignout: true,
@@ -110,6 +120,10 @@ export const AuthProvider = ({children}) => {
 
   const logout = () => {
     console.log('AuthContext.logout called - user logout, clear user data');
+    // Clear storage data
+    clearUserData();
+    clearSubscriptionData();
+    
     // Clear user data but keep isSignout=false so we stay in StudentNavigator
     setAuthState({
       isLoading: false,
@@ -147,8 +161,8 @@ export const AuthProvider = ({children}) => {
 
       const {subscription} = await AuthApiService.getCurrentUserWithSubscription();
       
-      // Check if subscription is expired
-      if (!subscription.isActive) {
+      // Check if subscription is expired - only show modal if actually expired
+      if (subscription && !subscription.isActive) {
         setShowExpiredModal(true);
         return;
       }
