@@ -2,6 +2,25 @@ import axiosClient from './axiosClient';
 import {API_ENDPOINTS} from '../config/api';
 
 class AdminApiService {
+  async getDashboard() {
+    const response = await axiosClient.get(API_ENDPOINTS.ADMIN.DASHBOARD);
+    return response.data;
+  }
+
+  async getStudents(page = 1, limit = 20, search = '') {
+    const response = await axiosClient.get(API_ENDPOINTS.ADMIN.STUDENTS, {
+      params: {page, limit, search},
+    });
+    return response.data;
+  }
+
+  async getTeachers(page = 1, limit = 20, search = '', status = '') {
+    const response = await axiosClient.get(API_ENDPOINTS.ADMIN.TEACHERS, {
+      params: {page, limit, search, status},
+    });
+    return response.data;
+  }
+
   async getPendingTeachers(page = 1, limit = 10) {
     const response = await axiosClient.get(
       API_ENDPOINTS.ADMIN.PENDING_TEACHERS,

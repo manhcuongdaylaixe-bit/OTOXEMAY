@@ -22,6 +22,9 @@ export const API_ENDPOINTS = {
     DELETE: '/notifications', // + /:id
   },
   ADMIN: {
+    DASHBOARD: '/admin/dashboard',
+    STUDENTS: '/admin/students',
+    TEACHERS: '/admin/teachers',
     PENDING_TEACHERS: '/admin/pending-teachers',
     APPROVE_TEACHER: '/admin/approve-teacher', // + /:userId
     REJECT_TEACHER: '/admin/reject-teacher', // + /:userId

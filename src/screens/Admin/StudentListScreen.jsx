@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useState, useEffect, useCallback} from 'react';
 import {
   View,
   Text,
@@ -8,91 +8,109 @@ import {
   SafeAreaView,
   StatusBar,
   Image,
+  TextInput,
+  ActivityIndicator,
+  RefreshControl,
 } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {COLORS} from '@utils/constants';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import AdminApiService from '../../services/AdminApiService';
 
 const StudentListScreen = ({navigation}) => {
   const insets = useSafeAreaInsets();
-  const [students, setStudents] = useState([
-    {
-      id: 1,
-      name: 'Võ Quốc Hùng',
-      email: 'voquochung@gmail.com',
-      phone: '0912345678',
-      level: 'C',
-      status: 'Đã thi đạt',
-      avatar: 'https://via.placeholder.com/50',
-    },
-    {
-      id: 2,
-      name: 'Nguyễn Thị Hương',
-      email: 'nguyenhuong@gmail.com',
-      phone: '0987654321',
-      level: 'B2',
-      status: 'Đã thi đạt',
-      avatar: 'https://via.placeholder.com/50',
-    },
-    {
-      id: 3,
-      name: 'Trần Minh Khoa',
-      email: 'tranminhkhoa@gmail.com',
-      phone: '0901234567',
-      level: 'B1',
-      status: 'Đang học',
-      avatar: 'https://via.placeholder.com/50',
-    },
-    {
-      id: 4,
-      name: 'Lê Hoàng Phúc',
-      email: 'lehoangphuc@gmail.com',
-      phone: '0934567890',
-      level: 'A2',
-      status: 'Đã thi đạt',
-      avatar: 'https://via.placeholder.com/50',
-    },
-    {
-      id: 5,
-      name: 'Phạm Hồng Vân',
-      email: 'phamhongvan@gmail.com',
-      phone: '0923456789',
-      level: 'A1',
-      status: 'Đang học',
-      avatar: 'https://via.placeholder.com/50',
-    },
-    {
-      id: 6,
-      name: 'Đỗ Thị Thanh Hương',
-      email: 'dothanhhương@gmail.com',
-      phone: '0945678901',
-      level: 'B2',
-      status: 'Đã thi đạt',
-      avatar: 'https://via.placeholder.com/50',
-    },
-  ]);
+  const [students, setStudents] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+
+  const fetchStudents = async (pageNum = 1, searchText = '', isRefresh = false) => {
+    try {
+      if (isRefresh) {
+        setRefreshing(true);
+      } else if (pageNum === 1) {
+        setLoading(true);
+      } else {
+        setLoadingMore(true);
+      }
+
+      const response = await AdminApiService.getStudents(pageNum, 20, searchText);
+      const newStudents = response.data || [];
+      
+      if (pageNum === 1) {
+        setStudents(newStudents);
+      } else {
+        setStudents(prev => [...prev, ...newStudents]);
+      }
+      
+      setHasMore(newStudents.length === 20);
+      setPage(pageNum);
+    } catch (error) {
+      console.error('Failed to fetch students:', error);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+      setLoadingMore(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchStudents();
+  }, []);
+
+  const handleRefresh = useCallback(() => {
+    fetchStudents(1, search, true);
+  }, [search]);
+
+  const handleLoadMore = useCallback(() => {
+    if (!loadingMore && hasMore) {
+      fetchStudents(page + 1, search);
+    }
+  }, [loadingMore, hasMore, page, search]);
+
+  const handleSearch = useCallback((text) => {
+    setSearch(text);
+    // Debounce search
+    const timer = setTimeout(() => {
+      fetchStudents(1, text);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, []);
 
   const renderStudentItem = ({item}) => (
     <TouchableOpacity style={styles.itemContainer}>
-      <Image
-        source={{uri: item.avatar}}
-        style={styles.avatar}
-      />
+      <View style={styles.avatarPlaceholder}>
+        <Text style={styles.avatarText}>
+          {item.name ? item.name.charAt(0).toUpperCase() : 'S'}
+        </Text>
+      </View>
       <View style={styles.itemContent}>
-        <Text style={styles.itemName}>{item.name}</Text>
-        <Text style={styles.itemSubtitle}>{item.email}</Text>
-        <Text style={styles.itemPhone}>{item.phone}</Text>
-        <View style={styles.statusContainer}>
-          <View style={styles.levelBadge}>
-            <Text style={styles.levelText}>{item.level}</Text>
-          </View>
-          <View style={[styles.statusBadge, item.status === 'Đã thi đạt' ? styles.statusPassed : styles.statusStudying]}>
-            <Text style={styles.statusText}>{item.status}</Text>
-          </View>
+        <Text style={styles.itemName}>{item.name || 'Học viên'}</Text>
+        <View style={styles.infoRow}>
+          <Ionicons name="call-outline" size={14} color="#666" />
+          <Text style={styles.itemPhone}>{item.phone}</Text>
         </View>
+        {item.address && (
+          <View style={styles.infoRow}>
+            <Ionicons name="location-outline" size={14} color="#666" />
+            <Text style={styles.itemAddress}>{item.address}</Text>
+          </View>
+        )}
       </View>
     </TouchableOpacity>
   );
+
+  const renderFooter = () => {
+    if (!loadingMore) return null;
+    return (
+      <View style={styles.loadingMore}>
+        <ActivityIndicator size="small" color={COLORS.mainTabExamRed} />
+      </View>
+    );
+  };
 
   const renderEmptyList = () => (
     <View style={styles.emptyContainer}>
@@ -120,16 +138,49 @@ const StudentListScreen = ({navigation}) => {
         <View style={{width: 24}} />
       </View>
 
+      {/* Search */}
+      <View style={styles.searchContainer}>
+        <View style={styles.searchInputWrapper}>
+          <Ionicons name="search-outline" size={20} color="#999" />
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Tìm theo tên hoặc SĐT..."
+            placeholderTextColor="#999"
+            value={search}
+            onChangeText={handleSearch}
+          />
+          {search.length > 0 && (
+            <TouchableOpacity onPress={() => handleSearch('')}>
+              <Ionicons name="close-circle" size={20} color="#999" />
+            </TouchableOpacity>
+          )}
+        </View>
+      </View>
+
       {/* List */}
-      <FlatList
-        data={students}
-        renderItem={renderStudentItem}
-        keyExtractor={item => item.id.toString()}
-        contentContainerStyle={[styles.listContent, {paddingBottom: insets.bottom + 20}]}
-        ListEmptyComponent={renderEmptyList}
-        scrollEnabled={true}
-        showsVerticalScrollIndicator={true}
-      />
+      {loading ? (
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color={COLORS.mainTabExamRed} />
+        </View>
+      ) : (
+        <FlatList
+          data={students}
+          renderItem={renderStudentItem}
+          keyExtractor={item => item._id}
+          contentContainerStyle={[styles.listContent, {paddingBottom: insets.bottom + 20}]}
+          ListEmptyComponent={renderEmptyList}
+          ListFooterComponent={renderFooter}
+          onEndReached={handleLoadMore}
+          onEndReachedThreshold={0.5}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={handleRefresh}
+              colors={[COLORS.mainTabExamRed]}
+            />
+          }
+        />
+      )}
     </View>
   );
 };
@@ -152,6 +203,29 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: 'bold',
   },
+  searchContainer: {
+    padding: 12,
+    backgroundColor: '#fff',
+  },
+  searchInputWrapper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#f5f5f5',
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    height: 44,
+  },
+  searchInput: {
+    flex: 1,
+    marginLeft: 8,
+    fontSize: 15,
+    color: '#333',
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   listContent: {
     padding: 12,
     paddingBottom: 20,
@@ -162,19 +236,26 @@ const styles = StyleSheet.create({
     padding: 12,
     marginBottom: 12,
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     shadowColor: '#000',
     shadowOffset: {width: 0, height: 2},
     shadowOpacity: 0.1,
     shadowRadius: 4,
     elevation: 3,
   },
-  avatar: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
+  avatarPlaceholder: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    backgroundColor: COLORS.mainTabExamRed,
+    justifyContent: 'center',
+    alignItems: 'center',
     marginRight: 12,
-    backgroundColor: '#f0f0f0',
+  },
+  avatarText: {
+    color: '#fff',
+    fontSize: 20,
+    fontWeight: 'bold',
   },
   itemContent: {
     flex: 1,
@@ -183,50 +264,27 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: 'bold',
     color: '#333',
-    marginBottom: 4,
+    marginBottom: 6,
   },
-  itemSubtitle: {
-    fontSize: 12,
-    color: '#666',
+  infoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
     marginBottom: 4,
   },
   itemPhone: {
+    fontSize: 13,
+    color: '#666',
+    marginLeft: 6,
+  },
+  itemAddress: {
     fontSize: 12,
     color: '#999',
-    marginBottom: 8,
+    marginLeft: 6,
+    flex: 1,
   },
-  statusContainer: {
-    flexDirection: 'row',
-    justifyContent: 'flex-start',
+  loadingMore: {
+    paddingVertical: 20,
     alignItems: 'center',
-    gap: 8,
-  },
-  levelBadge: {
-    backgroundColor: '#e3f2fd',
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: 12,
-  },
-  levelText: {
-    fontSize: 11,
-    fontWeight: 'bold',
-    color: '#1976d2',
-  },
-  statusBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 12,
-  },
-  statusPassed: {
-    backgroundColor: '#d4edda',
-  },
-  statusStudying: {
-    backgroundColor: '#fff3cd',
-  },
-  statusText: {
-    fontSize: 10,
-    fontWeight: '600',
-    color: '#333',
   },
   emptyContainer: {
     flex: 1,

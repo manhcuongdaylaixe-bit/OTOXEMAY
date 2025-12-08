@@ -19,6 +19,7 @@ import {useAdminType} from '@hooks/useAdminType';
 import localNotificationService from '../../services/localNotificationService';
 import {AuthContext} from '../../context/AuthContext';
 import NotificationApiService from '../../services/NotificationApiService';
+import AdminApiService from '../../services/AdminApiService';
 import {calculateTimeRemaining} from '../../utils/subscriptionHelper';
 
 const AdminHomeScreen = () => {
@@ -29,13 +30,32 @@ const AdminHomeScreen = () => {
   const {user, subscription} = useContext(AuthContext);
   const [notifications, setNotifications] = useState([]);
   const [loadingNotifications, setLoadingNotifications] = useState(false);
+  const [dashboardStats, setDashboardStats] = useState({
+    totalStudents: 0,
+    totalTeachers: 0,
+    pendingTeachers: 0,
+  });
 
-  // Fetch notifications when component mounts
+  // Fetch notifications and dashboard stats when component mounts
   useEffect(() => {
     if (user) {
       fetchNotifications();
+      if (isAdmin) {
+        fetchDashboardStats();
+      }
     }
-  }, [user]);
+  }, [user, isAdmin]);
+
+  const fetchDashboardStats = async () => {
+    try {
+      const response = await AdminApiService.getDashboard();
+      if (response.success) {
+        setDashboardStats(response.data);
+      }
+    } catch (error) {
+      console.error('Failed to fetch dashboard:', error);
+    }
+  };
 
   const fetchNotifications = async () => {
     try {
@@ -140,27 +160,33 @@ const AdminHomeScreen = () => {
               onPress={() => navigation.navigate('StudentList')}>
               <Text style={styles.statIcon}>👥</Text>
               <Text style={styles.statLabel}>Học viên</Text>
-              <Text style={styles.statNumber}>70</Text>
+              <Text style={styles.statNumber}>
+                {isAdmin ? dashboardStats.totalStudents : 70}
+              </Text>
             </TouchableOpacity>
 
             <TouchableOpacity
               style={styles.statCard}
-              onPress={() => navigation.navigate('TeacherList')}>
+              onPress={() => navigation.navigate('TeacherManagement')}>
               <Text style={styles.statIcon}>👤</Text>
               <Text style={styles.statLabel}>
                 {isAdmin ? 'Giáo viên' : 'HV thi đạt'}
               </Text>
-              <Text style={styles.statNumber}>55</Text>
+              <Text style={styles.statNumber}>
+                {isAdmin ? dashboardStats.totalTeachers : 55}
+              </Text>
             </TouchableOpacity>
 
             <TouchableOpacity
               style={styles.statCard}
-              onPress={() => navigation.navigate('PendingProfileList')}>
+              onPress={() => navigation.navigate('TeacherManagement')}>
               <Text style={styles.statIcon}>📅</Text>
               <Text style={styles.statLabel}>
-                {isAdmin ? 'Số hồ sơ chờ duyệt' : 'HV phục hồi'}
+                {isAdmin ? 'Hồ sơ chờ duyệt' : 'HV phục hồi'}
               </Text>
-              <Text style={styles.statNumber}>12</Text>
+              <Text style={styles.statNumber}>
+                {isAdmin ? dashboardStats.pendingTeachers : 12}
+              </Text>
             </TouchableOpacity>
           </View>
 
