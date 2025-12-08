@@ -207,8 +207,8 @@ const SettingsModal = ({
                   </View>
                   <Text style={styles.modeDescription}>
                     {selectedMode === 'practice' 
-                      ? `Chế độ Tập: điểm truất quyền ${MODE_CONFIG.practice.disqualifyScore}`
-                      : `Chế độ Thi: điểm truất quyền ${MODE_CONFIG.exam.disqualifyScore}`
+                      ? `Chế độ Tập: điểm truất quyền bằng ${MODE_CONFIG.practice.disqualifyScore}`
+                      : `Chế độ Thi: điểm truất quyền dưới ${MODE_CONFIG.exam.disqualifyScore}`
                     }
                   </Text>
                 </View>
