@@ -11,15 +11,17 @@ import {
   RefreshControl,
   Switch,
   Linking,
+  Modal,
 } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {COLORS, ADMIN_PHONE} from '@utils/constants';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import AdminApiService from '../../services/AdminApiService';
+import {getSubscriptionDuration} from '@utils/subscriptionHelper';
 
 const TeacherManagementScreen = ({navigation}) => {
   const insets = useSafeAreaInsets();
-  const [activeTab, setActiveTab] = useState('pending'); // 'pending' | 'list'
+  const [activeTab, setActiveTab] = useState('list'); // 'pending' | 'list'
   
   // Pending teachers state
   const [pendingTeachers, setPendingTeachers] = useState([]);
@@ -34,6 +36,11 @@ const TeacherManagementScreen = ({navigation}) => {
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
+  
+  // Extension modal state
+  const [extensionModalVisible, setExtensionModalVisible] = useState(false);
+  const [selectedTeacher, setSelectedTeacher] = useState(null);
+  const [selectedDuration, setSelectedDuration] = useState(90); // 3 months default
 
   // Fetch pending teachers
   const fetchPendingTeachers = async (isRefresh = false) => {
@@ -45,6 +52,7 @@ const TeacherManagementScreen = ({navigation}) => {
       }
       
       const response = await AdminApiService.getPendingTeachers(1, 50);
+      console.log('response fetchPendingTeachers:>> ', response);
       setPendingTeachers(response.data || []);
     } catch (error) {
       console.error('Failed to fetch pending teachers:', error);
@@ -132,13 +140,17 @@ const TeacherManagementScreen = ({navigation}) => {
   const formatDate = (dateString) => {
     if (!dateString) return '';
     const date = new Date(dateString);
-    return date.toLocaleDateString('vi-VN', {
+    const time = date.toLocaleTimeString('vi-VN', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    });
+    const dateStr = date.toLocaleDateString('vi-VN', {
       day: '2-digit',
       month: '2-digit',
       year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
     });
+    return `${time} - ${dateStr}`;
   };
 
   const formatSubscriptionEndDate = (subscription) => {
@@ -147,14 +159,35 @@ const TeacherManagementScreen = ({navigation}) => {
     return date.toLocaleDateString('vi-VN');
   };
 
-  const getSubscriptionDuration = (subscription) => {
-    if (!subscription?.startDate || !subscription?.endDate) return '';
-    const start = new Date(subscription.startDate);
-    const end = new Date(subscription.endDate);
-    const days = Math.ceil((end - start) / (1000 * 60 * 60 * 24));
-    const months = Math.round(days / 30);
-    return `${months} Tháng`;
+  const handleOpenExtensionModal = (teacher) => {
+    setSelectedTeacher(teacher);
+    setSelectedDuration(90);
+    setExtensionModalVisible(true);
   };
+
+  const handleCloseExtensionModal = () => {
+    setExtensionModalVisible(false);
+    setSelectedTeacher(null);
+    setSelectedDuration(90);
+  };
+
+  const handleConfirmExtension = async () => {
+    try {
+      // TODO: Call API to extend subscription
+      console.log('Extend subscription for:', selectedTeacher._id, 'Duration:', selectedDuration);
+      handleCloseExtensionModal();
+      fetchTeachers(1, search, true);
+    } catch (error) {
+      console.error('Failed to extend subscription:', error);
+    }
+  };
+
+  const durationOptions = [
+    {label: '3 Tháng', value: 90},
+    {label: '6 Tháng', value: 180},
+    {label: '9 Tháng', value: 270},
+    {label: '1 Năm', value: 365},
+  ];
 
   // Render pending teacher item
   const renderPendingItem = ({item}) => (
@@ -164,22 +197,24 @@ const TeacherManagementScreen = ({navigation}) => {
         <Text style={styles.dateText}>{formatDate(item.createdAt)}</Text>
       </View>
       
-      <View style={styles.infoRow}>
+      <TouchableOpacity 
+        style={styles.infoRow}
+        onPress={() => Linking.openURL(`tel:${item.phone}`)}>
         <Ionicons name="call-outline" size={16} color={COLORS.mainTabExamRed} />
         <Text style={styles.infoText}>{item.phone}</Text>
-      </View>
+      </TouchableOpacity>
       
-      {item.birthYear && (
+      {item.yearOfBirth && (
         <View style={styles.infoRow}>
           <Ionicons name="calendar-outline" size={16} color={COLORS.mainTabExamRed} />
-          <Text style={styles.infoText}>Năm sinh: {item.birthYear}</Text>
+          <Text style={styles.infoText}>Năm sinh: {item.yearOfBirth}</Text>
         </View>
       )}
       
-      {item.address && (
+      {item.teachingArea && (
         <View style={styles.infoRow}>
           <Ionicons name="location-outline" size={16} color={COLORS.mainTabExamRed} />
-          <Text style={styles.infoText}>{item.address}</Text>
+          <Text style={styles.infoText}>{item.teachingArea}</Text>
         </View>
       )}
       
@@ -226,43 +261,44 @@ const TeacherManagementScreen = ({navigation}) => {
             </Text>
           </View>
         </View>
-        <Switch
-          value={item.status === 'active'}
-          trackColor={{false: '#ccc', true: COLORS.mainTabExamRed}}
-          thumbColor="#fff"
-          onValueChange={() => {}}
-        />
       </View>
       
-      <View style={styles.infoRow}>
+      <TouchableOpacity 
+        style={styles.infoRow}
+        onPress={() => Linking.openURL(`tel:${item.phone}`)}>
         <Ionicons name="call-outline" size={16} color="#666" />
         <Text style={styles.infoText}>{item.phone}</Text>
-      </View>
+      </TouchableOpacity>
       
-      {item.address && (
+      {item.teachingArea && (
         <View style={styles.infoRow}>
           <Ionicons name="location-outline" size={16} color="#666" />
-          <Text style={styles.infoText}>{item.address}</Text>
+          <Text style={styles.infoText}>{item.teachingArea}</Text>
         </View>
       )}
       
-      {item.subscription && (
+      {item.subscription && item.subscription.endDate && (
         <View style={styles.subscriptionRow}>
-          <View style={styles.subscriptionBadge}>
-            <Text style={styles.subscriptionBadgeText}>
-              {getSubscriptionDuration(item.subscription)}
-            </Text>
-          </View>
-          <View style={styles.subscriptionInfo}>
-            <Ionicons name="calendar-outline" size={14} color="#666" />
+          <View style={styles.subscriptionDateRow}>
+            <Ionicons name="calendar-outline" size={16} color="#666" />
             <Text style={styles.subscriptionDateText}>
-              Ngày đến hạn:{'\n'}{formatSubscriptionEndDate(item.subscription)}
+              Ngày đến hạn: {formatSubscriptionEndDate(item.subscription)}
             </Text>
           </View>
-          <TouchableOpacity style={styles.detailButton}>
-            <Ionicons name="eye-outline" size={16} color="#666" />
-            <Text style={styles.detailButtonText}>Chi tiết</Text>
-          </TouchableOpacity>
+          
+          <View style={styles.subscriptionActions}>
+            <View style={styles.subscriptionBadge}>
+              <Text style={styles.subscriptionBadgeText}>
+                {getSubscriptionDuration(item.subscription)}
+              </Text>
+            </View>
+            <TouchableOpacity 
+              style={styles.extendButton}
+              onPress={() => handleOpenExtensionModal(item)}>
+              <Ionicons name="time-outline" size={16} color={COLORS.mainTabExamRed} />
+              <Text style={styles.extendButtonText}>Gia hạn</Text>
+            </TouchableOpacity>
+          </View>
         </View>
       )}
     </View>
@@ -309,17 +345,17 @@ const TeacherManagementScreen = ({navigation}) => {
       {/* Tabs */}
       <View style={styles.tabContainer}>
         <TouchableOpacity
-          style={[styles.tab, activeTab === 'pending' && styles.tabActive]}
-          onPress={() => setActiveTab('pending')}>
-          <Text style={[styles.tabText, activeTab === 'pending' && styles.tabTextActive]}>
-            Hồ sơ chờ duyệt
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
           style={[styles.tab, activeTab === 'list' && styles.tabActive]}
           onPress={() => setActiveTab('list')}>
           <Text style={[styles.tabText, activeTab === 'list' && styles.tabTextActive]}>
             Danh sách giáo viên
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.tab, activeTab === 'pending' && styles.tabActive]}
+          onPress={() => setActiveTab('pending')}>
+          <Text style={[styles.tabText, activeTab === 'pending' && styles.tabTextActive]}>
+            Hồ sơ chờ duyệt
           </Text>
         </TouchableOpacity>
       </View>
@@ -395,6 +431,61 @@ const TeacherManagementScreen = ({navigation}) => {
           )}
         </>
       )}
+      
+      {/* Extension Modal */}
+      <Modal
+        visible={extensionModalVisible}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={handleCloseExtensionModal}>
+        <TouchableOpacity 
+          style={styles.modalOverlay}
+          activeOpacity={1}
+          onPress={handleCloseExtensionModal}>
+          <TouchableOpacity 
+            style={styles.modalContent}
+            activeOpacity={1}
+            onPress={(e) => e.stopPropagation()}>
+            <Text style={styles.modalTitle}>Gia hạn tài khoản</Text>
+            <Text style={styles.modalSubtitle}>
+              {selectedTeacher?.name || 'Chưa cập nhật'}
+            </Text>
+            
+            <Text style={styles.modalLabel}>Chọn thời gian gia hạn:</Text>
+            <View style={styles.durationOptions}>
+              {durationOptions.map((option) => (
+                <TouchableOpacity
+                  key={option.value}
+                  style={[
+                    styles.durationOption,
+                    selectedDuration === option.value && styles.durationOptionActive
+                  ]}
+                  onPress={() => setSelectedDuration(option.value)}>
+                  <Text style={[
+                    styles.durationOptionText,
+                    selectedDuration === option.value && styles.durationOptionTextActive
+                  ]}>
+                    {option.label}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+            
+            <View style={styles.modalButtons}>
+              <TouchableOpacity 
+                style={styles.modalCancelButton}
+                onPress={handleCloseExtensionModal}>
+                <Text style={styles.modalCancelButtonText}>Huỷ</Text>
+              </TouchableOpacity>
+              <TouchableOpacity 
+                style={styles.modalConfirmButton}
+                onPress={handleConfirmExtension}>
+                <Text style={styles.modalConfirmButtonText}>OK</Text>
+              </TouchableOpacity>
+            </View>
+          </TouchableOpacity>
+        </TouchableOpacity>
+      </Modal>
     </View>
   );
 };
@@ -503,7 +594,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   teacherName: {
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: 'bold',
     color: '#333',
   },
@@ -592,8 +683,10 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   teacherInfo: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     gap: 8,
   },
   statusBadge: {
@@ -618,12 +711,25 @@ const styles = StyleSheet.create({
     color: '#666',
   },
   subscriptionRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
     marginTop: 12,
     paddingTop: 12,
     borderTopWidth: 1,
     borderTopColor: '#eee',
+  },
+  subscriptionDateRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  subscriptionDateText: {
+    fontSize: 13,
+    color: '#666',
+    marginLeft: 8,
+  },
+  subscriptionActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
   subscriptionBadge: {
     backgroundColor: COLORS.mainTabExamRed,
@@ -636,26 +742,109 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '600',
   },
-  subscriptionInfo: {
-    flex: 1,
+  extendButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginLeft: 12,
+    backgroundColor: '#fff',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: COLORS.mainTabExamRed,
     gap: 6,
   },
-  subscriptionDateText: {
-    fontSize: 12,
-    color: '#666',
-    lineHeight: 16,
-  },
-  detailButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  detailButtonText: {
+  extendButtonText: {
+    color: COLORS.mainTabExamRed,
     fontSize: 13,
+    fontWeight: '600',
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalContent: {
+    backgroundColor: '#fff',
+    borderRadius: 16,
+    padding: 24,
+    width: '85%',
+    maxWidth: 400,
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#333',
+    textAlign: 'center',
+    marginBottom: 8,
+  },
+  modalSubtitle: {
+    fontSize: 16,
     color: '#666',
+    textAlign: 'center',
+    marginBottom: 24,
+  },
+  modalLabel: {
+    fontSize: 14,
+    color: '#333',
+    fontWeight: '600',
+    marginBottom: 12,
+  },
+  durationOptions: {
+    gap: 10,
+    marginBottom: 24,
+  },
+  durationOption: {
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    borderRadius: 10,
+    backgroundColor: '#f5f5f5',
+    borderWidth: 2,
+    borderColor: '#f5f5f5',
+  },
+  durationOptionActive: {
+    backgroundColor: '#ffe5e5',
+    borderColor: COLORS.mainTabExamRed,
+  },
+  durationOptionText: {
+    fontSize: 15,
+    color: '#666',
+    fontWeight: '500',
+    textAlign: 'center',
+  },
+  durationOptionTextActive: {
+    color: COLORS.mainTabExamRed,
+    fontWeight: '600',
+  },
+  modalButtons: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  modalCancelButton: {
+    flex: 1,
+    paddingVertical: 14,
+    borderRadius: 10,
+    backgroundColor: '#f5f5f5',
+    borderWidth: 1,
+    borderColor: '#ddd',
+  },
+  modalCancelButtonText: {
+    color: '#666',
+    fontSize: 15,
+    fontWeight: '600',
+    textAlign: 'center',
+  },
+  modalConfirmButton: {
+    flex: 1,
+    paddingVertical: 14,
+    borderRadius: 10,
+    backgroundColor: COLORS.mainTabExamRed,
+  },
+  modalConfirmButtonText: {
+    color: '#fff',
+    fontSize: 15,
+    fontWeight: '600',
+    textAlign: 'center',
   },
   loadingMore: {
     paddingVertical: 20,

@@ -52,7 +52,7 @@ export const calculateTimeRemaining = (endDate) => {
  * Format subscription info with time remaining
  */
 export const formatSubscriptionDisplay = (subscription) => {
-  if (!subscription) {
+  if (!subscription?.type) {
     return null;
   }
 
@@ -64,4 +64,13 @@ export const formatSubscriptionDisplay = (subscription) => {
     isExpired: subscription.isExpired || timeRemaining?.unit === 'expired',
     timeRemaining,
   };
+};
+
+/**
+ * Get subscription duration text (e.g., "3 Tháng", "Còn 5 ngày")
+ */
+export const getSubscriptionDuration = (subscription) => {
+  if (!subscription?.endDate) return '';
+  const timeRemaining = calculateTimeRemaining(subscription.endDate);
+  return timeRemaining?.text || '';
 };
