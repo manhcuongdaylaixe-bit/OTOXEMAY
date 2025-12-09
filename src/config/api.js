@@ -28,6 +28,7 @@ export const API_ENDPOINTS = {
     PENDING_TEACHERS: '/admin/pending-teachers',
     APPROVE_TEACHER: '/admin/approve-teacher', // + /:userId
     REJECT_TEACHER: '/admin/reject-teacher', // + /:userId
+    EXTEND_SUBSCRIPTION: '/admin/renew-subscription', // + /:userId
     USERS: '/admin/users',
     UPDATE_USER_STATUS: '/admin/users', // + /:userId/status
     SEND_NOTIFICATION: '/admin/send-notification',

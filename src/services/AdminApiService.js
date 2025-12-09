@@ -44,6 +44,14 @@ class AdminApiService {
     return response.data;
   }
 
+  async extendSubscription(userId, durationDays) {
+    const response = await axiosClient.post(
+      `${API_ENDPOINTS.ADMIN.EXTEND_SUBSCRIPTION}/${userId}`,
+      {durationDays},
+    );
+    return response.data;
+  }
+
   async getUsers(page = 1, limit = 10, role = '', status = '') {
     const response = await axiosClient.get(API_ENDPOINTS.ADMIN.USERS, {
       params: {page, limit, role, status},

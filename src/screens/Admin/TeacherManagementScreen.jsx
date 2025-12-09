@@ -18,6 +18,7 @@ import {COLORS, ADMIN_PHONE} from '@utils/constants';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import AdminApiService from '../../services/AdminApiService';
 import {getSubscriptionDuration} from '@utils/subscriptionHelper';
+import Toast from 'react-native-toast-message';
 
 const TeacherManagementScreen = ({navigation}) => {
   const insets = useSafeAreaInsets();
@@ -41,6 +42,7 @@ const TeacherManagementScreen = ({navigation}) => {
   const [extensionModalVisible, setExtensionModalVisible] = useState(false);
   const [selectedTeacher, setSelectedTeacher] = useState(null);
   const [selectedDuration, setSelectedDuration] = useState(90); // 3 months default
+  const [extending, setExtending] = useState(false);
 
   // Fetch pending teachers
   const fetchPendingTeachers = async (isRefresh = false) => {
@@ -172,13 +174,44 @@ const TeacherManagementScreen = ({navigation}) => {
   };
 
   const handleConfirmExtension = async () => {
+    if (!selectedTeacher || extending) return;
+    
     try {
-      // TODO: Call API to extend subscription
-      console.log('Extend subscription for:', selectedTeacher._id, 'Duration:', selectedDuration);
+      setExtending(true);
+      const response = await AdminApiService.extendSubscription(
+        selectedTeacher._id,
+        selectedDuration
+      );
+      
+      // Update teacher item in list immediately
+      const updatedTeacher = response.data;
+      setTeachers(prev => 
+        prev.map(t => t._id === selectedTeacher._id ? {...t, ...updatedTeacher} : t)
+      );
+      
+      const durationText = {
+        90: '3 tháng',
+        180: '6 tháng',
+        270: '9 tháng',
+        365: '1 năm',
+      };
+      
+      Toast.show({
+        type: 'success',
+        text1: 'Gia hạn thành công',
+        text2: `Đã gia hạn ${durationText[selectedDuration]} cho ${selectedTeacher.name || 'giáo viên'}`,
+      });
+      
       handleCloseExtensionModal();
-      fetchTeachers(1, search, true);
     } catch (error) {
       console.error('Failed to extend subscription:', error);
+      Toast.show({
+        type: 'error',
+        text1: 'Gia hạn thất bại',
+        text2: error.response?.data?.error || 'Có lỗi xảy ra, vui lòng thử lại',
+      });
+    } finally {
+      setExtending(false);
     }
   };
 
@@ -248,7 +281,22 @@ const TeacherManagementScreen = ({navigation}) => {
     <View style={styles.teacherCard}>
       <View style={styles.teacherHeader}>
         <View style={styles.teacherInfo}>
-          <Text style={styles.teacherName}>{item.name || 'Chưa cập nhật'}</Text>
+          <View style={styles.teacherNameRow}>
+            <Text style={styles.teacherName}>{item.name || 'Chưa cập nhật'}</Text>
+            {item.subscription?.type && (
+              <View style={[
+                styles.subscriptionTypeBadge,
+                item.subscription.type === 'trial' ? styles.trialBadge : styles.proBadge
+              ]}>
+                <Text style={[
+                  styles.subscriptionTypeBadgeText,
+                  item.subscription.type === 'trial' ? styles.trialBadgeText : styles.proBadgeText
+                ]}>
+                  {item.subscription.type === 'trial' ? 'Dùng thử' : 'PRO'}
+                </Text>
+              </View>
+            )}
+          </View>
           <View style={[
             styles.statusBadge,
             item.status === 'active' ? styles.statusActive : styles.statusInactive
@@ -474,13 +522,19 @@ const TeacherManagementScreen = ({navigation}) => {
             <View style={styles.modalButtons}>
               <TouchableOpacity 
                 style={styles.modalCancelButton}
-                onPress={handleCloseExtensionModal}>
+                onPress={handleCloseExtensionModal}
+                disabled={extending}>
                 <Text style={styles.modalCancelButtonText}>Huỷ</Text>
               </TouchableOpacity>
               <TouchableOpacity 
-                style={styles.modalConfirmButton}
-                onPress={handleConfirmExtension}>
-                <Text style={styles.modalConfirmButtonText}>OK</Text>
+                style={[styles.modalConfirmButton, extending && styles.modalButtonDisabled]}
+                onPress={handleConfirmExtension}
+                disabled={extending}>
+                {extending ? (
+                  <ActivityIndicator size="small" color="#fff" />
+                ) : (
+                  <Text style={styles.modalConfirmButtonText}>OK</Text>
+                )}
               </TouchableOpacity>
             </View>
           </TouchableOpacity>
@@ -597,6 +651,33 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: 'bold',
     color: '#333',
+  },
+  teacherNameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    flex: 1,
+  },
+  subscriptionTypeBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+  },
+  trialBadge: {
+    backgroundColor: '#fff3cd',
+  },
+  proBadge: {
+    backgroundColor: '#d4edda',
+  },
+  subscriptionTypeBadgeText: {
+    fontSize: 10,
+    fontWeight: '600',
+  },
+  trialBadgeText: {
+    color: '#856404',
+  },
+  proBadgeText: {
+    color: '#155724',
   },
   dateText: {
     fontSize: 12,
@@ -839,6 +920,11 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     borderRadius: 10,
     backgroundColor: COLORS.mainTabExamRed,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalButtonDisabled: {
+    opacity: 0.7,
   },
   modalConfirmButtonText: {
     color: '#fff',
