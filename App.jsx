@@ -39,14 +39,23 @@ const toastConfig = {
     return (
       <View
         style={{
-          padding: 20,
+          paddingHorizontal: 20,
+          paddingVertical: 16,
           backgroundColor: COLORS.lightGray,
           borderColor: COLORS.mainTabExamRedBorderColor,
           borderWidth: 1,
           borderRadius: 20,
+          marginHorizontal: 16,
+          maxWidth: '90%',
+          alignSelf: 'center',
         }}>
         <Text
-          style={{color: COLORS_EXAM.PASS, fontWeight: 'bold', fontSize: 16}}>
+          style={{
+            color: COLORS_EXAM.PASS,
+            fontWeight: 'bold',
+            fontSize: 16,
+            textAlign: 'center',
+          }}>
           {text1}
         </Text>
       </View>
@@ -55,13 +64,23 @@ const toastConfig = {
   error: ({text1, text2, props}) => (
     <View
       style={{
-        padding: 20,
+        paddingHorizontal: 20,
+        paddingVertical: 16,
         backgroundColor: COLORS.lightGray,
         borderColor: COLORS.mainTabExamRedBorderColor,
         borderWidth: 1,
         borderRadius: 20,
+        marginHorizontal: 16,
+        maxWidth: '90%',
+        alignSelf: 'center',
       }}>
-      <Text style={{color: COLORS_EXAM.FAIL, fontWeight: 'bold', fontSize: 16}}>
+      <Text
+        style={{
+          color: COLORS_EXAM.FAIL,
+          fontWeight: 'bold',
+          fontSize: 16,
+          textAlign: 'center',
+        }}>
         {text1}
       </Text>
     </View>
