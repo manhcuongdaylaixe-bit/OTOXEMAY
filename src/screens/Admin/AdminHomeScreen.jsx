@@ -15,6 +15,7 @@ import {COLORS, USER_ROLES} from '@utils/constants';
 import LogoText from '@assets/Logo_Text_White.svg';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import NotificationModal from '@components/NotificationModal';
+import ContactButtons from '@components/ContactButtons';
 import {useAdminType} from '@hooks/useAdminType';
 import localNotificationService from '../../services/localNotificationService';
 import {AuthContext} from '../../context/AuthContext';
@@ -125,30 +126,11 @@ const AdminHomeScreen = () => {
                 ellipsizeMode="tail">
                 {`Thầy ${adminName}` || 'Xin chào thầy'}
               </Text>
-              <View style={[styles.badge, isTeacher && subscription && styles.badgeWithSubscription]}>
+              <View style={styles.badge}>
                 <Text style={styles.badgeText}>
                   {isAdmin ? 'QUẢN TRỊ VIÊN' : 'GIÁO VIÊN DẠY LÁI'}
                 </Text>
               </View>
-
-              {/* Subscription info for teacher */}
-              {isTeacher && subscription && (
-                <View style={styles.subscriptionRow}>
-                  <Text style={styles.subscriptionText}>
-                    Gói hiện tại:{' '}
-                    <Text style={styles.subscriptionBold}>
-                      {subscription.type === 'trial' ? 'Dùng thử' : 'PRO'}
-                    </Text>
-                  </Text>
-                  {subscription.endDate && (
-                    <View style={styles.daysRemainingBadge}>
-                      <Text style={styles.daysRemainingText}>
-                        {calculateTimeRemaining(subscription.endDate)?.text || 'Đã hết hạn'}
-                      </Text>
-                    </View>
-                  )}
-                </View>
-              )}
             </View>
           </View>
         </View>
@@ -161,73 +143,115 @@ const AdminHomeScreen = () => {
           style={styles.content}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{paddingBottom: insets.bottom + 100}}>
-          {/* Stats Cards */}
-          <View style={styles.statsContainer}>
-            <TouchableOpacity
-              style={styles.statCard}
-              onPress={() => navigation.navigate('StudentList')}>
-              <Text style={styles.statIcon}>👥</Text>
-              <Text style={styles.statLabel}>Học viên</Text>
-              <Text style={styles.statNumber}>
-                {isAdmin ? dashboardStats.totalStudents : 70}
-              </Text>
-            </TouchableOpacity>
+          {/* Stats Cards - Only for Admin */}
+          {isAdmin && (
+            <View style={styles.statsContainer}>
+              <TouchableOpacity
+                style={styles.statCard}
+                onPress={() => navigation.navigate('StudentList')}>
+                <Text style={styles.statIcon}>👥</Text>
+                <Text style={styles.statLabel}>Học viên</Text>
+                <Text style={styles.statNumber}>
+                  {dashboardStats.totalStudents}
+                </Text>
+              </TouchableOpacity>
 
-            <TouchableOpacity
-              style={styles.statCard}
-              onPress={() => navigation.navigate('TeacherManagement')}>
-              <Text style={styles.statIcon}>👤</Text>
-              <Text style={styles.statLabel}>
-                {isAdmin ? 'Giáo viên' : 'HV thi đạt'}
-              </Text>
-              <Text style={styles.statNumber}>
-                {isAdmin ? dashboardStats.totalTeachers : 55}
-              </Text>
-            </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.statCard}
+                onPress={() => navigation.navigate('TeacherManagement')}>
+                <Text style={styles.statIcon}>👤</Text>
+                <Text style={styles.statLabel}>Giáo viên</Text>
+                <Text style={styles.statNumber}>
+                  {dashboardStats.totalTeachers}
+                </Text>
+              </TouchableOpacity>
 
-            <TouchableOpacity
-              style={styles.statCard}
-              onPress={() => navigation.navigate('TeacherManagement')}>
-              <Text style={styles.statIcon}>📅</Text>
-              <Text style={styles.statLabel}>
-                {isAdmin ? 'Hồ sơ chờ duyệt' : 'HV phục hồi'}
-              </Text>
-              <Text style={styles.statNumber}>
-                {isAdmin ? dashboardStats.pendingTeachers : 12}
-              </Text>
-            </TouchableOpacity>
-          </View>
-
-          {/* Notifications Section */}
-          <View style={styles.notificationSection}>
-            <View style={styles.sectionTitleContainer}>
-              <Text style={styles.notificationIcon}>🔔</Text>
-              <Text style={styles.sectionTitle}>Thông báo & nhắc việc</Text>
+              <TouchableOpacity
+                style={styles.statCard}
+                onPress={() => navigation.navigate('TeacherManagement')}>
+                <Text style={styles.statIcon}>📅</Text>
+                <Text style={styles.statLabel}>Hồ sơ chờ duyệt</Text>
+                <Text style={styles.statNumber}>
+                  {dashboardStats.pendingTeachers}
+                </Text>
+              </TouchableOpacity>
             </View>
+          )}
 
-            <View style={styles.notificationItem}>
-              <Text style={styles.notificationIconSmall}>👤</Text>
-              <Text style={styles.notificationText}>
-                <Text style={styles.notificationBold}>Nguyễn Văn Cường</Text> đã
-                gửi yêu cầu đặt lịch cho bạn
-              </Text>
-            </View>
+          {/* Subscription Card - Only for Teacher */}
+          {isTeacher && subscription && (
+            <View style={styles.subscriptionCard}>
+              <View style={styles.subscriptionCardHeader}>
+                <Ionicons name="card" size={24} color={COLORS.mainTabExamRed} />
+                <Text style={styles.subscriptionCardTitle}>Thông tin gói đăng ký</Text>
+              </View>
+              
+              <View style={styles.subscriptionCardBody}>
+                <View style={styles.subscriptionInfoRow}>
+                  <Text style={styles.subscriptionLabel}>Gói hiện tại:</Text>
+                  <Text style={styles.subscriptionValue}>
+                    {subscription.type === 'trial' ? 'Dùng thử' : 'PRO'}
+                  </Text>
+                </View>
+                
+                <View style={styles.subscriptionInfoRow}>
+                  <Text style={styles.subscriptionLabel}>Ngày tới hạn:</Text>
+                  <Text style={styles.subscriptionValue}>
+                    {subscription.endDate 
+                      ? new Date(subscription.endDate).toLocaleDateString('vi-VN')
+                      : 'Chưa xác định'}
+                  </Text>
+                </View>
+                
+                <View style={styles.subscriptionInfoRow}>
+                  <Text style={styles.subscriptionLabel}>Thời hạn còn lại:</Text>
+                  <View style={styles.daysRemainingBadgeLarge}>
+                    <Text style={styles.daysRemainingTextLarge}>
+                      {calculateTimeRemaining(subscription.endDate)?.text || 'Đã hết hạn'}
+                    </Text>
+                  </View>
+                </View>
+              </View>
 
-            <View style={styles.notificationItem}>
-              <Text style={styles.notificationIconSmall}>📅</Text>
-              <Text style={styles.notificationText}>
-                <Text style={styles.notificationBold}>Hoàng Thanh Lam</Text> đã
-                đặt lịch ngày 12/08/2025
-              </Text>
+              <View style={styles.renewalButtonsContainer}>
+                <Text style={styles.renewalHint}>Liên hệ Admin để gia hạn gói</Text>
+                <ContactButtons />
+              </View>
             </View>
+          )}
 
-            <View style={styles.notificationItem}>
-              <Text style={styles.notificationIconSmall}>📋</Text>
-              <Text style={styles.notificationText}>
-                Bạn có 2 buổi chưa ghi số km học viên đã đi
-              </Text>
+          {/* Notifications Section - Only for Admin */}
+          {isAdmin && (
+            <View style={styles.notificationSection}>
+              <View style={styles.sectionTitleContainer}>
+                <Text style={styles.notificationIcon}>🔔</Text>
+                <Text style={styles.sectionTitle}>Thông báo & nhắc việc</Text>
+              </View>
+
+              <View style={styles.notificationItem}>
+                <Text style={styles.notificationIconSmall}>👤</Text>
+                <Text style={styles.notificationText}>
+                  <Text style={styles.notificationBold}>Nguyễn Văn Cường</Text> đã
+                  gửi yêu cầu đặt lịch cho bạn
+                </Text>
+              </View>
+
+              <View style={styles.notificationItem}>
+                <Text style={styles.notificationIconSmall}>📅</Text>
+                <Text style={styles.notificationText}>
+                  <Text style={styles.notificationBold}>Hoàng Thanh Lam</Text> đã
+                  đặt lịch ngày 12/08/2025
+                </Text>
+              </View>
+
+              <View style={styles.notificationItem}>
+                <Text style={styles.notificationIconSmall}>📋</Text>
+                <Text style={styles.notificationText}>
+                  Bạn có 2 buổi chưa ghi số km học viên đã đi
+                </Text>
+              </View>
             </View>
-          </View>
+          )}
         </ScrollView>
       </View>
     </View>
@@ -621,6 +645,73 @@ const styles = StyleSheet.create({
   notificationBold: {
     fontWeight: 'bold',
     color: '#333',
+  },
+  // Subscription Card styles for Teacher
+  subscriptionCard: {
+    backgroundColor: '#fff',
+    marginHorizontal: 12,
+    marginTop: 15,
+    borderRadius: 12,
+    padding: 15,
+    shadowColor: '#000',
+    shadowOffset: {width: 0, height: 2},
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  subscriptionCardHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 15,
+    gap: 10,
+  },
+  subscriptionCardTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#333',
+  },
+  subscriptionCardBody: {
+    borderTopWidth: 1,
+    borderTopColor: '#f0f0f0',
+    paddingTop: 15,
+  },
+  subscriptionInfoRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  subscriptionLabel: {
+    fontSize: 14,
+    color: '#666',
+  },
+  subscriptionValue: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#333',
+  },
+  daysRemainingBadgeLarge: {
+    backgroundColor: COLORS.mainTabExamRed,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 15,
+  },
+  daysRemainingTextLarge: {
+    color: '#fff',
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  renewalButtonsContainer: {
+    marginTop: 15,
+    borderTopWidth: 1,
+    borderTopColor: '#f0f0f0',
+    paddingTop: 15,
+  },
+  renewalHint: {
+    fontSize: 13,
+    color: '#666',
+    textAlign: 'center',
+    marginBottom: 12,
   },
   testButton: {
     flexDirection: 'row',

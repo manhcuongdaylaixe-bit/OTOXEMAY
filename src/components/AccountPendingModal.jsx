@@ -5,22 +5,12 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  Linking,
-  Image,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {COLORS, ADMIN_PHONE} from '@utils/constants';
+import {COLORS} from '@utils/constants';
+import ContactButtons from './ContactButtons';
 
 const AccountPendingModal = ({visible, onClose}) => {
-  const handleCallAdmin = () => {
-    Linking.openURL(`tel:${ADMIN_PHONE}`);
-  };
-
-  const handleContactZalo = () => {
-    // Zalo deep link - open chat with phone number directly
-    Linking.openURL(`https://zalo.me/${ADMIN_PHONE}`);
-  };
-
   return (
     <Modal
       visible={visible}
@@ -49,26 +39,11 @@ const AccountPendingModal = ({visible, onClose}) => {
           </Text>
 
           {/* Buttons */}
-          <View style={styles.buttonsContainer}>
-            <TouchableOpacity
-              style={[styles.button, styles.callButton]}
-              onPress={handleCallAdmin}>
-              <Icon name="call" size={20} color="#fff" />
-              <Text style={styles.buttonText}>Gọi điện</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[styles.button, styles.zaloButton]}
-              onPress={handleContactZalo}>
-              <View style={styles.zaloIconWrapper}>
-                <Image
-                  source={require('@assets/social/zalo_icon.png')}
-                  style={styles.zaloIcon}
-                />
-              </View>
-              <Text style={styles.buttonText}>Liên hệ Zalo</Text>
-            </TouchableOpacity>
-          </View>
+          <ContactButtons
+            callLabel="Gọi điện"
+            zaloLabel="Liên hệ Zalo"
+            style={styles.buttonsContainer}
+          />
         </View>
       </TouchableOpacity>
     </Modal>
@@ -114,43 +89,7 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   buttonsContainer: {
-    flexDirection: 'row',
-    gap: 12,
     width: '100%',
-  },
-  button: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 14,
-    borderRadius: 12,
-    gap: 8,
-  },
-  callButton: {
-    backgroundColor: COLORS.mainTabExamRed,
-  },
-  zaloButton: {
-    backgroundColor: '#0068FF',
-  },
-  buttonText: {
-    color: '#fff',
-    fontSize: 15,
-    fontWeight: '600',
-  },
-  zaloIconWrapper: {
-    width: 20,
-    height: 20,
-    borderRadius: 4,
-    backgroundColor: '#fff',
-    justifyContent: 'center',
-    alignItems: 'center',
-    overflow: 'hidden',
-  },
-  zaloIcon: {
-    width: 16,
-    height: 16,
-    resizeMode: 'contain',
   },
 });
 
