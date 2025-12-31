@@ -1,5 +1,5 @@
 import React, {createContext, useState, useEffect, useRef} from 'react';
-import {AppState} from 'react-native';
+import {AppState, Alert} from 'react-native';
 import {
   getAuthToken,
   getUserData,
@@ -9,7 +9,6 @@ import {
 } from '../storage';
 import {USER_ROLES} from '@utils/constants';
 import AuthApiService from '../services/AuthApiService';
-import SubscriptionExpiredModal from '../components/SubscriptionExpiredModal';
 
 export const AuthContext = createContext();
 
@@ -22,8 +21,6 @@ export const AuthProvider = ({children}) => {
     subscription: null,
     shouldResetToHome: false, // flag to reset to StudentTabs when switching from admin
   });
-  
-  const [showExpiredModal, setShowExpiredModal] = useState(false);
   
   const navigationRef = useRef(null);
   const appState = useRef(AppState.currentState);
@@ -161,9 +158,13 @@ export const AuthProvider = ({children}) => {
 
       const {subscription} = await AuthApiService.getCurrentUserWithSubscription();
       
-      // Check if subscription is expired - only show modal if actually expired
+      // Check if subscription is expired - show alert and signOut
       if (subscription && !subscription.isActive) {
-        setShowExpiredModal(true);
+        Alert.alert(
+          'Tài khoản hết hạn',
+          'Gói đăng ký của bạn đã hết hạn. Vui lòng liên hệ Admin để gia hạn.',
+          [{text: 'Đồng ý', onPress: () => signOut()}]
+        );
         return;
       }
       
@@ -174,11 +175,6 @@ export const AuthProvider = ({children}) => {
     } catch (error) {
       console.error('Failed to refresh subscription:', error);
     }
-  };
-
-  const handleExpiredModalClose = () => {
-    setShowExpiredModal(false);
-    signOut();
   };
 
   // Auth context value with action methods
@@ -196,10 +192,6 @@ export const AuthProvider = ({children}) => {
   return (
     <AuthContext.Provider value={authContext}>
       {children}
-      <SubscriptionExpiredModal 
-        visible={showExpiredModal}
-        onClose={handleExpiredModalClose}
-      />
     </AuthContext.Provider>
   );
 };

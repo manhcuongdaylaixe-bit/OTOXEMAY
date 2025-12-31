@@ -222,6 +222,25 @@ const TeacherManagementScreen = ({navigation}) => {
     {label: '1 Năm', value: 365},
   ];
 
+  // Calculate expected expiration date based on selected duration
+  const getExpectedExpirationDate = () => {
+    if (!selectedTeacher) return '';
+    
+    // Start from current endDate if exists and still valid, otherwise from today
+    const startDate = selectedTeacher?.subscription?.endDate 
+      ? new Date(selectedTeacher.subscription.endDate) > new Date()
+        ? new Date(selectedTeacher.subscription.endDate)
+        : new Date()
+      : new Date();
+    
+    const expectedDate = new Date(startDate.getTime() + selectedDuration * 24 * 60 * 60 * 1000);
+    return expectedDate.toLocaleDateString('vi-VN', {
+      day: '2-digit',
+      month: '2-digit', 
+      year: 'numeric',
+    });
+  };
+
   // Render pending teacher item
   const renderPendingItem = ({item}) => (
     <View style={styles.pendingCard}>
@@ -518,6 +537,14 @@ const TeacherManagementScreen = ({navigation}) => {
                 </TouchableOpacity>
               ))}
             </View>
+
+            {/* Expected Expiration Date */}
+            {selectedDuration && (
+              <View style={styles.expectedDateContainer}>
+                <Text style={styles.expectedDateLabel}>Ngày đến hạn dự kiến:</Text>
+                <Text style={styles.expectedDateValue}>{getExpectedExpirationDate()}</Text>
+              </View>
+            )}
             
             <View style={styles.modalButtons}>
               <TouchableOpacity 
@@ -931,6 +958,23 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '600',
     textAlign: 'center',
+  },
+  expectedDateContainer: {
+    backgroundColor: '#f5f5f5',
+    padding: 12,
+    borderRadius: 8,
+    marginBottom: 16,
+    alignItems: 'center',
+  },
+  expectedDateLabel: {
+    fontSize: 13,
+    color: '#666',
+    marginBottom: 4,
+  },
+  expectedDateValue: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: COLORS.mainTabExamRed,
   },
   loadingMore: {
     paddingVertical: 20,

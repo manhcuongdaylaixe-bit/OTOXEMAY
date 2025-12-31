@@ -1,4 +1,4 @@
-import React, {useState, useEffect} from 'react';
+import React, {useState, useEffect, useContext} from 'react';
 import {
   View,
   Text,
@@ -7,8 +7,9 @@ import {
   TouchableOpacity,
   ScrollView,
   Alert,
+  ActivityIndicator,
 } from 'react-native';
-import {COLORS} from '@utils/constants';
+import {COLORS, USER_ROLES} from '@utils/constants';
 import Sound from 'react-native-sound';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import LogoText from '@assets/Logo_Text_White.svg';
@@ -23,15 +24,22 @@ import {
   setSaHinhMode,
   setSaHinhExamOrder,
 } from '@storage/index';
+import {AuthContext} from '../../context/AuthContext';
+import AuthApiService from '../../services/AuthApiService';
 
 const AdminRoutesScreen = () => {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
+  const {user, signOut} = useContext(AuthContext);
   
   const [settingsVisible, setSettingsVisible] = useState(false);
   const [currentLicense, setCurrentLicense] = useState('B');
   const [currentMode, setCurrentMode] = useState('exam');
   const [customExamOrder, setCustomExamOrder] = useState(null);
+  const [checkingSubscription, setCheckingSubscription] = useState(false);
+
+  // Check if user is teacher (needs subscription check)
+  const isTeacher = user?.role === USER_ROLES.TEACHER;
 
   useEffect(() => {
     // Load settings from storage
@@ -56,7 +64,36 @@ const AdminRoutesScreen = () => {
     setCustomExamOrder(settings.examOrder);
   };
 
-  const handleStartExam = () => {
+  const handleStartExam = async () => {
+    // For teachers, check subscription before starting
+    if (isTeacher) {
+      try {
+        setCheckingSubscription(true);
+        const {subscription} = await AuthApiService.getCurrentUserWithSubscription();
+        
+        // Check if subscription is expired or inactive
+        if (!subscription || !subscription.isActive) {
+          Alert.alert(
+            'Tài khoản hết hạn',
+            'Gói đăng ký của bạn đã hết hạn. Vui lòng liên hệ Admin để gia hạn.',
+            [{text: 'Đồng ý', onPress: () => signOut()}]
+          );
+          return;
+        }
+      } catch (error) {
+        console.error('Failed to check subscription:', error);
+        // If can't check, signOut for safety
+        Alert.alert(
+          'Lỗi kiểm tra',
+          'Không thể kiểm tra tài khoản. Vui lòng đăng nhập lại.',
+          [{text: 'Đồng ý', onPress: () => signOut()}]
+        );
+        return;
+      } finally {
+        setCheckingSubscription(false);
+      }
+    }
+    
     navigation.navigate('AdminSaHinhExam');
   };
 
@@ -86,8 +123,15 @@ const AdminRoutesScreen = () => {
             <Text style={styles.subtitle}>BÀI THI SA HÌNH</Text>
             
             {/* Start Button */}
-            <TouchableOpacity style={styles.startButton} onPress={handleStartExam}>
-              <Text style={styles.startButtonText}>BẮT ĐẦU CHẤM ĐIỂM</Text>
+            <TouchableOpacity 
+              style={[styles.startButton, checkingSubscription && styles.startButtonDisabled]} 
+              onPress={handleStartExam}
+              disabled={checkingSubscription}>
+              {checkingSubscription ? (
+                <ActivityIndicator size="small" color="#fff" />
+              ) : (
+                <Text style={styles.startButtonText}>BẮT ĐẦU CHẤM ĐIỂM</Text>
+              )}
             </TouchableOpacity>
 
             {/* Stats Section */}
@@ -184,6 +228,11 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     elevation: 5,
+    minWidth: 200,
+    alignItems: 'center',
+  },
+  startButtonDisabled: {
+    opacity: 0.7,
   },
   startButtonText: {
     color: 'white',

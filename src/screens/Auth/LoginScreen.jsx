@@ -26,6 +26,7 @@ import {AuthContext} from '../../context/AuthContext';
 import {z} from 'zod';
 import notificationScheduler from '../../services/notificationScheduler';
 import SubscriptionExpiredModal from '../../components/SubscriptionExpiredModal';
+import AccountPendingModal from '../../components/AccountPendingModal';
 
 // Schema cho login với phone và password
 const loginSchema = z.object({
@@ -42,6 +43,7 @@ const LoginScreen = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showExpiredModal, setShowExpiredModal] = useState(false);
+  const [showPendingModal, setShowPendingModal] = useState(false);
   const authContext = useContext(AuthContext);
 
   const {
@@ -107,8 +109,25 @@ const LoginScreen = () => {
         return;
       }
 
+      // Handle pending account - show dialog instead of toast
+      if (error?.error === 'Account is pending approval') {
+        setShowPendingModal(true);
+        return;
+      }
+
       // Handle API error response with friendly message
-      let errorMessage = error.message || error.error || 'Đăng nhập thất bại!';
+      let errorMessage = 'Đăng nhập thất bại!';
+      
+      // Translate common API errors to Vietnamese
+      if (error?.error === 'Invalid phone or password') {
+        errorMessage = 'Số điện thoại hoặc mật khẩu không đúng';
+      } else if (error?.error === 'Account is inactive') {
+        errorMessage = 'Tài khoản đã bị vô hiệu hóa';
+      } else if (error?.message) {
+        errorMessage = error.message;
+      } else if (error?.error) {
+        errorMessage = error.error;
+      }
 
       ToastService.showError(errorMessage);
     } finally {
@@ -264,6 +283,11 @@ const LoginScreen = () => {
         <SubscriptionExpiredModal
           visible={showExpiredModal}
           onClose={() => setShowExpiredModal(false)}
+        />
+
+        <AccountPendingModal
+          visible={showPendingModal}
+          onClose={() => setShowPendingModal(false)}
         />
       </SafeAreaView>
     </TouchableWithoutFeedback>

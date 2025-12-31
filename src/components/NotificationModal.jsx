@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useState, useCallback} from 'react';
 import {
   View,
   Text,
@@ -10,25 +10,65 @@ import {
 } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import {COLORS} from '@utils/constants';
+import NotificationApiService from '@services/NotificationApiService';
 
-const NotificationModal = ({visible, onClose, notifications = []}) => {
+const NotificationModal = ({visible, onClose, notifications = [], onNotificationRead}) => {
   const insets = useSafeAreaInsets();
+  const [localNotifications, setLocalNotifications] = useState(notifications);
+
+  // Update local state when props change
+  React.useEffect(() => {
+    setLocalNotifications(notifications);
+  }, [notifications]);
 
   const getNotificationIcon = type => {
     switch (type) {
       case 'schedule':
-        return '📅';
+        return <MaterialIcons name="event" size={28} color={COLORS.mainTabExamRed} />;
       case 'request':
-        return '👤';
+        return <Ionicons name="person" size={28} color={COLORS.mainTabExamRed} />;
       case 'reminder':
-        return '📋';
+        return <MaterialIcons name="assignment" size={28} color={COLORS.mainTabExamRed} />;
       case 'info':
-        return 'ℹ️';
+        return <Ionicons name="information-circle" size={28} color={COLORS.mainTabExamRed} />;
+      case 'success':
+        return <Ionicons name="checkmark-circle" size={28} color="#4CAF50" />;
+      case 'warning':
+        return <Ionicons name="warning" size={28} color="#FF9800" />;
+      case 'error':
+        return <Ionicons name="close-circle" size={28} color="#F44336" />;
       default:
-        return '🔔';
+        return <Ionicons name="notifications" size={28} color={COLORS.mainTabExamRed} />;
     }
   };
+
+  const handleNotificationPress = useCallback(async (notification, index) => {
+    try {
+      // Call API to mark as read
+      if (notification._id && !notification.read) {
+        await NotificationApiService.markAsRead(notification._id);
+        
+        // Update local state
+        setLocalNotifications(prev => 
+          prev.map((n, i) => i === index ? {...n, read: true, isRead: true} : n)
+        );
+        
+        // Notify parent component
+        if (onNotificationRead) {
+          onNotificationRead(notification._id);
+        }
+      }
+      
+      // Handle custom onPress if provided
+      if (notification.onPress) {
+        notification.onPress();
+      }
+    } catch (error) {
+      console.error('Failed to mark notification as read:', error);
+    }
+  }, [onNotificationRead]);
 
   return (
     <Modal
@@ -66,29 +106,25 @@ const NotificationModal = ({visible, onClose, notifications = []}) => {
             {paddingBottom: insets.bottom + 20},
           ]}
           showsVerticalScrollIndicator={false}>
-          {notifications.length === 0 ? (
+          {localNotifications.length === 0 ? (
             <View style={styles.emptyContainer}>
+              <Ionicons name="notifications-off-outline" size={60} color="#ccc" />
               <Text style={styles.emptyText}>Chưa có thông báo mới</Text>
             </View>
           ) : (
-            notifications.map((notification, index) => (
+            localNotifications.map((notification, index) => (
               <TouchableOpacity
-                key={notification.id || index}
+                key={notification._id || notification.id || index}
                 style={[
                   styles.notificationItem,
-                  !notification.read && styles.unreadItem,
+                  !(notification.read || notification.isRead) && styles.unreadItem,
                 ]}
-                onPress={() => {
-                  // Handle notification click
-                  if (notification.onPress) {
-                    notification.onPress();
-                  }
-                }}>
+                onPress={() => handleNotificationPress(notification, index)}>
                 <View style={styles.notificationIconContainer}>
-                  <Text style={styles.notificationIconLarge}>
+                  <View style={styles.notificationIconWrapper}>
                     {getNotificationIcon(notification.type)}
-                  </Text>
-                  {!notification.read && <View style={styles.unreadDot} />}
+                  </View>
+                  {!(notification.read || notification.isRead) && <View style={styles.unreadDot} />}
                 </View>
 
                 <View style={styles.notificationContent}>
@@ -148,13 +184,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: 80,
   },
-  emptyIcon: {
-    fontSize: 60,
-    marginBottom: 15,
-  },
   emptyText: {
     fontSize: 16,
     color: '#999',
+    marginTop: 15,
   },
   notificationItem: {
     backgroundColor: '#fff',
@@ -179,8 +212,13 @@ const styles = StyleSheet.create({
     position: 'relative',
     marginRight: 12,
   },
-  notificationIconLarge: {
-    fontSize: 32,
+  notificationIconWrapper: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: '#f5f5f5',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   unreadDot: {
     position: 'absolute',

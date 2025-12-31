@@ -69,6 +69,13 @@ const AdminHomeScreen = () => {
     }
   };
 
+  const handleNotificationRead = (notificationId) => {
+    // Update local notification state when marked as read
+    setNotifications(prev => 
+      prev.map(n => n._id === notificationId ? {...n, read: true, isRead: true} : n)
+    );
+  };
+
   return (
     <View style={styles.safeArea}>
       <StatusBar barStyle="light-content" backgroundColor={'#fff'} />
@@ -77,6 +84,7 @@ const AdminHomeScreen = () => {
         visible={showNotifications}
         onClose={() => setShowNotifications(false)}
         notifications={notifications}
+        onNotificationRead={handleNotificationRead}
       />
 
       {/* Fixed Header */}
