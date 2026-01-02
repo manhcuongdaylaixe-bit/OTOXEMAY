@@ -79,6 +79,13 @@ const AdminHomeScreen = () => {
     );
   };
 
+  const handleMarkAllRead = () => {
+    // Update all notifications as read
+    setNotifications(prev =>
+      prev.map(n => ({...n, read: true, isRead: true})),
+    );
+  };
+
   return (
     <View style={styles.safeArea}>
       <StatusBar barStyle="light-content" backgroundColor={'#fff'} />
@@ -88,6 +95,7 @@ const AdminHomeScreen = () => {
         onClose={() => setShowNotifications(false)}
         notifications={notifications}
         onNotificationRead={handleNotificationRead}
+        onMarkAllRead={handleMarkAllRead}
       />
 
       {/* Fixed Header */}
@@ -101,10 +109,10 @@ const AdminHomeScreen = () => {
               style={styles.iconButton}
               onPress={() => setShowNotifications(true)}>
               <Ionicons name="notifications-outline" size={20} color={'#fff'} />
-              {notifications.filter(n => !n.read).length > 0 && (
+              {notifications.filter(n => !(n.read || n.isRead)).length > 0 && (
                 <View style={styles.notificationBadge}>
                   <Text style={styles.notificationBadgeText}>
-                    {notifications.filter(n => !n.read).length}
+                    {notifications.filter(n => !(n.read || n.isRead)).length}
                   </Text>
                 </View>
               )}

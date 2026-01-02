@@ -14,9 +14,10 @@ import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import {COLORS} from '@utils/constants';
 import NotificationApiService from '@services/NotificationApiService';
 
-const NotificationModal = ({visible, onClose, notifications = [], onNotificationRead}) => {
+const NotificationModal = ({visible, onClose, notifications = [], onNotificationRead, onMarkAllRead}) => {
   const insets = useSafeAreaInsets();
   const [localNotifications, setLocalNotifications] = useState(notifications);
+  const [isMarkingAll, setIsMarkingAll] = useState(false);
 
   // Update local state when props change
   React.useEffect(() => {
@@ -70,6 +71,27 @@ const NotificationModal = ({visible, onClose, notifications = [], onNotification
     }
   }, [onNotificationRead]);
 
+  const handleMarkAllAsRead = useCallback(async () => {
+    try {
+      setIsMarkingAll(true);
+      await NotificationApiService.markAllAsRead();
+      
+      // Update local state - mark all as read
+      setLocalNotifications(prev => 
+        prev.map(n => ({...n, read: true, isRead: true}))
+      );
+      
+      // Notify parent component
+      if (onMarkAllRead) {
+        onMarkAllRead();
+      }
+    } catch (error) {
+      console.error('Failed to mark all notifications as read:', error);
+    } finally {
+      setIsMarkingAll(false);
+    }
+  }, [onMarkAllRead]);
+
   return (
     <Modal
       visible={visible}
@@ -95,7 +117,16 @@ const NotificationModal = ({visible, onClose, notifications = [], onNotification
             />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Thông báo</Text>
-          <View style={{width: 24}} />
+          <TouchableOpacity
+            onPress={handleMarkAllAsRead}
+            disabled={isMarkingAll || localNotifications.filter(n => !(n.read || n.isRead)).length === 0}
+            hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
+            <Ionicons
+              name="checkmark-done-outline"
+              size={24}
+              color={localNotifications.filter(n => !(n.read || n.isRead)).length === 0 ? 'rgba(255,255,255,0.5)' : '#fff'}
+            />
+          </TouchableOpacity>
         </View>
 
         {/* Notification List */}

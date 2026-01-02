@@ -27,7 +27,8 @@ class NotificationApiService {
   async markAsRead(notificationId) {
     try {
       const response = await axiosClient.put(
-        `${API_ENDPOINTS.NOTIFICATIONS.MARK_READ}/${notificationId}/read`,
+        `${API_ENDPOINTS.NOTIFICATIONS.MARK_READ}/${notificationId}`,
+        { isRead: true }
       );
       return response.data;
     } catch (error) {
