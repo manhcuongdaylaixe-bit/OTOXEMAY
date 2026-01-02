@@ -93,7 +93,41 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   buttonsContainer: {
+    flexDirection: 'row',
+    gap: 12,
     width: '100%',
+  },
+  button: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 14,
+    borderRadius: 12,
+    gap: 8,
+  },
+  callButton: {
+    backgroundColor: COLORS.mainTabExamRed,
+  },
+  zaloButton: {
+    backgroundColor: '#0068FF',
+  },
+  buttonText: {
+    color: '#fff',
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  zaloIconWrapper: {
+    width: 20,
+    height: 20,
+    borderRadius: 4,
+    backgroundColor: '#fff',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  zaloIcon: {
+    width: 20,
+    height: 20,
   },
 });
 

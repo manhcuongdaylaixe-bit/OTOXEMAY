@@ -70,10 +70,12 @@ const AdminHomeScreen = () => {
     }
   };
 
-  const handleNotificationRead = (notificationId) => {
+  const handleNotificationRead = notificationId => {
     // Update local notification state when marked as read
-    setNotifications(prev => 
-      prev.map(n => n._id === notificationId ? {...n, read: true, isRead: true} : n)
+    setNotifications(prev =>
+      prev.map(n =>
+        n._id === notificationId ? {...n, read: true, isRead: true} : n,
+      ),
     );
   };
 
@@ -183,9 +185,11 @@ const AdminHomeScreen = () => {
             <View style={styles.subscriptionCard}>
               <View style={styles.subscriptionCardHeader}>
                 <Ionicons name="card" size={24} color={COLORS.mainTabExamRed} />
-                <Text style={styles.subscriptionCardTitle}>Thông tin gói đăng ký</Text>
+                <Text style={styles.subscriptionCardTitle}>
+                  Thông tin gói đăng ký
+                </Text>
               </View>
-              
+
               <View style={styles.subscriptionCardBody}>
                 <View style={styles.subscriptionInfoRow}>
                   <Text style={styles.subscriptionLabel}>Gói hiện tại:</Text>
@@ -193,29 +197,36 @@ const AdminHomeScreen = () => {
                     {subscription.type === 'trial' ? 'Dùng thử' : 'PRO'}
                   </Text>
                 </View>
-                
+
                 <View style={styles.subscriptionInfoRow}>
                   <Text style={styles.subscriptionLabel}>Ngày tới hạn:</Text>
                   <Text style={styles.subscriptionValue}>
-                    {subscription.endDate 
-                      ? new Date(subscription.endDate).toLocaleDateString('vi-VN')
+                    {subscription.endDate
+                      ? new Date(subscription.endDate).toLocaleDateString(
+                          'vi-VN',
+                        )
                       : 'Chưa xác định'}
                   </Text>
                 </View>
-                
+
                 <View style={styles.subscriptionInfoRow}>
-                  <Text style={styles.subscriptionLabel}>Thời hạn còn lại:</Text>
+                  <Text style={styles.subscriptionLabel}>
+                    Thời hạn còn lại:
+                  </Text>
                   <View style={styles.daysRemainingBadgeLarge}>
                     <Text style={styles.daysRemainingTextLarge}>
-                      {calculateTimeRemaining(subscription.endDate)?.text || 'Đã hết hạn'}
+                      {calculateTimeRemaining(subscription.endDate)?.text ||
+                        'Đã hết hạn'}
                     </Text>
                   </View>
                 </View>
               </View>
 
               <View style={styles.renewalButtonsContainer}>
-                <Text style={styles.renewalHint}>Liên hệ Admin để gia hạn gói</Text>
-                <ContactButtons />
+                <Text style={styles.renewalHint}>
+                  Liên hệ Admin để gia hạn gói
+                </Text>
+                <ContactButtons callLabel="Gọi điện" zaloLabel="Liên hệ Zalo" />
               </View>
             </View>
           )}
@@ -231,16 +242,16 @@ const AdminHomeScreen = () => {
               <View style={styles.notificationItem}>
                 <Text style={styles.notificationIconSmall}>👤</Text>
                 <Text style={styles.notificationText}>
-                  <Text style={styles.notificationBold}>Nguyễn Văn Cường</Text> đã
-                  gửi yêu cầu đặt lịch cho bạn
+                  <Text style={styles.notificationBold}>Nguyễn Văn Cường</Text>{' '}
+                  đã gửi yêu cầu đặt lịch cho bạn
                 </Text>
               </View>
 
               <View style={styles.notificationItem}>
                 <Text style={styles.notificationIconSmall}>📅</Text>
                 <Text style={styles.notificationText}>
-                  <Text style={styles.notificationBold}>Hoàng Thanh Lam</Text> đã
-                  đặt lịch ngày 12/08/2025
+                  <Text style={styles.notificationBold}>Hoàng Thanh Lam</Text>{' '}
+                  đã đặt lịch ngày 12/08/2025
                 </Text>
               </View>
 

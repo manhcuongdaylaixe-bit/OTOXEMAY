@@ -33,12 +33,12 @@ const StudentStackNavigator = () => {
     Platform.OS === 'ios' ? 'ios_from_right' : 'slide_from_right';
 
   const authContext = React.useContext(AuthContext);
-  const {isSignout, user} = authContext;
+  const {isSignout} = authContext;
 
   // Determine initial route:
-  // - If isSignout (session expired, signOut called) → LoginScreen
-  // - If logged in (has user) → StudentTabs
-  const initialRouteName = isSignout || !user ? 'LoginScreen' : 'StudentTabs';
+  // - Default: StudentTabs (Ôn-Thi) - guest users can access without login
+  // - Only when isSignout = true (after explicit signOut) → LoginScreen
+  const initialRouteName = isSignout ? 'LoginScreen' : 'StudentTabs';
 
   return (
     <Stack.Navigator

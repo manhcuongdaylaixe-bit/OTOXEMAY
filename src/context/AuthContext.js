@@ -46,9 +46,10 @@ export const AuthProvider = ({children}) => {
             subscription,
           });
         } else {
+          // No user data - guest mode, allow access to Ôn-Thi
           setAuthState({
             isLoading: false,
-            isSignout: true,
+            isSignout: false, // false = show StudentTabs (Ôn-Thi)
             user: null,
             token: null,
             subscription: null,
@@ -56,9 +57,10 @@ export const AuthProvider = ({children}) => {
         }
       } catch (e) {
         console.error('Auth bootstrap error:', e);
+        // On error, still allow guest access to Ôn-Thi
         setAuthState({
           isLoading: false,
-          isSignout: true,
+          isSignout: false, // false = show StudentTabs (Ôn-Thi)
           user: null,
           token: null,
           subscription: null,
