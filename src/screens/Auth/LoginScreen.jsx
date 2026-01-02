@@ -109,9 +109,21 @@ const LoginScreen = () => {
         return;
       }
 
+      // Handle no subscription - show expired modal (same as expired)
+      if (error?.error === 'No active subscription') {
+        setShowExpiredModal(true);
+        return;
+      }
+
       // Handle pending account - show dialog instead of toast
       if (error?.error === 'Account is pending approval') {
         setShowPendingModal(true);
+        return;
+      }
+
+      // Handle inactive account - show expired modal (same as locked)
+      if (error?.error === 'Account is inactive') {
+        setShowExpiredModal(true);
         return;
       }
 
@@ -121,8 +133,6 @@ const LoginScreen = () => {
       // Translate common API errors to Vietnamese
       if (error?.error === 'Invalid phone or password') {
         errorMessage = 'Số điện thoại hoặc mật khẩu không đúng';
-      } else if (error?.error === 'Account is inactive') {
-        errorMessage = 'Tài khoản đã bị vô hiệu hóa';
       } else if (error?.message) {
         errorMessage = error.message;
       } else if (error?.error) {

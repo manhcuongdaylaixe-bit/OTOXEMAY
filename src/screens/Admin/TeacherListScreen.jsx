@@ -114,15 +114,15 @@ const TeacherListScreen = ({navigation}) => {
         selectedDuration
       );
       
-      const updatedTeacher = response.data;
+      const updatedTeacher = response.data.user;
       setTeachers(prev => 
         prev.map(t => t._id === selectedTeacher._id ? {...t, ...updatedTeacher} : t)
       );
       
       const durationText = {
+        15: '15 ngày dùng thử',
         90: '3 tháng',
         180: '6 tháng',
-        270: '9 tháng',
         365: '1 năm',
       };
       
@@ -146,11 +146,20 @@ const TeacherListScreen = ({navigation}) => {
   };
 
   const durationOptions = [
+    {label: 'Dùng thử (15 ngày)', value: 15},
     {label: '3 Tháng', value: 90},
     {label: '6 Tháng', value: 180},
-    {label: '9 Tháng', value: 270},
     {label: '1 Năm', value: 365},
   ];
+  
+  // Check if teacher needs trial option (no subscription or expired)
+  const needsTrialOption = (teacher) => {
+    if (!teacher?.subscription) return true;
+    if (!teacher.subscription.endDate) return true;
+    const now = new Date();
+    const endDate = new Date(teacher.subscription.endDate);
+    return endDate < now;
+  };
 
   const handleToggleStatus = async (teacher) => {
     const newStatus = teacher.status === 'active' ? 'inactive' : 'active';
@@ -246,7 +255,7 @@ const TeacherListScreen = ({navigation}) => {
         </View>
       )}
       
-      {item.subscription && item.subscription.endDate && (
+      {item.subscription && item.subscription.endDate ? (
         <View style={styles.subscriptionRow}>
           <View style={styles.subscriptionDateRow}>
             <Ionicons name="calendar-outline" size={16} color="#666" />
@@ -268,6 +277,21 @@ const TeacherListScreen = ({navigation}) => {
               <Text style={styles.extendButtonText}>Gia hạn</Text>
             </TouchableOpacity>
           </View>
+        </View>
+      ) : (
+        <View style={styles.subscriptionRowInactive}>
+          <View style={styles.subscriptionDateRowInactive}>
+            <Ionicons name="alert-circle-outline" size={16} color="#dc3545" />
+            <Text style={[styles.subscriptionDateText, {color: '#dc3545'}]}>
+              Chưa có gói đăng ký
+            </Text>
+          </View>
+          <TouchableOpacity 
+            style={styles.extendButton}
+            onPress={() => handleOpenExtensionModal(item)}>
+            <Ionicons name="add-circle-outline" size={16} color={COLORS.mainTabExamRed} />
+            <Text style={styles.extendButtonText}>Kích hoạt</Text>
+          </TouchableOpacity>
         </View>
       )}
       
@@ -393,17 +417,19 @@ const TeacherListScreen = ({navigation}) => {
             
             <Text style={styles.modalLabel}>Chọn thời gian gia hạn:</Text>
             <View style={styles.durationOptions}>
-              {durationOptions.map((option) => (
+              {durationOptions
+                .filter(option => option.value === 15 ? needsTrialOption(selectedTeacher) : true)
+                .map((option) => (
                 <TouchableOpacity
                   key={option.value}
                   style={[
                     styles.durationOption,
-                    selectedDuration === option.value && styles.durationOptionActive
+                    selectedDuration === option.value && styles.durationOptionActive,
                   ]}
                   onPress={() => setSelectedDuration(option.value)}>
                   <Text style={[
                     styles.durationOptionText,
-                    selectedDuration === option.value && styles.durationOptionTextActive
+                    selectedDuration === option.value && styles.durationOptionTextActive,
                   ]}>
                     {option.label}
                   </Text>
@@ -582,10 +608,24 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: '#eee',
   },
+  subscriptionRowInactive: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 12,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: '#eee',
+  },
   subscriptionDateRow: {
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 10,
+  },
+  subscriptionDateRowInactive: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
   },
   subscriptionDateText: {
     fontSize: 13,
@@ -705,6 +745,10 @@ const styles = StyleSheet.create({
     backgroundColor: '#ffe5e5',
     borderColor: COLORS.mainTabExamRed,
   },
+  durationOptionTrial: {
+    backgroundColor: '#e8f5e9',
+    borderColor: '#4caf50',
+  },
   durationOptionText: {
     fontSize: 15,
     color: '#666',
@@ -714,6 +758,9 @@ const styles = StyleSheet.create({
   durationOptionTextActive: {
     color: COLORS.mainTabExamRed,
     fontWeight: '600',
+  },
+  durationOptionTrialText: {
+    color: '#2e7d32',
   },
   modalButtons: {
     flexDirection: 'row',

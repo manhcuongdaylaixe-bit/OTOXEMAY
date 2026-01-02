@@ -52,10 +52,7 @@ const TeacherStatsCards = ({
           <Ionicons name="calendar-outline" size={22} color={COLORS.mainTabExamRed} />
         </View>
         <Text style={styles.statLabel}>Số ca dạy{'\n'}tuần này</Text>
-        <Text style={styles.statNumber}>
-          {sessionsThisWeek}
-          <Text style={styles.statTotal}>/{totalPlannedSessions}</Text>
-        </Text>
+        <Text style={styles.statNumber}>{sessionsThisWeek}</Text>
       </TouchableOpacity>
     </View>
   );

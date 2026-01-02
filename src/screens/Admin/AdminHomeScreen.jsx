@@ -20,7 +20,6 @@ import AdminStatsCards from '@components/AdminStatsCards';
 import TeacherStatsCards from '@components/TeacherStatsCards';
 import TeacherScheduleCard from '@components/TeacherScheduleCard';
 import {useAdminType} from '@hooks/useAdminType';
-import localNotificationService from '../../services/localNotificationService';
 import {AuthContext} from '../../context/AuthContext';
 import NotificationApiService from '../../services/NotificationApiService';
 import AdminApiService from '../../services/AdminApiService';

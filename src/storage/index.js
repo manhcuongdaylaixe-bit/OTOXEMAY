@@ -19,6 +19,7 @@ export const AUTH_TOKEN_KEY = 'auth_token';
 export const USER_ROLE_KEY = 'user_role';
 export const FCM_TOKEN_KEY = 'fcm_token';
 export const SUBSCRIPTION_DATA_KEY = 'subscription_data';
+export const DEVICE_ID_KEY = 'device_id';
 
 //const INITIALIZE_DB = 'initializeDB';
 

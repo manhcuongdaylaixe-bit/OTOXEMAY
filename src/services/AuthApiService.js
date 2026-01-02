@@ -1,8 +1,10 @@
 import {axiosAuthClient} from './axiosClient';
-import {storage, AUTH_TOKEN_KEY, USER_DATA_KEY, USER_ROLE_KEY, SUBSCRIPTION_DATA_KEY} from '../storage';
+import {storage, AUTH_TOKEN_KEY, USER_DATA_KEY, USER_ROLE_KEY, SUBSCRIPTION_DATA_KEY, DEVICE_ID_KEY} from '../storage';
 import {API_ENDPOINTS} from '../config/api';
 import {USER_ROLES} from '@utils/constants';
 import axiosClient from './axiosClient';
+import {Platform} from 'react-native';
+import {v4 as uuidv4} from 'uuid';
 
 /**
  * AuthService - Xử lý authentication qua backend API
@@ -180,7 +182,20 @@ class AuthApiService {
   }
 
   /**
-   * Cập nhật FCM token lên backend
+   * Get or generate device ID (persisted across app reinstalls if possible)
+   * @returns {string}
+   */
+  getDeviceId() {
+    let deviceId = storage.getString(DEVICE_ID_KEY);
+    if (!deviceId) {
+      deviceId = uuidv4();
+      storage.set(DEVICE_ID_KEY, deviceId);
+    }
+    return deviceId;
+  }
+
+  /**
+   * Cập nhật FCM token lên backend (đăng ký device)
    * @param {string} fcmToken - FCM token
    * @returns {Promise<{success: boolean}>}
    */
@@ -191,14 +206,19 @@ class AuthApiService {
         return {success: false};
       }
 
+      const deviceId = this.getDeviceId();
+      const platform = Platform.OS;
+
       const response = await axiosClient.put(API_ENDPOINTS.AUTH.FCM_TOKEN, {
         fcmToken,
+        deviceId,
+        platform,
       });
 
-      console.log('FCM token updated successfully on backend');
+      console.log('Device registered successfully on backend');
       return response.data;
     } catch (error) {
-      console.error('Failed to update FCM token on backend:', error.response?.data || error.message);
+      console.error('Failed to register device on backend:', error.response?.data || error.message);
       throw error;
     }
   }
@@ -209,11 +229,12 @@ class AuthApiService {
    */
   async removeFcmToken() {
     try {
-      const response = await axiosClient.delete(API_ENDPOINTS.AUTH.FCM_TOKEN);
-      console.log('FCM token removed from backend');
+      const deviceId = this.getDeviceId();
+      const response = await axiosClient.delete(`${API_ENDPOINTS.AUTH.FCM_TOKEN}?deviceId=${deviceId}`);
+      console.log('Device removed from backend');
       return response.data;
     } catch (error) {
-      console.error('Failed to remove FCM token from backend:', error.response?.data || error.message);
+      console.error('Failed to remove device from backend:', error.response?.data || error.message);
       // Don't throw error on logout - we still want to logout locally
       return {success: false};
     }

@@ -38,7 +38,7 @@ const SubscriptionExpiredModal = ({visible, onClose, isExpired = true}) => {
           {/* Message */}
           <Text style={styles.message}>
             {isExpired
-              ? 'Tài khoản của bạn đã bị khoá do gói bạn đăng ký đã hết hạn. Vui lòng liên hệ Admin để tiếp tục sử dụng các tính năng nhé!'
+              ? 'Tài khoản của bạn đã bị khóa hoặc hết hạn. Vui lòng liên hệ Admin để tiếp tục sử dụng các tính năng nhé!'
               : 'Tài khoản của bạn sắp hết hạn. Vui lòng liên hệ Admin để gia hạn và tiếp tục sử dụng các tính năng nhé!'}
           </Text>
 
