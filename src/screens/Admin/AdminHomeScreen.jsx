@@ -10,17 +10,21 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {useNavigation} from '@react-navigation/native';
+import {useNavigation, useFocusEffect} from '@react-navigation/native';
 import {COLORS, USER_ROLES} from '@utils/constants';
 import LogoText from '@assets/Logo_Text_White.svg';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import NotificationModal from '@components/NotificationModal';
 import ContactButtons from '@components/ContactButtons';
+import AdminStatsCards from '@components/AdminStatsCards';
+import TeacherStatsCards from '@components/TeacherStatsCards';
+import TeacherScheduleCard from '@components/TeacherScheduleCard';
 import {useAdminType} from '@hooks/useAdminType';
 import localNotificationService from '../../services/localNotificationService';
 import {AuthContext} from '../../context/AuthContext';
 import NotificationApiService from '../../services/NotificationApiService';
 import AdminApiService from '../../services/AdminApiService';
+import TeacherApiService from '../../services/TeacherApiService';
 import {calculateTimeRemaining} from '../../utils/subscriptionHelper';
 
 const AdminHomeScreen = () => {
@@ -36,16 +40,81 @@ const AdminHomeScreen = () => {
     totalTeachers: 0,
     pendingTeachers: 0,
   });
+  // Teacher-specific state
+  const [teacherStats, setTeacherStats] = useState({
+    totalStudents: 0,
+    completedStudents: 0,
+    sessionsThisWeek: 0,
+    totalPlannedSessions: 21,
+  });
+  const [todaySchedule, setTodaySchedule] = useState([]);
+  const [loadingSchedule, setLoadingSchedule] = useState(false);
 
   // Fetch notifications and dashboard stats when component mounts
   useEffect(() => {
     if (user) {
       fetchNotifications();
-      if (isAdmin) {
-        fetchDashboardStats();
-      }
     }
-  }, [user, isAdmin]);
+  }, [user]);
+
+  // Refetch dashboard stats whenever screen comes into focus
+  useFocusEffect(
+    React.useCallback(() => {
+      if (user) {
+        if (isAdmin) {
+          fetchDashboardStats();
+        }
+        if (isTeacher) {
+          fetchTeacherDashboard();
+          fetchTodaySchedule();
+        }
+      }
+    }, [user, isAdmin, isTeacher])
+  );
+
+  const fetchTeacherDashboard = async () => {
+    try {
+      const response = await TeacherApiService.getDashboard();
+      if (response.success) {
+        setTeacherStats(response.data);
+      }
+    } catch (error) {
+      console.error('Failed to fetch teacher dashboard:', error);
+    }
+  };
+
+  const fetchTodaySchedule = async () => {
+    try {
+      setLoadingSchedule(true);
+      const response = await TeacherApiService.getTodaySchedule();
+      if (response.success) {
+        setTodaySchedule(response.data);
+      }
+    } catch (error) {
+      console.error('Failed to fetch today schedule:', error);
+    } finally {
+      setLoadingSchedule(false);
+    }
+  };
+
+  const handleCancelSession = async (sessionId) => {
+    try {
+      await TeacherApiService.updateSessionStatus(sessionId, {status: 'cancelled'});
+      fetchTodaySchedule();
+    } catch (error) {
+      console.error('Failed to cancel session:', error);
+    }
+  };
+
+  const handleCompleteSession = async (sessionId) => {
+    try {
+      await TeacherApiService.updateSessionStatus(sessionId, {status: 'completed'});
+      fetchTodaySchedule();
+      fetchTeacherDashboard();
+    } catch (error) {
+      console.error('Failed to complete session:', error);
+    }
+  };
 
   const fetchDashboardStats = async () => {
     try {
@@ -117,9 +186,9 @@ const AdminHomeScreen = () => {
                 </View>
               )}
             </TouchableOpacity>
-            <TouchableOpacity style={styles.iconButton}>
+            {/* <TouchableOpacity style={styles.iconButton}>
               <Ionicons name="menu-outline" size={20} color={'#fff'} />
-            </TouchableOpacity>
+            </TouchableOpacity> */}
           </View>
         </View>
 
@@ -155,37 +224,38 @@ const AdminHomeScreen = () => {
           contentContainerStyle={{paddingBottom: insets.bottom + 100}}>
           {/* Stats Cards - Only for Admin */}
           {isAdmin && (
-            <View style={styles.statsContainer}>
-              <TouchableOpacity
-                style={styles.statCard}
-                onPress={() => navigation.navigate('StudentList')}>
-                <Text style={styles.statIcon}>👥</Text>
-                <Text style={styles.statLabel}>Học viên</Text>
-                <Text style={styles.statNumber}>
-                  {dashboardStats.totalStudents}
-                </Text>
-              </TouchableOpacity>
+            <AdminStatsCards
+              totalStudents={dashboardStats.totalStudents}
+              totalTeachers={dashboardStats.totalTeachers}
+              pendingTeachers={dashboardStats.pendingTeachers}
+              onStudentsPress={() => navigation.navigate('StudentList')}
+              onTeachersPress={() => navigation.navigate('TeacherList')}
+              onPendingPress={() => navigation.navigate('PendingTeachers')}
+            />
+          )}
 
-              <TouchableOpacity
-                style={styles.statCard}
-                onPress={() => navigation.navigate('TeacherManagement')}>
-                <Text style={styles.statIcon}>👤</Text>
-                <Text style={styles.statLabel}>Giáo viên</Text>
-                <Text style={styles.statNumber}>
-                  {dashboardStats.totalTeachers}
-                </Text>
-              </TouchableOpacity>
+          {/* Teacher Stats Cards */}
+          {isTeacher && (
+            <TeacherStatsCards
+              totalStudents={teacherStats.totalStudents}
+              completedStudents={teacherStats.completedStudents}
+              sessionsThisWeek={teacherStats.sessionsThisWeek}
+              totalPlannedSessions={teacherStats.totalPlannedSessions}
+              onStudentsPress={() => {}}
+              onCompletedPress={() => {}}
+              onSessionsPress={() => {}}
+            />
+          )}
 
-              <TouchableOpacity
-                style={styles.statCard}
-                onPress={() => navigation.navigate('TeacherManagement')}>
-                <Text style={styles.statIcon}>📅</Text>
-                <Text style={styles.statLabel}>Hồ sơ chờ duyệt</Text>
-                <Text style={styles.statNumber}>
-                  {dashboardStats.pendingTeachers}
-                </Text>
-              </TouchableOpacity>
-            </View>
+          {/* Teacher Schedule Card */}
+          {isTeacher && (
+            <TeacherScheduleCard
+              sessions={todaySchedule}
+              loading={loadingSchedule}
+              onViewDetails={() => {}}
+              onCancelSession={handleCancelSession}
+              onCompleteSession={handleCompleteSession}
+            />
           )}
 
           {/* Subscription Card - Only for Teacher */}
@@ -415,42 +485,6 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#fff',
     paddingTop: 10,
-  },
-  statsContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingHorizontal: 12,
-    marginTop: 15,
-    marginBottom: 20,
-  },
-  statCard: {
-    backgroundColor: '#f9f9f9',
-    borderRadius: 12,
-    padding: 12,
-    flex: 1,
-    marginHorizontal: 4,
-    alignItems: 'center',
-    shadowColor: COLORS.mainTabExamRedBorderColor,
-    shadowOffset: {width: 0, height: 2},
-    shadowOpacity: 0.4,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  statIcon: {
-    fontSize: 24,
-    marginBottom: 5,
-  },
-  statLabel: {
-    fontSize: 10,
-    color: '#666',
-    textAlign: 'center',
-    marginBottom: 5,
-    lineHeight: 13,
-  },
-  statNumber: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: COLORS.mainTabExamRed,
   },
   scheduleSection: {
     backgroundColor: '#fff',

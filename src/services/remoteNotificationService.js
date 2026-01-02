@@ -2,6 +2,7 @@ import messaging from '@react-native-firebase/messaging';
 import { Platform, PermissionsAndroid } from 'react-native';
 import { setFCMToken } from '../storage';
 import localNotificationService from './localNotificationService';
+import AuthApiService from './AuthApiService';
 
 class RemoteNotificationService {
   constructor() {
@@ -42,7 +43,18 @@ class RemoteNotificationService {
       const token = await this.messaging.getToken();
       console.log('FCM Token:', token);
       
+      // Save token locally
       setFCMToken(token);
+      
+      // Update token on backend if user is authenticated
+      try {
+        if (AuthApiService.isAuthenticated()) {
+          await AuthApiService.updateFcmToken(token);
+        }
+      } catch (error) {
+        console.error('Failed to update FCM token on backend:', error);
+        // Don't fail the whole operation if backend update fails
+      }
       
       return token;
     } catch (error) {
@@ -107,9 +119,18 @@ class RemoteNotificationService {
       
       const token = await this.getFCMToken();
       
-      this.onTokenRefresh((token) => {
+      this.onTokenRefresh(async (token) => {
         console.log('FCM Token refreshed:', token);
         setFCMToken(token);
+        
+        // Update token on backend if user is authenticated
+        try {
+          if (AuthApiService.isAuthenticated()) {
+            await AuthApiService.updateFcmToken(token);
+          }
+        } catch (error) {
+          console.error('Failed to update refreshed FCM token on backend:', error);
+        }
       });
 
       this.onForegroundMessage();

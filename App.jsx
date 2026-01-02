@@ -19,6 +19,8 @@ import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import ToastService from '@utils/toast';
 import {AuthProvider} from './src/context/AuthContext';
 import localNotificationService from './src/services/localNotificationService';
+import remoteNotificationService from './src/services/remoteNotificationService';
+import messaging from '@react-native-firebase/messaging';
 import {TAB_NAME} from '@utils/constants';
 
 // Component để tự động set topOffset dựa trên safe area
@@ -108,24 +110,75 @@ export default function App() {
   useEffect(() => {
     setupDatabase();
     setupNotificationHandlers();
+    initializeFCM();
   }, []);
+
+  const initializeFCM = async () => {
+    try {
+      console.log('🔔 Initializing FCM...');
+      await remoteNotificationService.initialize();
+      
+      // Handle notification when app is opened from quit state
+      messaging()
+        .getInitialNotification()
+        .then(remoteMessage => {
+          if (remoteMessage) {
+            console.log('Notification caused app to open from quit state:', remoteMessage);
+            handleNotificationNavigation(remoteMessage);
+          }
+        });
+      
+      // Handle notification when app is in background
+      messaging().onNotificationOpenedApp(remoteMessage => {
+        console.log('Notification caused app to open from background:', remoteMessage);
+        handleNotificationNavigation(remoteMessage);
+      });
+      
+      console.log('✅ FCM initialized');
+    } catch (error) {
+      console.error('❌ FCM initialization failed:', error);
+    }
+  };
+  
+  const handleNotificationNavigation = (remoteMessage) => {
+    const { type, teacherId } = remoteMessage.data || {};
+    
+    if (type === 'teacher_registration' && teacherId) {
+      // Navigate to PendingTeachersScreen with teacherId
+      setTimeout(() => {
+        if (navigationRef.current) {
+          navigationRef.current.navigate('PendingTeachers', { highlightTeacherId: teacherId });
+        }
+      }, 500);
+    }
+  };
 
   const setupNotificationHandlers = () => {
     localNotificationService.setupHandlers((notification) => {
-      const { screen, tab } = notification.data || {};
-      console.log('📱 Navigating to:', screen, tab);
+      const { screen, tab, type, teacherId } = notification.data || {};
+      console.log('📱 Notification pressed:', { screen, tab, type, teacherId });
       
-      if (navigationRef.current && screen) {
-        // Navigate with delay to ensure navigation is ready
-        setTimeout(() => {
-          if (screen === 'StudentTabs' && tab) {
-            // Navigate to specific tab
-            navigationRef.current.navigate('StudentTabs', { screen: tab });
-          } else {
-            // Navigate to screen directly
-            navigationRef.current.navigate(screen);
-          }
-        }, 200);
+      if (navigationRef.current) {
+        // Handle teacher registration notification
+        if (type === 'teacher_registration' && teacherId) {
+          setTimeout(() => {
+            navigationRef.current.navigate('PendingTeachers', { highlightTeacherId: teacherId });
+          }, 200);
+          return;
+        }
+        
+        // Handle other navigation types
+        if (screen) {
+          setTimeout(() => {
+            if (screen === 'StudentTabs' && tab) {
+              // Navigate to specific tab
+              navigationRef.current.navigate('StudentTabs', { screen: tab });
+            } else {
+              // Navigate to screen directly
+              navigationRef.current.navigate(screen);
+            }
+          }, 200);
+        }
       }
     });
   };

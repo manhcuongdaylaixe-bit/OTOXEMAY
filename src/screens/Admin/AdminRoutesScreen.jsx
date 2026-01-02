@@ -69,7 +69,17 @@ const AdminRoutesScreen = () => {
     if (isTeacher) {
       try {
         setCheckingSubscription(true);
-        const {subscription} = await AuthApiService.getCurrentUserWithSubscription();
+        const {user, subscription} = await AuthApiService.getCurrentUserWithSubscription();
+        
+        // Check if account is locked (inactive status)
+        if (user && user.status === 'inactive') {
+          Alert.alert(
+            'Tài khoản bị khóa',
+            'Tài khoản của bạn đã bị khóa bởi Admin. Vui lòng liên hệ để được hỗ trợ.',
+            [{text: 'Đồng ý', onPress: () => signOut()}]
+          );
+          return;
+        }
         
         // Check if subscription is expired or inactive
         if (!subscription || !subscription.isActive) {

@@ -128,8 +128,8 @@ class AuthApiService {
    */
   async logout() {
     try {
-      // Có thể gọi backend logout endpoint nếu cần
-      // await axiosClient.post('/auth/logout');
+      // Remove FCM token from backend
+      await this.removeFcmToken();
 
       // Xóa token và user data từ storage
       storage.delete(AUTH_TOKEN_KEY);
@@ -176,6 +176,46 @@ class AuthApiService {
     } catch (error) {
       console.error('Error parsing user data:', error);
       return null;
+    }
+  }
+
+  /**
+   * Cập nhật FCM token lên backend
+   * @param {string} fcmToken - FCM token
+   * @returns {Promise<{success: boolean}>}
+   */
+  async updateFcmToken(fcmToken) {
+    try {
+      if (!fcmToken) {
+        console.log('No FCM token provided, skipping update');
+        return {success: false};
+      }
+
+      const response = await axiosClient.put(API_ENDPOINTS.AUTH.FCM_TOKEN, {
+        fcmToken,
+      });
+
+      console.log('FCM token updated successfully on backend');
+      return response.data;
+    } catch (error) {
+      console.error('Failed to update FCM token on backend:', error.response?.data || error.message);
+      throw error;
+    }
+  }
+
+  /**
+   * Xóa FCM token khỏi backend (khi logout)
+   * @returns {Promise<{success: boolean}>}
+   */
+  async removeFcmToken() {
+    try {
+      const response = await axiosClient.delete(API_ENDPOINTS.AUTH.FCM_TOKEN);
+      console.log('FCM token removed from backend');
+      return response.data;
+    } catch (error) {
+      console.error('Failed to remove FCM token from backend:', error.response?.data || error.message);
+      // Don't throw error on logout - we still want to logout locally
+      return {success: false};
     }
   }
 }

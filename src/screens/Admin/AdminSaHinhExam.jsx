@@ -677,7 +677,17 @@ const AdminSaHinhExam = ({navigation}) => {
       if (pressedExamErrors[errorKey]) return;
       
       // Đánh dấu đã ấn
-      setPressedExamErrors(prev => ({...prev, [errorKey]: true}));
+      setPressedExamErrors(prev => {
+        const updated = {...prev, [errorKey]: true};
+        
+        // Nếu lỗi này có exclusiveGroup, đánh dấu tất cả lỗi cùng group và successAction bị disabled
+        if (error.exclusiveGroup) {
+          const groupKey = `${currentExam?.id}_exclusiveGroup_${error.exclusiveGroup}`;
+          updated[groupKey] = true;
+        }
+        
+        return updated;
+      });
     }
 
     const newError = {
@@ -1033,26 +1043,49 @@ const AdminSaHinhExam = ({navigation}) => {
             <Text style={styles.previewExamName}>{previewExam?.name}</Text>
             <Text style={styles.previewProgress}>{previewIndex + 1}/{exams.length}</Text>
           </View>
+        </View>
 
-          {/* Tạm thời ẩn nút tình huống nguy hiểm
-          {!isDangerPlayed && !isFirstExamPreview && (
+        <View style={[styles.bottomButtonsContainer, {paddingBottom: insets.bottom + 10}]}>
+          <View style={styles.commonErrorsRow}>
+            {COMMON_ERRORS.map((error) => {
+              const isButtonDisabled = isDisqualified;
+              return (
+                <TouchableOpacity
+                  key={error.id}
+                  style={[
+                    styles.commonErrorButton,
+                    isButtonDisabled && styles.commonErrorButtonDisabled,
+                  ]}
+                  onPress={() => handleError(error, false)}
+                  disabled={isButtonDisabled}
+                >
+                  <Text style={[
+                    styles.commonErrorButtonText,
+                    isButtonDisabled && styles.buttonTextDisabled,
+                  ]}>{error.name}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+          
+          <View style={styles.bottomMainButtons}>
             <TouchableOpacity 
-              style={styles.dangerButton} 
-              onPress={handleDangerSituation}
+              style={[styles.buttonDisqualify, isDisqualified && styles.buttonDisabled]} 
+              onPress={handleManualDisqualify}
+              disabled={isDisqualified}
             >
-              <Text style={styles.dangerButtonText}>🚨 Vào bài tình huống nguy hiểm</Text>
+              <Text style={[styles.buttonDisqualifyText, isDisqualified && styles.buttonTextDisabled]}>Truất quyền</Text>
             </TouchableOpacity>
-          )}
-          */}
-
-          <TouchableOpacity 
-            style={styles.continueButton} 
-            onPress={isFirstExamPreview ? goToFirstExam : goToNextExam}
-          >
-            <Text style={styles.continueButtonText}>
-              Vào bài
-            </Text>
-          </TouchableOpacity>
+            
+            <TouchableOpacity 
+              style={styles.buttonPass} 
+              onPress={isFirstExamPreview ? goToFirstExam : goToNextExam}
+            >
+              <Text style={styles.buttonPassText}>
+                Vào bài
+              </Text>
+            </TouchableOpacity>
+          </View>
         </View>
       </View>
     );
@@ -1201,11 +1234,11 @@ const AdminSaHinhExam = ({navigation}) => {
             </TouchableOpacity>
             
             <TouchableOpacity 
-              style={[styles.buttonPass, (isDisqualified || dangerSoundPlaying) && styles.buttonDisabled]} 
+              style={[styles.buttonPass, isDisqualified && styles.buttonDisabled]} 
               onPress={handleDangerComplete}
-              disabled={isDisqualified || dangerSoundPlaying}
+              disabled={isDisqualified}
             >
-              <Text style={[styles.buttonPassText, (isDisqualified || dangerSoundPlaying) && styles.buttonTextDisabled]}>Kết thúc bài thi</Text>
+              <Text style={[styles.buttonPassText, isDisqualified && styles.buttonTextDisabled]}>Kết thúc bài thi</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -1307,24 +1340,6 @@ const AdminSaHinhExam = ({navigation}) => {
               <Text style={styles.examProgress}>{currentExamIndex + 1}/{exams.length}</Text>
             </View>
 
-            {currentExam?.successAction && (
-              <TouchableOpacity
-                style={[
-                  styles.successActionButton,
-                  (isDisqualified || successActionPressed) && styles.successActionButtonPressed,
-                ]}
-                onPress={handleSuccessAction}
-                disabled={isDisqualified || successActionPressed}
-              >
-                <Text style={[
-                  styles.successActionText,
-                  successActionPressed && styles.successActionTextPressed,
-                ]}>
-                  {successActionPressed ? '✓ ' : ''}{currentExam.successAction.name}
-                </Text>
-              </TouchableOpacity>
-            )}
-
             {currentExam?.errors?.length > 0 && (
               <View style={styles.errorCard}>
                 <View style={styles.errorHeader}>
@@ -1334,12 +1349,15 @@ const AdminSaHinhExam = ({navigation}) => {
                   {currentExam.errors.map((error) => {
                     const errorKey = `${currentExam.id}_${error.id}`;
                     const isPressed = pressedExamErrors[errorKey];
+                    // Kiểm tra nếu có lỗi cùng exclusiveGroup đã được ấn
+                    const exclusiveGroupKey = error.exclusiveGroup ? `${currentExam.id}_exclusiveGroup_${error.exclusiveGroup}` : null;
+                    const disabledByExclusiveGroup = exclusiveGroupKey && pressedExamErrors[exclusiveGroupKey] && !isPressed;
                     // Disable nếu đã truất quyền
                     // Nếu repeatable thì không disable khi đã ấn
                     // Nếu ignoreSuccessAction thì không disable khi đã ấn successAction
                     const disabledByPressed = isPressed && !error.repeatable;
                     const disabledBySuccess = successActionPressed && !error.ignoreSuccessAction;
-                    const isButtonDisabled = isDisqualified || disabledByPressed || disabledBySuccess;
+                    const isButtonDisabled = isDisqualified || disabledByPressed || disabledBySuccess || disabledByExclusiveGroup;
                     return (
                       <TouchableOpacity
                         key={error.id}
@@ -1353,6 +1371,7 @@ const AdminSaHinhExam = ({navigation}) => {
                       >
                         <Text style={[
                           styles.errorItemTitle,
+                          error.disqualify && {paddingRight: 45},
                           isButtonDisabled && styles.errorTextDisabled,
                         ]}>{error.name}</Text>
                         <View style={styles.errorScoreContainer}>
@@ -1375,6 +1394,33 @@ const AdminSaHinhExam = ({navigation}) => {
       </ScrollView>
 
       <View style={[styles.bottomButtonsContainer, {paddingBottom: insets.bottom + 10}]}>
+        {currentExam?.successAction && (() => {
+          // Kiểm tra nếu có lỗi thuộc exclusiveGroup 'position' đã được ấn thì disable successAction
+          const positionGroupKey = `${currentExam.id}_exclusiveGroup_position`;
+          const disabledByExclusiveGroup = pressedExamErrors[positionGroupKey];
+          const isSuccessDisabled = isDisqualified || successActionPressed || disabledByExclusiveGroup;
+          
+          return (
+            <TouchableOpacity
+              style={[
+                styles.successActionButton,
+                (successActionPressed) && styles.successActionButtonPressed,
+                (disabledByExclusiveGroup && !successActionPressed) && styles.successActionButtonDisabled,
+              ]}
+              onPress={handleSuccessAction}
+              disabled={isSuccessDisabled}
+            >
+              <Text style={[
+                styles.successActionText,
+                successActionPressed && styles.successActionTextPressed,
+                (disabledByExclusiveGroup && !successActionPressed) && styles.successActionTextDisabled,
+              ]}>
+                {successActionPressed ? '✓ ' : ''}{currentExam.successAction.name}
+              </Text>
+            </TouchableOpacity>
+          );
+        })()}
+        
         <View style={styles.commonErrorsRow}>
           {COMMON_ERRORS.map((error) => {
             const isButtonDisabled = isDisqualified;
@@ -1946,8 +1992,8 @@ const styles = StyleSheet.create({
   successActionButton: {
     backgroundColor: '#dcfce7',
     borderRadius: 12,
-    padding: 16,
-    marginBottom: 15,
+    padding: 14,
+    marginBottom: 8,
     alignItems: 'center',
     borderWidth: 1,
     borderColor: '#22c55e',
@@ -2028,14 +2074,14 @@ const styles = StyleSheet.create({
   commonErrorButton: {
     flex: 1,
     backgroundColor: '#fef3c7',
-    paddingVertical: 10,
+    paddingVertical: 13,
     borderRadius: 10,
     borderWidth: 1,
     borderColor: '#f59e0b',
   },
   commonErrorButtonText: {
     color: '#92400e',
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '600',
     textAlign: 'center',
   },

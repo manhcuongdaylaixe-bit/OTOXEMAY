@@ -6,6 +6,7 @@ import {
   getSubscriptionData,
   clearUserData,
   clearSubscriptionData,
+  getFCMToken,
 } from '../storage';
 import {USER_ROLES} from '@utils/constants';
 import AuthApiService from '../services/AuthApiService';
@@ -91,7 +92,7 @@ export const AuthProvider = ({children}) => {
   }, []);
 
   // Action methods
-  const signIn = ({user, token, subscription}) => {
+  const signIn = async ({user, token, subscription}) => {
     console.log('AuthContext.signIn called with:', {user, token, subscription});
     setAuthState({
       isLoading: false,
@@ -100,6 +101,20 @@ export const AuthProvider = ({children}) => {
       token,
       subscription,
     });
+
+    // Update FCM token on backend after successful login
+    try {
+      const fcmToken = getFCMToken();
+      if (fcmToken) {
+        console.log('Updating FCM token on backend after login:', fcmToken);
+        await AuthApiService.updateFcmToken(fcmToken);
+      } else {
+        console.log('No FCM token found locally, skipping backend update');
+      }
+    } catch (error) {
+      console.error('Failed to update FCM token after login:', error);
+      // Don't fail login if FCM update fails
+    }
   };
 
   const signOut = () => {

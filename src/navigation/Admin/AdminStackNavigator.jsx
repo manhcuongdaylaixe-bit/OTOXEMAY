@@ -2,7 +2,8 @@ import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import AdminNavigator from './AdminBottomTabNavigator';
 import AdminSaHinhExam from '@screens/Admin/AdminSaHinhExam';
-import TeacherManagementScreen from '@screens/Admin/TeacherManagementScreen';
+import TeacherListScreen from '@screens/Admin/TeacherListScreen';
+import PendingTeachersScreen from '@screens/Admin/PendingTeachersScreen';
 import StudentListScreen from '@screens/Admin/StudentListScreen';
 import PendingProfileListScreen from '@screens/Admin/PendingProfileListScreen';
 
@@ -15,7 +16,8 @@ export default function AdminStackNavigator() {
       <Stack.Screen name="AdminTabs" component={AdminNavigator} />
       {/* Các màn hình đơn lẻ */}
       <Stack.Screen name="AdminSaHinhExam" component={AdminSaHinhExam} />
-      <Stack.Screen name="TeacherManagement" component={TeacherManagementScreen} />
+      <Stack.Screen name="TeacherList" component={TeacherListScreen} />
+      <Stack.Screen name="PendingTeachers" component={PendingTeachersScreen} />
       <Stack.Screen name="StudentList" component={StudentListScreen} />
       <Stack.Screen name="PendingProfileList" component={PendingProfileListScreen} />
     </Stack.Navigator>
