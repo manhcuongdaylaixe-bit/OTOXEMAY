@@ -20,6 +20,7 @@ import SummaryStudyScreen from '@screens/Main/SummaryStudyScreen';
 import SupportScreen from '@screens/Main/SupportScreen';
 import TrafficViolationDetailScreen from '@screens/Main/TrafficViolationDetailScreen';
 import TeacherProfileScreen from '@screens/Main/TeacherProfileScreen';
+import AppShareScreen from '@screens/Main/AppShareScreen';
 import TopTabNavigator from './TopTabNavigator';
 import StudentNavigator from './StudentBottomTabNavigator';
 import React from 'react';
@@ -222,6 +223,14 @@ const StudentStackNavigator = () => {
         <Stack.Screen
           name="TeacherProfileScreen"
           component={TeacherProfileScreen}
+          options={{
+            animation: animationScreen,
+            headerShown: false,
+          }}
+        />
+        <Stack.Screen
+          name="AppShareScreen"
+          component={AppShareScreen}
           options={{
             animation: animationScreen,
             headerShown: false,

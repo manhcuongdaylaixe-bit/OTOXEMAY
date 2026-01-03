@@ -273,6 +273,8 @@ export default function SettingsScreen() {
               icon="log-in-outline"
               handlePress={() => navigation.navigate('LoginScreen')}
               isFirst={true}
+              isRed={true}
+              isBold={true}
             />
           ) : (
             <>
@@ -349,6 +351,11 @@ export default function SettingsScreen() {
             isFirst={true}
           />
           <SettingItem
+            label="Giới thiệu app"
+            icon="qr-code-outline"
+            handlePress={() => navigation.navigate('AppShareScreen')}
+          />
+          <SettingItem
             label="Liên hệ hỗ trợ"
             icon="call-outline"
             handlePress={() => {
@@ -376,7 +383,7 @@ export default function SettingsScreen() {
   );
 }
 
-function SettingItem({label, icon, value, handlePress, isRed, isFirst}) {
+function SettingItem({label, icon, value, handlePress, isRed, isFirst, isBold}) {
   return (
     <Pressable
       style={[styles.item, isFirst && styles.itemFirst]}
@@ -388,7 +395,11 @@ function SettingItem({label, icon, value, handlePress, isRed, isFirst}) {
           color={isRed ? COLORS.mainTabExamRed : '#666'}
           style={{marginRight: 12}}
         />
-        <Text style={[styles.label, isRed && {color: COLORS.mainTabExamRed}]}>
+        <Text style={[
+          styles.label, 
+          isRed && {color: COLORS.mainTabExamRed},
+          isBold && {fontWeight: 'bold'}
+        ]}>
           {label}
         </Text>
       </View>
