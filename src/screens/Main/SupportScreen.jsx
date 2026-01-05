@@ -150,7 +150,7 @@ export default function SupportScreen() {
             </View>
             <View style={styles.contactInfo}>
               <Text style={styles.contactLabel}>Hotline:</Text>
-              <Text style={styles.contactValue}>0333 986 980</Text>
+              <Text style={styles.contactValue}>0365666006</Text>
             </View>
           </Pressable>
         </View>

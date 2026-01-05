@@ -12,6 +12,7 @@ import {
   getPassScoreByMode,
 } from '@data/saHinhConfig';
 import {playSound, stopSound, clearQueue} from '@utils/soundUtils';
+import {trackTeacherGradingCompletion} from '@services/reviewService';
 import {
   getSaHinhLicense,
   getSaHinhMode,
@@ -266,6 +267,8 @@ const AdminSaHinhExam = ({navigation}) => {
       } else {
         playSound('ban_da_thi_truot_ban_can_luyen_tap_them.wav');
       }
+      // Track teacher grading completion for in-app review
+      trackTeacherGradingCompletion();
     }
   }, [showResultScreen, totalScore, passScore, isDisqualified]);
 

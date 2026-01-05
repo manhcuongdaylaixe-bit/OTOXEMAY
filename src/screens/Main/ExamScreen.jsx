@@ -51,6 +51,7 @@ import {
 import {getImageMap} from '@utils/helper';
 import ToastService from '@utils/toast';
 import {useTypeHe} from '@hooks/useTypeHe';
+import {trackStudentExamCompletion} from '@services/reviewService';
 
 const ITEM_QUESTION_WIDTH = 38;
 const ITEM_QUESTION_GAP = 5;
@@ -556,6 +557,9 @@ const ExamScreen = () => {
         examAttemptId: examAttemptId.toHexString(),
         nameExam,
       });
+
+      // Track for in-app review
+      trackStudentExamCompletion();
     } catch (error) {
       console.error(error);
       ToastService.showError('Hoàn thành bài thi thất bại!');

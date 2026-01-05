@@ -203,7 +203,7 @@ const AdminHomeScreen = () => {
                 style={styles.profileName}
                 numberOfLines={1}
                 ellipsizeMode="tail">
-                {`Thầy ${adminName}` || 'Xin chào thầy'}
+                {`Giáo viên ${adminName}` || 'Xin chào'}
               </Text>
               <View style={styles.badge}>
                 <Text style={styles.badgeText}>

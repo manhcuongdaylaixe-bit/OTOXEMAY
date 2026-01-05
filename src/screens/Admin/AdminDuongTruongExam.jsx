@@ -16,6 +16,7 @@ import {
   getPhaseCode,
 } from '@data/duongTruongConfig';
 import {playSound, stopSound, clearQueue} from '@utils/soundUtils';
+import {trackTeacherGradingCompletion} from '@services/reviewService';
 import React, {useState, useEffect, useRef, useCallback} from 'react';
 import {
   SafeAreaView,
@@ -171,6 +172,8 @@ const AdminDuongTruongExam = ({navigation}) => {
         ? EXAM_KET_THUC.sound.pass
         : EXAM_KET_THUC.sound.fail;
       playSound(sound);
+      // Track teacher grading completion for in-app review
+      trackTeacherGradingCompletion();
     }
   }, [showResultScreen, totalScore, isDisqualified]);
 

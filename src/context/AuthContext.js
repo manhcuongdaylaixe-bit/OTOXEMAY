@@ -10,6 +10,7 @@ import {
 } from '../storage';
 import {USER_ROLES} from '@utils/constants';
 import AuthApiService from '../services/AuthApiService';
+import {trackStudentAppOpen} from '../services/reviewService';
 
 export const AuthContext = createContext();
 
@@ -46,6 +47,10 @@ export const AuthProvider = ({children}) => {
             token,
             subscription,
           });
+          // Track app open for non-teacher users (for in-app review)
+          if (user.role !== USER_ROLES.TEACHER) {
+            trackStudentAppOpen();
+          }
         } else {
           // No user data - guest mode, allow access to Ôn-Thi
           setAuthState({
@@ -55,6 +60,8 @@ export const AuthProvider = ({children}) => {
             token: null,
             subscription: null,
           });
+          // Track app open for guest users
+          trackStudentAppOpen();
         }
       } catch (e) {
         console.error('Auth bootstrap error:', e);
