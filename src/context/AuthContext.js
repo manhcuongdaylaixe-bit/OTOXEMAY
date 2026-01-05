@@ -199,7 +199,11 @@ export const AuthProvider = ({children}) => {
         subscription,
       }));
     } catch (error) {
-      console.error('Failed to refresh subscription:', error);
+      // Silently ignore network errors - không crash app
+      // Chỉ log nếu không phải lỗi mạng
+      if (error?.code !== 'NO_NETWORK' && !error?.isNetworkError) {
+        console.error('Failed to refresh subscription:', error);
+      }
     }
   };
 

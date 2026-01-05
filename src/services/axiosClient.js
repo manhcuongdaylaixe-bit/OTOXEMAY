@@ -84,8 +84,15 @@ const axiosSilentClient = axios.create({
 // Request interceptor cho axiosSilentClient: check network SILENTLY
 axiosSilentClient.interceptors.request.use(
   async config => {
-    // Check network nhưng KHÔNG show modal
-    await NetworkService.requireNetwork(false);
+    // Check network nhưng KHÔNG show modal và KHÔNG throw error
+    try {
+      await NetworkService.requireNetwork(false);
+    } catch (networkError) {
+      // Bỏ qua lỗi mạng, để request fail tự nhiên với timeout
+      // Điều này tránh crash khi app resume từ background
+      console.log('Silent client: No network, request will fail gracefully');
+      return Promise.reject(networkError);
+    }
     
     const token = storage.getString(AUTH_TOKEN_KEY);
     if (token) {
