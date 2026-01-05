@@ -1,4 +1,4 @@
-import React, {useState, useEffect} from 'react';
+import React, {useState, useEffect, useContext} from 'react';
 import {
   View,
   Text,
@@ -7,19 +7,57 @@ import {
   TouchableOpacity,
   ScrollView,
   Alert,
+  ActivityIndicator,
 } from 'react-native';
-import {COLORS} from '@utils/constants';
-import Sound from 'react-native-sound';
+import {COLORS, USER_ROLES} from '@utils/constants';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import LogoText from '@assets/Logo_Text_White.svg';
-import { useNavigation } from '@react-navigation/native';
+import {useNavigation} from '@react-navigation/native';
+import {AuthContext} from '../../context/AuthContext';
+import AuthApiService from '../../services/AuthApiService';
 
 const AdminDiagramScreen = () => {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
+  const {user, signOut} = useContext(AuthContext);
 
-  const handleStartExam = () => {
-    navigation.navigate('AdminSaHinhExam');
+  const [checkingSubscription, setCheckingSubscription] = useState(false);
+
+  const isTeacher = user?.role === USER_ROLES.TEACHER;
+
+  const handleStartExam = async () => {
+    if (isTeacher) {
+      try {
+        setCheckingSubscription(true);
+        const {user: currentUser, subscription} =
+          await AuthApiService.getCurrentUserWithSubscription(false);
+
+        if (currentUser && currentUser.status === 'inactive') {
+          Alert.alert(
+            'Tài khoản bị khóa',
+            'Tài khoản của bạn đã bị khóa bởi Admin. Vui lòng liên hệ để được hỗ trợ.',
+            [{text: 'Đồng ý', onPress: () => signOut()}],
+          );
+          return;
+        }
+
+        if (!subscription || !subscription.isActive) {
+          Alert.alert(
+            'Tài khoản hết hạn',
+            'Gói đăng ký của bạn đã hết hạn. Vui lòng liên hệ Admin để gia hạn.',
+            [{text: 'Đồng ý', onPress: () => signOut()}],
+          );
+          return;
+        }
+      } catch (error) {
+        console.error('Failed to check subscription:', error);
+        return;
+      } finally {
+        setCheckingSubscription(false);
+      }
+    }
+
+    navigation.navigate('AdminDuongTruongExam');
   };
 
   return (
@@ -46,17 +84,24 @@ const AdminDiagramScreen = () => {
           <View style={styles.content}>
             <Text style={styles.title}>GIẢ LẬP THI SÁT HẠCH LÁI XE</Text>
             <Text style={styles.subtitle}>BÀI THI ĐƯỜNG TRƯỜNG</Text>
-            
-            {/* Start Button */}
-            <TouchableOpacity style={styles.startButton} onPress={handleStartExam}>
-              <Text style={styles.startButtonText}>BẮT ĐẦU THI</Text>
+
+            <TouchableOpacity
+              style={[
+                styles.startButton,
+                checkingSubscription && styles.startButtonDisabled,
+              ]}
+              onPress={handleStartExam}
+              disabled={checkingSubscription}>
+              {checkingSubscription ? (
+                <ActivityIndicator size="small" color="#fff" />
+              ) : (
+                <Text style={styles.startButtonText}>BẮT ĐẦU CHẤM ĐIỂM</Text>
+              )}
             </TouchableOpacity>
 
-            {/* Stats Section */}
             <View style={styles.statsSection}>
               <Text style={styles.statsTitle}>Thống kê kết quả thi:</Text>
-              
-              {/* Table Header */}
+
               <View style={styles.tableHeader}>
                 <Text style={styles.tableHeaderText}>Ngày</Text>
                 <Text style={styles.tableHeaderText}>Thời gian</Text>
@@ -64,26 +109,31 @@ const AdminDiagramScreen = () => {
                 <Text style={styles.tableHeaderText}>Trạng thái</Text>
               </View>
 
-              {/* Table Rows */}
               <View style={styles.tableRow}>
                 <Text style={styles.tableCellText}>23/08/2025</Text>
                 <Text style={styles.tableCellText}>18:35</Text>
                 <Text style={[styles.tableCellText, styles.scorePass]}>90</Text>
-                <Text style={[styles.tableCellText, styles.statusPass]}>ĐẠT</Text>
+                <Text style={[styles.tableCellText, styles.statusPass]}>
+                  ĐẠT
+                </Text>
               </View>
 
               <View style={styles.tableRow}>
                 <Text style={styles.tableCellText}>23/08/2025</Text>
                 <Text style={styles.tableCellText}>20:45</Text>
                 <Text style={[styles.tableCellText, styles.scoreFail]}>65</Text>
-                <Text style={[styles.tableCellText, styles.statusFail]}>TRƯỢT</Text>
+                <Text style={[styles.tableCellText, styles.statusFail]}>
+                  TRƯỢT
+                </Text>
               </View>
 
               <View style={styles.tableRow}>
                 <Text style={styles.tableCellText}>23/08/2025</Text>
                 <Text style={styles.tableCellText}>20:45</Text>
                 <Text style={[styles.tableCellText, styles.scorePass]}>85</Text>
-                <Text style={[styles.tableCellText, styles.statusPass]}>ĐẠT</Text>
+                <Text style={[styles.tableCellText, styles.statusPass]}>
+                  ĐẠT
+                </Text>
               </View>
             </View>
           </View>
@@ -130,6 +180,11 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     elevation: 5,
+    minWidth: 200,
+    alignItems: 'center',
+  },
+  startButtonDisabled: {
+    opacity: 0.7,
   },
   startButtonText: {
     color: 'white',
@@ -200,6 +255,21 @@ const styles = StyleSheet.create({
   statusFail: {
     color: '#dc3545',
     fontWeight: 'bold',
+  },
+  settingsButton: {
+    position: 'absolute',
+    right: 20,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: COLORS.mainTabExamRed,
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: {width: 0, height: 2},
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
   },
 });
 

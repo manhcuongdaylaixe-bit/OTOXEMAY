@@ -69,7 +69,8 @@ const AdminRoutesScreen = () => {
     if (isTeacher) {
       try {
         setCheckingSubscription(true);
-        const {user, subscription} = await AuthApiService.getCurrentUserWithSubscription();
+        // silent = false (default) để show modal khi mất mạng vì đây là user action
+        const {user, subscription} = await AuthApiService.getCurrentUserWithSubscription(false);
         
         // Check if account is locked (inactive status)
         if (user && user.status === 'inactive') {
@@ -92,12 +93,12 @@ const AdminRoutesScreen = () => {
         }
       } catch (error) {
         console.error('Failed to check subscription:', error);
-        // If can't check, signOut for safety
-        Alert.alert(
-          'Lỗi kiểm tra',
-          'Không thể kiểm tra tài khoản. Vui lòng đăng nhập lại.',
-          [{text: 'Đồng ý', onPress: () => signOut()}]
-        );
+        // // If can't check, signOut for safety
+        // Alert.alert(
+        //   'Lỗi kiểm tra',
+        //   'Không thể kiểm tra tài khoản. Vui lòng đăng nhập lại.',
+        //   [{text: 'Đồng ý', onPress: () => signOut()}]
+        // );
         return;
       } finally {
         setCheckingSubscription(false);

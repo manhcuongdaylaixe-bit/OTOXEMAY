@@ -1,4 +1,4 @@
-import {axiosAuthClient} from './axiosClient';
+import {axiosAuthClient, axiosSilentClient} from './axiosClient';
 import {storage, AUTH_TOKEN_KEY, USER_DATA_KEY, USER_ROLE_KEY, SUBSCRIPTION_DATA_KEY, DEVICE_ID_KEY} from '../storage';
 import {API_ENDPOINTS} from '../config/api';
 import {USER_ROLES} from '@utils/constants';
@@ -101,11 +101,14 @@ class AuthApiService {
 
   /**
    * Lấy thông tin user hiện tại với subscription realtime
+   * Dùng axiosSilentClient vì có thể được gọi background (refreshSubscription)
+   * @param {boolean} silent - true = không show modal khi mất mạng (default: false)
    * @returns {Promise<{user, subscription}>}
    */
-  async getCurrentUserWithSubscription() {
+  async getCurrentUserWithSubscription(silent = false) {
     try {
-      const response = await axiosClient.get(API_ENDPOINTS.AUTH.ME);
+      const client = silent ? axiosSilentClient : axiosClient;
+      const response = await client.get(API_ENDPOINTS.AUTH.ME);
       const {user, subscription} = response.data.data;
 
       // Lưu user data vào storage
@@ -120,8 +123,9 @@ class AuthApiService {
 
       return {user, subscription};
     } catch (error) {
-      console.error('Get current user error:', error.response?.data);
-      throw error.response?.data;
+      const errorData = error.response?.data || error.message || 'Network error';
+      console.error('Get current user error:', errorData);
+      throw error.response?.data || error;
     }
   }
 
@@ -196,6 +200,7 @@ class AuthApiService {
 
   /**
    * Cập nhật FCM token lên backend (đăng ký device)
+   * Dùng axiosSilentClient vì được gọi background sau login
    * @param {string} fcmToken - FCM token
    * @returns {Promise<{success: boolean}>}
    */
@@ -209,7 +214,7 @@ class AuthApiService {
       const deviceId = this.getDeviceId();
       const platform = Platform.OS;
 
-      const response = await axiosClient.put(API_ENDPOINTS.AUTH.FCM_TOKEN, {
+      const response = await axiosSilentClient.put(API_ENDPOINTS.AUTH.FCM_TOKEN, {
         fcmToken,
         deviceId,
         platform,
@@ -225,18 +230,36 @@ class AuthApiService {
 
   /**
    * Xóa FCM token khỏi backend (khi logout)
+   * Dùng axiosSilentClient vì được gọi khi logout (không cần show modal)
    * @returns {Promise<{success: boolean}>}
    */
   async removeFcmToken() {
     try {
       const deviceId = this.getDeviceId();
-      const response = await axiosClient.delete(`${API_ENDPOINTS.AUTH.FCM_TOKEN}?deviceId=${deviceId}`);
+      const response = await axiosSilentClient.delete(`${API_ENDPOINTS.AUTH.FCM_TOKEN}?deviceId=${deviceId}`);
       console.log('Device removed from backend');
       return response.data;
     } catch (error) {
       console.error('Failed to remove device from backend:', error.response?.data || error.message);
       // Don't throw error on logout - we still want to logout locally
       return {success: false};
+    }
+  }
+
+  /**
+   * Xóa tài khoản người dùng hiện tại
+   * Dùng axiosSilentClient vì đã xóa FCM token trước, có thể token hết valid
+   * @param {string} userId - ID của user cần xóa
+   * @returns {Promise<{success: boolean, message: string}>}
+   */
+  async deleteAccount(userId) {
+    try {
+      const response = await axiosClient.delete(`${API_ENDPOINTS.USERS.DETAIL}/${userId}`);
+      console.log('Account deleted successfully');
+      return response.data;
+    } catch (error) {
+      console.error('Failed to delete account:', error.response?.data || error.message);
+      throw error;
     }
   }
 }

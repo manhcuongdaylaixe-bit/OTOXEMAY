@@ -51,7 +51,7 @@ export default function AdminBottomTabNavigator() {
         name={ADMIN_TAB_NAME.PROFILE} 
         component={AdminProfileScreen}
         options={{
-          title: 'Cá Nhân'
+          title: 'Cài đặt'
         }}
       />
     </Tab.Navigator>

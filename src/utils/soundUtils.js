@@ -8,9 +8,9 @@ let currentSound = null;
  * Phát âm thanh từ file (cancel sound hiện tại nếu đang phát)
  * @param {string} fileName - Tên file âm thanh (có hoặc không có extension)
  * @param {Function} onComplete - Callback khi phát xong
- * @param {Function} onError - Callback khi có lỗi
+ * @param {string} folder - Tên folder chứa file (optional, mặc định là root)
  */
-export const playSound = (fileName, onComplete, onError) => {
+export const playSound = (fileName, onComplete, folder = null) => {
   // Dừng sound hiện tại nếu đang phát
   if (currentSound) {
     currentSound.stop();
@@ -19,19 +19,26 @@ export const playSound = (fileName, onComplete, onError) => {
   }
 
   if (!fileName) {
-    onError?.('Không có file âm thanh');
     return;
   }
 
+  // Build full path với folder nếu có
+  const buildPath = (name) => {
+    if (folder) {
+      return `${folder}/${name}`;
+    }
+    return name;
+  };
+
   const tryLoadSound = (name, isRetry = false) => {
-    const sound = new Sound(name, Sound.MAIN_BUNDLE, (error) => {
+    const fullPath = buildPath(name);
+    const sound = new Sound(fullPath, Sound.MAIN_BUNDLE, (error) => {
       if (error) {
         if (!isRetry) {
           const fileNameWithoutExt = fileName.replace(/\.(mp3|wav)$/, '');
           tryLoadSound(fileNameWithoutExt, true);
         } else {
-          console.log('Sound load error:', error, 'File:', fileName);
-          onError?.(error);
+          console.log('Sound load error:', error, 'File:', fullPath);
         }
         return;
       }
@@ -40,8 +47,6 @@ export const playSound = (fileName, onComplete, onError) => {
       currentSound.play((success) => {
         if (success) {
           onComplete?.();
-        } else {
-          onError?.('Phát âm thanh thất bại');
         }
         releaseSound();
       });

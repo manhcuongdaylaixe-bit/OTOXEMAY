@@ -164,6 +164,7 @@ export const AuthProvider = ({children}) => {
   };
 
   // Refresh subscription from API (call when app opens)
+  // Dùng silent mode để không show modal khi mất mạng
   const refreshSubscription = async () => {
     try {
       const token = getAuthToken();
@@ -173,7 +174,8 @@ export const AuthProvider = ({children}) => {
         return;
       }
 
-      const {subscription} = await AuthApiService.getCurrentUserWithSubscription();
+      // Dùng silent = true để không show network modal
+      const {subscription} = await AuthApiService.getCurrentUserWithSubscription(true);
       
       // Check if subscription is expired - show alert and signOut
       if (subscription && !subscription.isActive) {

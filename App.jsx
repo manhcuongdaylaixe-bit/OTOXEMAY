@@ -18,6 +18,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import ToastService from '@utils/toast';
 import {AuthProvider} from './src/context/AuthContext';
+import {NetworkProvider} from './src/context/NetworkContext';
 import localNotificationService from './src/services/localNotificationService';
 import remoteNotificationService from './src/services/remoteNotificationService';
 import messaging from '@react-native-firebase/messaging';
@@ -242,17 +243,19 @@ export default function App() {
           }}
         >
           <AuthProvider>
-            <NavigationContainer
-              ref={navigationRef}
-              onReady={() => {
-                BootSplash.hide();
-              }}>
-              <SafeAreaProvider>
-                <SafeAreaToastProvider>
-                  <RootStackNavigator />
-                </SafeAreaToastProvider>
-              </SafeAreaProvider>
-            </NavigationContainer>
+            <NetworkProvider>
+              <NavigationContainer
+                ref={navigationRef}
+                onReady={() => {
+                  BootSplash.hide();
+                }}>
+                <SafeAreaProvider>
+                  <SafeAreaToastProvider>
+                    <RootStackNavigator />
+                  </SafeAreaToastProvider>
+                </SafeAreaProvider>
+              </NavigationContainer>
+            </NetworkProvider>
           </AuthProvider>
           <Toast config={toastConfig} />
         </RealmProvider>

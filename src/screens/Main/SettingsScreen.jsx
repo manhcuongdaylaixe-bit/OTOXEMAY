@@ -439,6 +439,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 20,
     paddingVertical: 15,
+     borderRadius: 20
   },
   backButton: {
     padding: 5,

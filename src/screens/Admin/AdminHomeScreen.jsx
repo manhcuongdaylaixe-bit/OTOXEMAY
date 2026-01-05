@@ -62,6 +62,7 @@ const AdminHomeScreen = () => {
       if (user) {
         if (isAdmin) {
           fetchDashboardStats();
+          fetchTodaySchedule(); // Admin also has schedule card now
         }
         if (isTeacher) {
           fetchTeacherDashboard();
@@ -308,37 +309,15 @@ const AdminHomeScreen = () => {
             </View>
           )}
 
-          {/* Notifications Section - Only for Admin */}
+          {/* Admin Schedule Card - Same as Teacher */}
           {isAdmin && (
-            <View style={styles.notificationSection}>
-              <View style={styles.sectionTitleContainer}>
-                <Text style={styles.notificationIcon}>🔔</Text>
-                <Text style={styles.sectionTitle}>Thông báo & nhắc việc</Text>
-              </View>
-
-              <View style={styles.notificationItem}>
-                <Text style={styles.notificationIconSmall}>👤</Text>
-                <Text style={styles.notificationText}>
-                  <Text style={styles.notificationBold}>Nguyễn Văn Cường</Text>{' '}
-                  đã gửi yêu cầu đặt lịch cho bạn
-                </Text>
-              </View>
-
-              <View style={styles.notificationItem}>
-                <Text style={styles.notificationIconSmall}>📅</Text>
-                <Text style={styles.notificationText}>
-                  <Text style={styles.notificationBold}>Hoàng Thanh Lam</Text>{' '}
-                  đã đặt lịch ngày 12/08/2025
-                </Text>
-              </View>
-
-              <View style={styles.notificationItem}>
-                <Text style={styles.notificationIconSmall}>📋</Text>
-                <Text style={styles.notificationText}>
-                  Bạn có 2 buổi chưa ghi số km học viên đã đi
-                </Text>
-              </View>
-            </View>
+            <TeacherScheduleCard
+              sessions={todaySchedule}
+              loading={loadingSchedule}
+              onViewDetails={() => {}}
+              onCancelSession={handleCancelSession}
+              onCompleteSession={handleCompleteSession}
+            />
           )}
         </ScrollView>
       </View>
