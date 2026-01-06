@@ -1,6 +1,10 @@
 import {MMKV} from 'react-native-mmkv';
 
-export const storage = new MMKV();
+// MMKV với mã hóa để bảo vệ dữ liệu nhạy cảm
+export const storage = new MMKV({
+  id: 'otoxemay-storage',
+  encryptionKey: 'otoxemay-encryption-key-2024',
+});
 
 // key để lưu onboarding
 export const HE_KEY = 'heKey';
