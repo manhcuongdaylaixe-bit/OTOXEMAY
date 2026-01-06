@@ -16,6 +16,7 @@ import LogoText from '@assets/Logo_Text_White.svg';
 import { useNavigation } from '@react-navigation/native';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import SettingsModal from '@components/SaHinh/SettingsModal';
+import ExamStatsCard from '@components/ExamStatsCard';
 import {
   getSaHinhLicense,
   getSaHinhMode,
@@ -146,39 +147,7 @@ const AdminRoutesScreen = () => {
             </TouchableOpacity>
 
             {/* Stats Section */}
-            <View style={styles.statsSection}>
-              <Text style={styles.statsTitle}>Thống kê kết quả thi:</Text>
-              
-              {/* Table Header */}
-              <View style={styles.tableHeader}>
-                <Text style={styles.tableHeaderText}>Ngày</Text>
-                <Text style={styles.tableHeaderText}>Thời gian</Text>
-                <Text style={styles.tableHeaderText}>Điểm</Text>
-                <Text style={styles.tableHeaderText}>Trạng thái</Text>
-              </View>
-
-              {/* Table Rows */}
-              <View style={styles.tableRow}>
-                <Text style={styles.tableCellText}>23/08/2025</Text>
-                <Text style={styles.tableCellText}>18:35</Text>
-                <Text style={[styles.tableCellText, styles.scorePass]}>90</Text>
-                <Text style={[styles.tableCellText, styles.statusPass]}>ĐẠT</Text>
-              </View>
-
-              <View style={styles.tableRow}>
-                <Text style={styles.tableCellText}>23/08/2025</Text>
-                <Text style={styles.tableCellText}>20:45</Text>
-                <Text style={[styles.tableCellText, styles.scoreFail]}>65</Text>
-                <Text style={[styles.tableCellText, styles.statusFail]}>TRƯỢT</Text>
-              </View>
-
-              <View style={styles.tableRow}>
-                <Text style={styles.tableCellText}>23/08/2025</Text>
-                <Text style={styles.tableCellText}>20:45</Text>
-                <Text style={[styles.tableCellText, styles.scorePass]}>85</Text>
-                <Text style={[styles.tableCellText, styles.statusPass]}>ĐẠT</Text>
-              </View>
-            </View>
+            <ExamStatsCard results={[]} />
           </View>
         </SafeAreaView>
       </ScrollView>
@@ -250,70 +219,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: 'bold',
     textAlign: 'center',
-  },
-  statsSection: {
-    width: '100%',
-    backgroundColor: '#f8f9fa',
-    borderRadius: 10,
-    padding: 15,
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 1,
-    },
-    shadowOpacity: 0.22,
-    shadowRadius: 2.22,
-    elevation: 3,
-  },
-  statsTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    marginBottom: 15,
-    color: '#333',
-  },
-  tableHeader: {
-    flexDirection: 'row',
-    backgroundColor: '#e9ecef',
-    paddingVertical: 10,
-    paddingHorizontal: 5,
-    borderRadius: 5,
-    marginBottom: 5,
-  },
-  tableHeaderText: {
-    flex: 1,
-    fontSize: 12,
-    fontWeight: 'bold',
-    textAlign: 'center',
-    color: '#495057',
-  },
-  tableRow: {
-    flexDirection: 'row',
-    paddingVertical: 8,
-    paddingHorizontal: 5,
-    borderBottomWidth: 1,
-    borderBottomColor: '#dee2e6',
-  },
-  tableCellText: {
-    flex: 1,
-    fontSize: 12,
-    textAlign: 'center',
-    color: '#495057',
-  },
-  scorePass: {
-    color: '#28a745',
-    fontWeight: 'bold',
-  },
-  scoreFail: {
-    color: '#dc3545',
-    fontWeight: 'bold',
-  },
-  statusPass: {
-    color: '#28a745',
-    fontWeight: 'bold',
-  },
-  statusFail: {
-    color: '#dc3545',
-    fontWeight: 'bold',
   },
   settingsButton: {
     position: 'absolute',
