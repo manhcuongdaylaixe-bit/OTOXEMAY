@@ -349,7 +349,17 @@ const AdminSaHinhExam = ({navigation}) => {
         if (newTotal > totalTimeLimit && !isDisqualified) {
           const overTime = newTotal - totalTimeLimit;
           if (overTime > 0 && overTime % 3 === 0) {
-            setTotalScore(prevScore => Math.max(0, prevScore - 1));
+            setTotalScore(prevScore => {
+              const newScore = Math.max(0, prevScore - 1);
+              // Check nếu điểm dưới ngưỡng đình chỉ (chế độ thi)
+              if (newScore < disqualifyScore && disqualifyScore > 0) {
+                // Đánh trượt - chuyển sang màn kết quả
+                setTimeout(() => {
+                  setShowResultScreen(true);
+                }, 0);
+              }
+              return newScore;
+            });
             setErrorHistory(prevErrors => [...prevErrors, {
               id: 'qua_tong_thoi_gian',
               name: 'Quá tổng thời gian (3s = -1đ)',
