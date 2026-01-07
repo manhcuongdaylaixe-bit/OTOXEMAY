@@ -9,6 +9,7 @@ import StudentListScreen from '@screens/Admin/StudentListScreen';
 import PendingProfileListScreen from '@screens/Admin/PendingProfileListScreen';
 import AppShareScreen from '@screens/Main/AppShareScreen';
 import SupportScreen from '@screens/Main/SupportScreen';
+import ChangePasswordScreen from '@screens/Auth/ChangePasswordScreen';
 import CommonHeader from '@components/CommonHeader';
 
 const Stack = createNativeStackNavigator();
@@ -34,6 +35,7 @@ export default function AdminStackNavigator() {
           header: () => <CommonHeader centerContent="Liên hệ hỗ trợ" />,
         }}
       />
+      <Stack.Screen name="ChangePasswordScreen" component={ChangePasswordScreen} />
     </Stack.Navigator>
   );
 }

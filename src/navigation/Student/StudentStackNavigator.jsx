@@ -9,6 +9,8 @@ import StudyScreen from '@screens/Main/StudyScreen';
 import OnboardingScreen2 from '@screens/Onboarding/OnboardingScreen2';
 import LoginScreen from '@screens/Auth/LoginScreen';
 import RegisterScreen from '@screens/Auth/RegisterScreen';
+import ForgotPasswordScreen from '@screens/Auth/ForgotPasswordScreen';
+import ChangePasswordScreen from '@screens/Auth/ChangePasswordScreen';
 import BookmarkScreen from '@screens/Main/BookmarkScreen';
 import WrongScreen from '@screens/Main/WrongScreen';
 import ReviewExam from '@screens/Main/ReviewExam';
@@ -62,6 +64,20 @@ const StudentStackNavigator = () => {
         <Stack.Screen
           name="RegisterScreen"
           component={RegisterScreen}
+          options={{
+            animation: animationScreen,
+          }}
+        />
+        <Stack.Screen
+          name="ForgotPasswordScreen"
+          component={ForgotPasswordScreen}
+          options={{
+            animation: animationScreen,
+          }}
+        />
+        <Stack.Screen
+          name="ChangePasswordScreen"
+          component={ChangePasswordScreen}
           options={{
             animation: animationScreen,
           }}

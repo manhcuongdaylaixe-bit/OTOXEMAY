@@ -9,6 +9,8 @@ export const API_ENDPOINTS = {
     REGISTER: '/auth/register',
     ME: '/auth/me',
     FCM_TOKEN: '/auth/fcm-token',
+    FORGOT_PASSWORD: '/auth/forgot-password',
+    CHANGE_PASSWORD: '/auth/change-password',
   },
   USERS: {
     LIST: '/users',
@@ -31,6 +33,7 @@ export const API_ENDPOINTS = {
     EXTEND_SUBSCRIPTION: '/admin/renew-subscription', // + /:userId
     USERS: '/admin/users',
     UPDATE_USER_STATUS: '/admin/users', // + /:userId/status
+    RESET_PASSWORD: '/admin/users', // + /:userId/reset-password
     SEND_NOTIFICATION: '/admin/send-notification',
     STATS: '/admin/stats',
   },

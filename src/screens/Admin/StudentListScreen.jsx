@@ -11,7 +11,10 @@ import {
   TextInput,
   ActivityIndicator,
   RefreshControl,
+  Alert,
+  Clipboard,
 } from 'react-native';
+import Toast from 'react-native-toast-message';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {COLORS} from '@utils/constants';
 import Ionicons from 'react-native-vector-icons/Ionicons';
@@ -26,6 +29,7 @@ const StudentListScreen = ({navigation}) => {
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [resettingPassword, setResettingPassword] = useState(null);
 
   const fetchStudents = async (pageNum = 1, searchText = '', isRefresh = false) => {
     try {
@@ -80,27 +84,97 @@ const StudentListScreen = ({navigation}) => {
     return () => clearTimeout(timer);
   }, []);
 
+  const handleResetPassword = async (student) => {
+    Alert.alert(
+      'Đặt lại mật khẩu',
+      `Bạn có chắc muốn đặt lại mật khẩu cho ${student.name || 'học viên này'}?`,
+      [
+        {text: 'Hủy', style: 'cancel'},
+        {
+          text: 'Đặt lại',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              setResettingPassword(student._id);
+              const response = await AdminApiService.resetPassword(student._id);
+              const newPassword = response.data?.newPassword;
+              
+              if (newPassword) {
+                Alert.alert(
+                  'Mật khẩu mới',
+                  `Mật khẩu mới của ${student.name || 'học viên'}:\n\n${newPassword}\n\nBấm "Sao chép" để copy và gửi qua Zalo.`,
+                  [
+                    {text: 'Đóng'},
+                    {
+                      text: 'Sao chép',
+                      onPress: () => {
+                        Clipboard.setString(newPassword);
+                        Toast.show({
+                          type: 'success',
+                          text1: 'Đã sao chép mật khẩu',
+                        });
+                      },
+                    },
+                  ],
+                );
+              } else {
+                Toast.show({
+                  type: 'success',
+                  text1: 'Đặt lại mật khẩu thành công',
+                });
+              }
+            } catch (error) {
+              Toast.show({
+                type: 'error',
+                text1: 'Đặt lại mật khẩu thất bại',
+                text2: error.response?.data?.error || 'Có lỗi xảy ra',
+              });
+            } finally {
+              setResettingPassword(null);
+            }
+          },
+        },
+      ],
+    );
+  };
+
   const renderStudentItem = ({item}) => (
-    <TouchableOpacity style={styles.itemContainer}>
-      <View style={styles.avatarPlaceholder}>
-        <Text style={styles.avatarText}>
-          {item.name ? item.name.charAt(0).toUpperCase() : 'S'}
-        </Text>
-      </View>
-      <View style={styles.itemContent}>
-        <Text style={styles.itemName}>{item.name || 'Học viên'}</Text>
-        <View style={styles.infoRow}>
-          <Ionicons name="call-outline" size={14} color="#666" />
-          <Text style={styles.itemPhone}>{item.phone}</Text>
+    <View style={styles.itemContainer}>
+      <View style={styles.itemHeader}>
+        <View style={styles.avatarPlaceholder}>
+          <Text style={styles.avatarText}>
+            {item.name ? item.name.charAt(0).toUpperCase() : 'S'}
+          </Text>
         </View>
-        {item.address && (
+        <View style={styles.itemContent}>
+          <Text style={styles.itemName}>{item.name || 'Học viên'}</Text>
           <View style={styles.infoRow}>
-            <Ionicons name="location-outline" size={14} color="#666" />
-            <Text style={styles.itemAddress}>{item.address}</Text>
+            <Ionicons name="call-outline" size={14} color="#666" />
+            <Text style={styles.itemPhone}>{item.phone}</Text>
           </View>
-        )}
+          {item.address && (
+            <View style={styles.infoRow}>
+              <Ionicons name="location-outline" size={14} color="#666" />
+              <Text style={styles.itemAddress}>{item.address}</Text>
+            </View>
+          )}
+        </View>
       </View>
-    </TouchableOpacity>
+      {/* Reset Password Button */}
+      <TouchableOpacity
+        style={styles.resetPasswordButton}
+        onPress={() => handleResetPassword(item)}
+        disabled={resettingPassword === item._id}>
+        {resettingPassword === item._id ? (
+          <ActivityIndicator size="small" color={COLORS.mainTabExamRed} />
+        ) : (
+          <>
+            <Ionicons name="key-outline" size={14} color={COLORS.mainTabExamRed} />
+            <Text style={styles.resetPasswordButtonText}>Đặt lại mật khẩu</Text>
+          </>
+        )}
+      </TouchableOpacity>
+    </View>
   );
 
   const renderFooter = () => {
@@ -296,6 +370,28 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#999',
     marginTop: 12,
+  },
+  itemHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  resetPasswordButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    marginTop: 10,
+    borderWidth: 1,
+    borderColor: COLORS.mainTabExamRed,
+    borderRadius: 6,
+    backgroundColor: '#fff',
+  },
+  resetPasswordButtonText: {
+    marginLeft: 6,
+    fontSize: 13,
+    fontWeight: '500',
+    color: COLORS.mainTabExamRed,
   },
 });
 

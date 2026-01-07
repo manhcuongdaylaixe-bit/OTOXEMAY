@@ -100,6 +100,40 @@ class AuthApiService {
   }
 
   /**
+   * Quên mật khẩu - Kiểm tra SĐT và lấy thông tin liên hệ Admin
+   * @param {string} phoneNumber - Số điện thoại đã đăng ký
+   * @returns {Promise<{success, message, data}>}
+   */
+  async forgotPassword(phoneNumber) {
+    try {
+      const response = await axiosAuthClient.post(API_ENDPOINTS.AUTH.FORGOT_PASSWORD, {
+        phone: phoneNumber,
+      });
+      return response.data;
+    } catch (error) {
+      throw error.response?.data || error;
+    }
+  }
+
+  /**
+   * Đổi mật khẩu cho user đã đăng nhập
+   * @param {string} currentPassword - Mật khẩu hiện tại
+   * @param {string} newPassword - Mật khẩu mới
+   * @returns {Promise<{success, message}>}
+   */
+  async changePassword(currentPassword, newPassword) {
+    try {
+      const response = await axiosClient.put(API_ENDPOINTS.AUTH.CHANGE_PASSWORD, {
+        currentPassword,
+        newPassword,
+      });
+      return response.data;
+    } catch (error) {
+      throw error.response?.data || error;
+    }
+  }
+
+  /**
    * Lấy thông tin user hiện tại với subscription realtime
    * Dùng axiosSilentClient vì có thể được gọi background (refreshSubscription)
    * @param {boolean} silent - true = không show modal khi mất mạng (default: false)

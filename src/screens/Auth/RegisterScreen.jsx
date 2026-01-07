@@ -182,6 +182,19 @@ const RegisterScreen = () => {
 
       // Handle API error response with friendly message
       let errorMessage = 'Đăng ký thất bại!';
+      
+      // Check for specific error messages
+      if (error?.response?.data?.error === 'Phone number already registered') {
+        errorMessage = 'Số điện thoại đã được sử dụng';
+      } else if (error?.error === 'Phone number already registered') {
+        errorMessage = 'Số điện thoại đã được sử dụng';
+      } else if (error?.response?.data?.error) {
+        errorMessage = error.response.data.error;
+      } else if (error?.error) {
+        errorMessage = error.error;
+      } else if (error?.message) {
+        errorMessage = error.message;
+      }
 
       ToastService.showError(errorMessage);
     } finally {

@@ -279,6 +279,12 @@ export default function SettingsScreen() {
           ) : (
             <>
               <SettingItem
+                label="Đổi mật khẩu"
+                icon="key-outline"
+                handlePress={() => navigation.navigate('ChangePasswordScreen')}
+                isFirst={true}
+              />
+              <SettingItem
                 label="Đăng xuất"
                 icon="log-out-outline"
                 handlePress={handleLogout}
@@ -289,7 +295,6 @@ export default function SettingsScreen() {
                 icon="person-remove-outline"
                 handlePress={handleDeleteAccount}
                 isRed={true}
-                isFirst={true}
               />
             </>
           )}

@@ -67,6 +67,14 @@ class AdminApiService {
     return response.data;
   }
 
+  async resetPassword(userId, newPassword = null) {
+    const response = await axiosClient.post(
+      `${API_ENDPOINTS.ADMIN.RESET_PASSWORD}/${userId}/reset-password`,
+      newPassword ? {newPassword} : {},
+    );
+    return response.data;
+  }
+
   async sendNotification(title, message, userId = null, type = 'info') {
     const response = await axiosClient.post(
       API_ENDPOINTS.ADMIN.SEND_NOTIFICATION,

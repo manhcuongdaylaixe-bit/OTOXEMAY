@@ -12,6 +12,8 @@ import {
   Linking,
   Modal,
   Switch,
+  Alert,
+  Clipboard,
 } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {COLORS} from '@utils/constants';
@@ -37,6 +39,7 @@ const TeacherListScreen = ({navigation}) => {
   const [selectedDuration, setSelectedDuration] = useState(90);
   const [extending, setExtending] = useState(false);
   const [togglingStatus, setTogglingStatus] = useState(null);
+  const [resettingPassword, setResettingPassword] = useState(null);
 
   const fetchTeachers = async (pageNum = 1, searchText = '', isRefresh = false) => {
     try {
@@ -190,6 +193,60 @@ const TeacherListScreen = ({navigation}) => {
     }
   };
 
+  const handleResetPassword = async (teacher) => {
+    Alert.alert(
+      'Đặt lại mật khẩu',
+      `Bạn có chắc muốn đặt lại mật khẩu cho ${teacher.name || 'giáo viên này'}?`,
+      [
+        {text: 'Hủy', style: 'cancel'},
+        {
+          text: 'Đặt lại',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              setResettingPassword(teacher._id);
+              const response = await AdminApiService.resetPassword(teacher._id);
+              const newPassword = response.data?.newPassword;
+              
+              if (newPassword) {
+                Alert.alert(
+                  'Mật khẩu mới',
+                  `Mật khẩu mới của ${teacher.name || 'giáo viên'}:\n\n${newPassword}\n\nBấm "Sao chép" để copy và gửi qua Zalo.`,
+                  [
+                    {text: 'Đóng'},
+                    {
+                      text: 'Sao chép',
+                      onPress: () => {
+                        Clipboard.setString(newPassword);
+                        Toast.show({
+                          type: 'success',
+                          text1: 'Đã sao chép mật khẩu',
+                        });
+                      },
+                    },
+                  ],
+                );
+              } else {
+                Toast.show({
+                  type: 'success',
+                  text1: 'Đặt lại mật khẩu thành công',
+                });
+              }
+            } catch (error) {
+              Toast.show({
+                type: 'error',
+                text1: 'Đặt lại mật khẩu thất bại',
+                text2: error.response?.data?.error || 'Có lỗi xảy ra',
+              });
+            } finally {
+              setResettingPassword(null);
+            }
+          },
+        },
+      ],
+    );
+  };
+
   const getExpectedExpirationDate = () => {
     if (!selectedTeacher) return '';
     
@@ -319,6 +376,23 @@ const TeacherListScreen = ({navigation}) => {
           />
         )}
       </View>
+
+      {/* Reset Password Button - only show for active accounts */}
+      {item.status === 'active' && (
+        <TouchableOpacity
+          style={styles.resetPasswordButton}
+          onPress={() => handleResetPassword(item)}
+          disabled={resettingPassword === item._id}>
+          {resettingPassword === item._id ? (
+            <ActivityIndicator size="small" color={COLORS.mainTabExamRed} />
+          ) : (
+            <>
+              <Ionicons name="key-outline" size={16} color={COLORS.mainTabExamRed} />
+              <Text style={styles.resetPasswordButtonText}>Đặt lại mật khẩu</Text>
+            </>
+          )}
+        </TouchableOpacity>
+      )}
     </View>
   );
 
@@ -812,6 +886,24 @@ const styles = StyleSheet.create({
   expectedDateValue: {
     fontSize: 16,
     fontWeight: '600',
+    color: COLORS.mainTabExamRed,
+  },
+  resetPasswordButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    marginTop: 12,
+    borderWidth: 1,
+    borderColor: COLORS.mainTabExamRed,
+    borderRadius: 8,
+    backgroundColor: '#fff',
+  },
+  resetPasswordButtonText: {
+    marginLeft: 6,
+    fontSize: 14,
+    fontWeight: '500',
     color: COLORS.mainTabExamRed,
   },
 });

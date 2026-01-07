@@ -162,11 +162,16 @@ const AdminProfileScreen = () => {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>QUẢN LÝ TÀI KHOẢN</Text>
           <SettingItem
+            label="Đổi mật khẩu"
+            icon="key-outline"
+            handlePress={() => navigation.navigate('ChangePasswordScreen')}
+            isFirst={true}
+          />
+          <SettingItem
             label="Đăng xuất"
             icon="log-out-outline"
             handlePress={handleLogout}
             isRed={true}
-            isFirst={true}
           />
           <SettingItem
             label="Xóa tài khoản"

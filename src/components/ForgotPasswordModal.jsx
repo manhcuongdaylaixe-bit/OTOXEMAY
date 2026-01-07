@@ -1,0 +1,108 @@
+import React from 'react';
+import {
+  Modal,
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+} from 'react-native';
+import Icon from 'react-native-vector-icons/Ionicons';
+import {COLORS} from '@utils/constants';
+import ContactButtons from './ContactButtons';
+
+const ForgotPasswordModal = ({visible, onClose, userName}) => {
+  return (
+    <Modal
+      visible={visible}
+      transparent={true}
+      animationType="fade"
+      onRequestClose={onClose}>
+      <TouchableOpacity
+        style={styles.overlay}
+        activeOpacity={1}
+        onPress={onClose}>
+        <View
+          style={styles.modalContainer}
+          onStartShouldSetResponder={() => true}
+          onTouchEnd={e => e.stopPropagation()}>
+          {/* Icon */}
+          <View style={styles.iconContainer}>
+            <Icon name="key" size={60} color={COLORS.mainTabExamRed} />
+          </View>
+
+          {/* Title */}
+          <Text style={styles.title}>Đặt lại mật khẩu</Text>
+
+          {/* Message */}
+          <Text style={styles.message}>
+            {userName ? `Xin chào ${userName}!\n\n` : ''}
+            Vui lòng liên hệ Admin để được hỗ trợ đặt lại mật khẩu nhé!
+          </Text>
+
+          {/* Buttons */}
+          <ContactButtons
+            callLabel="Gọi điện"
+            zaloLabel="Liên hệ Zalo"
+            style={styles.buttonsContainer}
+          />
+
+        </View>
+      </TouchableOpacity>
+    </Modal>
+  );
+};
+
+const styles = StyleSheet.create({
+  overlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalContainer: {
+    backgroundColor: '#fff',
+    borderRadius: 20,
+    padding: 24,
+    width: '85%',
+    maxWidth: 400,
+    alignItems: 'center',
+  },
+  iconContainer: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    backgroundColor: '#FFEBEE',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  title: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    color: '#333',
+    marginBottom: 12,
+    textAlign: 'center',
+  },
+  message: {
+    fontSize: 15,
+    color: '#666',
+    textAlign: 'center',
+    lineHeight: 22,
+    marginBottom: 24,
+  },
+  buttonsContainer: {
+    width: '100%',
+  },
+  closeButton: {
+    marginTop: 16,
+    paddingVertical: 10,
+    paddingHorizontal: 30,
+  },
+  closeButtonText: {
+    color: '#666',
+    fontSize: 14,
+    fontWeight: '500',
+  },
+});
+
+export default ForgotPasswordModal;
