@@ -1,8 +1,25 @@
 import Sound from 'react-native-sound';
+import { Platform } from 'react-native';
 
 Sound.setCategory('Playback');
 
 let currentSound = null;
+
+/**
+ * Normalize tên file cho Android (lowercase, underscore -> hyphen, bỏ extension)
+ * iOS giữ nguyên
+ */
+const normalizeFileName = (fileName) => {
+  if (Platform.OS === 'android') {
+    // Android: lowercase, underscore -> hyphen, bỏ extension
+    return fileName
+      .toLowerCase()
+      .replace(/\.(mp3|wav)$/, '')
+      .replace(/_/g, '-');
+  }
+  // iOS: giữ nguyên
+  return fileName;
+};
 
 /**
  * Phát âm thanh từ file (cancel sound hiện tại nếu đang phát)
@@ -31,7 +48,8 @@ export const playSound = (fileName, onComplete, folder = null) => {
   };
 
   const tryLoadSound = (name, isRetry = false) => {
-    const fullPath = buildPath(name);
+    const normalizedName = normalizeFileName(name);
+    const fullPath = buildPath(normalizedName);
     const sound = new Sound(fullPath, Sound.MAIN_BUNDLE, (error) => {
       if (error) {
         if (!isRetry) {
