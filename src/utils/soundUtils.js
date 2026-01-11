@@ -6,16 +6,15 @@ Sound.setCategory('Playback');
 let currentSound = null;
 
 /**
- * Normalize tên file cho Android (lowercase, underscore -> hyphen, bỏ extension)
+ * Normalize tên file cho Android (lowercase, bỏ extension)
  * iOS giữ nguyên
  */
 const normalizeFileName = (fileName) => {
   if (Platform.OS === 'android') {
-    // Android: lowercase, underscore -> hyphen, bỏ extension
+    // Android: lowercase, bỏ extension (giữ nguyên underscore)
     return fileName
       .toLowerCase()
-      .replace(/\.(mp3|wav)$/, '')
-      .replace(/_/g, '-');
+      .replace(/\.(mp3|wav)$/, '');
   }
   // iOS: giữ nguyên
   return fileName;

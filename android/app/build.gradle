@@ -108,9 +108,17 @@ android {
             signingConfig signingConfigs.debug
         }
         release {
-            signingConfig signingConfigs.release
+            // Use debug signing if release keystore not configured
+            signingConfig signingConfigs.release.storeFile != null ? signingConfigs.release : signingConfigs.debug
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
+        }
+    }
+
+    // 16KB page size compatibility - compress native libs for older NDK/AGP
+    packagingOptions {
+        jniLibs {
+            useLegacyPackaging true
         }
     }
 }
