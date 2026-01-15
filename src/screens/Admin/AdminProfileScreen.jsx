@@ -132,20 +132,8 @@ const AdminProfileScreen = () => {
       <StatusBar barStyle="light-content" backgroundColor={COLORS.mainTabExamRed} />
 
       {/* Header đơn giản */}
-      <View
-        style={{
-          backgroundColor: COLORS.mainTabExamRed,
-          flex: 0.1,
-          borderBottomLeftRadius: 40,
-          paddingVertical: 10,
-          marginBottom: 20
-        }}>
-        <View
-          style={{
-            display: 'flex',
-            marginTop: insets.top,
-            paddingHorizontal: 25,
-          }}>
+      <View style={styles.headerContainer}>
+        <View style={[styles.headerContent, {marginTop: insets.top}]}>
           <LogoText height={24} />
         </View>
       </View>
@@ -240,6 +228,15 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#fff',
   },
+  headerContainer: {
+    backgroundColor: COLORS.mainTabExamRed,
+    borderBottomLeftRadius: 40,
+    paddingVertical: 10,
+    paddingBottom: 15,
+  },
+  headerContent: {
+    paddingHorizontal: 25,
+  },
   userInfo: {
     alignItems: 'center',
     paddingVertical: 30,
@@ -264,7 +261,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   section: {
-    marginBottom: 20,
+    marginVertical: 20,
     paddingHorizontal: 20,
   },
   sectionTitle: {

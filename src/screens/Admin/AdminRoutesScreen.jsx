@@ -111,19 +111,8 @@ const AdminRoutesScreen = () => {
 
   return (
     <View style={styles.container}>
-      <View
-        style={{
-          backgroundColor: COLORS.mainTabExamRed,
-          flex: 0.1,
-          borderBottomLeftRadius: 40,
-          paddingVertical: 10,
-        }}>
-        <View
-          style={{
-            display: 'flex',
-            marginTop: insets.top,
-            paddingHorizontal: 25,
-          }}>
+      <View style={styles.headerContainer}>
+        <View style={[styles.headerContent, {marginTop: insets.top}]}>
           <LogoText height={24} />
         </View>
       </View>
@@ -175,6 +164,15 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#fff',
+  },
+  headerContainer: {
+    backgroundColor: COLORS.mainTabExamRed,
+    borderBottomLeftRadius: 40,
+    paddingVertical: 10,
+    paddingBottom: 15,
+  },
+  headerContent: {
+    paddingHorizontal: 25,
   },
   content: {
     padding: 20,
